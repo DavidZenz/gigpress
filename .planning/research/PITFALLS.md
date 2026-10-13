@@ -1,6 +1,6 @@
 # Domain Pitfalls
 
-**Domain:** GigPress v1.0 Security Follow-up: CSV artist-name output and optional URL validation
+**Domain:** GigPress v1.0 Security Follow-up: CSV safety and public all-dates iCalendar feed
 **Researched:** 2026-10-13
 **Confidence:** MEDIUM
 
@@ -100,6 +100,112 @@ The equality check turns URL cleanup into validation: it rejects a value WordPre
 | WR-01 compatibility | Sanitizing valid URLs into a different value | Read back accepted query, percent-encoded, and fragment URL strings exactly as submitted. |
 | Future URL features | Reusing CSV validation for server-side fetches | Perform a separate SSRF design and validation review before any outbound request feature. |
 
+## Calendar Feed Extension (CAL-01)
+
+The following findings apply only to the new, separate public all-dates subscription. They preserve the established upcoming iCalendar endpoint and its shared setting as a compatibility contract.
+
+### Critical Pitfall 1: Reusing the upcoming endpoint, predicate, or `rss_limit`
+
+**What goes wrong:** The implementation adds an `all` switch to `gigpress_ical()` or changes its query in place. The current endpoint is registered as `gigpress-ical`, filters `s.show_expire >= GIGPRESS_NOW`, and falls back to the shared `rss_limit` of 100. Existing subscribers then receive historical events, lose their expected 100-event limit, or both. Conversely, a superficially separate URL that still reads `rss_limit` silently truncates the archive.
+
+**Why it happens:** RSS and iCalendar share a legacy setting and almost identical query code. It is tempting to parameterize that code before the endpoint and setting boundaries are made explicit.
+
+**Consequences:** Existing subscriptions change meaning without a URL change. The new feed fails CAL-01 for archives with more than 100 rows, and operators cannot cap the archive without also changing RSS or upcoming iCalendar behavior.
+
+**Prevention:** Register a distinct, public feed route and constant for the all-dates URL; leave `gigpress-ical`, `GIGPRESS_ICAL`, its date predicate, and `rss_limit` untouched. Give the new feed a separately named numeric setting whose blank or zero value explicitly means unlimited and whose positive value is the only cap it reads. Its selection predicate should include every non-deleted show, without `GIGPRESS_NOW`; it must not reuse current-feed filters by accident. Render one clearly labelled subscription link from the established feed-links setting, using the canonical all-dates URL rather than a query argument on the legacy URL.
+
+**Detection:** Seed more than 100 past rows plus future rows, set the old `rss_limit` to 1 and the new cap to blank, then assert the existing feed remains one upcoming event while the all-dates feed contains all non-deleted rows. Repeat with only the all-dates cap set. Capture and compare the legacy URL and output before and after the feature.
+
+**Current evidence:** `output/ical.php` currently applies `show_expire >= GIGPRESS_NOW` and `$gpo['rss_limit'] ?: 100`; `admin/db.php` defaults `rss_limit` to 100; `gigpress.php` registers only `gigpress-ical` for iCalendar.
+
+### Critical Pitfall 2: Treating “unlimited” as one unbounded `get_results()` call
+
+**What goes wrong:** Removing `LIMIT` causes `$wpdb->get_results()` to materialize the complete joined archive, followed by a second in-memory array and one serialized `VEVENT` per row. A large history can exhaust PHP memory, hold a slow database request open, produce a response too large for a proxy or client, and repeat all of that work each time a calendar client polls.
+
+**Why it happens:** Unlimited is mistaken for one SQL result of unbounded size. The schema currently has only a primary key on `show_id`; its historical feed predicate and chronological ordering have no dedicated supporting index.
+
+**Consequences:** The advertised archive endpoint becomes intermittently unavailable precisely for sites with the longest history. A frequent subscription population multiplies database, PHP, and transfer costs. Adding a hidden fallback limit would violate the approved unlimited-default behavior.
+
+**Prevention:** Keep unlimited as a product result, while bounding implementation work: fetch ordered records in fixed-size pages and write each page before releasing it, stopping only when no rows remain or the independent cap is reached. Use an explicit total order ending in `show_id`, for example start date, time, then ID, and use the same tuple as a keyset cursor so duplicate timestamps cannot yield skips or repeats. Select only fields needed by the serializer rather than `SELECT *`, and run `EXPLAIN` against a production-shaped archive before deciding on a composite index that supports the non-deleted chronological scan. Do not buffer the entire `.ics` body in a transient: if caching is added after measurement, cache only a bounded response or a small version marker and invalidate it on every show, artist, venue, tour, feed-title, or all-feed-cap change.
+
+**Detection:** Exercise 101, 1,000, and 10,000 seeded past rows with the cap blank and measure peak PHP memory, SQL rows examined, response bytes, time to first byte, total response time, and repeated-request cost. Add equal-date/time records on page boundaries and assert every non-deleted ID occurs exactly once and in the documented order. Repeat with a positive cap smaller than, equal to, and larger than a page.
+
+**Current evidence:** The present schema defines no date/status index, and `gigpress_ical()` selects `*` through all four joins into one `$shows` array. WordPress documents transients as useful for expensive expiring data but makes clear that they can disappear before expiry, so a cache must be an optimization with safe regeneration and deliberate invalidation, not a correctness dependency.
+
+### Critical Pitfall 3: Giving subscriptions a mutable event identity
+
+**What goes wrong:** The new feed copies the current UID construction: event start stamp, show ID, and administrator email. Editing the date, time, or site email changes the UID, so subscribers can treat the revised show as a new event and retain the old event. The current serializer also emits a new `DTSTAMP` on every request, which must not be treated as a durable revision mechanism.
+
+**Why it happens:** A query result has an ID, while iCalendar requires a persistent globally unique identifier; using visible event fields seems convenient until those fields change.
+
+**Consequences:** Rescheduled shows duplicate in subscriber calendars. Site-email changes alter every archived identity at once. Client reconciliation is inconsistent because the feed has no stable revision field or historical change timestamp.
+
+**Prevention:** For the new all-dates route, derive `UID` solely from the immutable show ID plus a stable site-controlled namespace, such as the canonical site host or a persisted namespace, and never from date, time, title, or administrator email. Keep that construction unchanged through edits, cancellations, and restores. Do not claim `LAST-MODIFIED` or a monotonic `SEQUENCE` unless the data model records a trustworthy per-show revision time or counter; add and maintain one first if client update ordering becomes a requirement. This recommendation applies only to the new route so the legacy upcoming feed remains unchanged.
+
+**Detection:** Subscribe or import the all-dates feed into two calendar clients, then edit a show’s title, date, time, venue, and the site admin email one at a time. Assert one unchanged UID, one event after refresh, and changed event fields. Unit-test the UID helper independently from time formatting and test a migration-free existing show.
+
+**Current evidence:** RFC 5545 requires each `VEVENT` to have a persistent globally unique UID. It defines `SEQUENCE` as a monotonically incremented revision number. `output/ical.php` currently derives UID from the formatted start, `show_id`, and `get_bloginfo('admin_email')`, and regenerates `DTSTAMP` for every response.
+
+### Critical Pitfall 4: Letting cancellations, sold-out shows, and deletions collapse into the same absence
+
+**What goes wrong:** The archive query includes every status except `deleted`, as the current feed does, but serialization does not expose the distinction. A cancelled show looks active; a later delete simply disappears and some subscribed clients can retain a stale event. Conversely, filtering cancelled or sold-out rows out of the all-dates archive removes legitimate historical information.
+
+**Why it happens:** GigPress’s internal statuses serve administration and publishing, whereas iCalendar has its own defined `VEVENT` status vocabulary. There is no automatic tombstone after a row is removed from a feed, and refresh/reconciliation behavior differs by client.
+
+**Consequences:** Users may attend a cancelled show, infer a sold-out show is available, or keep an event that an operator believes was removed. Changing the established upcoming route while fixing this would breach its compatibility requirement.
+
+**Prevention:** Define and test the all-feed eligibility contract before implementation: exclude only `deleted`; include `active`, `soldout`, `cancelled`, and any preserved non-deleted legacy status in both historical and future rows. Map `cancelled` to `STATUS:CANCELLED` in the new feed. iCalendar has no `SOLDOUT` event status, so retain sold-out events and express that condition in a deliberately chosen human-readable field if product wording requires it; do not invent an iCalendar status. Document that hard deletion cannot guarantee removal from already-subscribed clients; preserve a cancelled record long enough for clients to refresh when removal needs to propagate. Keep the existing upcoming serializer and its status behavior unchanged.
+
+**Detection:** Seed each status in past and future dates. Assert the new feed contains active and sold-out records, contains `STATUS:CANCELLED` for cancelled records with the stable UID, and excludes deleted records. Subscribe in Apple Calendar and Google Calendar as release acceptance, change a cancellation and a deletion separately, then record actual post-refresh behavior instead of promising an unsupported removal SLA.
+
+**Current evidence:** Both current feed queries exclude only `show_status = 'deleted'`; the public fixture deliberately contains active, cancelled, sold-out, and deleted shows. RFC 5545 defines `CANCELLED` as a valid `VEVENT` `STATUS` value, but the current serializer emits no status property.
+
+### Moderate Pitfall 1: Breaking chronology or date semantics at archive scale
+
+**What goes wrong:** Pagination relies on an order with ties, uses a different order from output, or treats multi-day/all-day records like timed events. The archive then skips or duplicates tied rows, shifts events across dates, or emits invalid `VEVENT`s for historically malformed dates.
+
+**Prevention:** Specify one total chronological order, including `show_id` as the final tie-breaker, and use it in every page and test. Preserve existing all-day handling: the `00:00:01` sentinel is serialized as a `VALUE=DATE` start and a one-day-exclusive `DTEND`; a multi-day timed show keeps its same clock time on the end date only when it is after the start. Preserve past records without deriving eligibility from a browser timezone. Validate serialization dates before opening `VEVENT`; skip and report a malformed legacy record rather than emitting an event without `DTSTART`, and never rewrite archived source rows as a side effect.
+
+**Detection:** Test same-day and same-time rows across page boundaries, all-day one-day and multi-day events, timed multi-day events, dates around daylight-saving changes, and a deliberately invalid legacy fixture. Parse every resulting calendar with a strict iCalendar parser and assert the expected IDs, date types, exclusive all-day end date, and CRLF/folding rules.
+
+**Current evidence:** The existing serializer already separates all-day and timed output and calculates an exclusive all-day end date, but it opens `VEVENT` even if date conversion returns an empty value. Its existing SQL order lacks `show_id` as a final tie-breaker.
+
+### Moderate Pitfall 2: Caching the wrong representation or serving stale feed metadata
+
+**What goes wrong:** A full iCalendar string is cached under a key that omits the all-feed cap, title, canonical URL, or data revision; changing a show or setting then returns an old feed until an arbitrary timeout. Alternately, a cache miss turns back into a large synchronized regeneration spike.
+
+**Prevention:** Ship the first implementation correct without a full-blob cache unless measured archive cost demands one. If measurement warrants caching, use a versioned key that includes the all-feed settings and all serialization-affecting identity values; bump or delete it in the same paths that create, edit, trash, restore, purge, import, or convert shows and update artists, venues, tours, or feed settings. Treat transient expiration as a maximum lifetime and regenerate safely on every miss. Set a conservative response cache policy only after testing authenticated and anonymous intermediaries; never cache an error, partial response, or a feed for one filtered request as the site-wide archive.
+
+**Detection:** Request the feed, change each relevant show and setting field, request again through the same application and a cache-enabled layer, and verify the changed bytes and headers. Force transient eviction and simultaneous cold requests; the response must remain valid and no partial `.ics` may be stored.
+
+### Minor Pitfall 1: Publishing a download-only or unstable subscription link
+
+**What goes wrong:** The visible all-dates link points to a temporary, filtered, redirected, or HTML URL; it works as a manual download but does not remain a reliable public subscription source. A URL constructed by string replacement may also mishandle HTTPS when offering `webcal` links.
+
+**Prevention:** Publish one absolute, anonymous, canonical all-dates feed URL that returns `text/calendar` directly and remains stable across settings changes. Keep it separate from one-show downloads and the current feed. Test the displayed link and the raw URL with no WordPress login, HTTPS, and pretty-permalink settings. Treat `webcal` as a convenience link only after explicitly transforming the parsed scheme; the HTTPS feed URL itself remains the canonical subscription contract.
+
+**Detection:** Copy the rendered URL into Apple Calendar and Google Calendar’s “from URL” workflow, reload it unauthenticated, and assert a valid calendar response rather than HTML or a redirect loop. Run the check under both HTTP fixture and HTTPS deployment configuration.
+
+### Minor Pitfall 2: Promising client refresh behavior the server cannot control
+
+**What goes wrong:** Product copy says changes are immediate or deletions are guaranteed to disappear. Calendar clients choose their own polling, caching, and reconciliation schedules; RFC 7986’s `REFRESH-INTERVAL` is advisory.
+
+**Prevention:** Describe the link as a subscription that refreshes according to the subscriber’s calendar client. If adding `REFRESH-INTERVAL`, use a conservative positive interval such as a day and treat it as a suggestion, not an SLA. Do not set a short interval to compensate for bad server caching: RFC 7986 requires clients to throttle and warns that rapid polling can consume client and server resources. Record actual acceptance observations for the two nominated clients before release.
+
+**Detection:** Include copy review and browser/client UAT in the release gate. Change an event after subscribing, observe the next refresh in each client, and record the observed result and elapsed time without converting it into a general guarantee.
+
+## Calendar Feed Phase-Specific Warnings
+
+| Phase Topic | Likely Pitfall | Mitigation |
+|-------------|----------------|------------|
+| CAL-01 route and settings | Adding a flag to the legacy endpoint or reusing `rss_limit` | Add a distinct route, constant, label, and independently sanitized cap; regression-test the legacy bytes/selection. |
+| CAL-01 unlimited archive | Loading every joined row and output into arrays | Keyset-page a total order and stream serialization; benchmark with large history fixtures before choosing an index/cache. |
+| CAL-01 identity | Date/time or admin-email changes create a new UID | Stable `show_id` plus stable site namespace only; test edits and email changes. |
+| CAL-01 status policy | Cancelled and sold-out shows become invisible or appear active | Include non-deleted rows, emit `STATUS:CANCELLED`, retain sold-out record with documented text, and record deletion limits. |
+| CAL-01 date correctness | Page boundaries skip tied rows or a malformed old row emits no DTSTART | Add ID tie-breaker, preserve all-day/multi-day semantics, validate every event before output. |
+| CAL-01 delivery | A browser download works but a subscription does not | Test the rendered canonical URL anonymously in Apple Calendar and Google Calendar; keep HTTPS URL canonical. |
+| CAL-01 caching | A cached archive outlives show/status/title/cap changes | Start uncached or use a versioned, explicitly invalidated bounded cache; safely regenerate on eviction. |
+
 ## Sources
 
 - [WordPress: Escaping Data](https://developer.wordpress.org/apis/security/escaping/) — official, updated 2025-05-22; escape late, `esc_html()` for element text, `esc_url()` for displayed URLs. Confidence: MEDIUM via verified web-search classification.
@@ -109,8 +215,17 @@ The equality check turns URL cleanup into validation: it rejects a value WordPre
 - [PHP Manual: Validation Filters](https://www.php.net/manual/en/filter.constants.validation.php) — official reference, current crawled source; `FILTER_VALIDATE_URL` permissiveness and scheme limitations. Confidence: MEDIUM via verified web-search classification.
 - Local implementation evidence: `admin/artists.php`, `admin/csv.php`, and `tests/compat/csv-import.php` at commit `47285be`; review disposition in `.planning/milestones/archived-20261013-phases/01-compatibility-baseline-and-menu-diagnosis/01-REVIEW-DISPOSITION.md`.
 
+### Calendar Feed Sources
+
+- [RFC 5545: iCalendar](https://datatracker.ietf.org/doc/html/rfc5545) — IETF standards-track specification; UID persistence/uniqueness, `SEQUENCE`, `VEVENT` status values, and date semantics. Confidence: MEDIUM via verified web-search classification.
+- [RFC 7986: New Properties for iCalendar](https://datatracker.ietf.org/doc/html/rfc7986) — IETF standards-track specification; `REFRESH-INTERVAL` is advisory and public-calendar polling should be throttled. Confidence: MEDIUM via verified web-search classification.
+- [WordPress Transients API](https://developer.wordpress.org/apis/transients/) — official documentation; expiring expensive cached data, early eviction, and safe regeneration. Confidence: MEDIUM via verified web-search classification.
+- [Google Calendar Help: Add a shared calendar](https://support.google.com/a/users/answer/178357) — official guidance that a public iCalendar URL can be added from Calendar in a web browser. Confidence: MEDIUM via verified web-search classification.
+- Local implementation evidence: `output/ical.php`, `gigpress.php`, `admin/db.php`, `admin/settings.php`, and `tests/compat/fixtures/public-publishing/supplemental.php`, inspected 2026-10-13.
+
 ## Research Limits
 
 - The research cache could not be written because its configured path is outside this task's writable filesystem boundary. Source retrieval and direct code inspection completed.
 - Context7 and the configured Brave-backed search provider were unavailable in this agent environment, so the official WordPress and PHP pages were fetched through the available web-search fallback.
-- This report evaluates CR-01 and WR-01 only. It does not certify every other historical or future GigPress output sink.
+- This report evaluates CR-01, WR-01, and the CAL-01 design risks only. It does not certify every other historical or future GigPress output sink.
+- Direct Apple primary documentation for subscribed-calendar refresh and deletion behavior was not available through the configured research providers. Apple Calendar acceptance remains a required release observation, and no client-refresh SLA is asserted.

@@ -154,3 +154,120 @@ The existing compatibility fixture is the correct integration seam because it co
 - [WordPress: `esc_url_raw()`](https://developer.wordpress.org/reference/functions/esc_url_raw/) and [WordPress: `esc_url()`](https://developer.wordpress.org/reference/functions/esc_url/) — MEDIUM confidence after official-source verification; distinguish database-safe sanitization from display escaping.
 - [WordPress: `wp_parse_url()`](https://developer.wordpress.org/reference/functions/wp_parse_url/) — MEDIUM confidence after official-source verification; documents parsed-component and parse-failure behavior.
 - Local implementation evidence: `47285be` (`admin/artists.php`, `admin/csv.php`, and `tests/compat/csv-import.php`) — HIGH confidence for current call paths and regression seams.
+
+---
+
+## Calendar-feed Architecture (CAL-01)
+
+**Scope:** Add a public, site-wide all-dates iCalendar subscription without changing the existing `gigpress-ical` upcoming-feed contract. This section is additive to the security architecture above.
+
+### Recommendation
+
+Register a second, deliberately named WordPress feed, `gigpress-ical-all`, with its own callback and URL constants. It must always select every non-deleted show that has its joined artist and venue, in one stable chronological order. It must not read `show_id`, `artist`, `tour`, or `venue` from the request: CAL-01 defines one site-wide archive subscription, not a parameterized variant of the existing feed.
+
+Keep the existing `gigpress-ical` callback, URL constants, date filter, shared `rss_limit` setting, and subscription links behaviorally unchanged. The all-dates callback may share the already hardened RFC 5545 property/event serializer, but query selection and limit interpretation must be separate. This makes a later change to the archive feed incapable of silently changing current subscribers' upcoming calendar.
+
+```text
+Unfiltered public show list or sidebar
+  → existing "Subscribe" template branch
+  → existing upcoming iCal link: GIGPRESS_WEBCAL
+  → new all-dates iCal link: GIGPRESS_WEBCAL_ALL
+
+/?feed=gigpress-ical                 → gigpress_ical()
+  → current upcoming query: show_expire >= GIGPRESS_NOW
+  → current rss_limit/default 100
+  → existing serializer
+
+/?feed=gigpress-ical-all             → gigpress_ical_all()
+  → fixed all-dates query: show_status != 'deleted'
+  → ical_all_limit: 0 or empty = no total cap; positive integer = total cap
+  → bounded keyset pages, each serialized immediately
+  → existing RFC 5545 escaping, folding, and date conversion
+```
+
+### Integration Points
+
+| Boundary | Recommended change | Compatibility contract |
+|---|---|---|
+| Feed registration | In `add_gigpress_feeds()`, add `add_feed('gigpress-ical-all', 'gigpress_ical_all')`. Define `GIGPRESS_ICAL_ALL` and a corresponding `GIGPRESS_WEBCAL_ALL` beside the existing constants. | The existing feed name and callback remain registered exactly as before. Flush rewrite rules once through the plugin's established activation/upgrade lifecycle when adding the new feed; never flush on normal requests. |
+| Feed renderer | In `output/ical.php`, introduce a site-wide all-dates query path and reuse only serialization helpers that retain the existing wire format. Give the new calendar an unambiguous all-dates filename and calendar name derived from the configured title. | Do not route the legacy callback through request mode detection. Existing direct `gigpress_ical()` tests retain their current behavior. |
+| Settings defaults and persistence | Add `ical_all_limit => 0` to the defaults for new installs and merge it into existing settings through the established upgrade/default path without overwriting stored, unknown, or falsey values. | `rss_limit` remains the RSS/upcoming-iCalendar setting. A missing legacy `ical_all_limit` is interpreted as unlimited. |
+| Settings UI and sanitization | Add a distinct nonnegative integer field in the existing Feeds group, labelled for the all-dates iCalendar feed. Help text must state: blank or `0` is unlimited; a positive value is the maximum total events in that archive feed. Add the key to the allowlist/sanitizer used by `gigpress_sanitize_settings()`. | The current `rss_limit` label and its empty/zero = 100 semantics do not change. Preserve the established settings behavior for unknown and malformed stored values. |
+| Subscription templates | Add the all-dates `webcal://` link only in the unfiltered site-wide branches of `templates/shows-list-footer.php` and `templates/sidebar-list-footer.php`, adjacent to the existing upcoming iCal link. Leave artist, tour, venue, and per-show links on their existing upcoming/single-event routes. | Theme overrides stay supported. The existing link remains available and means upcoming shows. |
+| Compatibility tests | Extend `tests/compat/public-feeds.php`, public HTML/layout checks, browser fixture endpoint checks, and administration-settings coverage. | Keep all existing feed fixture assertions; add independently named all-dates assertions instead of broadening their expected IDs. |
+
+### Data Flow and Event Selection
+
+The archive feed should use the same artist/venue joins and `show_status != 'deleted'` visibility rule as the current iCalendar feed, but intentionally omit `s.show_expire >= GIGPRESS_NOW`. Order every page by:
+
+```sql
+s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC
+```
+
+`show_id` is the required tie-breaker. The current three-column sort can be retained on the legacy route to avoid a behavior change. The all-dates route needs the fourth column because its keyset cursor must advance even when multiple shows share dates and times. Ascending order produces one human-readable archive timeline and lets a subscriber preserve stable event ordering across refreshes.
+
+For each selected row, pass the row through the existing `gigpress_prepare($show, 'ical')` and current RFC 5545 helpers. Retain current plain-text extraction, UTF-8 scrubbing, TEXT escaping, CRLF line folding, UTC timestamp construction, all-day exclusive end-date logic, stable UID composition, and `DTSTAMP` generation. This prevents the new endpoint from reintroducing output injection or calendar-client incompatibilities already addressed in `output/ical.php`.
+
+### Safe Query Construction
+
+The new endpoint has no request-controlled SQL filter. Build its SELECT, joins, status predicate, order expression, and table names from fixed code and plugin table constants. The only dynamic values are a persisted numeric cap and, after the first page, a typed cursor. Bind every dynamic value with `$wpdb->prepare()` using unquoted `%d` or `%s` placeholders.
+
+For a one-query implementation, add `LIMIT %d` only when the normalized cap is positive. For the recommended paged implementation, bind the fixed page size, remaining cap, and cursor values. Never concatenate a setting value into `LIMIT`, a cursor into `WHERE`, or a GET value into either query. A missing/empty/zero all-dates cap must result in no user-configured total `LIMIT`; it must not fall back to `rss_limit` or the legacy default of 100.
+
+Use a complete lexicographic keyset predicate after the first page, equivalent to:
+
+```sql
+AND (
+  s.show_date > %s
+  OR (s.show_date = %s AND s.show_expire > %s)
+  OR (s.show_date = %s AND s.show_expire = %s AND s.show_time > %s)
+  OR (s.show_date = %s AND s.show_expire = %s AND s.show_time = %s AND s.show_id > %d)
+)
+ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC
+LIMIT %d
+```
+
+Keep the SQL fragments fixed; prepare each repeated cursor component independently. This is more portable across the project's supported database environments than depending on a row-value comparison and makes the cursor's ordering rule reviewable. Validate the stored cap in the setting sanitizer, normalize it to an integer at the feed boundary, and treat nonpositive values as unlimited. The public callback itself must never treat a malformed persisted value as raw SQL.
+
+### Cap and Retrieval Policy
+
+`ical_all_limit` is a total-event cap, not a per-page page size. Its semantics should be:
+
+| Stored value | All-dates result | Reason |
+|---|---|---|
+| missing, empty, or `0` | Unlimited: emit all qualifying historical and future events. | Preserves the CAL-01 default for upgraded and new sites. |
+| positive integer | Emit the first N events in the stated all-dates sort order. | Gives owners a predictable scale valve without affecting other feeds. |
+| negative, nonnumeric, array, or otherwise malformed post | Reject on settings save and preserve the previously stored setting; at rendering, fail closed to unlimited only for legacy absence/zero, never interpolate the raw value. | Keeps settings integrity and SQL construction safe. |
+
+Use keyset batches (for example, a fixed internal page size of 250 events) from the first implementation. `$wpdb->get_results()` returns an entire SQL result as an array; a no-cap archive therefore cannot safely rely on a single result set remaining small. Each bounded page can be serialized and released before fetching the next page, while the optional cap stops when its total count is reached. Do not apply PHP `flush()` as part of this feature: PHP documents that flushing cannot defeat all user-level, web-server, proxy, or client buffering and may interfere with output handlers. Batching still bounds database-result memory even when an environment buffers the response.
+
+Keyset paging is preferable to `OFFSET` because later pages do not become progressively more expensive and the deterministic cursor prevents duplicate events within a stable dataset. A concurrent edit can still move an event across a cursor while a long feed is being generated; do not introduce a long database transaction for this public read. That edge case is less harmful than locking show management, and the next calendar refresh will reconcile the stable UID for each show. Record an operational threshold during implementation (for example, response duration and memory on a fixture with several thousand events); if it is exceeded, advise the owner to set the independent cap while retaining the unlimited default as the documented behavior.
+
+### Anti-Patterns to Avoid
+
+1. **Mode-switching the legacy endpoint with a query flag.** `?feed=gigpress-ical&all=1` risks caches, existing links, and later changes treating upcoming and archive subscriptions as interchangeable. Use a separate feed name and constant.
+2. **Reusing `rss_limit` for the archive.** Its empty/zero behavior is the legacy 100-event fallback, which silently violates CAL-01. Give the archive its own option and semantics.
+3. **Adding request filters to the all-dates feed.** Artist/tour/venue IDs would make the advertised site-wide link ambiguous and enlarge the public SQL-input surface. Retain the current parameterized behavior only in the legacy endpoint.
+4. **Fetching an unlimited archive in one `get_results()` call.** It creates unbounded PHP memory pressure. Page by a stable cursor and serialize a batch at a time.
+5. **Using a per-page cap as the owner-visible cap.** It would expose more than N events. Track a total emitted count and reduce the final page's bound.
+6. **Changing the existing serializer or headers incidentally.** Calendar escaping, folding, plain values, date boundaries, and old response checks are compatibility boundaries. Prove byte/semantic compatibility on the current route before extracting shared helpers.
+
+### Verification Plan
+
+| Contract | Test evidence |
+|---|---|
+| Existing upcoming feed is unchanged | Existing `ical-contract`, filtered-route, configured-`rss_limit`, header, escaping, folding, and repeat-read checks remain green without altered expectations. |
+| New feed is public and site-wide | Anonymous HTTP request to `?feed=gigpress-ical-all` returns `text/calendar`, a valid VCALENDAR envelope, and exact IDs spanning a seeded expired multi-day show, a past show, today, and future shows; request filter parameters do not narrow it. |
+| No silent archive cap | Seed more than 100 qualifying events with unset/zero `ical_all_limit`; assert every seeded ID appears once. Set `rss_limit` to 1 in the same fixture and prove it does not change the archive result. |
+| Independent positive cap | Set `ical_all_limit` below the fixture count; assert exactly N earliest events in the documented four-column order, while existing RSS/upcoming iCalendar retain their own configured limits. |
+| Pagination is complete | Seed more than two internal batches, including equal date/time values across a batch boundary; assert no duplicate/missing UID and stable full order over repeated requests. |
+| Settings and public links | Assert the new control accepts blank/0/positive integers, rejects invalid submissions without overwriting storage, and that both unfiltered subscription templates expose a safe all-dates `webcal` destination while filtered templates do not. |
+| Serializer safety | Reuse the hostile-text, CRLF injection, malformed URL, UTF-8, all-day, timed, and multi-day calendar fixtures against the archive endpoint. |
+
+### Sources and Confidence
+
+- [WordPress `add_feed()`](https://developer.wordpress.org/reference/functions/add_feed/) — MEDIUM confidence from current official documentation; confirms a named custom-feed callback and the one-time rewrite-rule flush requirement.
+- [WordPress `$wpdb->prepare()`](https://developer.wordpress.org/reference/classes/wpdb/prepare/) — MEDIUM confidence from current official documentation; confirms unquoted typed placeholders and argument binding for dynamic SQL values.
+- [WordPress `$wpdb->get_results()`](https://developer.wordpress.org/reference/classes/wpdb/get_results/) — MEDIUM confidence from current official documentation; confirms it returns the full result set as an array, motivating bounded archive pages.
+- [PHP output-buffer flushing](https://www.php.net/manual/en/outcontrol.flushing-system-buffers.php) and [PHP `flush()`](https://www.php.net/flush) — MEDIUM confidence from current primary documentation; documents buffering limits and header/output-handler interactions.
+- Local source and tests: `gigpress.php`, `output/ical.php`, `admin/db.php`, `admin/settings.php`, `templates/shows-list-footer.php`, `templates/sidebar-list-footer.php`, and `tests/compat/public-feeds.php` — HIGH confidence for current integration seams and compatibility contracts.
