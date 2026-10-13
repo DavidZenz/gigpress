@@ -180,7 +180,7 @@ Unfiltered public show list or sidebar
 
 /?feed=gigpress-ical-all             → gigpress_ical_all()
   → fixed all-dates query: show_status != 'deleted'
-  → ical_all_limit: 0 or empty = no total cap; positive integer = total cap
+  → ical_all_limit: 0 or empty = unlimited past history; positive integer = most recent N past shows, plus every ongoing/future show
   → bounded keyset pages, each serialized immediately
   → existing RFC 5545 escaping, folding, and date conversion
 ```
@@ -192,7 +192,7 @@ Unfiltered public show list or sidebar
 | Feed registration | In `add_gigpress_feeds()`, add `add_feed('gigpress-ical-all', 'gigpress_ical_all')`. Define `GIGPRESS_ICAL_ALL` and a corresponding `GIGPRESS_WEBCAL_ALL` beside the existing constants. | The existing feed name and callback remain registered exactly as before. Flush rewrite rules once through the plugin's established activation/upgrade lifecycle when adding the new feed; never flush on normal requests. |
 | Feed renderer | In `output/ical.php`, introduce a site-wide all-dates query path and reuse only serialization helpers that retain the existing wire format. Give the new calendar an unambiguous all-dates filename and calendar name derived from the configured title. | Do not route the legacy callback through request mode detection. Existing direct `gigpress_ical()` tests retain their current behavior. |
 | Settings defaults and persistence | Add `ical_all_limit => 0` to the defaults for new installs and merge it into existing settings through the established upgrade/default path without overwriting stored, unknown, or falsey values. | `rss_limit` remains the RSS/upcoming-iCalendar setting. A missing legacy `ical_all_limit` is interpreted as unlimited. |
-| Settings UI and sanitization | Add a distinct nonnegative integer field in the existing Feeds group, labelled for the all-dates iCalendar feed. Help text must state: blank or `0` is unlimited; a positive value is the maximum total events in that archive feed. Add the key to the allowlist/sanitizer used by `gigpress_sanitize_settings()`. | The current `rss_limit` label and its empty/zero = 100 semantics do not change. Preserve the established settings behavior for unknown and malformed stored values. |
+| Settings UI and sanitization | Add a distinct nonnegative integer field in the existing Feeds group, labelled for the all-dates iCalendar feed. Help text must state: blank or `0` includes all past shows; a positive value includes the most recent N past shows plus every ongoing/future show. Add the key to the allowlist/sanitizer used by `gigpress_sanitize_settings()`. | The current `rss_limit` label and its empty/zero = 100 semantics do not change. Preserve the established settings behavior for unknown and malformed stored values. |
 | Subscription templates | Add the all-dates `webcal://` link only in the unfiltered site-wide branches of `templates/shows-list-footer.php` and `templates/sidebar-list-footer.php`, adjacent to the existing upcoming iCal link. Leave artist, tour, venue, and per-show links on their existing upcoming/single-event routes. | Theme overrides stay supported. The existing link remains available and means upcoming shows. |
 | Compatibility tests | Extend `tests/compat/public-feeds.php`, public HTML/layout checks, browser fixture endpoint checks, and administration-settings coverage. | Keep all existing feed fixture assertions; add independently named all-dates assertions instead of broadening their expected IDs. |
 
@@ -212,7 +212,7 @@ For each selected row, pass the row through the existing `gigpress_prepare($show
 
 The new endpoint has no request-controlled SQL filter. Build its SELECT, joins, status predicate, order expression, and table names from fixed code and plugin table constants. The only dynamic values are a persisted numeric cap and, after the first page, a typed cursor. Bind every dynamic value with `$wpdb->prepare()` using unquoted `%d` or `%s` placeholders.
 
-For a one-query implementation, add `LIMIT %d` only when the normalized cap is positive. For the recommended paged implementation, bind the fixed page size, remaining cap, and cursor values. Never concatenate a setting value into `LIMIT`, a cursor into `WHERE`, or a GET value into either query. A missing/empty/zero all-dates cap must result in no user-configured total `LIMIT`; it must not fall back to `rss_limit` or the legacy default of 100.
+For a one-query implementation, apply a positive cap only inside the past-show selection; do not use it as a `LIMIT` on the combined all-dates result. For the recommended paged implementation, bind the fixed page size, any remaining past-show allowance, and cursor values. Never concatenate a setting value into `LIMIT`, a cursor into `WHERE`, or a GET value into either query. A missing/empty/zero all-dates cap means no history truncation; it must not fall back to `rss_limit` or the legacy default of 100.
 
 Use a complete lexicographic keyset predicate after the first page, equivalent to:
 
@@ -231,15 +231,15 @@ Keep the SQL fragments fixed; prepare each repeated cursor component independent
 
 ### Cap and Retrieval Policy
 
-`ical_all_limit` is a total-event cap, not a per-page page size. Its semantics should be:
+`ical_all_limit` is a past-history cap, not a total-event cap or per-page page size. A show is treated as past when it falls outside the existing ongoing/future membership boundary (`show_expire < GIGPRESS_NOW`). Its semantics should be:
 
 | Stored value | All-dates result | Reason |
 |---|---|---|
-| missing, empty, or `0` | Unlimited: emit all qualifying historical and future events. | Preserves the CAL-01 default for upgraded and new sites. |
-| positive integer | Emit the first N events in the stated all-dates sort order. | Gives owners a predictable scale valve without affecting other feeds. |
+| missing, empty, or `0` | Emit every qualifying past, ongoing, and future event. | Preserves the unlimited-history default for upgraded and new sites. |
+| positive integer | Emit the most recent N past shows plus every ongoing and future show, in the stable chronological output order. | Bounds older history without silently truncating the live/upcoming schedule. |
 | negative, nonnumeric, array, or otherwise malformed post | Reject on settings save and preserve the previously stored setting; at rendering, fail closed to unlimited only for legacy absence/zero, never interpolate the raw value. | Keeps settings integrity and SQL construction safe. |
 
-Use keyset batches (for example, a fixed internal page size of 250 events) from the first implementation. `$wpdb->get_results()` returns an entire SQL result as an array; a no-cap archive therefore cannot safely rely on a single result set remaining small. Each bounded page can be serialized and released before fetching the next page, while the optional cap stops when its total count is reached. Do not apply PHP `flush()` as part of this feature: PHP documents that flushing cannot defeat all user-level, web-server, proxy, or client buffering and may interfere with output handlers. Batching still bounds database-result memory even when an environment buffers the response.
+Use keyset batches (for example, a fixed internal page size of 250 events) from the first implementation. `$wpdb->get_results()` returns an entire SQL result as an array; a no-cap archive therefore cannot safely rely on a single result set remaining small. Each bounded page can be serialized and released before fetching the next page. A positive history cap limits only expired past shows; ongoing/future pages must still be exhausted completely. Do not apply PHP `flush()` as part of this feature: PHP documents that flushing cannot defeat all user-level, web-server, proxy, or client buffering and may interfere with output handlers. Batching still bounds database-result memory even when an environment buffers the response.
 
 Keyset paging is preferable to `OFFSET` because later pages do not become progressively more expensive and the deterministic cursor prevents duplicate events within a stable dataset. A concurrent edit can still move an event across a cursor while a long feed is being generated; do not introduce a long database transaction for this public read. That edge case is less harmful than locking show management, and the next calendar refresh will reconcile the stable UID for each show. Record an operational threshold during implementation (for example, response duration and memory on a fixture with several thousand events); if it is exceeded, advise the owner to set the independent cap while retaining the unlimited default as the documented behavior.
 
@@ -249,7 +249,7 @@ Keyset paging is preferable to `OFFSET` because later pages do not become progre
 2. **Reusing `rss_limit` for the archive.** Its empty/zero behavior is the legacy 100-event fallback, which silently violates CAL-01. Give the archive its own option and semantics.
 3. **Adding request filters to the all-dates feed.** Artist/tour/venue IDs would make the advertised site-wide link ambiguous and enlarge the public SQL-input surface. Retain the current parameterized behavior only in the legacy endpoint.
 4. **Fetching an unlimited archive in one `get_results()` call.** It creates unbounded PHP memory pressure. Page by a stable cursor and serialize a batch at a time.
-5. **Using a per-page cap as the owner-visible cap.** It would expose more than N events. Track a total emitted count and reduce the final page's bound.
+5. **Applying the history cap to all emitted events.** That could hide ongoing or future shows when the archive grows. Track the past-show count separately and always include every ongoing/future record.
 6. **Changing the existing serializer or headers incidentally.** Calendar escaping, folding, plain values, date boundaries, and old response checks are compatibility boundaries. Prove byte/semantic compatibility on the current route before extracting shared helpers.
 
 ### Verification Plan
@@ -259,7 +259,7 @@ Keyset paging is preferable to `OFFSET` because later pages do not become progre
 | Existing upcoming feed is unchanged | Existing `ical-contract`, filtered-route, configured-`rss_limit`, header, escaping, folding, and repeat-read checks remain green without altered expectations. |
 | New feed is public and site-wide | Anonymous HTTP request to `?feed=gigpress-ical-all` returns `text/calendar`, a valid VCALENDAR envelope, and exact IDs spanning a seeded expired multi-day show, a past show, today, and future shows; request filter parameters do not narrow it. |
 | No silent archive cap | Seed more than 100 qualifying events with unset/zero `ical_all_limit`; assert every seeded ID appears once. Set `rss_limit` to 1 in the same fixture and prove it does not change the archive result. |
-| Independent positive cap | Set `ical_all_limit` below the fixture count; assert exactly N earliest events in the documented four-column order, while existing RSS/upcoming iCalendar retain their own configured limits. |
+| Independent positive past-history cap | Set `ical_all_limit` to N; assert the most recent N past shows and every ongoing/future show appear exactly once in chronological order, while existing RSS/upcoming iCalendar retain their own configured limits. |
 | Pagination is complete | Seed more than two internal batches, including equal date/time values across a batch boundary; assert no duplicate/missing UID and stable full order over repeated requests. |
 | Settings and public links | Assert the new control accepts blank/0/positive integers, rejects invalid submissions without overwriting storage, and that both unfiltered subscription templates expose a safe all-dates `webcal` destination while filtered templates do not. |
 | Serializer safety | Reuse the hostile-text, CRLF injection, malformed URL, UTF-8, all-day, timed, and multi-day calendar fixtures against the archive endpoint. |
