@@ -8,6 +8,15 @@ GigPress is a WordPress plugin for managing artists, venues, tours, and shows, t
 
 Site owners can manage show information and reliably publish it on their WordPress sites.
 
+## Current Milestone: v1.0 Security Follow-up
+
+**Goal:** Site owners can import show data without exposing stored artist-name markup in the admin or saving invalid optional URLs.
+
+**Target features:**
+- Render imported artist names as text in the Artists administration table while preserving the stored value.
+- Reject invalid optional CSV URLs before saving a show and identify the affected column.
+- Preserve accepted absolute HTTP(S) URL values and existing CSV behavior.
+
 ## Requirements
 
 ### Validated
@@ -29,7 +38,8 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Active
 
-- [ ] Recheck destination escaping for CSV-imported artist names and validate optional URL columns — open source-review findings CR-01 and WR-01 in Phase 01; follow-up required for SEC-01.
+- [ ] **SEC-01**: CSV-imported artist names containing markup render as inert text in the Artists administration table while their stored values remain unchanged.
+- [ ] **SEC-02**: CSV import rejects invalid values in optional Artist URL, Venue URL, Ticket URL, and External URL columns before persistence, reports the affected column, and preserves accepted absolute HTTP(S) values unchanged.
 
 ### Out of Scope
 
@@ -50,7 +60,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 - Three inherited CSV/conversion review defects remain required Phase 5 fixes in `.planning/CSV-REVIEW-FOLLOWUPS.md`; Phase 3 acceptance does not establish plugin-wide safety.
 - Phase 4 is complete: all 22 UAT checks pass, and canonical verification is passed. The final-source public matrix covers six WordPress/PHP cells, nine cases each and 852 assertions; browser, keyboard and Apple Calendar acceptance remain separate recorded evidence. The user accepted the static privacy assessment on 2026-10-11. The UI review's 17/24 advisory findings remain documented in `04-UI-REVIEW.md`.
 - Phase 5 is complete: the CSV matrix covers 54 passing records across six runtime cells, and the user accepted its browser checks with D-01 explicitly waived and untested. The optional spreadsheet-client workflow remains unobserved.
-- The current-source Phase 01 review found CR-01, an unescaped imported artist name in the Artists admin table, and WR-01, missing validation for optional CSV URL fields. Both remain open in `01-REVIEW-DISPOSITION.md`; they require a security follow-up despite the completed phase plans.
+- Phase 01 review findings CR-01 (artist-name output escaping) and WR-01 (optional CSV URL validation) were fixed in commit `47285be`. The review disposition records both as fixed, with a hostile artist-name rendering regression and URL rejection/value-preservation checks in `tests/compat/csv-import.php`; this milestone will revalidate that evidence against the final source.
 
 ## Constraints
 
@@ -64,6 +74,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; final-source verification is in this milestone. |
 | Set the minimum PHP version to 8.3. | User selected PHP 8.3+ as the support baseline. | Implemented and verified in Phase 1; PHP 8.2 remains diagnostic-only. |
 | Set the minimum WordPress version to 7.0. | User selected WordPress 7.0+ and 7.1+. | Implemented and verified in Phase 1 on WordPress 7.0.6 and 7.1.2. |
 | Treat the WordPress 7.1.2 / PHP 8.2 warning as an investigation clue, not a PHP 8.2 support commitment. | User clarified that PHP 8.2 is not a target. | Exact warning reproduced in a controlled fixture; the live callback identity is unproven. |
@@ -89,4 +100,4 @@ Site owners can manage show information and reliably publish it on their WordPre
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated: 2026-10-13 after Phase 01 re-verification and milestone transition.*
+*Last updated: 2026-10-13 after starting milestone v1.0.*
