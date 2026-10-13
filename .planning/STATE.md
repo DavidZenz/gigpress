@@ -20,7 +20,7 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-13)
 
 **Core value:** Site owners can manage show information and reliably publish it on their WordPress sites.
-**Current focus:** All five phase plans are complete; follow up open SEC-01 findings CR-01 and WR-01
+**Current focus:** Revalidate the two fixed CSV review findings and deliver the approved all-dates iCalendar feed.
 
 ## Current Position
 

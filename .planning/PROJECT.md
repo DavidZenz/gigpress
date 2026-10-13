@@ -10,12 +10,13 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current Milestone: v1.0 Security Follow-up
 
-**Goal:** Site owners can import show data without exposing stored artist-name markup in the admin or saving invalid optional URLs.
+**Goal:** Site owners can import show data safely and offer a separate iCalendar feed containing GigPress's complete show history and upcoming schedule.
 
 **Target features:**
 - Render imported artist names as text in the Artists administration table while preserving the stored value.
 - Reject invalid optional CSV URLs before saving a show and identify the affected column.
 - Preserve accepted absolute HTTP(S) URL values and existing CSV behavior.
+- Add a separate all-dates iCalendar subscription feed while leaving the existing upcoming feed unchanged; it is unlimited by default and can limit past history separately while retaining every ongoing and future show.
 
 ## Requirements
 
@@ -38,8 +39,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Active
 
-- [ ] **SEC-01**: CSV-imported artist names containing markup render as inert text in the Artists administration table while their stored values remain unchanged.
+- [ ] **SEC-01**: CSV-imported artist names containing markup render as inert text in the Artists administration table while their stored values remain unchanged and the import/admin paths retain their required capability and nonce checks.
 - [ ] **SEC-02**: CSV import rejects invalid values in optional Artist URL, Venue URL, Ticket URL, and External URL columns before persistence, reports the affected column, and preserves accepted absolute HTTP(S) values unchanged.
+- [ ] **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged.
+- [ ] **CAL-02**: The all-dates feed is unlimited by default and has an independent optional past-history cap; when capped, it still includes every ongoing and future show plus the most recent N past shows, without using the existing RSS/iCalendar limit.
+- [ ] **CAL-03**: The all-dates feed uses stable event identities, includes sold-out shows, marks cancelled shows as cancelled, and excludes deleted shows.
 
 ### Out of Scope
 
@@ -61,6 +65,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 - Phase 4 is complete: all 22 UAT checks pass, and canonical verification is passed. The final-source public matrix covers six WordPress/PHP cells, nine cases each and 852 assertions; browser, keyboard and Apple Calendar acceptance remain separate recorded evidence. The user accepted the static privacy assessment on 2026-10-11. The UI review's 17/24 advisory findings remain documented in `04-UI-REVIEW.md`.
 - Phase 5 is complete: the CSV matrix covers 54 passing records across six runtime cells, and the user accepted its browser checks with D-01 explicitly waived and untested. The optional spreadsheet-client workflow remains unobserved.
 - Phase 01 review findings CR-01 (artist-name output escaping) and WR-01 (optional CSV URL validation) were fixed in commit `47285be`. The review disposition records both as fixed, with a hostile artist-name rendering regression and URL rejection/value-preservation checks in `tests/compat/csv-import.php`; this milestone will revalidate that evidence against the final source.
+- The current public iCalendar endpoint filters out shows whose end date is before today and uses the shared RSS/iCalendar limit (default 100). The user added a separate all-dates iCalendar feed to this milestone; it must preserve the current upcoming feed and use its own optional past-history cap, unlimited by default while retaining all ongoing and future shows. Research recommends bounded keyset retrieval, stable event identities, and explicit cancellation status.
 
 ## Constraints
 
@@ -75,6 +80,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; final-source verification is in this milestone. |
+| Add a separate all-dates iCalendar feed without changing existing upcoming subscriptions; default to unlimited past history with an independent optional cap that retains all ongoing and future shows. | A label site needs one subscription URL for both historical and future shows, including archives larger than the shared 100-show limit. | Added to v1.0 scope; requirements include bounded keyset retrieval, stable event identity, and cancellation status. |
 | Set the minimum PHP version to 8.3. | User selected PHP 8.3+ as the support baseline. | Implemented and verified in Phase 1; PHP 8.2 remains diagnostic-only. |
 | Set the minimum WordPress version to 7.0. | User selected WordPress 7.0+ and 7.1+. | Implemented and verified in Phase 1 on WordPress 7.0.6 and 7.1.2. |
 | Treat the WordPress 7.1.2 / PHP 8.2 warning as an investigation clue, not a PHP 8.2 support commitment. | User clarified that PHP 8.2 is not a target. | Exact warning reproduced in a controlled fixture; the live callback identity is unproven. |
