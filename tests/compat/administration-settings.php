@@ -23,6 +23,83 @@ function gigpress_administration_settings_dom($html) {
     return new DOMXPath($dom);
 }
 
+function gigpress_administration_settings_all_dates_title_checks($baseline) {
+    $checks = array();
+    $original_settings = get_option('gigpress_settings');
+    $original_blogname = get_option('blogname');
+    $original_post = $_POST;
+    $original_request = $_REQUEST;
+    $original_method_exists = array_key_exists('REQUEST_METHOD', $_SERVER);
+    $original_method = $_SERVER['REQUEST_METHOD'] ?? null;
+    $original_errors = $GLOBALS['wp_settings_errors'] ?? array();
+
+    try {
+        $legacy = $baseline;
+        unset($legacy['ical_all_title']);
+        $merged = gigpress_db_merge_settings($legacy);
+        $checks['all_dates_title_missing_default_blank'] = array_key_exists('ical_all_title', $merged) && $merged['ical_all_title'] === '';
+        $checks['all_dates_title_merge_idempotent'] = gigpress_db_merge_settings($merged) === $merged;
+
+        gigpress_administration_settings_form_context(false);
+        delete_option('gigpress_settings');
+        update_option('gigpress_settings', $legacy);
+        update_option('blogname', 'GigPress Dynamic Title One');
+        $checks['all_dates_title_missing_key_uses_current_site_title'] = gigpress_ical_all_title() === 'GigPress Dynamic Title One — ' . __('All dates', 'gigpress');
+
+        gigpress_administration_settings_form_context(true);
+        update_option('gigpress_settings', array('ical_all_title' => ''));
+        $blank = get_option('gigpress_settings');
+        $checks['all_dates_title_blank_sentinel_stored'] = array_key_exists('ical_all_title', $blank) && $blank['ical_all_title'] === '';
+        update_option('blogname', 'GigPress Dynamic Title Two');
+        $checks['all_dates_title_blank_tracks_site_title_changes'] = gigpress_ical_all_title() === 'GigPress Dynamic Title Two — ' . __('All dates', 'gigpress');
+        $stored = get_option('gigpress_settings');
+        $checks['all_dates_title_derived_value_not_stored'] = array_key_exists('ical_all_title', $stored) && $stored['ical_all_title'] === '';
+
+        update_option('gigpress_settings', array('ical_all_title' => 'Custom All-Dates Calendar'));
+        $stored = get_option('gigpress_settings');
+        $checks['all_dates_title_custom_override_saved'] = array_key_exists('ical_all_title', $stored) && $stored['ical_all_title'] === 'Custom All-Dates Calendar'
+            && gigpress_ical_all_title() === 'Custom All-Dates Calendar';
+        update_option('blogname', 'GigPress Dynamic Title Three');
+        $checks['all_dates_title_custom_override_survives_site_title_change'] = gigpress_ical_all_title() === 'Custom All-Dates Calendar';
+
+        update_option('gigpress_settings', array('ical_all_title' => ''));
+        $stored = get_option('gigpress_settings');
+        $checks['all_dates_title_reset_restores_dynamic_default'] = array_key_exists('ical_all_title', $stored) && $stored['ical_all_title'] === ''
+            && gigpress_ical_all_title() === 'GigPress Dynamic Title Three — ' . __('All dates', 'gigpress');
+
+        update_option('gigpress_settings', array('ical_all_title' => 'Retained Custom Title'));
+        $prior = get_option('gigpress_settings');
+        $GLOBALS['wp_settings_errors'] = array();
+        update_option('gigpress_settings', array('ical_all_title' => array('invalid')));
+        $non_scalar_errors = get_settings_errors('gigpress_settings');
+        $checks['all_dates_title_non_scalar_retains_prior_with_text_error'] = get_option('gigpress_settings') === $prior
+            && count($non_scalar_errors) === 1 && is_string($non_scalar_errors[0]['message'] ?? null) && $non_scalar_errors[0]['message'] !== '';
+
+        $GLOBALS['wp_settings_errors'] = array();
+        update_option('gigpress_settings', array('ical_all_title' => "Invalid\0Title"));
+        $nul_errors = get_settings_errors('gigpress_settings');
+        $checks['all_dates_title_nul_retains_prior_with_text_error'] = get_option('gigpress_settings') === $prior
+            && count($nul_errors) === 1 && is_string($nul_errors[0]['message'] ?? null) && $nul_errors[0]['message'] !== '';
+        $checks['all_dates_title_rss_title_independent'] = (get_option('gigpress_settings')['rss_title'] ?? null) === ($legacy['rss_title'] ?? null);
+        $checks['all_dates_title_preserves_unknown_and_falsey_settings'] = get_option('gigpress_settings')['unknown_nested'] === $legacy['unknown_nested']
+            && get_option('gigpress_settings')['unknown_false'] === false
+            && get_option('gigpress_settings')['unknown_zero'] === 0
+            && get_option('gigpress_settings')['unknown_empty'] === '';
+    } finally {
+        gigpress_administration_settings_form_context(false);
+        update_option('blogname', $original_blogname);
+        if (is_array($original_settings)) update_option('gigpress_settings', $original_settings);
+        else delete_option('gigpress_settings');
+        $_POST = $original_post;
+        $_REQUEST = $original_request;
+        if ($original_method_exists) $_SERVER['REQUEST_METHOD'] = $original_method;
+        else unset($_SERVER['REQUEST_METHOD']);
+        $GLOBALS['wp_settings_errors'] = $original_errors;
+    }
+
+    return $checks;
+}
+
 /* Serialize successful controls in document order, including explicit unchecked
  * hidden values. This observes markup; it is not an HTTP/browser submission. */
 function gigpress_administration_settings_values($xpath, $uncheck = false) {
@@ -120,6 +197,7 @@ function gigpress_administration_settings_sections($baseline) {
     $feed_link = $feed_dom->query('//link[@type="application/rss+xml"]')->item(0);
     $checks['feed_discovery_title_is_encoded_attribute'] = $feed_link && $feed_link->getAttribute('title') === $GLOBALS['gpo']['rss_title'] && $feed_dom->query('//script')->length === 0;
     $GLOBALS['gpo'] = $old_gpo;
+    $checks = array_merge($checks, gigpress_administration_settings_all_dates_title_checks($baseline));
     return $checks;
 }
 
