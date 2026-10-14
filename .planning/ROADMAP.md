@@ -221,13 +221,13 @@ Plans:
   4. Large all-dates subscriptions return their complete intended membership across bounded retrieval pages without duplicate or missing events at page boundaries.
   5. A calendar user can subscribe with the public all-dates URL and observe the returned event and cancellation state, without GigPress claiming a client-specific refresh or history-display guarantee.
 
-**Plans**: 2/3 plans executed
+**Plans**: 3/3 plans executed
 **Wave 1**
 - [x] 08-01-PLAN.md — Add the independent blank-default history cap to Feeds settings with strict storage validation.
 - [x] 08-02-PLAN.md — Preserve stable all-dates event identity and native cancellation semantics while isolating the legacy feed.
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 08-03-PLAN.md — Apply capped membership through bounded keyset pages and record production-shaped query evidence.
+- [x] 08-03-PLAN.md — Apply capped membership through bounded keyset pages and record production-shaped query evidence.
 
 ## Progress
 
@@ -240,4 +240,4 @@ Plans:
 | 5. CSV Import/Export | 5/5 | Complete    | 2026-10-12 |
 | 6. CSV Import Security Revalidation | 1/1 | Complete    | 2026-10-14 |
 | 7. All-Dates Subscription Contract | 3/3 | Complete    | 2026-10-14 |
-| 8. Archive Selection and Calendar Semantics | 2/3 | In Progress|  |
+| 8. Archive Selection and Calendar Semantics | 3/3 | In Progress|  |
