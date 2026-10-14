@@ -225,12 +225,12 @@ Source: `admin/artists.php:160`. This preserves the link label structure and use
 |---|-------|---------|---------------|
 | A1 | [ASSUMED] The one-runtime browser CSV smoke is sufficient to exercise the request route while the PHP/WordPress compatibility matrix exercises row validation on supported runtimes. | Validation Architecture | If the browser path differs by runtime, add the browser smoke to each runtime cell. |
 
-## Open Questions
+## Resolved Questions
 
-1. **Does the current hostile artist test prove stored-value preservation for that same input?**
-   - What we know: It checks import success and escaped output; exact storage is checked for a separate literal artist value. [VERIFIED: `tests/compat/csv-import.php:93-126`]
-   - What's unclear: There is no hostile-row database readback assertion in this case.
-   - Recommendation: Add the same-row DB readback assertion as a focused regression check; this is within the planner's discretion, not a product decision.
+1. **[RESOLVED IN PLAN 06-01] Does the current hostile artist test prove stored-value preservation for that same input?**
+   - Evidence gap: The current test checks import success and escaped output, while exact storage is checked for a separate literal artist value; it has no database readback for the hostile row. [VERIFIED: `tests/compat/csv-import.php:93-126`]
+   - Planned resolution: Plan 06-01 adds a same-row database readback by the imported `artist_id` and compares stored `artist_name` to the submitted decoded PHP string with strict `===`.
+   - Runtime status: Pending plan execution. This research resolution records the coverage decision and does not claim that the new assertion has passed.
 
 ## Environment Availability
 
