@@ -161,7 +161,7 @@ function gigpress_public_feeds_expected_utc($date, $time) {
 
 function gigpress_public_feeds_case($case) {
 	global $wpdb, $gpo;
-	$valid = array('rss-contract', 'ical-contract', 'empty-contracts');
+	$valid = array('rss-contract', 'ical-contract', 'ical-all-contract', 'empty-contracts');
 	if (!in_array($case, $valid, true)) return array('case' => $case, 'checks' => array('known_feed_case' => false));
 	$seed = gigpress_public_feeds_seed();
 	if (!$seed) return array('case' => $case, 'checks' => array('feed_fixture_seeded' => false), 'reason' => 'hostile feed fixture could not be seeded');
@@ -183,7 +183,7 @@ function gigpress_public_feeds_case($case) {
 		$seed['shows'][0]['show_related'] = (int) $relatedPostId;
 	}
 	$controlArtistName = $seed['artist']['artist_name'] . "\x01" . ($case === 'ical-contract' ? "\xC2\x85" : '');
-	$controlArtistSeeded = !in_array($case, array('rss-contract', 'ical-contract'), true)
+	$controlArtistSeeded = !in_array($case, array('rss-contract', 'ical-contract', 'ical-all-contract'), true)
 		|| $wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $controlArtistName), array('artist_id' => 1891)) === 1;
 	$controlNotes = $seed['notes'] . "\x01";
 	$controlNotesSeeded = $case !== 'rss-contract' || $wpdb->update(GIGPRESS_SHOWS, array('show_notes' => $controlNotes), array('show_id' => 1891)) === 1;
@@ -377,6 +377,58 @@ function gigpress_public_feeds_case($case) {
 		$evidence = array('expected_ids' => $expectedIds, 'filter_ids' => $filterIds, 'event_count' => count($events), 'folded' => $parsedAll['has_fold'] ?? false, 'repeated_responses' => count($repeatReads), 'repeated_complete' => $repeatComplete, 'decoded' => array('summary' => $firstSummary, 'expected_summary' => $expectedSummary, 'description' => $firstDescription, 'expected_description' => $expectedDescription, 'location' => $firstLocation, 'expected_location' => $expectedLocation, 'uid' => $firstUid, 'expected_uid' => $expectedStart . '-1891-' . get_bloginfo('admin_email'), 'url' => $first['URL']['value'] ?? null, 'expected_url' => get_bloginfo('url')), 'no_time' => array('start' => $noTimeStart, 'end' => $noTimeEnd), 'midnight' => array('start' => $midnightStart, 'dtend_count' => $midnightEndCount), 'timed_multi' => array('start' => $multiStart, 'end' => $multiEnd), 'snapshot_unchanged' => $before === $after);
 		$evidence['malformed_utf8'] = array('input_hex' => bin2hex($malformedText), 'serialized_property_hex' => bin2hex($serializedMalformedText), 'valid_utf8' => preg_match('//u', $serializedMalformedText) === 1, 'invalid_sequence_removed' => strpos($serializedMalformedText, $malformedSequence) === false, 'legacy_blog_charset' => 'ISO-8859-1');
 		$wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $seed['artist']['artist_name']), array('artist_id' => 1891));
+	}
+
+	if ($case === 'ical-all-contract') {
+		$shows = array(
+			1891 => array('show_date' => '2001-06-10', 'show_expire' => '2001-06-10', 'show_time' => '19:30:00', 'show_status' => 'active'),
+			1892 => array('show_date' => '2026-06-11', 'show_expire' => '2026-12-31', 'show_time' => '19:30:00', 'show_status' => 'active'),
+			1893 => array('show_date' => '2026-06-11', 'show_expire' => '2026-12-31', 'show_time' => '19:30:00', 'show_status' => 'cancelled'),
+			1894 => array('show_date' => '2031-06-15', 'show_expire' => '2031-06-17', 'show_time' => '20:00:00', 'show_status' => 'deleted'),
+		);
+		foreach ($shows as $id => $values) $wpdb->update(GIGPRESS_SHOWS, $values, array('show_id' => $id));
+		$future = $seed['shows'][3];
+		$future['show_id'] = 1895;
+		$future['show_date'] = '2031-06-18';
+		$future['show_expire'] = '2031-06-18';
+		$future['show_status'] = 'active';
+		$futureSeeded = $wpdb->insert(GIGPRESS_SHOWS, $future) !== false;
+		$limitOption = get_option('gigpress_settings');
+		if (!is_array($limitOption)) $limitOption = array();
+		$limitOption['rss_limit'] = 1;
+		update_option('gigpress_settings', $limitOption);
+		$controlArtistName = $seed['artist']['artist_name'] . "\xC2\x85";
+		$controlArtistSeeded = $wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $controlArtistName), array('artist_id' => 1891)) === 1;
+		$before = gigpress_public_feeds_snapshot();
+		$allBase = 'http://127.0.0.1/?feed=gigpress-ical-all';
+		$allUrls = array($allBase, $allBase . '&show_id=1891', $allBase . '&artist=99999999', $allBase . '&tour=99999999', $allBase . '&venue=99999999');
+		$allReads = gigpress_public_feeds_http($allUrls);
+		$expectedIds = array(1891, 1892, 1893, 1895);
+		$allHttp = count($allReads) === count($allUrls);
+		$allMembership = true;
+		$formatChecks = true;
+		foreach ($allReads as $response) {
+			$allHttp = $allHttp && $response['status'] === 200 && strpos(strtolower($response['content_type']), 'text/calendar') === 0 && $response['error'] === '';
+			$parsed = gigpress_public_feeds_parse_ical($response['body']);
+			$allMembership = $allMembership && gigpress_public_feeds_ical_ids($parsed) === $expectedIds && !in_array(1894, gigpress_public_feeds_ical_ids($parsed), true);
+			$formatChecks = $formatChecks && $parsed['valid_envelope'] && $parsed['crlf_only'] && $parsed['within_limits'] && $parsed['valid_utf8_lines'];
+		}
+		$parsed = gigpress_public_feeds_parse_ical($allReads[0]['body'] ?? '');
+		$after = gigpress_public_feeds_snapshot();
+		$checks['ical_all_public_endpoint_returns_historical_ongoing_future_and_excludes_deleted'] = $futureSeeded && $allHttp && $allMembership;
+		$checks['ical_all_route_ignores_legacy_selectors_and_shared_limit'] = $allMembership && count($parsed['events']) === 4;
+		$checks['ical_all_independent_parser_confirms_crlf_folding_and_utf8'] = $formatChecks && $parsed['has_fold'] && $parsed['valid_envelope'];
+		$checks['ical_all_deterministic_order_uses_show_id_for_matching_date_time'] = array_slice(gigpress_public_feeds_ical_ids($parsed), 1, 2) === array(1892, 1893);
+		$checks['ical_all_hostile_unicode_values_are_encoded'] = $controlArtistSeeded && strpos($allReads[0]['body'] ?? '', "\xC2\x85") !== false && strpos($allReads[0]['body'] ?? '', "\x01") === false;
+		$checks['ical_all_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
+		$evidence = array('expected_ids' => $expectedIds, 'read_ids' => array_map('gigpress_public_feeds_ical_ids', array_map('gigpress_public_feeds_parse_ical', array_column($allReads, 'body'))), 'snapshot_unchanged' => $before === $after, 'future_fixture_seeded' => $futureSeeded);
+		$wpdb->delete(GIGPRESS_SHOWS, array('show_id' => 1895));
+		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][0], array('show_id' => 1891));
+		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][1], array('show_id' => 1892));
+		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][2], array('show_id' => 1893));
+		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][3], array('show_id' => 1894));
+		$wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $seed['artist']['artist_name']), array('artist_id' => 1891));
+		if (is_array($storedSettings)) update_option('gigpress_settings', $storedSettings);
 	}
 
 	if ($case === 'empty-contracts') {

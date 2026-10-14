@@ -554,7 +554,7 @@ run_matrix() {
     [[ -z "$upgrade_case" || "$upgrade_case" == tracer-1.4 ]] || fail "--case is only supported by case-based scenarios"
   fi
   if [[ "$scenario" == public-publishing ]]; then
-    [[ "$upgrade_case" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $upgrade_case"
+    [[ "$upgrade_case" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $upgrade_case"
   fi
   local line branch wp_version pairs resolved_wp_versions matrix_failed=false index
   local -a matrix_wp_lines=() matrix_wp_versions=()
@@ -862,7 +862,7 @@ public_evidence_record() {
   node - "$ROOT" "$@" <<'NODE'
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), cp = require('child_process');
 const [root, action, report, work] = process.argv.slice(2);
-const required = ['tracer-1.4','migrated-contracts','layout-main','layout-compact','override-priority','html-json','rss-contract','ical-contract','empty-contracts'];
+const required = ['tracer-1.4','migrated-contracts','layout-main','layout-compact','override-priority','html-json','rss-contract','ical-contract','ical-all-contract','empty-contracts'];
 const git = (...args) => cp.execFileSync('git', ['-C',root,...args], {maxBuffer: 32*1024*1024});
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
@@ -926,9 +926,9 @@ function validate(e) {
   return {status:'PASS',schema:e.schema,cells:e.cells.length,cases_per_cell:required.length,assertion_count:assertions,warnings:0,fatals:0,plugin_errors:0,source_revision:e.source.revision,browser_acceptance:'pending-blocking-human-plan-04-05'};
 }
 function write(file,e) {
-  const rows=e.cells.map(c=>`| ${c.wordpress_version} | ${c.php_version} | ${c.image_id} | ${c.public_publishing.assertion_count} / 9 | PASS | 0 / 0 / 0 | ${c.elapsed_seconds} |`).join('\n');
+  const rows=e.cells.map(c=>`| ${c.wordpress_version} | ${c.php_version} | ${c.image_id} | ${c.public_publishing.assertion_count} / 10 | PASS | 0 / 0 / 0 | ${c.elapsed_seconds} |`).join('\n');
   const matrix=e.cells.map(c=>`| ${c.wordpress_line} | ${c.wordpress_version} | ${c.php_branch} | ${c.php_version} | ${c.image} | ${c.image_id} | ${c.public_publishing.assertion_count} | ${c.elapsed_seconds} |`).join('\n');
-  const body=`# Phase 04 Public Publishing Matrix\n\nSource revision: \`${e.source.revision}\`\n\nResolved once at ${e.resolution.resolved_at}. This report binds the complete nine-case public contract to WordPress 7.0/7.1, every PHP branch upstream-supported at or above 8.3, and the immutable WordPress/PHP image IDs shown below. Each row reports the aggregate named assertion count across all nine cases.\n\n## Supported runtime matrix\n\n| WordPress line | WordPress patch | PHP branch | PHP patch | Official image | Image ID | Named checks across 9 cases | Cell seconds |\n|---|---:|---:|---:|---|---|---:|---:|\n${matrix}\n\nBuild duration: ${e.elapsed_seconds} seconds across ${e.cells.length} pinned runtime cells and ${e.assertion_count} named assertions. Warnings: 0; fatals: 0; plugin errors: 0. Every case reported PASS with nonempty named true checks. Migrated source rows, settings, schema, and related links remained unchanged across the migrated, RSS, and iCalendar reads.\n\n## Acceptance boundary\n\nAutomated HTTP and parser evidence is complete for this source revision. It does not claim browser or calendar-client observations. Final-source 320 CSS-pixel and wide-layout behavior, theme inheritance, keyboard access, disabled-JavaScript access, and a real calendar-client import remain **PENDING and BLOCKING** under Plan 04-05. Phase acceptance remains false and Nyquist compliance remains false until that Plan 04-05 gate is completed.\n\n## Commands\n\n${e.commands.map(c=>'`'+c+'`').join('\n\n')}\n\n## Per-cell summary\n\n| WordPress | PHP | Image ID | Assertions / cases | Result | Warnings / fatals / plugin errors | Seconds |\n|---|---|---|---:|---|---|---:|\n${rows}\n\n## Machine evidence\n\n<!-- public-evidence: ${JSON.stringify(e)} -->\n`;
+  const body=`# Phase 04 Public Publishing Matrix\n\nSource revision: \`${e.source.revision}\`\n\nResolved once at ${e.resolution.resolved_at}. This report binds the complete ten-case public contract to WordPress 7.0/7.1, every PHP branch upstream-supported at or above 8.3, and the immutable WordPress/PHP image IDs shown below. Each row reports the aggregate named assertion count across all ten cases.\n\n## Supported runtime matrix\n\n| WordPress line | WordPress patch | PHP branch | PHP patch | Official image | Image ID | Named checks across 10 cases | Cell seconds |\n|---|---:|---:|---:|---|---|---:|---:|\n${matrix}\n\nBuild duration: ${e.elapsed_seconds} seconds across ${e.cells.length} pinned runtime cells and ${e.assertion_count} named assertions. Warnings: 0; fatals: 0; plugin errors: 0. Every case reported PASS with nonempty named true checks. Migrated source rows, settings, schema, and related links remained unchanged across the migrated, RSS, and iCalendar reads.\n\n## Acceptance boundary\n\nAutomated HTTP and parser evidence is complete for this source revision. It does not claim browser or calendar-client observations. Final-source 320 CSS-pixel and wide-layout behavior, theme inheritance, keyboard access, disabled-JavaScript access, and a real calendar-client import remain **PENDING and BLOCKING** under Plan 04-05. Phase acceptance remains false and Nyquist compliance remains false until that Plan 04-05 gate is completed.\n\n## Commands\n\n${e.commands.map(c=>'`'+c+'`').join('\n\n')}\n\n## Per-cell summary\n\n| WordPress | PHP | Image ID | Assertions / cases | Result | Warnings / fatals / plugin errors | Seconds |\n|---|---|---|---:|---|---|---:|\n${rows}\n\n## Machine evidence\n\n<!-- public-evidence: ${JSON.stringify(e)} -->\n`;
   fs.writeFileSync(file,body);
 }
 try {
@@ -1047,7 +1047,7 @@ run_public_evidence() {
   rm -f "$source_after"
   duration=$(($(date +%s)-started))
   jq -n --arg branches "$branches" --arg wp_pins "$wp_pins" --arg image_pins "$image_pins" --arg php_pins "$php_pins" --arg resolved "$resolved" --argjson duration "$duration" '
-    {schema:"gigpress-public-evidence/v1",status:"PASS",wordpress_lines:["7.0","7.1"],php_min:"8.3",diagnostic_only_php:["8.2"],php_branches:($branches|split(",")),required_cases:["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","empty-contracts"],resolution:{wordpress_url:"https://api.wordpress.org/core/version-check/1.7/",php_url:"https://www.php.net/supported-versions.php",resolved_at:$resolved,wordpress_versions:($wp_pins|split(";")|map(split("=")|{key:.[0],value:.[1]})|from_entries),images:($image_pins|split(";")|map(split("=")|{key:.[0],value:.[1]})|from_entries),php_versions:($php_pins|split(";")|map(split("=")|{key:.[0],value:.[1]})|from_entries)},elapsed_seconds:$duration,commands:["rtk proxy bash tests/compat/run.sh matrix --scenario public-publishing --case all --wp-lines 7.0,7.1 --wp-patches latest --php-supported upstream --php-min 8.3 --error-reporting E_ALL","rtk proxy bash tests/compat/run.sh matrix --scenario public-publishing --case all --wp-lines 7.0,7.1 --php-branches "+$branches+" --wp-versions '"+$wp_pins+"' --image-ids '"+$image_pins+"' --php-min 8.3 --error-reporting E_ALL","rtk proxy bash tests/compat/run.sh cell --wp 7.1.2 --php 8.3 --scenario upgrade-preservation --case all"],acceptance:{phase_accepted:false,nyquist_compliant:false,final_source_browser_calendar:"pending-blocking-human-plan-04-05"},browser_evidence:{status:"pending",source_revision:"",http_is_not_browser:true,blocks_acceptance:true}}' >"$work/meta.json"
+    {schema:"gigpress-public-evidence/v1",status:"PASS",wordpress_lines:["7.0","7.1"],php_min:"8.3",diagnostic_only_php:["8.2"],php_branches:($branches|split(",")),required_cases:["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","ical-all-contract","empty-contracts"],resolution:{wordpress_url:"https://api.wordpress.org/core/version-check/1.7/",php_url:"https://www.php.net/supported-versions.php",resolved_at:$resolved,wordpress_versions:($wp_pins|split(";")|map(split("=")|{key:.[0],value:.[1]})|from_entries),images:($image_pins|split(";")|map(split("=")|{key:.[0],value:.[1]})|from_entries),php_versions:($php_pins|split(";")|map(split("=")|{key:.[0],value:.[1]})|from_entries)},elapsed_seconds:$duration,commands:["rtk proxy bash tests/compat/run.sh matrix --scenario public-publishing --case all --wp-lines 7.0,7.1 --wp-patches latest --php-supported upstream --php-min 8.3 --error-reporting E_ALL","rtk proxy bash tests/compat/run.sh matrix --scenario public-publishing --case all --wp-lines 7.0,7.1 --php-branches "+$branches+" --wp-versions '"+$wp_pins+"' --image-ids '"+$image_pins+"' --php-min 8.3 --error-reporting E_ALL","rtk proxy bash tests/compat/run.sh cell --wp 7.1.2 --php 8.3 --scenario upgrade-preservation --case all"],acceptance:{phase_accepted:false,nyquist_compliant:false,final_source_browser_calendar:"pending-blocking-human-plan-04-05"},browser_evidence:{status:"pending",source_revision:"",http_is_not_browser:true,blocks_acceptance:true}}' >"$work/meta.json"
   public_evidence_record render "$report" "$work"
   rm -rf "$work"; trap - EXIT
 }
@@ -1470,7 +1470,7 @@ run_public_fixture() {
     esac
   done
   [[ "$action" =~ ^(start|status|check|stop|smoke)$ ]] || fail "public-fixture requires start, status, check, stop or smoke"
-  [[ "$public_case" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|empty-contracts|all)$ ]] || fail "unknown public fixture case"
+  [[ "$public_case" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|empty-contracts|all)$ ]] || fail "unknown public fixture case"
   [[ "$public_case" == all || "$action" == status || "$action" == stop ]] || fail "retained public fixture actions require --case all"
 
   if [[ "$action" == status || "$action" == check || "$action" == stop ]]; then
@@ -1485,7 +1485,7 @@ run_public_fixture() {
       and (.url | test("^http://127[.]0[.]0[.]1:[0-9]+$")) and (.source_revision | test("^[0-9a-f]{40}$"))
       and (.source_fingerprint | test("^[0-9a-f]{64}$")) and (.image_id | test("^sha256:[0-9a-f]{64}$"))
       and (.db_image_id | test("^sha256:[0-9a-f]{64}$"))
-      and (.required_cases == ["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","empty-contracts"])
+      and (.required_cases == ["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","ical-all-contract","empty-contracts"])
     ' "$session" >/dev/null || fail "not an owned private public session"
     PROJECT=$(jq -r .project "$session"); BROWSER_OWNER=$(jq -r .owner "$session")
     WP_VERSION=$(jq -r .wp "$session"); PHP_VERSION=$(jq -r .php "$session")
@@ -1601,7 +1601,7 @@ run_public_fixture() {
     '{schema:"gigpress-public-session/v1",root:$root,uid:$uid,project:$project,owner:$owner,wp:$wp,php:$php,php_version:$expected_php,url:$url,
       db_password:$db_password,db_root_password:$db_root_password,image_id:$image_id,db_image_id:$db_image_id,
       source_revision:$source_revision,source_fingerprint:$source_fingerprint,pages:{},
-      required_cases:["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","empty-contracts"]}' >"$session"
+      required_cases:["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","ical-all-contract","empty-contracts"]}' >"$session"
   chmod 600 "$session"
   trap public_cleanup EXIT INT TERM
   trap 'exit 130' INT
@@ -1620,12 +1620,12 @@ run_public_fixture() {
   printf '%s\n' "$output" | jq -e '.status == "PASS" and .checks.fresh_public_site_installed and .checks.exact_wp' >/dev/null || fail "public WordPress seed contract failed"
   output=$(public_php public-probe-prepare) || { printf '%s\n' "$output" >&2; fail "public in-container HTTP probe setup failed"; }
   printf '%s\n' "$output" | jq -e '.status == "PASS" and .checks.internal_loopback_canonical_url and .checks.siteurl_internal_loopback' >/dev/null || fail "public in-container HTTP probe URL is not loopback canonical"
-  output=$(compose_env exec -T -e COMPAT_PURPOSE=public-publishing -e COMPAT_UPGRADE_CASE=all wordpress php /compat/probe.php) || { printf '%s\n' "$output" >&2; fail "nine-case migrated public registry failed in retained fixture"; }
+  output=$(compose_env exec -T -e COMPAT_PURPOSE=public-publishing -e COMPAT_UPGRADE_CASE=all wordpress php /compat/probe.php) || { printf '%s\n' "$output" >&2; fail "ten-case migrated public registry failed in retained fixture"; }
   result=$(printf '%s\n' "$output" | tail -n 1)
   printf '%s\n' "$result" | jq -e '
     .status == "PASS" and .plugin_active == true and .fatal == null and (.plugin_errors|length) == 0 and (.menu_warnings|length) == 0
     and .public_publishing.case == "all" and .public_publishing.status == "PASS"
-    and .public_publishing.required_cases == ["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","empty-contracts"]
+    and .public_publishing.required_cases == ["tracer-1.4","migrated-contracts","layout-main","layout-compact","override-priority","html-json","rss-contract","ical-contract","ical-all-contract","empty-contracts"]
     and ([.public_publishing.cases[].case] == .public_publishing.required_cases)
     and ([.public_publishing.cases[] | .status == "PASS" and (.checks|length)>0 and .assertion_count == (.checks|length) and ([.checks[]]|all)]|all)
   ' >/dev/null || fail "retained public registry is missing, duplicated, empty or failed"
@@ -1752,7 +1752,7 @@ case "$SCENARIO" in
   upgrade-preservation) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|safety-1\.4|metadata-classification|versions-1\.0-1\.2|versions-1\.3-1\.5|current-1\.6|settings-repeat|show-lifecycle|optional-request-fields|entity-guards|tour-undo|all)$ ]] || fail "unsupported upgrade-preservation case: $UPGRADE_CASE" ;;
   csv-workflows) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|import-rows|import-retry|upload-guards|export-filters|export-literals|conversion-confirm|conversion-retry|all)$ ]] || fail "unsupported csv-workflows case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
   administration-workflows) [[ "$UPGRADE_CASE" =~ ^(entry-create|entry-recovery|entry-controls|settings-save|settings-sections|list-single|list-navigation|list-bulk|all)$ ]] || fail "unsupported administration-workflows case: $UPGRADE_CASE" ;;
-  public-publishing) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
+  public-publishing) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
   *) fail "unsupported cell scenario: $SCENARIO" ;;
 esac
 [[ "$SCENARIO" != upgrade-preservation && "$SCENARIO" != csv-workflows ]] || TABLE_PREFIX='compat_legacy_'
