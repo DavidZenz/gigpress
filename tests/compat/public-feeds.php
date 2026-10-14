@@ -303,6 +303,8 @@ function gigpress_public_feeds_case($case) {
 
 	if ($case === 'ical-contract') {
 		$icalBase = 'http://127.0.0.1/?feed=gigpress-ical';
+		$legacyOriginalStatus = $wpdb->get_var($wpdb->prepare('SELECT show_status FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', 1891));
+		$legacyCancelledFixture = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => 1891)) === 1;
 		$filterReads = gigpress_public_feeds_http(array($icalBase . '&artist=1891', $icalBase . '&tour=1891', $icalBase . '&venue=1891'));
 		$repeatReads = gigpress_public_feeds_http(array_fill(0, 4, $icalBase . '&artist=1891'));
 		$limitSettings = is_array($storedSettings) ? $storedSettings : array();
@@ -401,6 +403,10 @@ function gigpress_public_feeds_case($case) {
 		$checks['ical_actual_midnight_is_timed_and_equal_end_is_omitted'] = $midnightStart === gigpress_public_feeds_expected_utc('2031-06-14', '00:00:00') && $midnightEndCount === 0 && $firstStart === $expectedStart && $firstEndCount === 0;
 		$checks['ical_meaningful_timed_multi_day_end_is_preserved'] = $multiStart === $expectedMultiStart && $multiEnd === $expectedMultiEnd && $multiEnd > $multiStart;
 		$checks['ical_utc_stamps_are_valid_and_timezone_is_not_misapplied'] = $timeStampsValid && $noTZID;
+		$checks['ical_legacy_cancelled_event_keeps_legacy_uid_without_status'] = $legacyCancelledFixture
+			&& ($first['UID']['decoded'] ?? null) === $expectedStart . '-1891-' . get_bloginfo('admin_email')
+			&& !isset($first['STATUS']);
+		if ($legacyOriginalStatus !== null) $wpdb->update(GIGPRESS_SHOWS, array('show_status' => $legacyOriginalStatus), array('show_id' => 1891));
 		$after = gigpress_public_feeds_snapshot();
 		$checks['ical_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
 		$checks['ical_repeated_and_concurrent_reads_are_complete'] = $repeatComplete && count($repeatReads) === 4;
@@ -517,6 +523,7 @@ function gigpress_public_feeds_case($case) {
 		$cancelledEvent = null;
 		$soldoutEvent = null;
 		$activeAgainEvent = null;
+		$originalLinkSettings = get_option('gigpress_settings');
 		$editUidStable = is_array($originalShow) && is_array($originalArtist) && is_array($originalVenue);
 		try {
 			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => 1891));
@@ -564,7 +571,15 @@ function gigpress_public_feeds_case($case) {
 				$editUidStable = $editUidStable && $editedEvent !== null && ($editedEvent['UID']['decoded'] ?? null) === $baselineUid;
 			}
 			$checks['ical_all_uid_survives_date_time_title_details_location_and_external_link_edits'] = $editUidStable;
+			$linkSettings = is_array($originalLinkSettings) ? $originalLinkSettings : array();
+			$linkSettings['shows_page'] = home_url('/changed-gigpress-page/');
+			update_option('gigpress_settings', $linkSettings);
+			list(, , $changedLinkEvent) = $readAllEvent();
+			$checks['ical_all_uid_survives_show_page_permalink_setting_change'] = $changedLinkEvent !== null
+				&& ($changedLinkEvent['UID']['decoded'] ?? null) === $baselineUid
+				&& ($changedLinkEvent['URL']['value'] ?? null) === home_url('/changed-gigpress-page/');
 		} finally {
+			if (is_array($originalLinkSettings)) update_option('gigpress_settings', $originalLinkSettings);
 			if (is_array($originalShow)) $wpdb->update(GIGPRESS_SHOWS, $originalShow, array('show_id' => 1891));
 			if (is_array($originalArtist)) $wpdb->update(GIGPRESS_ARTISTS, $originalArtist, array('artist_id' => 1891));
 			if (is_array($originalVenue)) $wpdb->update(GIGPRESS_VENUES, $originalVenue, array('venue_id' => 1891));
