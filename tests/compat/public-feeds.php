@@ -157,9 +157,16 @@ function gigpress_public_feeds_ical_ids($parsed) {
 	$ids = array();
 	foreach ($parsed['events'] ?? array() as $event) {
 		$uid = $event['UID']['decoded'] ?? '';
-		if (preg_match('/-(\d+)-[^-]+@?/', $uid, $matches)) $ids[] = (int) $matches[1];
+		if (preg_match('/^show-(\d+)@/i', $uid, $matches) || preg_match('/-(\d+)-[^-]+@?/', $uid, $matches)) $ids[] = (int) $matches[1];
 	}
 	return $ids;
+}
+
+function gigpress_public_feeds_ical_event_by_id($parsed, $showId) {
+	foreach ($parsed['events'] ?? array() as $event) {
+		if (gigpress_public_feeds_ical_ids(array('events' => array($event))) === array((int) $showId)) return $event;
+	}
+	return null;
 }
 
 function gigpress_public_feeds_expected_utc($date, $time) {
@@ -487,6 +494,79 @@ function gigpress_public_feeds_case($case) {
 		$checks['ical_all_uses_canonical_query_url_and_dynamic_default_title'] = function_exists('gigpress_ical_all_url') && gigpress_ical_all_url() === add_query_arg('feed', 'gigpress-ical-all', home_url('/')) && $allTitle === $expectedAllTitle;
 		$checks['ical_all_filename_is_distinct_from_legacy_filename'] = $allDisposition === 'attachment; filename="' . sanitize_title(get_bloginfo('name')) . '-icalendar-all.ics"';
 		$checks['ical_all_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
+		$baselineEvent = gigpress_public_feeds_ical_event_by_id($parsed, 1891);
+		$baselineUid = $baselineEvent['UID']['decoded'] ?? '';
+		$canonicalHost = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+		$expectedStableUid = 'show-1891@' . $canonicalHost;
+		$checks['ical_all_uid_uses_only_stable_show_id_and_canonical_public_host'] = $baselineEvent !== null
+			&& $baselineUid === $expectedStableUid
+			&& strpos($baselineUid, (string) get_bloginfo('admin_email')) === false;
+		$checks['ical_all_calendar_keeps_publish_method'] = ($parsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
+		$originalShow = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', 1891), ARRAY_A);
+		$originalArtist = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d', 1891), ARRAY_A);
+		$originalVenue = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d', 1891), ARRAY_A);
+		$readAllEvent = function () use ($allBase) {
+			$reads = gigpress_public_feeds_http(array($allBase));
+			$body = $reads[0]['body'] ?? '';
+			$parsedRead = gigpress_public_feeds_parse_ical($body);
+			return array($body, $parsedRead, gigpress_public_feeds_ical_event_by_id($parsedRead, 1891));
+		};
+		$ordinaryPropertiesUnchanged = true;
+		$ordinaryPropertyNames = array('SUMMARY', 'DESCRIPTION', 'LOCATION', 'URL', 'DTSTART;VALUE=DATE-TIME', 'DTEND;VALUE=DATE-TIME');
+		$cancelledBody = '';
+		$cancelledEvent = null;
+		$soldoutEvent = null;
+		$activeAgainEvent = null;
+		$editUidStable = is_array($originalShow) && is_array($originalArtist) && is_array($originalVenue);
+		try {
+			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => 1891));
+			list($cancelledBody, $cancelledParsed, $cancelledEvent) = $readAllEvent();
+			foreach ($ordinaryPropertyNames as $propertyName) {
+				if (($baselineEvent[$propertyName] ?? null) !== ($cancelledEvent[$propertyName] ?? null)) $ordinaryPropertiesUnchanged = false;
+			}
+			$cancelledCount = substr_count($cancelledBody, "\r\nSTATUS:CANCELLED\r\n");
+			$checks['ical_all_cancelled_event_uses_native_status_and_retains_ordinary_fields'] = $baselineEvent !== null
+				&& $cancelledEvent !== null
+				&& ($cancelledEvent['UID']['decoded'] ?? null) === $baselineUid
+				&& ($cancelledEvent['STATUS']['value'] ?? null) === 'CANCELLED'
+				&& $cancelledCount === 1
+				&& $ordinaryPropertiesUnchanged
+				&& ($cancelledParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
+			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'soldout'), array('show_id' => 1891));
+			list(, $soldoutParsed, $soldoutEvent) = $readAllEvent();
+			$checks['ical_all_soldout_event_keeps_normal_status_and_stable_uid'] = $soldoutEvent !== null
+				&& ($soldoutEvent['UID']['decoded'] ?? null) === $baselineUid
+				&& !isset($soldoutEvent['STATUS'])
+				&& isset($soldoutEvent['SUMMARY'], $soldoutEvent['DESCRIPTION'], $soldoutEvent['LOCATION'])
+				&& ($soldoutParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
+			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'active'), array('show_id' => 1891));
+			list(, $activeParsed, $activeAgainEvent) = $readAllEvent();
+			$checks['ical_all_cancellation_reversal_restores_same_uid_without_status'] = $activeAgainEvent !== null
+				&& ($activeAgainEvent['UID']['decoded'] ?? null) === $baselineUid
+				&& !isset($activeAgainEvent['STATUS'])
+				&& ($activeParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
+			$editMutations = array(
+				array('show', array('show_date' => '2001-06-09')),
+				array('show', array('show_time' => '20:15:00')),
+				array('artist', array('artist_name' => 'Changed Artist Title')),
+				array('show', array('show_notes' => 'Changed notes and details')),
+				array('show', array('show_price' => '55')),
+				array('venue', array('venue_name' => 'Changed Venue', 'venue_address' => '2 Changed Street', 'venue_city' => 'Changed City')),
+				array('show', array('show_external_url' => 'https://events.example.test/changed')),
+			);
+			foreach ($editMutations as $mutation) {
+				$table = $mutation[0] === 'artist' ? GIGPRESS_ARTISTS : ($mutation[0] === 'venue' ? GIGPRESS_VENUES : GIGPRESS_SHOWS);
+				$key = $mutation[0] === 'artist' ? 'artist_id' : ($mutation[0] === 'venue' ? 'venue_id' : 'show_id');
+				$wpdb->update($table, $mutation[1], array($key => 1891));
+				list(, , $editedEvent) = $readAllEvent();
+				$editUidStable = $editUidStable && $editedEvent !== null && ($editedEvent['UID']['decoded'] ?? null) === $baselineUid;
+			}
+			$checks['ical_all_uid_survives_date_time_title_details_location_and_external_link_edits'] = $editUidStable;
+		} finally {
+			if (is_array($originalShow)) $wpdb->update(GIGPRESS_SHOWS, $originalShow, array('show_id' => 1891));
+			if (is_array($originalArtist)) $wpdb->update(GIGPRESS_ARTISTS, $originalArtist, array('artist_id' => 1891));
+			if (is_array($originalVenue)) $wpdb->update(GIGPRESS_VENUES, $originalVenue, array('venue_id' => 1891));
+		}
 		$parseHtml = function ($html) {
 			$dom = new DOMDocument();
 			$previous = libxml_use_internal_errors(true);
