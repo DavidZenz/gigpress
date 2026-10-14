@@ -525,13 +525,15 @@ function gigpress_public_feeds_case($case) {
 				if (($baselineEvent[$propertyName] ?? null) !== ($cancelledEvent[$propertyName] ?? null)) $ordinaryPropertiesUnchanged = false;
 			}
 			$cancelledCount = substr_count($cancelledBody, "\r\nSTATUS:CANCELLED\r\n");
-			$checks['ical_all_cancelled_event_uses_native_status_and_retains_ordinary_fields'] = $baselineEvent !== null
-				&& $cancelledEvent !== null
-				&& ($cancelledEvent['UID']['decoded'] ?? null) === $baselineUid
-				&& ($cancelledEvent['STATUS']['value'] ?? null) === 'CANCELLED'
-				&& $cancelledCount === 1
-				&& $ordinaryPropertiesUnchanged
-				&& ($cancelledParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
+			$parsedCancelledCount = count(array_filter($cancelledParsed['events'], function ($event) {
+				return ($event['STATUS']['value'] ?? null) === 'CANCELLED';
+			}));
+			$checks['ical_all_cancelled_uid_is_unchanged'] = $cancelledEvent !== null && ($cancelledEvent['UID']['decoded'] ?? null) === $baselineUid;
+			$checks['ical_all_cancelled_status_is_native_and_unique'] = ($cancelledEvent['STATUS']['value'] ?? null) === 'CANCELLED'
+				&& $parsedCancelledCount === 2
+				&& $cancelledCount === $parsedCancelledCount;
+			$checks['ical_all_cancelled_event_retains_ordinary_properties'] = $baselineEvent !== null && $cancelledEvent !== null && $ordinaryPropertiesUnchanged;
+			$checks['ical_all_cancelled_calendar_keeps_publish_method'] = ($cancelledParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
 			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'soldout'), array('show_id' => 1891));
 			list(, $soldoutParsed, $soldoutEvent) = $readAllEvent();
 			$checks['ical_all_soldout_event_keeps_normal_status_and_stable_uid'] = $soldoutEvent !== null

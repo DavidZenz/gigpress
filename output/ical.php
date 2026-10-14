@@ -127,11 +127,17 @@ function gigpress_ical_all() {
 	);
 	$shows = is_array($shows) ? $shows : array();
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
-	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename, true);
+	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename, true, true);
+}
+
+/** Build a stable all-dates event identifier from its immutable row ID and public host. */
+function gigpress_ical_all_uid(object $show): string {
+	$host = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+	return 'show-' . (int) ($show->show_id ?? 0) . '@' . $host;
 }
 
 /** Render selected rows with the shared RFC 5545 serialization contract. */
-function gigpress_ical_render(array $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false): void {
+function gigpress_ical_render(array $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false, bool $all_dates_event_semantics = false): void {
 	global $gpo;
 	$total = count($shows);
 	header('Content-Type: text/calendar');
@@ -171,8 +177,13 @@ function gigpress_ical_render(array $shows, string $calendar_title, string $file
 		echo gigpress_ical_property('SUMMARY', $plain['calendar_title'] ?? '', 'text');
 		echo gigpress_ical_property('DESCRIPTION', $details, 'text');
 		echo gigpress_ical_property('LOCATION', $plain['calendar_location'] ?? '', 'text');
-		$uid = ($noTime ? $startDate : $start) . '-' . (int) $show->show_id . '-' . (string) get_bloginfo('admin_email');
+		$uid = $all_dates_event_semantics
+			? gigpress_ical_all_uid($show)
+			: ($noTime ? $startDate : $start) . '-' . (int) $show->show_id . '-' . (string) get_bloginfo('admin_email');
 		echo gigpress_ical_property('UID', $uid, 'text');
+		if ($all_dates_event_semantics && ($show->show_status ?? null) === 'cancelled') {
+			echo gigpress_ical_property('STATUS', 'CANCELLED', 'text');
+		}
 		echo gigpress_ical_property('URL', $showdata['permalink'] ?? get_bloginfo('url'), 'uri');
 		if ($dateProperty) {
 			echo gigpress_ical_property('DTSTART;VALUE=DATE', $start, 'date');
