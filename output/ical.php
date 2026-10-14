@@ -116,6 +116,24 @@ function gigpress_ical() {
 		}
 	}
 
+	return gigpress_ical_render($shows, $title, $filename);
+}
+
+/** Select every non-deleted show for the separate public all-dates feed. */
+function gigpress_ical_all() {
+	global $wpdb;
+	$shows = $wpdb->get_results(
+		"SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " AS v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC"
+	);
+	$shows = is_array($shows) ? $shows : array();
+	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
+	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename);
+}
+
+/** Render selected rows with the shared RFC 5545 serialization contract. */
+function gigpress_ical_render(array $shows, string $calendar_title, string $filename): void {
+	global $gpo;
+	$total = count($shows);
 	header('Content-Type: text/calendar');
 	header('Content-Disposition: attachment; filename="' . $filename . '.ics"');
 	echo "BEGIN:VCALENDAR\r\n";
@@ -124,7 +142,7 @@ function gigpress_ical() {
 	echo gigpress_ical_property('CALSCALE', 'GREGORIAN', 'text');
 	echo gigpress_ical_property('X-WR-TIMEZONE', 'Etc/GMT', 'text');
 	echo gigpress_ical_property('METHOD', 'PUBLISH', 'text');
-	if ($total > 1) echo gigpress_ical_property('X-WR-CALNAME', $title, 'text');
+	if ($total > 1) echo gigpress_ical_property('X-WR-CALNAME', $calendar_title, 'text');
 
 	foreach ($shows as $show) {
 		$showdata = gigpress_prepare($show, 'ical');

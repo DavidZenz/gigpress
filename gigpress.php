@@ -458,7 +458,21 @@ function add_gigpress_feeds() {
 	
 	// Add the iCal export as a feed as well, even though it's not technically a feed
 	add_feed('gigpress-ical','gigpress_ical');
+	add_feed('gigpress-ical-all','gigpress_ical_all');
 
+}
+
+/** Return the canonical query-form URL for the public all-dates calendar. */
+function gigpress_ical_all_url() {
+	return add_query_arg('feed', 'gigpress-ical-all', home_url('/'));
+}
+
+/** Return the stored all-dates title or a site-title-based default. */
+function gigpress_ical_all_title() {
+	$settings = get_option('gigpress_settings');
+	$title = is_array($settings) && isset($settings['ical_all_title']) ? (string) $settings['ical_all_title'] : '';
+	if (trim($title) !== '') return $title;
+	return get_bloginfo('name') . ' — ' . __('All dates', 'gigpress');
 }
 
 

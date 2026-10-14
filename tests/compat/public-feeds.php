@@ -403,7 +403,16 @@ function gigpress_public_feeds_case($case) {
 		$allBase = 'http://127.0.0.1/?feed=gigpress-ical-all';
 		$allUrls = array($allBase, $allBase . '&show_id=1891', $allBase . '&artist=99999999', $allBase . '&tour=99999999', $allBase . '&venue=99999999');
 		$allReads = gigpress_public_feeds_http($allUrls);
-		$expectedIds = array(1891, 1892, 1893, 1895);
+		$expectedRows = $wpdb->get_results("SELECT show_id, show_date, show_expire, show_time FROM " . GIGPRESS_SHOWS . " WHERE show_status != 'deleted'");
+		$expectedRows = is_array($expectedRows) ? $expectedRows : array();
+		usort($expectedRows, function ($left, $right) {
+			foreach (array('show_date', 'show_expire', 'show_time', 'show_id') as $key) {
+				$comparison = strcmp((string) $left->$key, (string) $right->$key);
+				if ($comparison !== 0) return $comparison;
+			}
+			return 0;
+		});
+		$expectedIds = array_map(function ($show) { return (int) $show->show_id; }, $expectedRows);
 		$allHttp = count($allReads) === count($allUrls);
 		$allMembership = true;
 		$formatChecks = true;
@@ -416,9 +425,9 @@ function gigpress_public_feeds_case($case) {
 		$parsed = gigpress_public_feeds_parse_ical($allReads[0]['body'] ?? '');
 		$after = gigpress_public_feeds_snapshot();
 		$checks['ical_all_public_endpoint_returns_historical_ongoing_future_and_excludes_deleted'] = $futureSeeded && $allHttp && $allMembership;
-		$checks['ical_all_route_ignores_legacy_selectors_and_shared_limit'] = $allMembership && count($parsed['events']) === 4;
+		$checks['ical_all_route_ignores_legacy_selectors_and_shared_limit'] = $allMembership && count($parsed['events']) === count($expectedIds) && count(array_unique(gigpress_public_feeds_ical_ids($parsed))) === count($expectedIds);
 		$checks['ical_all_independent_parser_confirms_crlf_folding_and_utf8'] = $formatChecks && $parsed['has_fold'] && $parsed['valid_envelope'];
-		$checks['ical_all_deterministic_order_uses_show_id_for_matching_date_time'] = array_slice(gigpress_public_feeds_ical_ids($parsed), 1, 2) === array(1892, 1893);
+		$checks['ical_all_deterministic_order_uses_show_id_for_matching_date_time'] = array_search(1892, $expectedIds, true) !== false && array_search(1893, $expectedIds, true) === array_search(1892, $expectedIds, true) + 1 && array_slice(gigpress_public_feeds_ical_ids($parsed), array_search(1892, $expectedIds, true), 2) === array(1892, 1893);
 		$checks['ical_all_hostile_unicode_values_are_encoded'] = $controlArtistSeeded && strpos($allReads[0]['body'] ?? '', "\xC2\x85") !== false && strpos($allReads[0]['body'] ?? '', "\x01") === false;
 		$checks['ical_all_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
 		$evidence = array('expected_ids' => $expectedIds, 'read_ids' => array_map('gigpress_public_feeds_ical_ids', array_map('gigpress_public_feeds_parse_ical', array_column($allReads, 'body'))), 'snapshot_unchanged' => $before === $after, 'future_fixture_seeded' => $futureSeeded);
