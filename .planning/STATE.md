@@ -22,10 +22,10 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-13)
+See: .planning/PROJECT.md (updated 2026-10-14)
 
 **Core value:** Site owners can manage show information and reliably publish it on their WordPress sites.
-**Current focus:** Phase 06 — CSV Import Security Revalidation
+**Current focus:** Phase 7 — All-Dates Subscription Contract
 
 ## Current Position
 
@@ -92,6 +92,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-10-14T06:51:44.892Z
+Last session: 2026-10-14T07:10:27Z
 Stopped at: Phase 06 complete, ready to plan Phase 7
 Resume file: None

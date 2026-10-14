@@ -27,6 +27,8 @@ Site owners can manage show information and reliably publish it on their WordPre
 - ✓ Provide RSS and iCalendar feeds and CSV import/export — established product capability
 - ✓ Support WordPress 7.0 and the 7.1 release line with a stated minimum — Phase 1
 - ✓ Support PHP 8.3 and later with a stated minimum; PHP 8.2 remains diagnostic-only — Phase 1
+- ✓ **SEC-01**: CSV-imported artist names containing markup render as inert text in the Artists administration table while their stored values remain unchanged and the import/admin paths retain their required capability and nonce checks — Phase 6
+- ✓ **SEC-02**: CSV import rejects invalid values in optional Artist URL, Venue URL, Ticket URL, and External URL columns before persistence, reports the affected column, and preserves accepted absolute HTTP(S) values unchanged — Phase 6
 - ✓ Reproduce and trace the reported admin-menu warning with a controlled fixture, fix GigPress's equivalent menu-order conflict, and leave the unavailable live callback unclaimed — Phase 1
 - ✓ Preserve records, IDs, relationships, settings, and linked content through recognized database upgrades, interruption/retry, and repeat loads — Phase 2, reconstructed fixtures
 - ✓ Preserve post-upgrade show create/edit/copy/trash/restore, dependency-safe entity deletion, and ownership-safe tour undo — Phase 2
@@ -39,8 +41,6 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Active
 
-- [ ] **SEC-01**: CSV-imported artist names containing markup render as inert text in the Artists administration table while their stored values remain unchanged and the import/admin paths retain their required capability and nonce checks.
-- [ ] **SEC-02**: CSV import rejects invalid values in optional Artist URL, Venue URL, Ticket URL, and External URL columns before persistence, reports the affected column, and preserves accepted absolute HTTP(S) values unchanged.
 - [ ] **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged.
 - [ ] **CAL-02**: The all-dates feed is unlimited by default and has an independent optional past-history cap; when capped, it still includes every ongoing and future show plus the most recent N past shows, without using the existing RSS/iCalendar limit.
 - [ ] **CAL-03**: The all-dates feed uses stable event identities, includes sold-out shows, marks cancelled shows as cancelled, and excludes deleted shows.
@@ -79,7 +79,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; final-source verification is in this milestone. |
+| Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; exact storage, inert rendering, URL validation, and blank-value behavior revalidated in Phase 6. |
 | Add a separate all-dates iCalendar feed without changing existing upcoming subscriptions; default to unlimited past history with an independent optional cap that retains all ongoing and future shows. | A label site needs one subscription URL for both historical and future shows, including archives larger than the shared 100-show limit. | Added to v1.0 scope; requirements include bounded keyset retrieval, stable event identity, and cancellation status. |
 | Set the minimum PHP version to 8.3. | User selected PHP 8.3+ as the support baseline. | Implemented and verified in Phase 1; PHP 8.2 remains diagnostic-only. |
 | Set the minimum WordPress version to 7.0. | User selected WordPress 7.0+ and 7.1+. | Implemented and verified in Phase 1 on WordPress 7.0.6 and 7.1.2. |
@@ -106,4 +106,4 @@ Site owners can manage show information and reliably publish it on their WordPre
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated: 2026-10-13 after starting milestone v1.0.*
+*Last updated: 2026-10-14 after Phase 6.*
