@@ -189,9 +189,11 @@ Plans:
 **Depends on**: Phase 5 (completed)
 **Requirements**: CAL-01
 **Success Criteria** (what must be TRUE):
-  1. A site owner can use a stable, public, site-wide all-dates iCalendar URL that contains each non-deleted historical, ongoing, and future show.
-  2. Visitors can find a clearly labelled all-dates subscription link on unfiltered public show-list pages alongside the established upcoming iCalendar link.
-  3. Existing `gigpress-ical` subscriptions retain their route, upcoming-only membership, filters, and shared RSS/iCalendar limit behavior.
+  1. A site owner can use a stable, public, site-wide all-dates iCalendar URL containing every non-deleted historical, ongoing, and future show.
+  2. GigPress settings show a selectable all-dates feed URL with a Copy button and a separate calendar-title control. The title defaults to the current WordPress site title followed by “All dates” until customized.
+  3. When “Make the GigPress RSS feed discoverable” is enabled, page metadata advertises the all-dates feed. The “Show RSS and iCalendar subscription links” setting does not hide the admin URL or disable this metadata.
+  4. Site owners can place a shortcode to show an all-dates link where they choose. The link is absent from the default public show-list footer and renders when manually placed regardless of the existing subscription-links setting.
+  5. Existing `gigpress-ical` subscriptions retain their route, upcoming-only membership, filters, and shared RSS/iCalendar limit behavior.
 
 **Plans**: TBD
 **UI hint**: yes
