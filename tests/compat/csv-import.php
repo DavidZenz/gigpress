@@ -26,6 +26,10 @@ function gigpress_csv_import_case($case) {
 		$checks['blank_time_end_date_and_exact_literals'] = ($valid['group'] ?? '') === 'prepared'
 			&& ($valid['time'] ?? null) === '00:00:01' && ($valid['end_date'] ?? null) === '2032-05-06'
 			&& $fixture['base']['Venue phone'] === '+43-1-555-0100' && $fixture['base']['Ticket phone'] === '+00012';
+		$blankOptionalUrls = array('Artist URL', 'Venue URL', 'Ticket URL', 'External URL');
+		$blankOptionalUrlsPreserved = ($valid['group'] ?? '') === 'prepared';
+		foreach ($blankOptionalUrls as $column) $blankOptionalUrlsPreserved = $blankOptionalUrlsPreserved && (($valid['values'][$column] ?? null) === '');
+		$checks['blank_optional_urls_are_accepted_and_preserved_blank'] = $blankOptionalUrlsPreserved;
 		$invalid = $fixture['base']; $invalid['Date'] = '2032-02-30';
 		$checks['invalid_date_is_field_rejection'] = function_exists('gigpress_csv_validate_record')
 			&& (($date = gigpress_csv_validate_record($invalid, 3, false))['group'] ?? '') === 'rejected'
@@ -120,8 +124,11 @@ function gigpress_csv_import_case($case) {
 			&& ($storedShow['show_external_url'] ?? null) === $literalRow['External URL'];
 		$hostileRow = $fixture['base']; $hostileRow['Artist'] = '<img src=x onerror=alert(1)>'; $hostileRow['Artist URL'] = 'https://artist.example.test/hostile'; $hostileRow['Date'] = '2032-05-07';
 		$hostileImport = gigpress_csv_import_records(array($hostileRow));
+		$hostileOutcome = $hostileImport['records']['imported'][0] ?? array();
+		$storedHostileArtist = empty($hostileOutcome['artist_id']) ? null : $wpdb->get_var($wpdb->prepare('SELECT artist_name FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d', (int) $hostileOutcome['artist_id']));
 		ob_start(); gigpress_artists(); $artistAdminHtml = ob_get_clean();
 		$checks['hostile_artist_import_succeeded'] = ($hostileImport['counts']['imported'] ?? 0) === 1;
+		$checks['hostile_artist_name_preserved_byte_for_byte_in_storage'] = $storedHostileArtist === $hostileRow['Artist'];
 		$checks['hostile_artist_name_is_escaped_in_admin'] = strpos($artistAdminHtml, esc_html(wptexturize($hostileRow['Artist']))) !== false;
 		$checks['hostile_artist_event_handler_is_not_rendered'] = strpos($artistAdminHtml, '<img src=x onerror=alert(1)>') === false;
 	} elseif ($case === 'import-retry') {
