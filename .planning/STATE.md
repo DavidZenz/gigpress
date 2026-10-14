@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Security Follow-up
-current_phase: 8
+current_phase: 08
 current_phase_name: Archive Selection and Calendar Semantics
-status: planning
+status: executing
 stopped_at: Phase 08 context gathered
-last_updated: "2026-10-14T11:24:12.913Z"
+last_updated: "2026-10-14T12:06:26.306Z"
 last_activity: 2026-10-14
 last_activity_desc: Phase 07 complete, transitioned to Phase 8
-state_head: 939d3a5c1ca40420a63fadfe8650df9098aab348
+state_head: 70b1b2d00c6a22085fdc8c60607db393af1b9d59
 progress:
   total_phases: 8
   completed_phases: 7
-  total_plans: 4
+  total_plans: 7
   completed_plans: 4
 ---
 
@@ -28,9 +28,9 @@ See: .planning/PROJECT.md (updated 2026-10-14)
 
 ## Current Position
 
-Phase: 8 — Archive Selection and Calendar Semantics
+Phase: 08 (Archive Selection and Calendar Semantics) — READY TO EXECUTE
 Plan: Not started
-Status: Ready to plan
+Status: Ready to execute
 Last activity: 2026-10-14 — Phase 07 complete, transitioned to Phase 8
 
 Progress: [█████████░] 88%
@@ -72,7 +72,7 @@ Progress: [█████████░] 88%
 - CSV artist names are escaped only at the Artists-table HTML sink; exact stored values stay unchanged.
 - Optional CSV URLs are validated before persistence: blank is valid, accepted absolute HTTP(S) values are preserved, and an invalid value identifies its column.
 - The all-dates feed is a new public route and link; `gigpress-ical`, its upcoming filter, and `rss_limit` remain unchanged.
-- `ical_all_limit` is independent: blank or zero is unlimited past history; a positive limit selects the most recent N past shows while retaining every ongoing and future show.
+- `ical_all_past_limit` is independent: blank or zero is unlimited past history; a positive limit selects the most recent N past shows while retaining every ongoing and future show.
 - Stable event identity and explicit cancelled status are required; do not claim calendar-client refresh or history-display guarantees.
 - [Phase 06-csv-import-security-revalidation]: Use imported outcome artist_id for strict hostile-name storage readback.
 - [Phase 06-csv-import-security-revalidation]: Assert blank preservation only for the four locked optional URL columns.

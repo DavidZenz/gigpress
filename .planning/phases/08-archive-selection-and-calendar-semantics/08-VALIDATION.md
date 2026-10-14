@@ -37,22 +37,25 @@ created: "2026-10-14"
 
 ## Per-Task Verification Map
 
-Task IDs and wave assignments will be filled from the verified Phase 08 plans.
-
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| To be assigned | To be assigned | To be assigned | CAL-02 | — | Invalid cap input preserves the previous stored value; prepared query values are bounded integers. | integration + settings | Quick feed and settings commands above | Extend existing cases | pending |
-| To be assigned | To be assigned | To be assigned | CAL-02 | — | Blank/missing/zero is unlimited; positive N selects latest past shows by end date and includes every ongoing/future show once across forced page boundaries. | integration | Quick feed command above | Extend `tests/compat/public-feeds.php` | pending |
-| To be assigned | To be assigned | To be assigned | CAL-03 | — | Show-ID UID remains stable through editable-field changes and cancellation reversal; cancelled status is serialized without removing normal event details. | integration | Quick feed command above | Extend `tests/compat/public-feeds.php` | pending |
-| To be assigned | To be assigned | To be assigned | CAL-03 | — | Sold-out shows remain included, deleted shows are excluded, and legacy route/filter/`rss_limit` behavior remains unchanged. | regression + integration | Quick feed command above | Extend existing cases | pending |
+| 08-01-01 | 08-01 | 1 | CAL-02 | T-08-01, T-08-02 | Missing key merges to blank; valid blank/zero/positive values save; the exact accessible control is isolated from `rss_limit`. | integration + settings (Wave 0 RED first) | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | Extend `tests/compat/administration-settings.php` | pending |
+| 08-01-02 | 08-01 | 1 | CAL-02 | T-08-01, T-08-03 | Invalid cap input preserves the previous complete settings value and reports exactly one error. | integration + settings | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | Extend `tests/compat/administration-settings.php` | pending |
+| 08-02-01 | 08-02 | 1 | CAL-03 | T-08-05, T-08-06, T-08-07 | One cancelled event has a show-ID/canonical-host UID, native status, publication method, and unchanged ordinary fields. | integration (Wave 0 RED first) | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | Extend `tests/compat/public-feeds.php` | pending |
+| 08-02-02 | 08-02 | 1 | CAL-03 | T-08-06, T-08-07, T-08-08 | UID remains stable through every editable field and cancellation reversal; sold-out/deleted and legacy isolation remain exact. | regression + integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract`; `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-contract` | Extend `tests/compat/public-feeds.php` | pending |
+| 08-03-01 | 08-03 | 2 | CAL-02, CAL-03 | T-08-09, T-08-11, T-08-12 | Positive N selects end-date-ranked past membership, unions every ongoing/future row, and preserves stable event semantics without legacy inputs. | integration (Wave 0 RED first) | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | Extend `tests/compat/public-feeds.php` | pending |
+| 08-03-02 | 08-03 | 2 | CAL-02, CAL-03 | T-08-10, T-08-11, T-08-12, T-08-13 | Sentinel modes, ties, multi-day dates, forced boundaries, exact-once ordering, query evidence, and legacy isolation all hold; an unacceptable evidence verdict blocks completion. | regression + integration + measured query evidence | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract`; `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-contract`; `rtk proxy node -e 'const d=require("./.planning/phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.json");if(d.verdict!=="acceptable"||d.index_decision!=="no-index"||!(d.fixture.total_rows>=5000)||d.page_size!==100)process.exit(1)'` | Extend `tests/compat/public-feeds.php`; create `08-QUERY-EVIDENCE.md` and `08-QUERY-EVIDENCE.json` | pending |
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] Extend `tests/compat/public-feeds.php` with cap membership, end-date ranking, equal-rank ties, forced pagination, UID edit stability, cancellation reversal, and cancelled-field preservation assertions.
-- [ ] Extend `tests/compat/administration-settings.php` with blank default, setting placement/order, exact helper copy, sanitizer, invalid-input, and storage-preservation assertions.
-- [ ] Record `EXPLAIN` and benchmark evidence for unlimited, positive-cap, and multi-page query shapes before considering an index. No index is a Wave 0 deliverable.
+- [ ] Task 08-01-01 starts RED by extending `tests/compat/administration-settings.php` with blank default, setting placement/order, exact helper copy, and valid-save assertions.
+- [ ] Task 08-01-02 extends the settings case with invalid-input, error-count, idempotence, and exact storage-preservation assertions.
+- [ ] Task 08-02-01 starts RED by extending `tests/compat/public-feeds.php` with one stable UID/native cancellation/retained-fields path.
+- [ ] Task 08-02-02 expands the feed case with editable-field stability, cancellation reversal, sold-out/deleted, and legacy-isolation assertions.
+- [ ] Task 08-03-01 starts RED with positive-cap end-date membership plus ongoing/future and status coverage.
+- [ ] Task 08-03-02 adds missing/blank/zero, equal-rank ties, multi-day dates, forced pagination, full-tuple ordering, exact-once membership, and measured `EXPLAIN`/benchmark evidence for at least 5,000 shows and fixed 100-row pages. Machine-readable evidence must report acceptable bounds before completion; no index is a Wave 0 deliverable.
 
 ---
 

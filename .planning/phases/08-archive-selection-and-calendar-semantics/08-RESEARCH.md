@@ -115,7 +115,7 @@ Keep this phase inside the established files: the setting definition and its row
 
 ### Pattern 1: Separate membership ranking from publication ordering
 
-**What:** For an unlimited cap, membership is every non-deleted row. For a positive cap, first select past show IDs ordered by end date descending, then render selected past IDs plus every row whose end date is current or future. Page that fixed request-local membership in a distinct ascending display order. [ASSUMED]
+**What:** For an unlimited cap, membership is every non-deleted row. For a positive cap, constrain past membership with a database-side top-N derived relation ranked by end date descending, then combine it with every row whose end date is current or future. Apply the keyset cursor to the combined set in the distinct ascending display order; keep only bounded page rows and scalar cap/cursor values in PHP. [ASSUMED]
 
 **When to use:** Always for `gigpress-ical-all`; never reuse it for the existing upcoming-only feed. The current source keeps the two routes and selectors separate. [VERIFIED: output/ical.php:85-130]
 
@@ -136,12 +136,9 @@ The first two lines are the present all-dates status predicate and deterministic
 **Implementation skeleton:**
 
 ```php
-// Select capped historical IDs by end-date rank, then retain them in this request.
-$pastIds = select_past_ids_by_end_date_desc($cap);
-
-// Fetch every current row plus those selected IDs in pages using the last full
-// display tuple as the next cursor. The ORDER BY ends in unique show_id.
-while ($page = fetch_all_dates_page($pastIds, $cursor, $pageSize)) {
+// Derive the capped historical cohort inside SQL for each bounded keyset page.
+// Union it with all ongoing/future rows; PHP retains only cap/cursor scalars.
+while ($page = fetch_all_dates_page_with_ranked_past($cap, $cursor, $pageSize)) {
     foreach ($page as $show) render_all_dates_vevent($show);
     $cursor = last_display_tuple($page);
 }
@@ -149,7 +146,7 @@ while ($page = fetch_all_dates_page($pastIds, $cursor, $pageSize)) {
 
 The page predicate must be lexicographic over the same four ascending columns as the `ORDER BY`: greater start date, then equal start date with greater end date, then equal end date with greater time, then equal time with greater show ID. The last element is mandatory because MySQL warns that ties not ordered by additional columns can change order with `LIMIT`. [VERIFIED: output/ical.php:126-127] [CITED: https://dev.mysql.com/doc/refman/8.0/en/limit-optimization.html]
 
-Use an in-request list of past IDs, not an OFFSET value, so the cap applies once to exactly N past records. The historical rank must be `show_expire DESC` and then deterministic descending tie-breakers such as start date, time, and show ID; the final output remains the quoted ascending order above. This is the direct implementation of the locked end-date rule. [ASSUMED]
+Keep the top-N past membership in a database-side derived relation so the cap applies to exactly N past records without materializing an N-sized PHP array or placeholder list. The historical rank must be `show_expire DESC` and then deterministic descending tie-breakers such as start date, time, and show ID; the final output remains the quoted ascending order above. The exact equivalent SQL shape must pass the production-shaped query evidence gate. [ASSUMED]
 
 ### Pattern 2: Stable UID with native cancellation status
 
@@ -283,19 +280,13 @@ This is a plan-level algorithm, not a public parameter or API. The repository's 
 |---|-------|---------|---------------|
 | A1 | A numeric `show_id` plus canonical site host supplies a sufficiently stable UID namespace for this phase's editable-show contract. | Architecture Patterns | A site-host migration could alter identities; add persisted installation namespace only if that migration must also preserve subscriptions. |
 | A2 | Internal keyset pages can be exercised by a deliberately small test page size without exposing a user-configurable feed parameter. | Validation Architecture | Tests might not prove cross-page behavior if the page boundary cannot be controlled. |
-| A3 | Positive-cap membership can be held as request-local show IDs while output pages are fetched. | Architecture Patterns | A different SQL shape may be needed if production measurements expose a material cost. |
+| A3 | Positive-cap membership can remain in a database-side top-N derived relation across final keyset page queries, keeping only scalar cap/cursor values in PHP. | Architecture Patterns | Final compatibility and benchmark evidence may require a different equivalent bounded SQL shape. |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **What is the measured cost and optimizer plan of the final selector on production-shaped data?**
-   - What we know: The phase state requires a benchmark and plan inspection before any index. [VERIFIED: .planning/STATE.md:91-94]
-   - What's unclear: Table volume, row distribution, and the final plan do not exist in repository evidence.
-   - Recommendation: Add an early implementation checkpoint that records `EXPLAIN` and benchmark output for unlimited, capped, and multi-page shapes. Do not schedule an index migration unless that evidence justifies a separately scoped decision. [CITED: https://dev.mysql.com/doc/refman/8.0/en/using-explain.html]
+1. **Measured query cost and optimizer plan** — resolved by plan: Task 08-03-02 records the final production-shaped query forms, `EXPLAIN` output, and repeated timings for unlimited, capped, and multi-page retrieval. Completion is gated on that evidence; no index is added without a separately reviewed decision. [VERIFIED: .planning/phases/08-archive-selection-and-calendar-semantics/08-03-PLAN.md]
 
-2. **Should a site-domain migration also preserve event UID namespace?**
-   - What we know: CAL-03 requires stability across editable show details, and RFC 5545 recommends a domain-qualified unique value. [CITED: https://www.rfc-editor.org/rfc/rfc5545.html]
-   - What's unclear: Domain migration is outside the locked Phase 08 scope.
-   - Recommendation: Use canonical host plus show ID now; do not add a new persisted UID namespace or schema migration unless the owner expands the identity promise. [ASSUMED]
+2. **UID namespace across site-domain migrations** — explicitly out of scope. D-06 promises stable identity across editable show details and cancellation reversal; it does not promise stability when the canonical WordPress host changes. Phase 08 uses the canonical public host plus `show_id` and adds no persisted installation namespace or schema migration. A future domain-migration requirement would need its own decision. [VERIFIED: .planning/phases/08-archive-selection-and-calendar-semantics/08-CONTEXT.md] [CITED: https://www.rfc-editor.org/rfc/rfc5545.html]
 
 ## Environment Availability
 
