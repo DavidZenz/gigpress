@@ -41,7 +41,7 @@
     {
       "number": "8",
       "name": "Archive Selection and Calendar Semantics",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
@@ -49,5 +49,5 @@
     "label": "Advance to the next step",
     "reason": "Phase 08 of 8 · executing"
   },
-  "updated_at": "2026-10-14T12:40:32.930Z"
+  "updated_at": "2026-10-14T12:48:10.606Z"
 }
