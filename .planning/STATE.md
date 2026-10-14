@@ -4,17 +4,17 @@ milestone: v1.0
 milestone_name: Security Follow-up
 current_phase: 07
 current_phase_name: All-Dates Subscription Contract
-status: executing
-stopped_at: Completed 07-02-PLAN.md
-last_updated: "2026-10-14T09:22:15.093Z"
+status: verifying
+stopped_at: Completed 07-03-PLAN.md
+last_updated: "2026-10-14T09:35:33.577Z"
 last_activity: 2026-10-14
 last_activity_desc: Phase 07 execution started
-state_head: 6bd08fdee9bb7e7accad2c98dfc52d0c723dd736
+state_head: 5bb8671492f6fd63c3a87f260d3dffb7ad5f2ab5
 progress:
   total_phases: 8
   completed_phases: 6
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
 ---
 
 # Project State
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-10-14)
 
 Phase: 07 (All-Dates Subscription Contract) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-10-14 — Phase 07 execution started
 
 Progress: [████████░░] 75%
@@ -62,6 +62,7 @@ Progress: [████████░░] 75%
 | Phase 06-csv-import-security-revalidation P01 | 2m | 1 tasks | 1 files |
 | Phase 07 P01 | 13m | 2 tasks | 5 files |
 | Phase 07 P02 | 13m | 2 tasks | 5 files |
+| Phase 07 P03 | 12m | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,8 @@ Progress: [████████░░] 75%
 - [Phase 07]: Store only a blank all-dates title override; resolve its default from the current WordPress site title at read time.
 - [Phase 07]: Render the canonical all-dates URL as a readonly unnamed field, separate from the persisted title override.
 - [Phase 07]: Keep the all-dates URL and Copy control available regardless of legacy subscription-link visibility, with selectable manual fallback.
+- [Phase 07]: All-dates metadata follows rss_head only and ignores display_subscriptions.
+- [Phase 07]: Visible all-dates links require owner-placed shortcode; default footer output remains unchanged.
 
 ### Pending Todos
 
@@ -98,6 +101,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-10-14T09:22:15.073Z
-Stopped at: Completed 07-02-PLAN.md
+Last session: 2026-10-14T09:35:33.556Z
+Stopped at: Completed 07-03-PLAN.md
 Resume file: None
