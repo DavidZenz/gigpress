@@ -1,0 +1,78 @@
+---
+phase: "07"
+slug: "all-dates-subscription-contract"
+status: draft
+nyquist_compliant: false
+wave_0_complete: false
+created: "2026-10-14"
+---
+
+# Phase 07 — Validation Strategy
+
+> Per-phase validation contract for feedback sampling during execution.
+
+---
+
+## Test Infrastructure
+
+| Property | Value |
+|----------|-------|
+| **Framework** | Repository-owned Bash + WordPress/PHP compatibility harness, with PHP case modules and `jq` contracts |
+| **Config file** | `tests/compat/compose.yaml`, `tests/compat/run.sh` |
+| **Quick run command** | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` |
+| **Full suite command** | `rtk proxy bash tests/compat/run.sh matrix --scenario public-publishing --case all --wp-lines 7.0,7.1 --wp-patches latest --php-supported upstream --php-min 8.3 --error-reporting E_ALL` |
+| **Estimated runtime** | ~30 seconds for a focused cell; matrix duration depends on the supported upstream PHP cells |
+
+---
+
+## Sampling Rate
+
+- **After every task commit:** Run the smallest affected single case (`ical-all-contract` or `settings-sections`).
+- **After every plan wave:** Run both the quick feed command above and `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections`.
+- **Before `$gsd-verify-work`:** Run the full supported WordPress/PHP public-publishing matrix and complete the manual browser checks below.
+- **Max feedback latency:** 30 seconds for a focused cell.
+
+---
+
+## Per-Task Verification Map
+
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
+| 07-01-01 | 01 | 1 | CAL-01 | T-07-01 | Public route returns correctly encoded calendar text; deleted shows are absent; legacy route contract is unchanged | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | ❌ Wave 0 | ⬜ pending |
+| 07-01-02 | 01 | 1 | CAL-01 | T-07-01 | Calendar title and metadata are escaped for their output contexts; admin mutation remains inside the Settings API | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | ❌ Wave 0 | ⬜ pending |
+| 07-01-03 | 01 | 1 | CAL-01 | T-07-01 | Shortcode derives its feed URL server-side and escapes link text and URL; no default footer link is injected | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | ❌ Wave 0 | ⬜ pending |
+
+*Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
+
+---
+
+## Wave 0 Requirements
+
+- [ ] Add `ical-all-contract` to `tests/compat/public-publishing.php` and every `tests/compat/run.sh` allowlist/required-case contract.
+- [ ] Extend `tests/compat/public-feeds.php` with all-dates membership, response, title, route/filter/limit independence, and legacy-regression assertions.
+- [ ] Extend `tests/compat/administration-settings.php` with URL control, title default/custom lifecycle, `rss_head`/`display_subscriptions` matrix, sanitization, and context-safe output assertions.
+- [ ] Add shortcode output and untouched-default-footer assertions to the public-publishing case.
+- [ ] Define manual browser acceptance steps for URL selection, clipboard success/fallback, keyboard use, and visible copy status.
+- [ ] No framework install is needed; existing infrastructure covers the phase requirement.
+
+---
+
+## Manual-Only Verifications
+
+| Behavior | Requirement | Why Manual | Test Instructions |
+|----------|-------------|------------|-------------------|
+| Admin URL selection and Copy control | CAL-01 | Clipboard permission and fallback selection behavior are browser-dependent | In the local WordPress fixture, turn off “Show RSS and iCalendar subscription links”; confirm the all-dates URL remains selectable in GigPress subscription settings. Test Copy with clipboard access available, then test the fallback by denying clipboard access if the browser permits it. Confirm the URL remains selected/copyable and success or fallback status is visible. Verify keyboard focus and activation. |
+| Opt-in link placement | CAL-01 | Confirms owner-controlled placement in an actual page and absence from the default listing | Place the shortcode on a test page with public subscription links disabled. Confirm the chosen page shows the all-dates link and the bundled show-list footer does not show it automatically. |
+
+---
+
+## Validation Sign-Off
+
+- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
+- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
+- [ ] Wave 0 covers all MISSING references
+- [ ] No watch-mode flags
+- [ ] Feedback latency < 30s for focused cells
+- [ ] `nyquist_compliant: true` set in frontmatter
+
+**Approval:** pending
