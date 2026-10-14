@@ -554,7 +554,7 @@ run_matrix() {
     [[ -z "$upgrade_case" || "$upgrade_case" == tracer-1.4 ]] || fail "--case is only supported by case-based scenarios"
   fi
   if [[ "$scenario" == public-publishing ]]; then
-    [[ "$upgrade_case" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $upgrade_case"
+    [[ "$upgrade_case" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|ical-query-evidence|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $upgrade_case"
   fi
   local line branch wp_version pairs resolved_wp_versions matrix_failed=false index
   local -a matrix_wp_lines=() matrix_wp_versions=()
@@ -1752,7 +1752,7 @@ case "$SCENARIO" in
   upgrade-preservation) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|safety-1\.4|metadata-classification|versions-1\.0-1\.2|versions-1\.3-1\.5|current-1\.6|settings-repeat|show-lifecycle|optional-request-fields|entity-guards|tour-undo|all)$ ]] || fail "unsupported upgrade-preservation case: $UPGRADE_CASE" ;;
   csv-workflows) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|import-rows|import-retry|upload-guards|export-filters|export-literals|conversion-confirm|conversion-retry|all)$ ]] || fail "unsupported csv-workflows case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
   administration-workflows) [[ "$UPGRADE_CASE" =~ ^(entry-create|entry-recovery|entry-controls|settings-save|settings-sections|list-single|list-navigation|list-bulk|all)$ ]] || fail "unsupported administration-workflows case: $UPGRADE_CASE" ;;
-  public-publishing) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
+  public-publishing) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|ical-query-evidence|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
   *) fail "unsupported cell scenario: $SCENARIO" ;;
 esac
 [[ "$SCENARIO" != upgrade-preservation && "$SCENARIO" != csv-workflows ]] || TABLE_PREFIX='compat_legacy_'

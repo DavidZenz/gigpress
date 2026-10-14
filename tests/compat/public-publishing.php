@@ -13,12 +13,13 @@ function gigpress_public_publishing_case_registry() {
 		array('case' => 'rss-contract', 'module' => $root . 'public-feeds.php', 'callback' => 'gigpress_public_feeds_case'),
 		array('case' => 'ical-contract', 'module' => $root . 'public-feeds.php', 'callback' => 'gigpress_public_feeds_case'),
 		array('case' => 'ical-all-contract', 'module' => $root . 'public-feeds.php', 'callback' => 'gigpress_public_feeds_case'),
+		array('case' => 'ical-query-evidence', 'module' => $root . 'public-feeds.php', 'callback' => 'gigpress_public_feeds_case'),
 		array('case' => 'empty-contracts', 'module' => $root . 'public-feeds.php', 'callback' => 'gigpress_public_feeds_case'),
 	);
 }
 
 function gigpress_public_publishing_valid_registry($registry) {
-	$expected = array('tracer-1.4', 'migrated-contracts', 'layout-main', 'layout-compact', 'override-priority', 'html-json', 'rss-contract', 'ical-contract', 'ical-all-contract', 'empty-contracts');
+	$expected = array('tracer-1.4', 'migrated-contracts', 'layout-main', 'layout-compact', 'override-priority', 'html-json', 'rss-contract', 'ical-contract', 'ical-all-contract', 'ical-query-evidence', 'empty-contracts');
 	if (!is_array($registry) || count($registry) !== count($expected)) return false;
 	$cases = array();
 	foreach ($registry as $entry) {

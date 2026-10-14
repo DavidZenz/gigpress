@@ -175,10 +175,162 @@ function gigpress_public_feeds_expected_utc($date, $time) {
 	return $stamp ? $stamp->format('Ymd\THis\Z') : '';
 }
 
+function gigpress_public_feeds_query_evidence_case() {
+	global $wpdb;
+	$seed = gigpress_public_feeds_seed();
+	if (!$seed) return array('case' => 'ical-query-evidence', 'checks' => array('fixture_seeded' => false));
+	$today = (string) GIGPRESS_NOW;
+	$todayTimestamp = strtotime($today . ' 12:00:00');
+	$fixtureSize = 6100;
+	$fixtureIds = array();
+	$distribution = array('past' => 0, 'ongoing' => 0, 'future' => 0, 'cancelled' => 0, 'soldout' => 0, 'deleted' => 0, 'multi_day' => 0, 'tied_order_rows' => 0);
+	$base = $seed['shows'][0];
+	unset($base['show_id']);
+	$insertedAll = true;
+	$started = microtime(true);
+	try {
+		for ($i = 0; $i < $fixtureSize; $i++) {
+			$bucket = $i % 10;
+			$tied = $i < 210;
+			$multi = ($i % 4) === 0 || ($bucket >= 6 && $bucket < 8);
+			if ($bucket < 6) {
+				$distribution['past']++;
+				$daysBack = $tied ? 2 : 1 + (int) (floor($i / 10) % 180);
+				$expireTimestamp = strtotime('-' . $daysBack . ' days', $todayTimestamp);
+				$expire = date('Y-m-d', $expireTimestamp);
+				$date = $multi ? date('Y-m-d', strtotime('-' . (1 + ($i % 3)) . ' days', $expireTimestamp)) : $expire;
+			} elseif ($bucket < 8) {
+				$distribution['ongoing']++;
+				$expire = $today;
+				$date = date('Y-m-d', strtotime('-' . (1 + ($i % 90)) . ' days', $todayTimestamp));
+				$multi = true;
+			} else {
+				$distribution['future']++;
+				$date = date('Y-m-d', strtotime('+' . (1 + ($i % 120)) . ' days', $todayTimestamp));
+				$expire = $multi ? date('Y-m-d', strtotime('+' . (1 + ($i % 3)) . ' days', strtotime($date))) : $date;
+			}
+			if ($i % 19 === 0) { $status = 'deleted'; $distribution['deleted']++; }
+			elseif ($i % 23 === 0) { $status = 'cancelled'; $distribution['cancelled']++; }
+			elseif ($i % 29 === 0) { $status = 'soldout'; $distribution['soldout']++; }
+			else $status = 'active';
+			if ($multi) $distribution['multi_day']++;
+			if ($tied) $distribution['tied_order_rows']++;
+			$row = array_merge($base, array(
+				'show_date' => $date,
+				'show_expire' => $expire,
+				'show_time' => $tied ? '20:00:00' : sprintf('%02d:00:00', 18 + ($i % 6)),
+				'show_multi' => $multi ? 1 : 0,
+				'show_status' => $status,
+			));
+			if ($wpdb->insert(GIGPRESS_SHOWS, $row) === false) { $insertedAll = false; break; }
+			$fixtureIds[] = (int) $wpdb->insert_id;
+		}
+
+		$unlimitedSql = gigpress_ical_all_page_sql(0);
+		$positiveCap = 300;
+		$positiveSql = gigpress_ical_all_page_sql($positiveCap);
+		$rankSql = $wpdb->prepare(
+			'SELECT past_s.show_id FROM ' . GIGPRESS_SHOWS . ' AS past_s INNER JOIN ' . GIGPRESS_ARTISTS . ' AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN ' . GIGPRESS_VENUES . ' AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != \'deleted\' AND past_s.show_expire < %s ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d',
+			(string) GIGPRESS_NOW, $positiveCap
+		);
+		$multiCap = 10000;
+		$firstPage = $wpdb->get_results(gigpress_ical_all_page_sql($multiCap));
+		$firstPage = is_array($firstPage) ? $firstPage : array();
+		$last = $firstPage ? $firstPage[count($firstPage) - 1] : null;
+		$cursor = $last ? array((string) $last->show_date, (string) $last->show_expire, (string) $last->show_time, (int) $last->show_id) : null;
+		$continuationSql = gigpress_ical_all_page_sql($multiCap, $cursor);
+		$explain = function ($sql) use ($wpdb) {
+			$rows = $wpdb->get_results('EXPLAIN ' . $sql, ARRAY_A);
+			return is_array($rows) ? $rows : array();
+		};
+		$measurePage = function ($sql) use ($wpdb) {
+			$times = array(); $counts = array(); $ok = true;
+			for ($i = 0; $i < 5; $i++) {
+				$at = hrtime(true); $rows = $wpdb->get_results($sql);
+				$times[] = max(0, (hrtime(true) - $at) / 1000000);
+				$counts[] = is_array($rows) ? count($rows) : 0;
+				$ok = $ok && is_array($rows) && $wpdb->last_error === '';
+			}
+			sort($times, SORT_NUMERIC);
+			return array('timings_ms' => $times, 'median_ms' => $times[2] ?? null, 'row_counts' => $counts, 'ok' => $ok);
+		};
+		$expectedCount = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . GIGPRESS_SHOWS . ' AS s INNER JOIN ' . GIGPRESS_ARTISTS . ' AS a ON s.show_artist_id = a.artist_id INNER JOIN ' . GIGPRESS_VENUES . ' AS v ON s.show_venue_id = v.venue_id WHERE s.show_status != \'deleted\'');
+		$measureTraversal = function () use ($multiCap, $expectedCount) {
+			$times = array(); $counts = array(); $ok = true;
+			for ($i = 0; $i < 5; $i++) {
+				$count = 0; $at = hrtime(true);
+				foreach (gigpress_ical_all_rows($multiCap) as $row) $count++;
+				$times[] = max(0, (hrtime(true) - $at) / 1000000);
+				$counts[] = $count; $ok = $ok && $count === $expectedCount;
+			}
+			sort($times, SORT_NUMERIC);
+			return array('timings_ms' => $times, 'median_ms' => $times[2] ?? null, 'row_counts' => $counts, 'ok' => $ok);
+		};
+		$unlimited = $measurePage($unlimitedSql);
+		$positive = $measurePage($positiveSql);
+		$unlimitedExplain = $explain($unlimitedSql);
+		$rankExplain = $explain($rankSql);
+		$positiveExplain = $explain($positiveSql);
+		$continuationExplain = $explain($continuationSql);
+		$cursor = null; $pages = 0; $maxRows = 0; $traversed = 0; $seen = array();
+		while (true) {
+			$rows = $wpdb->get_results(gigpress_ical_all_page_sql($multiCap, $cursor));
+			if (!is_array($rows) || !$rows) break;
+			$pages++; $maxRows = max($maxRows, count($rows));
+			foreach ($rows as $row) {
+				$id = (int) $row->show_id;
+				$seen[$id] = ($seen[$id] ?? 0) + 1;
+				$cursor = array((string) $row->show_date, (string) $row->show_expire, (string) $row->show_time, $id);
+				$traversed++;
+			}
+			if (count($rows) < 100) break;
+		}
+		$multi = $measureTraversal();
+		$elapsed = microtime(true) - $started;
+		$peakBytes = memory_get_peak_usage(true);
+		$memoryLimit = (string) ini_get('memory_limit');
+		$memoryLimitBytes = -1;
+		if (preg_match('/^([0-9]+)([KMG])?$/i', $memoryLimit, $matches)) {
+			$unit = strtoupper($matches[2] ?? '');
+			$memoryLimitBytes = (int) $matches[1] * ($unit === 'G' ? 1073741824 : ($unit === 'M' ? 1048576 : ($unit === 'K' ? 1024 : 1)));
+		}
+		$eligibleUnique = !array_filter($seen, function ($count) { return $count !== 1; });
+		$bounded = $maxRows <= 100 && $pages >= 51 && $traversed === $expectedCount && $eligibleUnique;
+		$checks = array(
+			'fixture_seeded_6100_production_shaped_rows' => $insertedAll && count($fixtureIds) === $fixtureSize,
+			'fixture_covers_time_status_multiday_and_ties' => $distribution['past'] > 0 && $distribution['ongoing'] > 0 && $distribution['future'] > 0 && $distribution['cancelled'] > 0 && $distribution['soldout'] > 0 && $distribution['deleted'] > 0 && $distribution['multi_day'] > 0 && $distribution['tied_order_rows'] >= 200,
+			'explain_and_repeated_timings_available' => (bool) $unlimitedExplain && (bool) $rankExplain && (bool) $positiveExplain && (bool) $continuationExplain && $unlimited['ok'] && $positive['ok'] && $multi['ok'],
+			'multipage_traversal_has_50_boundaries_and_100_row_bound' => $bounded,
+			'multipage_generator_returns_over_5000_exact_eligible_rows' => $multi['ok'] && $expectedCount > 5000,
+			'query_fixture_within_php_memory_limit' => $memoryLimitBytes < 0 || $peakBytes < $memoryLimitBytes,
+			'query_shapes_do_not_use_offset' => strpos(strtoupper($unlimitedSql . $positiveSql . $continuationSql), ' OFFSET ') === false,
+		);
+		$failedChecks = array_filter($checks, function ($passed) { return $passed !== true; });
+		$evidence = array(
+			'fixture' => array('total_rows' => count($fixtureIds), 'eligible_rows' => $expectedCount, 'distribution' => $distribution),
+			'page_size' => 100,
+			'queries' => array('unlimited_first_page' => $unlimitedSql, 'capped_past_rank' => $rankSql, 'capped_union_page' => $positiveSql, 'capped_continuation_page' => $continuationSql),
+			'scenarios' => array(
+				'unlimited' => array('sql' => $unlimitedSql, 'explain' => array(array('query' => 'unlimited_page', 'rows' => $unlimitedExplain)), 'timings_ms' => $unlimited['timings_ms'], 'median_ms' => $unlimited['median_ms'], 'row_counts' => $unlimited['row_counts']),
+				'positive_cap' => array('sql' => $positiveSql, 'explain' => array(array('query' => 'capped_past_rank', 'rows' => $rankExplain), array('query' => 'capped_union_page', 'rows' => $positiveExplain)), 'timings_ms' => $positive['timings_ms'], 'median_ms' => $positive['median_ms'], 'row_counts' => $positive['row_counts'], 'cap' => $positiveCap),
+				'multi_page' => array('sql' => $continuationSql, 'explain' => array(array('query' => 'capped_continuation_page', 'rows' => $continuationExplain)), 'timings_ms' => $multi['timings_ms'], 'median_ms' => $multi['median_ms'], 'row_counts' => $multi['row_counts'], 'page_count' => $pages, 'page_boundaries' => max(0, $pages - 1)),
+			),
+			'bounds' => array('max_rows_per_page' => $maxRows, 'page_count' => $pages, 'page_boundaries' => max(0, $pages - 1), 'traversed_rows' => $traversed, 'duplicate_rows' => $traversed - count($seen)),
+			'resource' => array('elapsed_seconds' => $elapsed, 'php_memory_limit' => $memoryLimit, 'peak_memory_bytes' => $peakBytes),
+			'verdict' => $failedChecks ? 'unacceptable' : 'acceptable',
+			'index_decision' => $failedChecks ? 'pending' : 'no-index',
+		);
+		return array('case' => 'ical-query-evidence', 'checks' => $checks, 'evidence' => $evidence);
+	} finally {
+		foreach ($fixtureIds as $fixtureId) $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => $fixtureId));
+	}
+}
+
 function gigpress_public_feeds_case($case) {
 	global $wpdb, $gpo;
-	$valid = array('rss-contract', 'ical-contract', 'ical-all-contract', 'empty-contracts');
+	$valid = array('rss-contract', 'ical-contract', 'ical-all-contract', 'ical-query-evidence', 'empty-contracts');
 	if (!in_array($case, $valid, true)) return array('case' => $case, 'checks' => array('known_feed_case' => false));
+	if ($case === 'ical-query-evidence') return gigpress_public_feeds_query_evidence_case();
 	$seed = gigpress_public_feeds_seed();
 	if (!$seed) return array('case' => $case, 'checks' => array('feed_fixture_seeded' => false), 'reason' => 'hostile feed fixture could not be seeded');
 	$oldSettings = $gpo;
@@ -445,6 +597,32 @@ function gigpress_public_feeds_case($case) {
 			$fixture = array_merge($fixture, $values);
 			$pastFixturesSeeded = $pastFixturesSeeded && $wpdb->insert(GIGPRESS_SHOWS, $fixture) !== false;
 		}
+		$tieFixtureSpecs = array(
+			1901 => array('show_date' => $relativeDate('-10 days'), 'show_expire' => $relativeDate('-4 days'), 'show_time' => '18:00:00', 'show_status' => 'active', 'show_multi' => 0),
+			1902 => array('show_date' => $relativeDate('-10 days'), 'show_expire' => $relativeDate('-4 days'), 'show_time' => '18:00:00', 'show_status' => 'active', 'show_multi' => 0),
+			1903 => array('show_date' => $relativeDate('-5 days'), 'show_expire' => $today, 'show_time' => '19:00:00', 'show_status' => 'active', 'show_multi' => 1),
+		);
+		$tieFixturesSeeded = true;
+		foreach ($tieFixtureSpecs as $id => $values) {
+			$fixture = array_merge($seed['shows'][0], $values, array('show_id' => $id));
+			$tieFixturesSeeded = $tieFixturesSeeded && $wpdb->insert(GIGPRESS_SHOWS, $fixture) !== false;
+		}
+		$pageFixtureIds = array();
+		$pageFixturesSeeded = true;
+		for ($pageFixtureIndex = 0; $pageFixtureIndex < 205; $pageFixtureIndex++) {
+			$pageFixture = $seed['shows'][0];
+			unset($pageFixture['show_id']);
+			$pageFixture['show_date'] = $relativeDate('-5 days');
+			$pageFixture['show_expire'] = $today;
+			$pageFixture['show_time'] = '20:00:00';
+			$pageFixture['show_status'] = 'active';
+			$pageFixture['show_multi'] = 1;
+			if ($wpdb->insert(GIGPRESS_SHOWS, $pageFixture) === false) {
+				$pageFixturesSeeded = false;
+			} else {
+				$pageFixtureIds[] = (int) $wpdb->insert_id;
+			}
+		}
 		$limitOption = get_option('gigpress_settings');
 		if (!is_array($limitOption)) $limitOption = array();
 		$limitOption['rss_limit'] = 1;
@@ -523,27 +701,29 @@ function gigpress_public_feeds_case($case) {
 		update_option('gigpress_settings', $capSettings);
 		$capUrls = array($allBase, $allBase . '&show_id=1891', $allBase . '&artist=99999999&tour=99999999&venue=99999999');
 		$capReads = gigpress_public_feeds_http($capUrls);
-		$eligibleRows = $wpdb->get_results("SELECT show_id, show_date, show_expire, show_time FROM " . GIGPRESS_SHOWS . " WHERE show_status != 'deleted'");
-		$eligibleRows = is_array($eligibleRows) ? $eligibleRows : array();
-		$pastRows = array_values(array_filter($eligibleRows, function ($row) use ($today) { return (string) $row->show_expire < $today; }));
-		$currentRows = array_values(array_filter($eligibleRows, function ($row) use ($today) { return (string) $row->show_expire >= $today; }));
-		usort($pastRows, function ($left, $right) {
-			foreach (array('show_expire', 'show_date', 'show_time', 'show_id') as $key) {
-				$comparison = strcmp((string) $right->$key, (string) $left->$key);
-				if ($comparison !== 0) return $comparison;
-			}
-			return 0;
-		});
-		$rankedPastRows = array_slice($pastRows, 0, 2);
-		$cappedExpectedRows = array_merge($rankedPastRows, $currentRows);
-		usort($cappedExpectedRows, function ($left, $right) {
-			foreach (array('show_date', 'show_expire', 'show_time', 'show_id') as $key) {
-				$comparison = strcmp((string) $left->$key, (string) $right->$key);
-				if ($comparison !== 0) return $comparison;
-			}
-			return 0;
-		});
-		$cappedExpectedIds = array_map(function ($row) { return (int) $row->show_id; }, $cappedExpectedRows);
+		$expectedForCap = function ($cap) use ($wpdb, $today) {
+			$eligible = $wpdb->get_results("SELECT show_id, show_date, show_expire, show_time FROM " . GIGPRESS_SHOWS . " WHERE show_status != 'deleted'");
+			$eligible = is_array($eligible) ? $eligible : array();
+			$past = array_values(array_filter($eligible, function ($row) use ($today) { return (string) $row->show_expire < $today; }));
+			$current = array_values(array_filter($eligible, function ($row) use ($today) { return (string) $row->show_expire >= $today; }));
+			usort($past, function ($left, $right) {
+				foreach (array('show_expire', 'show_date', 'show_time', 'show_id') as $key) {
+					$comparison = strcmp((string) $right->$key, (string) $left->$key);
+					if ($comparison !== 0) return $comparison;
+				}
+				return 0;
+			});
+			$selected = array_merge(array_slice($past, 0, $cap), $current);
+			usort($selected, function ($left, $right) {
+				foreach (array('show_date', 'show_expire', 'show_time', 'show_id') as $key) {
+					$comparison = strcmp((string) $left->$key, (string) $right->$key);
+					if ($comparison !== 0) return $comparison;
+				}
+				return 0;
+			});
+			return array_map(function ($row) { return (int) $row->show_id; }, $selected);
+		};
+		$cappedExpectedIds = $expectedForCap(2);
 		$capReadIds = array();
 		$capHttp = count($capReads) === count($capUrls);
 		foreach ($capReads as $capRead) {
@@ -553,10 +733,11 @@ function gigpress_public_feeds_case($case) {
 		$cappedParsed = gigpress_public_feeds_parse_ical($capReads[0]['body'] ?? '');
 		$cappedCancelled = gigpress_public_feeds_ical_event_by_id($cappedParsed, 1897);
 		$cappedSoldout = gigpress_public_feeds_ical_event_by_id($cappedParsed, 1898);
-		$checks['ical_all_positive_cap_two_selects_end_date_ranked_past_plus_all_current_rows'] = $pastFixturesSeeded && $futureSeeded && $capHttp
+		$checks['ical_all_positive_cap_two_selects_end_date_ranked_past_plus_all_current_rows'] = $pastFixturesSeeded && $tieFixturesSeeded && $pageFixturesSeeded && $futureSeeded && $capHttp
 			&& $capReadIds === array($cappedExpectedIds, $cappedExpectedIds, $cappedExpectedIds)
 			&& in_array(1897, $cappedExpectedIds, true) && in_array(1898, $cappedExpectedIds, true)
-			&& !in_array(1896, $cappedExpectedIds, true) && !in_array(1899, $cappedExpectedIds, true);
+			&& !in_array(1896, $cappedExpectedIds, true) && !in_array(1899, $cappedExpectedIds, true)
+			&& in_array(1903, $cappedExpectedIds, true);
 		$checks['ical_all_positive_cap_counts_cancelled_and_soldout_and_excludes_deleted_before_limit'] = $cappedCancelled !== null
 			&& ($cappedCancelled['STATUS']['value'] ?? null) === 'CANCELLED'
 			&& $cappedSoldout !== null && !isset($cappedSoldout['STATUS'])
@@ -567,6 +748,58 @@ function gigpress_public_feeds_case($case) {
 			&& gigpress_public_feeds_ical_ids($cappedParsed) === $cappedExpectedIds
 			&& substr_count($capReads[0]['body'] ?? '', 'BEGIN:VCALENDAR') === 1
 			&& substr_count($capReads[0]['body'] ?? '', 'END:VCALENDAR') === 1;
+		$settingsBeforeSentinels = get_option('gigpress_settings');
+		$sentinelReadIds = array();
+		$sentinelEvidence = array();
+		$sentinelSettingsPreserved = true;
+		foreach (array('missing' => null, 'blank' => '', 'zero' => 0, 'above_past_count' => 999999) as $sentinel => $value) {
+			$sentinelSettings = is_array($settingsBeforeSentinels) ? $settingsBeforeSentinels : array();
+			if ($sentinel === 'missing') unset($sentinelSettings['ical_all_past_limit']);
+			else $sentinelSettings['ical_all_past_limit'] = $value;
+			update_option('gigpress_settings', $sentinelSettings);
+			$sentinelResponse = gigpress_public_feeds_http(array($allBase))[0] ?? array('body' => '', 'status' => 0, 'content_type' => '', 'error' => 'missing response');
+			$sentinelParsed = gigpress_public_feeds_parse_ical($sentinelResponse['body']);
+			$sentinelReadIds[$sentinel] = gigpress_public_feeds_ical_ids($sentinelParsed);
+			$observedSettings = get_option('gigpress_settings');
+			if ($sentinel === 'missing' && is_array($observedSettings)) unset($observedSettings['ical_all_past_limit']);
+			$settingsToCompare = $sentinelSettings;
+			if ($sentinel === 'missing') unset($settingsToCompare['ical_all_past_limit']);
+			$settingsMatch = $observedSettings === $settingsToCompare;
+			$sentinelSettingsPreserved = $sentinelSettingsPreserved && $settingsMatch;
+			$sentinelEvidence[$sentinel] = array(
+				'http_status' => $sentinelResponse['status'],
+				'http_error' => $sentinelResponse['error'],
+				'event_count' => count($sentinelReadIds[$sentinel]),
+				'expected_count' => count($expectedIds),
+				'membership_matches' => $sentinelReadIds[$sentinel] === $expectedIds,
+				'settings_match' => $settingsMatch,
+			);
+		}
+		if (is_array($settingsBeforeSentinels)) update_option('gigpress_settings', $settingsBeforeSentinels);
+		$checks['ical_all_missing_blank_zero_and_above_count_caps_have_expected_membership'] = $sentinelSettingsPreserved
+			&& $sentinelReadIds['missing'] === $expectedIds
+			&& $sentinelReadIds['blank'] === $expectedIds
+			&& $sentinelReadIds['zero'] === $expectedIds
+			&& $sentinelReadIds['above_past_count'] === $expectedIds;
+		$oneCapSettings = is_array($settingsBeforeSentinels) ? $settingsBeforeSentinels : array();
+		$oneCapSettings['ical_all_past_limit'] = 1;
+		update_option('gigpress_settings', $oneCapSettings);
+		$oneCapRead = gigpress_public_feeds_http(array($allBase))[0] ?? array('body' => '', 'status' => 0, 'content_type' => '', 'error' => 'missing response');
+		$checks['ical_all_positive_cap_one_selects_exactly_one_ranked_past_show'] = gigpress_public_feeds_ical_ids(gigpress_public_feeds_parse_ical($oneCapRead['body'])) === $expectedForCap(1);
+		$threeCapSettings = is_array($settingsBeforeSentinels) ? $settingsBeforeSentinels : array();
+		$threeCapSettings['ical_all_past_limit'] = 3;
+		update_option('gigpress_settings', $threeCapSettings);
+		$threeCapRead = gigpress_public_feeds_http(array($allBase))[0] ?? array('body' => '', 'status' => 0, 'content_type' => '', 'error' => 'missing response');
+		$threeCapParsed = gigpress_public_feeds_parse_ical($threeCapRead['body']);
+		$checks['ical_all_equal_end_rank_ties_use_descending_show_id'] = gigpress_public_feeds_ical_ids($threeCapParsed) === $expectedForCap(3)
+			&& in_array(1902, gigpress_public_feeds_ical_ids($threeCapParsed), true)
+			&& !in_array(1901, gigpress_public_feeds_ical_ids($threeCapParsed), true);
+		$largePageReadIds = gigpress_public_feeds_ical_ids($parsed);
+		$checks['ical_all_today_end_date_is_ongoing_and_205_tied_rows_cross_keyset_pages_once'] = $pageFixturesSeeded
+			&& in_array(1903, $largePageReadIds, true)
+			&& count($largePageReadIds) === count(array_unique($largePageReadIds))
+			&& $largePageReadIds === $expectedIds;
+		if (is_array($settingsBeforeSentinels)) update_option('gigpress_settings', $settingsBeforeSentinels);
 		if (is_array($settingsBeforeCap)) update_option('gigpress_settings', $settingsBeforeCap);
 		$baselineEvent = gigpress_public_feeds_ical_event_by_id($parsed, 1891);
 		$baselineUid = $baselineEvent['UID']['decoded'] ?? '';
@@ -708,9 +941,11 @@ function gigpress_public_feeds_case($case) {
 		}
 		$checks['ical_all_shortcode_output_ignores_legacy_visibility'] = count($defaultShortcodeOutputs) === 2
 			&& $defaultShortcodeOutputs[0] === $defaultShortcodeOutputs[1];
-		$evidence = array('expected_ids' => $expectedIds, 'read_ids' => array_map('gigpress_public_feeds_ical_ids', array_map('gigpress_public_feeds_parse_ical', array_column($allReads, 'body'))), 'snapshot_unchanged' => $before === $after, 'future_fixture_seeded' => $futureSeeded);
+		$evidence = array('expected_ids' => $expectedIds, 'read_ids' => array_map('gigpress_public_feeds_ical_ids', array_map('gigpress_public_feeds_parse_ical', array_column($allReads, 'body'))), 'snapshot_unchanged' => $before === $after, 'future_fixture_seeded' => $futureSeeded, 'sentinel_cases' => $sentinelEvidence);
 		$wpdb->delete(GIGPRESS_SHOWS, array('show_id' => 1895));
 		foreach (array_keys($pastFixtureSpecs) as $pastFixtureId) $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => (int) $pastFixtureId));
+		foreach (array_keys($tieFixtureSpecs) as $tieFixtureId) $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => (int) $tieFixtureId));
+		foreach ($pageFixtureIds as $pageFixtureId) $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => (int) $pageFixtureId));
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][0], array('show_id' => 1891));
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][1], array('show_id' => 1892));
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][2], array('show_id' => 1893));
