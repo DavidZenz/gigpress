@@ -112,6 +112,7 @@ $default_settings = array(
 	'rss_list' => 1,
 	'rss_title' => 'Upcoming shows',
 	'ical_all_title' => '',
+	'ical_all_past_limit' => '',
 	'shows_page' => '',
 	'sidebar_link' => 0,
 	'target_blank' => 0,

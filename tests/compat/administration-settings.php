@@ -144,21 +144,30 @@ function gigpress_administration_settings_all_dates_past_limit_checks($baseline)
         ));
         gigpress_administration_settings_form_context(false);
         update_option('gigpress_settings', $prior);
-        foreach (array('' => '', '0' => 0, '1' => 1, '25' => 25) as $submitted => $expected_value) {
+        foreach (array(array('', ''), array('0', 0), array('1', 1), array('25', 25)) as $valid_case) {
+            $submitted = $valid_case[0];
+            $expected_value = $valid_case[1];
             gigpress_administration_settings_form_context(true);
             $GLOBALS['wp_settings_errors'] = array();
             update_option('gigpress_settings', array('ical_all_past_limit' => $submitted));
             $expected = array_replace($prior, array('ical_all_past_limit' => $expected_value));
             $saved = get_option('gigpress_settings');
-            $checks['all_dates_past_limit_round_trip_' . ($submitted === '' ? 'blank' : $submitted)] = $saved === $expected
-                && ($saved['rss_limit'] ?? null) === 0
-                && count(get_settings_errors('gigpress_settings')) === 0;
+            $suffix = $submitted === '' ? 'blank' : $submitted;
+            $checks['all_dates_past_limit_round_trip_' . $suffix] = ($saved['ical_all_past_limit'] ?? null) === $expected_value;
+            $saved_unrelated = $saved;
+            $expected_unrelated = $expected;
+            unset($saved_unrelated['ical_all_past_limit'], $expected_unrelated['ical_all_past_limit']);
+            ksort($saved_unrelated);
+            ksort($expected_unrelated);
+            $checks['all_dates_past_limit_preserves_complete_settings_' . $suffix] = $saved_unrelated === $expected_unrelated;
+            $checks['all_dates_past_limit_preserves_rss_limit_' . $suffix] = ($saved['rss_limit'] ?? null) === 0;
+            $checks['all_dates_past_limit_no_settings_error_' . $suffix] = count(get_settings_errors('gigpress_settings')) === 0;
             $prior = $expected;
         }
     } finally {
         gigpress_administration_settings_form_context(false);
+        delete_option('gigpress_settings');
         if (is_array($old_settings)) update_option('gigpress_settings', $old_settings);
-        else delete_option('gigpress_settings');
         $gpo = $old_gpo;
         $GLOBALS['wp_settings_errors'] = $old_errors;
     }

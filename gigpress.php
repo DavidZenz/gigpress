@@ -570,7 +570,7 @@ function gigpress_sanitize_settings($submitted) {
 		'external_link_label', 'buy_tickets_label', 'age_restrictions', 'related_heading', 'related', 'rss_title', 'ical_all_title');
 	$choices = array('country_view' => array('', 'long'), 'related_position' => array('before', 'after', 'nowhere'),
 		'output_schema_json' => array('y', 'n'), 'user_level' => array('activate_plugins', 'edit_published_posts', 'publish_posts', 'edit_posts'));
-	$editable = array_merge($flags, $text, array_keys($choices), array('shows_page', 'rss_limit', 'related_category'));
+	$editable = array_merge($flags, $text, array_keys($choices), array('shows_page', 'rss_limit', 'related_category', 'ical_all_past_limit'));
 	foreach ($editable as $key) {
 		if (!array_key_exists($key, $submitted)) continue;
 		$value = $submitted[$key];
@@ -587,8 +587,8 @@ function gigpress_sanitize_settings($submitted) {
 				$value = (int) $value;
 			} elseif (isset($choices[$key])) {
 				$valid = in_array($value, $choices[$key], true);
-			} elseif ($key === 'rss_limit' || $key === 'related_category') {
-				if ($key === 'rss_limit' && $value === '') {
+			} elseif ($key === 'rss_limit' || $key === 'related_category' || $key === 'ical_all_past_limit') {
+				if (($key === 'rss_limit' || $key === 'ical_all_past_limit') && $value === '') {
 					$stored[$key] = '';
 					continue;
 				}

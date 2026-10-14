@@ -43,6 +43,7 @@ function gigpress_settings() {
             'rss_title' => array('text', __('RSS and iCalendar feed title', 'gigpress'), __('The title shown in feed readers and calendar applications.', 'gigpress')),
             'rss_limit' => array('number', __('RSS and iCalendar feed limit', 'gigpress'), __('Maximum shows included in each feed. An empty or zero limit uses the existing default of 100.', 'gigpress')),
             'ical_all_title' => array('text', __('All-dates calendar title', 'gigpress'), __('Leave this blank to use the current WordPress site title followed by “All dates.” This default follows later site-title changes until you enter a custom title.', 'gigpress')),
+            'ical_all_past_limit' => array('number', __('Past shows to include', 'gigpress'), __('Leave blank or enter 0 to include all past shows. Ongoing and future shows are always included.', 'gigpress')),
         )),
         'permissions' => array(__('Permissions', 'gigpress'), array(
             'user_level' => array('select', __('User level required to use GigPress', 'gigpress'), __('Choose who may manage shows. Saving these settings still requires a WordPress administrator.', 'gigpress'), array('activate_plugins' => __('Administrator', 'gigpress'), 'edit_published_posts' => __('Editor', 'gigpress'), 'publish_posts' => __('Author', 'gigpress'), 'edit_posts' => __('Contributor', 'gigpress'))),
@@ -129,8 +130,7 @@ function gigpress_settings() {
                                 </p>
                             </td>
                         </tr>
-                    <?php } ?>
-                    <?php if ($slug === 'feeds') { ?>
+                    <?php if ($slug === 'feeds' && $key === 'ical_all_title') { ?>
                         <tr id="gp-setting-row-ical_all_url">
                             <th scope="row"><label for="gigpress-ical-all-url"><?php esc_html_e('All-dates iCalendar URL', 'gigpress'); ?></label></th>
                             <td>
@@ -140,6 +140,7 @@ function gigpress_settings() {
                                 <p class="description" id="gigpress-ical-all-copy-status" role="status" aria-live="polite"><?php esc_html_e('If Copy is unavailable, select the URL and use your browser’s copy command.', 'gigpress'); ?></p>
                             </td>
                         </tr>
+                    <?php } ?>
                     <?php } ?>
                     </table>
                 </section>
