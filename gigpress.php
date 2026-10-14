@@ -484,6 +484,15 @@ function gigpress_ical_all_title() {
 }
 
 
+function gigpress_ical_all_shortcode($attributes = array()) {
+	$attributes = shortcode_atts(array(
+		'text' => __('Past and upcoming shows', 'gigpress'),
+	), is_array($attributes) ? $attributes : array(), 'gigpress_ical_all');
+
+	return '<a class="gigpress-ical-all" type="text/calendar" href="' . esc_url(gigpress_ical_all_url()) . '">' . esc_html($attributes['text']) . '</a>';
+}
+
+
 function gigpress_admin_pagination($total_records, $records_per_page, $args) {
 	
 	$total_pages = ceil($total_records / $records_per_page);
@@ -785,6 +794,7 @@ add_shortcode('gigpress_menu','gigpress_menu');
 add_shortcode('gigpress_upcoming','gigpress_upcoming');
 add_shortcode('gigpress_archive','gigpress_archive');
 add_shortcode('gigpress_related_shows','gigpress_show_related');
+add_shortcode('gigpress_ical_all','gigpress_ical_all_shortcode');
 
 // We're forced to bed, but we're free to dream.
 
