@@ -1,8 +1,13 @@
 # Roadmap: GigPress
 
+## Milestones
+
+- ✅ Previous compatibility and workflow delivery — Phases 1-5 (completed 2026-10-12)
+- 🚧 **v1.0 Security Follow-up** — Phases 6-8 (in progress)
+
 ## Overview
 
-Modernize GigPress in compatibility-first slices. Establish the WordPress 7.0+ and PHP 8.3+ support baseline and resolve the reported admin-menu warning, then preserve existing stored data and deliver the approved improvements to administration, public listings, and CSV workflows. Existing records, settings, data model, published output, theme overrides, and CSV contracts remain compatibility boundaries throughout.
+The completed compatibility and workflow work remains recorded below. The v1.0 Security Follow-up validates the two CSV protections already applied to the final source, then adds a distinct all-dates iCalendar subscription without changing established upcoming subscriptions. The new subscription first becomes a stable public route with a clear link and independent contract; it then gains its optional past-history cap and durable event semantics for real calendar subscribers.
 
 ## Phases
 
@@ -11,6 +16,9 @@ Modernize GigPress in compatibility-first slices. Establish the WordPress 7.0+ a
 - [x] **Phase 3: Administration Workflows** - Improve show entry, show-list management, and settings while keeping established behavior. (completed 2026-10-05)
 - [x] **Phase 4: Public Publishing** - Make default show listings responsive and preserve public output and theme override contracts. (completed 2026-10-11)
 - [x] **Phase 5: CSV Import/Export** - Improve task clarity and outcome feedback while preserving CSV behavior and protecting mutations. (completed 2026-10-12)
+- [ ] **Phase 6: CSV Import Security Revalidation** - Confirm the two fixed CSV security boundaries through the real import and administration paths.
+- [ ] **Phase 7: All-Dates Subscription Contract** - Publish a separate site-wide iCalendar route and link while preserving the legacy upcoming feed.
+- [ ] **Phase 8: Archive Selection and Calendar Semantics** - Give the all-dates feed its independent history policy and correct stable event behavior.
 
 ## Phase Details
 
@@ -134,7 +142,7 @@ Required inherited review fixes: [CSV review follow-ups](CSV-REVIEW-FOLLOWUPS.md
 **Goal**: Site owners can understand import/export tasks and their results while CSV exchanges retain established behavior and unsafe mutations are rejected.
 **Mode:** mvp
 **Depends on**: Phases 2 and 3
-**Requirements**: CSV-01, CSV-02, SEC-01
+**Requirements**: CSV-01, CSV-02
 **Success Criteria** (what must be TRUE):
   1. Site owners can import and export using the existing GigPress columns, supported filters, related-post option, and row-handling behavior.
   2. Import and export screens clearly label each task and report actionable results, including imported, duplicate, skipped, or rejected row counts and applicable reasons.
@@ -159,6 +167,43 @@ Plans:
 **UI hint**: yes
 **Research flags**: Use representative CSV fixtures to verify duplicate/invalid rows, partial failures, row counts and reasons, spreadsheet safety, and import/export round trips while retaining current column and filter behavior. Run import/export on populated migrated Phase 02 fixtures to complete the deferred migration integration check.
 
+### Phase 6: CSV Import Security Revalidation
+
+**Goal**: Site owners can import CSV data safely while retaining literal artist names and accepted URL values.
+**Depends on**: Phase 5 (completed)
+**Requirements**: SEC-01, SEC-02
+**Success Criteria** (what must be TRUE):
+  1. An authorized administrator can import an artist name containing markup and later see the exact stored characters as inert text in the Artists administration table.
+  2. A CSV row with a malformed or unsupported nonblank Artist URL, Venue URL, Ticket URL, or External URL is rejected before it changes show or related records, and the site owner is told which column caused the rejection.
+  3. Blank optional URL fields remain valid, and an accepted absolute HTTP(S) URL keeps its exact stored value through the existing CSV import and administration paths.
+  4. CSV import and the affected administration actions retain their established capability and nonce protections.
+**Plans**: TBD
+
+### Phase 7: All-Dates Subscription Contract
+
+**Goal**: Site owners can publish and share a distinct all-dates iCalendar subscription while current upcoming subscriptions keep their established behavior.
+**Depends on**: Phase 5 (completed)
+**Requirements**: CAL-01
+**Success Criteria** (what must be TRUE):
+  1. A site owner can use a stable, public, site-wide all-dates iCalendar URL that contains each non-deleted historical, ongoing, and future show.
+  2. Visitors can find a clearly labelled all-dates subscription link on unfiltered public show-list pages alongside the established upcoming iCalendar link.
+  3. Existing `gigpress-ical` subscriptions retain their route, upcoming-only membership, filters, and shared RSS/iCalendar limit behavior.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 8: Archive Selection and Calendar Semantics
+
+**Goal**: Site owners can control how much past history the all-dates feed publishes, and calendar subscribers receive stable, meaningful events.
+**Depends on**: Phase 7
+**Requirements**: CAL-02, CAL-03
+**Success Criteria** (what must be TRUE):
+  1. The all-dates feed has its own optional past-history setting: missing, blank, or zero keeps all past shows, and it never reads or changes the existing RSS/iCalendar limit.
+  2. With a positive past-history cap, the feed includes the most recent N past shows plus every ongoing and future show, in deterministic chronological order.
+  3. Subscribers receive one stable event identity per included show even when editable show details change; sold-out shows remain included, cancelled shows are marked cancelled, and deleted shows are excluded.
+  4. Large all-dates subscriptions return their complete intended membership across bounded retrieval pages without duplicate or missing events at page boundaries.
+  5. A calendar user can subscribe with the public all-dates URL and observe the returned event and cancellation state, without GigPress claiming a client-specific refresh or history-display guarantee.
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -168,3 +213,6 @@ Plans:
 | 3. Administration Workflows | 4/4 | Complete    | 2026-10-05 |
 | 4. Public Publishing | 5/5 | Complete    | 2026-10-11 |
 | 5. CSV Import/Export | 5/5 | Complete    | 2026-10-12 |
+| 6. CSV Import Security Revalidation | 0/TBD | Not started | - |
+| 7. All-Dates Subscription Contract | 0/TBD | Not started | - |
+| 8. Archive Selection and Calendar Semantics | 0/TBD | Not started | - |
