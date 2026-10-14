@@ -127,11 +127,11 @@ function gigpress_ical_all() {
 	);
 	$shows = is_array($shows) ? $shows : array();
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
-	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename);
+	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename, true);
 }
 
 /** Render selected rows with the shared RFC 5545 serialization contract. */
-function gigpress_ical_render(array $shows, string $calendar_title, string $filename): void {
+function gigpress_ical_render(array $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false): void {
 	global $gpo;
 	$total = count($shows);
 	header('Content-Type: text/calendar');
@@ -142,7 +142,7 @@ function gigpress_ical_render(array $shows, string $calendar_title, string $file
 	echo gigpress_ical_property('CALSCALE', 'GREGORIAN', 'text');
 	echo gigpress_ical_property('X-WR-TIMEZONE', 'Etc/GMT', 'text');
 	echo gigpress_ical_property('METHOD', 'PUBLISH', 'text');
-	if ($total > 1) echo gigpress_ical_property('X-WR-CALNAME', $calendar_title, 'text');
+	if ($always_emit_calendar_name || $total > 1) echo gigpress_ical_property('X-WR-CALNAME', $calendar_title, 'text');
 
 	foreach ($shows as $show) {
 		$showdata = gigpress_prepare($show, 'ical');
