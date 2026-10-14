@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Security Follow-up
-current_phase: 7
+current_phase: 07
 current_phase_name: All-Dates Subscription Contract
-status: planning
-stopped_at: Phase 07 context gathered
-last_updated: "2026-10-14T08:19:04.298Z"
+status: executing
+stopped_at: Completed 07-01-PLAN.md
+last_updated: "2026-10-14T09:06:35.797Z"
 last_activity: 2026-10-14
-last_activity_desc: Phase 06 complete, transitioned to Phase 7
-state_head: 757030b8170c6bb35ea3bf53e4b45a320b3023f4
+last_activity_desc: Phase 07 execution started
+state_head: 5adaff10c4b44fce36d339ad5e10afa59c844f7a
 progress:
   total_phases: 8
   completed_phases: 6
-  total_plans: 1
-  completed_plans: 1
+  total_plans: 4
+  completed_plans: 2
 ---
 
 # Project State
@@ -24,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-14)
 
 **Core value:** Site owners can manage show information and reliably publish it on their WordPress sites.
-**Current focus:** Phase 7 — All-Dates Subscription Contract
+**Current focus:** Phase 07 — All-Dates Subscription Contract
 
 ## Current Position
 
-Phase: 7 — All-Dates Subscription Contract
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-10-14 — Phase 06 complete, transitioned to Phase 7
+Phase: 07 (All-Dates Subscription Contract) — EXECUTING
+Plan: 2 of 3
+Status: Ready to execute
+Last activity: 2026-10-14 — Phase 07 execution started
 
 Progress: [████████░░] 75%
 
@@ -60,6 +60,7 @@ Progress: [████████░░] 75%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 06-csv-import-security-revalidation P01 | 2m | 1 tasks | 1 files |
+| Phase 07 P01 | 13m | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,8 @@ Progress: [████████░░] 75%
 - Stable event identity and explicit cancelled status are required; do not claim calendar-client refresh or history-display guarantees.
 - [Phase 06-csv-import-security-revalidation]: Use imported outcome artist_id for strict hostile-name storage readback.
 - [Phase 06-csv-import-security-revalidation]: Assert blank preservation only for the four locked optional URL columns.
+- [Phase 07]: Keep gigpress-ical-all as a distinct public route so legacy upcoming selectors and rss_limit remain unchanged.
+- [Phase 07]: Derive the all-dates URL and default title at read time; do not persist either value.
 
 ### Pending Todos
 
@@ -91,6 +94,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-10-14T08:19:04.274Z
-Stopped at: Phase 07 context gathered
-Resume file: .planning/phases/07-all-dates-subscription-contract/07-CONTEXT.md
+Last session: 2026-10-14T09:06:35.776Z
+Stopped at: Completed 07-01-PLAN.md
+Resume file: None

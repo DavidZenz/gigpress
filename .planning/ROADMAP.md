@@ -195,17 +195,18 @@ Plans:
   4. Site owners can place a shortcode to show an all-dates link where they choose. The link is absent from the default public show-list footer and renders when manually placed regardless of the existing subscription-links setting.
   5. Existing `gigpress-ical` subscriptions retain their route, upcoming-only membership, filters, and shared RSS/iCalendar limit behavior.
 
-**Plans**: 3 plans
+**Plans**: 1/3 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 07-01-PLAN.md — Publish the anonymous all-dates feed and lock its contract beside the unchanged legacy route.
+- [x] 07-01-PLAN.md — Publish the anonymous all-dates feed and lock its contract beside the unchanged legacy route.
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 07-02-PLAN.md — Add the dynamic all-dates title plus selectable admin URL and resilient Copy control.
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 07-03-PLAN.md — Add `rss_head` discovery and the owner-placed shortcode while keeping default footers untouched.
+
 **UI hint**: yes
 
 ### Phase 8: Archive Selection and Calendar Semantics
@@ -232,5 +233,5 @@ Plans:
 | 4. Public Publishing | 5/5 | Complete    | 2026-10-11 |
 | 5. CSV Import/Export | 5/5 | Complete    | 2026-10-12 |
 | 6. CSV Import Security Revalidation | 1/1 | Complete    | 2026-10-14 |
-| 7. All-Dates Subscription Contract | 0/TBD | Not started | - |
+| 7. All-Dates Subscription Contract | 1/3 | In Progress|  |
 | 8. Archive Selection and Calendar Semantics | 0/TBD | Not started | - |

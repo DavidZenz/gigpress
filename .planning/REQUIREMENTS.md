@@ -15,7 +15,7 @@ This file defines the current milestone. Previously validated compatibility and 
 
 ### All-dates iCalendar Feed
 
-- [ ] **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged.
+- [x] **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged.
 - [ ] **CAL-02**: The all-dates feed is unlimited by default and has an independent optional past-history cap; when capped, it still includes every ongoing and future show plus the most recent N past shows, without using the existing RSS/iCalendar limit.
 - [ ] **CAL-03**: The all-dates feed uses stable event identities, includes sold-out shows, marks cancelled shows as cancelled, and excludes deleted shows.
 
@@ -46,7 +46,7 @@ Each requirement will map to exactly one phase when the roadmap is approved.
 |-------------|-------|--------|
 | SEC-01 | Phase 6 | Complete |
 | SEC-02 | Phase 6 | Complete |
-| CAL-01 | Phase 7 | Pending |
+| CAL-01 | Phase 7 | Complete |
 | CAL-02 | Phase 8 | Pending |
 | CAL-03 | Phase 8 | Pending |
 
