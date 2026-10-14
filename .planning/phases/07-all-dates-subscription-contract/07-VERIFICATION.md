@@ -1,7 +1,7 @@
 ---
 phase: 07-all-dates-subscription-contract
 verified: 2026-10-14T09:55:09Z
-status: human_needed
+status: passed
 score: 10/10 must-haves verified
 covered_files:
   - .planning/phases/07-all-dates-subscription-contract/07-01-PLAN.md
@@ -19,6 +19,7 @@ covered_files:
   - tests/compat/public-feeds.php
   - tests/compat/public-publishing.php
   - tests/compat/run.sh
+
 covered_digest: "v2:sha256:12738e27c26cbfdce92c0d3e2572cd60d380b23ceb0d3a9e2f4ec53509e2316e"
 behavior_unverified: 0
 overrides_applied: 0
