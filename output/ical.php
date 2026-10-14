@@ -121,11 +121,15 @@ function gigpress_ical() {
 
 /** Select every non-deleted show for the separate public all-dates feed. */
 function gigpress_ical_all() {
-	global $wpdb;
-	$shows = $wpdb->get_results(
-		"SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " AS v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC"
-	);
-	$shows = is_array($shows) ? $shows : array();
+	global $gpo;
+	$rawCap = $gpo['ical_all_past_limit'] ?? '';
+	$cap = 0;
+	if (is_int($rawCap) && $rawCap > 0) {
+		$cap = $rawCap;
+	} elseif (is_string($rawCap) && preg_match('/\A[0-9]+\z/D', $rawCap) === 1) {
+		$cap = (int) $rawCap;
+	}
+	$shows = gigpress_ical_all_rows($cap);
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
 	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename, true, true);
 }
@@ -136,10 +140,50 @@ function gigpress_ical_all_uid(object $show): string {
 	return 'show-' . (int) ($show->show_id ?? 0) . '@' . $host;
 }
 
+/** Build one bounded, deterministic query page for the all-dates feed. */
+function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null): string {
+	global $wpdb;
+	$capJoin = '';
+	$params = array();
+	$membership = "s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id";
+	if ($cap > 0) {
+		$capJoin = " LEFT JOIN (SELECT past_s.show_id AS selected_past_show_id FROM " . GIGPRESS_SHOWS . " AS past_s INNER JOIN " . GIGPRESS_ARTISTS . " AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN " . GIGPRESS_VENUES . " AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != 'deleted' AND past_s.show_expire < %s ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d) AS capped_past ON capped_past.selected_past_show_id = s.show_id";
+		$params[] = (string) GIGPRESS_NOW;
+		$params[] = $cap;
+		$membership .= ' AND (s.show_expire >= %s OR capped_past.selected_past_show_id IS NOT NULL)';
+		$params[] = (string) GIGPRESS_NOW;
+	}
+	if (is_array($cursor) && count($cursor) === 4) {
+		$membership .= ' AND (s.show_date, s.show_expire, s.show_time, s.show_id) > (%s, %s, %s, %d)';
+		$params[] = (string) $cursor[0];
+		$params[] = (string) $cursor[1];
+		$params[] = (string) $cursor[2];
+		$params[] = (int) $cursor[3];
+	}
+	$params[] = 100;
+	$sql = "SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " AS v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id" . $capJoin . ' WHERE ' . $membership . ' ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC LIMIT %d';
+	return $wpdb->prepare($sql, $params);
+}
+
+/** Yield all-dates rows in fixed-size keyset pages without materializing full membership. */
+function gigpress_ical_all_rows(int $cap): Generator {
+	global $wpdb;
+	$cursor = null;
+	while (true) {
+		$rows = $wpdb->get_results(gigpress_ical_all_page_sql($cap, $cursor));
+		if (!is_array($rows) || !$rows) return;
+		foreach ($rows as $show) {
+			$cursor = array((string) $show->show_date, (string) $show->show_expire, (string) $show->show_time, (int) $show->show_id);
+			yield $show;
+		}
+		if (count($rows) < 100) return;
+	}
+}
+
 /** Render selected rows with the shared RFC 5545 serialization contract. */
-function gigpress_ical_render(array $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false, bool $all_dates_event_semantics = false): void {
+function gigpress_ical_render(iterable $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false, bool $all_dates_event_semantics = false): void {
 	global $gpo;
-	$total = count($shows);
+	$total = is_countable($shows) ? count($shows) : null;
 	header('Content-Type: text/calendar');
 	header('Content-Disposition: attachment; filename="' . $filename . '.ics"');
 	echo "BEGIN:VCALENDAR\r\n";
