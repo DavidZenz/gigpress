@@ -416,22 +416,39 @@ function gigpress_public_feeds_case($case) {
 	}
 
 	if ($case === 'ical-all-contract') {
+		$today = (string) GIGPRESS_NOW;
+		$relativeDate = function ($modifier) use ($today) { return date('Y-m-d', strtotime($today . ' ' . $modifier)); };
 		$shows = array(
 			1891 => array('show_date' => '2001-06-10', 'show_expire' => '2001-06-10', 'show_time' => '19:30:00', 'show_status' => 'active'),
-			1892 => array('show_date' => '2026-06-11', 'show_expire' => '2026-12-31', 'show_time' => '19:30:00', 'show_status' => 'active'),
-			1893 => array('show_date' => '2026-06-11', 'show_expire' => '2026-12-31', 'show_time' => '19:30:00', 'show_status' => 'cancelled'),
+			1892 => array('show_date' => $relativeDate('-1 day'), 'show_expire' => $relativeDate('+2 days'), 'show_time' => '19:30:00', 'show_status' => 'active'),
+			1893 => array('show_date' => $relativeDate('-1 day'), 'show_expire' => $relativeDate('+2 days'), 'show_time' => '19:30:00', 'show_status' => 'cancelled'),
 			1894 => array('show_date' => '2031-06-15', 'show_expire' => '2031-06-17', 'show_time' => '20:00:00', 'show_status' => 'deleted'),
 		);
 		foreach ($shows as $id => $values) $wpdb->update(GIGPRESS_SHOWS, $values, array('show_id' => $id));
 		$future = $seed['shows'][3];
 		$future['show_id'] = 1895;
-		$future['show_date'] = '2031-06-18';
-		$future['show_expire'] = '2031-06-18';
+		$future['show_date'] = $relativeDate('+3 days');
+		$future['show_expire'] = $relativeDate('+3 days');
 		$future['show_status'] = 'active';
 		$futureSeeded = $wpdb->insert(GIGPRESS_SHOWS, $future) !== false;
+		$pastFixtureSpecs = array(
+			1896 => array('show_date' => $relativeDate('-10 days'), 'show_expire' => $relativeDate('-10 days'), 'show_status' => 'active', 'show_multi' => 0),
+			1897 => array('show_date' => $relativeDate('-30 days'), 'show_expire' => $relativeDate('-1 day'), 'show_status' => 'cancelled', 'show_multi' => 1),
+			1898 => array('show_date' => $relativeDate('-2 days'), 'show_expire' => $relativeDate('-2 days'), 'show_status' => 'soldout', 'show_multi' => 0),
+			1899 => array('show_date' => $relativeDate('-20 days'), 'show_expire' => $relativeDate('-20 days'), 'show_status' => 'active', 'show_multi' => 0),
+			1900 => array('show_date' => $relativeDate('-1 day'), 'show_expire' => $relativeDate('-1 day'), 'show_status' => 'deleted', 'show_multi' => 0),
+		);
+		$pastFixturesSeeded = true;
+		foreach ($pastFixtureSpecs as $id => $values) {
+			$fixture = $seed['shows'][0];
+			$fixture['show_id'] = $id;
+			$fixture = array_merge($fixture, $values);
+			$pastFixturesSeeded = $pastFixturesSeeded && $wpdb->insert(GIGPRESS_SHOWS, $fixture) !== false;
+		}
 		$limitOption = get_option('gigpress_settings');
 		if (!is_array($limitOption)) $limitOption = array();
 		$limitOption['rss_limit'] = 1;
+		$limitOption['ical_all_past_limit'] = '';
 		update_option('gigpress_settings', $limitOption);
 		$controlArtistName = $seed['artist']['artist_name'] . "\xC2\x85";
 		$controlArtistSeeded = $wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $controlArtistName), array('artist_id' => 1891)) === 1;
@@ -500,6 +517,57 @@ function gigpress_public_feeds_case($case) {
 		$checks['ical_all_uses_canonical_query_url_and_dynamic_default_title'] = function_exists('gigpress_ical_all_url') && gigpress_ical_all_url() === add_query_arg('feed', 'gigpress-ical-all', home_url('/')) && $allTitle === $expectedAllTitle;
 		$checks['ical_all_filename_is_distinct_from_legacy_filename'] = $allDisposition === 'attachment; filename="' . sanitize_title(get_bloginfo('name')) . '-icalendar-all.ics"';
 		$checks['ical_all_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
+		$settingsBeforeCap = get_option('gigpress_settings');
+		$capSettings = is_array($settingsBeforeCap) ? $settingsBeforeCap : array();
+		$capSettings['ical_all_past_limit'] = 2;
+		update_option('gigpress_settings', $capSettings);
+		$capUrls = array($allBase, $allBase . '&show_id=1891', $allBase . '&artist=99999999&tour=99999999&venue=99999999');
+		$capReads = gigpress_public_feeds_http($capUrls);
+		$eligibleRows = $wpdb->get_results("SELECT show_id, show_date, show_expire, show_time FROM " . GIGPRESS_SHOWS . " WHERE show_status != 'deleted'");
+		$eligibleRows = is_array($eligibleRows) ? $eligibleRows : array();
+		$pastRows = array_values(array_filter($eligibleRows, function ($row) use ($today) { return (string) $row->show_expire < $today; }));
+		$currentRows = array_values(array_filter($eligibleRows, function ($row) use ($today) { return (string) $row->show_expire >= $today; }));
+		usort($pastRows, function ($left, $right) {
+			foreach (array('show_expire', 'show_date', 'show_time', 'show_id') as $key) {
+				$comparison = strcmp((string) $right->$key, (string) $left->$key);
+				if ($comparison !== 0) return $comparison;
+			}
+			return 0;
+		});
+		$rankedPastRows = array_slice($pastRows, 0, 2);
+		$cappedExpectedRows = array_merge($rankedPastRows, $currentRows);
+		usort($cappedExpectedRows, function ($left, $right) {
+			foreach (array('show_date', 'show_expire', 'show_time', 'show_id') as $key) {
+				$comparison = strcmp((string) $left->$key, (string) $right->$key);
+				if ($comparison !== 0) return $comparison;
+			}
+			return 0;
+		});
+		$cappedExpectedIds = array_map(function ($row) { return (int) $row->show_id; }, $cappedExpectedRows);
+		$capReadIds = array();
+		$capHttp = count($capReads) === count($capUrls);
+		foreach ($capReads as $capRead) {
+			$capHttp = $capHttp && $capRead['status'] === 200 && strpos(strtolower($capRead['content_type']), 'text/calendar') === 0 && $capRead['error'] === '';
+			$capReadIds[] = gigpress_public_feeds_ical_ids(gigpress_public_feeds_parse_ical($capRead['body']));
+		}
+		$cappedParsed = gigpress_public_feeds_parse_ical($capReads[0]['body'] ?? '');
+		$cappedCancelled = gigpress_public_feeds_ical_event_by_id($cappedParsed, 1897);
+		$cappedSoldout = gigpress_public_feeds_ical_event_by_id($cappedParsed, 1898);
+		$checks['ical_all_positive_cap_two_selects_end_date_ranked_past_plus_all_current_rows'] = $pastFixturesSeeded && $futureSeeded && $capHttp
+			&& $capReadIds === array($cappedExpectedIds, $cappedExpectedIds, $cappedExpectedIds)
+			&& in_array(1897, $cappedExpectedIds, true) && in_array(1898, $cappedExpectedIds, true)
+			&& !in_array(1896, $cappedExpectedIds, true) && !in_array(1899, $cappedExpectedIds, true);
+		$checks['ical_all_positive_cap_counts_cancelled_and_soldout_and_excludes_deleted_before_limit'] = $cappedCancelled !== null
+			&& ($cappedCancelled['STATUS']['value'] ?? null) === 'CANCELLED'
+			&& $cappedSoldout !== null && !isset($cappedSoldout['STATUS'])
+			&& !in_array(1900, $cappedExpectedIds, true)
+			&& count($cappedExpectedIds) === count(array_unique($cappedExpectedIds));
+		$checks['ical_all_positive_cap_keeps_deterministic_order_and_one_envelope'] = $cappedParsed['valid_envelope']
+			&& count($cappedParsed['events']) === count($cappedExpectedIds)
+			&& gigpress_public_feeds_ical_ids($cappedParsed) === $cappedExpectedIds
+			&& substr_count($capReads[0]['body'] ?? '', 'BEGIN:VCALENDAR') === 1
+			&& substr_count($capReads[0]['body'] ?? '', 'END:VCALENDAR') === 1;
+		if (is_array($settingsBeforeCap)) update_option('gigpress_settings', $settingsBeforeCap);
 		$baselineEvent = gigpress_public_feeds_ical_event_by_id($parsed, 1891);
 		$baselineUid = $baselineEvent['UID']['decoded'] ?? '';
 		$canonicalHost = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
@@ -537,7 +605,7 @@ function gigpress_public_feeds_case($case) {
 			}));
 			$checks['ical_all_cancelled_uid_is_unchanged'] = $cancelledEvent !== null && ($cancelledEvent['UID']['decoded'] ?? null) === $baselineUid;
 			$checks['ical_all_cancelled_status_is_native_and_unique'] = ($cancelledEvent['STATUS']['value'] ?? null) === 'CANCELLED'
-				&& $parsedCancelledCount === 2
+				&& $parsedCancelledCount === 3
 				&& $cancelledCount === $parsedCancelledCount;
 			$checks['ical_all_cancelled_event_retains_ordinary_properties'] = $baselineEvent !== null && $cancelledEvent !== null && $ordinaryPropertiesUnchanged;
 			$checks['ical_all_cancelled_calendar_keeps_publish_method'] = ($cancelledParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
@@ -642,6 +710,7 @@ function gigpress_public_feeds_case($case) {
 			&& $defaultShortcodeOutputs[0] === $defaultShortcodeOutputs[1];
 		$evidence = array('expected_ids' => $expectedIds, 'read_ids' => array_map('gigpress_public_feeds_ical_ids', array_map('gigpress_public_feeds_parse_ical', array_column($allReads, 'body'))), 'snapshot_unchanged' => $before === $after, 'future_fixture_seeded' => $futureSeeded);
 		$wpdb->delete(GIGPRESS_SHOWS, array('show_id' => 1895));
+		foreach (array_keys($pastFixtureSpecs) as $pastFixtureId) $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => (int) $pastFixtureId));
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][0], array('show_id' => 1891));
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][1], array('show_id' => 1892));
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][2], array('show_id' => 1893));
