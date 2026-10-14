@@ -592,7 +592,17 @@ function gigpress_sanitize_settings($submitted) {
 					$stored[$key] = '';
 					continue;
 				}
-				$valid = preg_match('/^[0-9]+$/D', $value) === 1 && (float) $value <= PHP_INT_MAX;
+				$valid = preg_match('/^[0-9]+$/D', $value) === 1;
+				if ($valid && $key === 'ical_all_past_limit') {
+					/* Compare decimal strings to avoid float rounding above PHP_INT_MAX. */
+					$normalized = ltrim($value, '0');
+					if ($normalized === '') $normalized = '0';
+					$maximum = (string) PHP_INT_MAX;
+					$valid = strlen($normalized) < strlen($maximum)
+						|| (strlen($normalized) === strlen($maximum) && strcmp($normalized, $maximum) <= 0);
+				} elseif ($valid) {
+					$valid = (float) $value <= PHP_INT_MAX;
+				}
 				if ($valid && $key === 'related_category') $valid = (bool) term_exists((int) $value, 'category');
 				$value = (int) $value;
 			} elseif ($key === 'shows_page') {
