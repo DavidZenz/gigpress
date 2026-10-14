@@ -458,6 +458,62 @@ function gigpress_public_feeds_case($case) {
 		$checks['ical_all_uses_canonical_query_url_and_dynamic_default_title'] = function_exists('gigpress_ical_all_url') && gigpress_ical_all_url() === add_query_arg('feed', 'gigpress-ical-all', home_url('/')) && $allTitle === $expectedAllTitle;
 		$checks['ical_all_filename_is_distinct_from_legacy_filename'] = $allDisposition === 'attachment; filename="' . sanitize_title(get_bloginfo('name')) . '-icalendar-all.ics"';
 		$checks['ical_all_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
+		$parseHtml = function ($html) {
+			$dom = new DOMDocument();
+			$previous = libxml_use_internal_errors(true);
+			$dom->loadHTML('<?xml encoding="UTF-8">' . (string) $html, LIBXML_NONET);
+			libxml_clear_errors();
+			libxml_use_internal_errors($previous);
+			return new DOMXPath($dom);
+		};
+		$shortcodeUrl = gigpress_ical_all_url();
+		$hostileShortcodeText = 'Unsafe <img src=x onerror=alert(9)> & visible text';
+		$defaultShortcodeOutputs = array();
+		$shortcodeRegistered = shortcode_exists('gigpress_ical_all');
+		$bundledFooterPath = gigpress_template('shows-list-footer');
+		$checks['ical_all_footer_path_resolves_to_unchanged_bundled_template'] = realpath($bundledFooterPath) === realpath(WP_PLUGIN_DIR . '/gigpress/templates/shows-list-footer.php');
+		foreach (array(0, 1) as $display_subscriptions) {
+			$gpo = array_merge((array) $oldSettings, array('display_subscriptions' => $display_subscriptions));
+			$defaultOutput = do_shortcode('[gigpress_ical_all]');
+			$defaultShortcodeOutputs[] = $defaultOutput;
+			$defaultXpath = $parseHtml($defaultOutput);
+			$defaultLinks = $defaultXpath->query('//a[contains(concat(" ", normalize-space(@class), " "), " gigpress-ical-all ")]');
+			$defaultLink = $defaultLinks->item(0);
+			$suffix = '_subscriptions_' . $display_subscriptions;
+			$checks['ical_all_shortcode_default_link_is_canonical' . $suffix] = $shortcodeRegistered && $defaultLinks->length === 1 && $defaultLink
+				&& $defaultLink->getAttribute('href') === $shortcodeUrl
+				&& $defaultLink->getAttribute('type') === 'text/calendar'
+				&& trim($defaultLink->textContent) === __('Past and upcoming shows', 'gigpress');
+
+			$customOutput = do_shortcode('[gigpress_ical_all text="' . $hostileShortcodeText . '"]');
+			$customXpath = $parseHtml($customOutput);
+			$customLinks = $customXpath->query('//a[contains(concat(" ", normalize-space(@class), " "), " gigpress-ical-all ")]');
+			$customLink = $customLinks->item(0);
+			$checks['ical_all_shortcode_custom_text_is_visible_and_inert' . $suffix] = $shortcodeRegistered && $customLinks->length === 1 && $customLink
+				&& $customLink->getAttribute('href') === $shortcodeUrl
+				&& $customLink->getAttribute('type') === 'text/calendar'
+				&& $customLink->textContent === $hostileShortcodeText
+				&& $customXpath->query('//img | //script | //*[@onerror] | //*[@onclick]')->length === 0;
+
+			$artist = false;
+			$tour = false;
+			$venue = false;
+			$showdata = array();
+			ob_start();
+			include $bundledFooterPath;
+			$footerHtml = ob_get_clean();
+			$footerXpath = $parseHtml($footerHtml);
+			$footerRss = $footerXpath->query('//a[contains(concat(" ", normalize-space(@class), " "), " gigpress-rss ")]');
+			$footerIcal = $footerXpath->query('//a[contains(concat(" ", normalize-space(@class), " "), " gigpress-ical ")]');
+			$checks['ical_all_footer_never_adds_default_all_dates_link' . $suffix] = strpos($footerHtml, $shortcodeUrl) === false
+				&& strpos($footerHtml, 'gigpress-ical-all') === false
+				&& strpos($footerHtml, 'Past and upcoming shows') === false;
+			$checks['ical_all_footer_preserves_legacy_subscription_visibility' . $suffix] = $display_subscriptions
+				? $footerRss->length === 1 && $footerIcal->length === 1
+				: $footerRss->length === 0 && $footerIcal->length === 0;
+		}
+		$checks['ical_all_shortcode_output_ignores_legacy_visibility'] = count($defaultShortcodeOutputs) === 2
+			&& $defaultShortcodeOutputs[0] === $defaultShortcodeOutputs[1];
 		$evidence = array('expected_ids' => $expectedIds, 'read_ids' => array_map('gigpress_public_feeds_ical_ids', array_map('gigpress_public_feeds_parse_ical', array_column($allReads, 'body'))), 'snapshot_unchanged' => $before === $after, 'future_fixture_seeded' => $futureSeeded);
 		$wpdb->delete(GIGPRESS_SHOWS, array('show_id' => 1895));
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][0], array('show_id' => 1891));
