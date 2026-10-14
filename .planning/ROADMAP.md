@@ -177,7 +177,10 @@ Plans:
   2. A CSV row with a malformed or unsupported nonblank Artist URL, Venue URL, Ticket URL, or External URL is rejected before it changes show or related records, and the site owner is told which column caused the rejection.
   3. Blank optional URL fields remain valid, and an accepted absolute HTTP(S) URL keeps its exact stored value through the existing CSV import and administration paths.
   4. CSV import and the affected administration actions retain their established capability and nonce protections.
-**Plans**: TBD
+**Plans**: 1 plan
+
+Plans:
+- [ ] 06-01-PLAN.md — Close exact hostile-name storage and explicit blank-URL acceptance evidence in the owned CSV workflow harness.
 
 ### Phase 7: All-Dates Subscription Contract
 
