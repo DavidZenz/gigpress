@@ -261,7 +261,7 @@ These harness commands are source-derived from the runner's `csv-workflows` case
 | Req ID | Behavior | Test Type | Automated Command | File Exists? |
 |--------|----------|-----------|-------------------|-------------|
 | SEC-01 | Hostile artist text imports, stored value remains exact, table label is inert, and import/admin protections remain | Integration + HTTP | Quick run above; then `rtk proxy bash tests/compat/run.sh browser-fixture --action smoke --wp [current exact 7.1 patch] --php 8.3 --case csv` | Existing `tests/compat/csv-import.php`, `tests/compat/csv-workflows.php`, `tests/compat/browser-bootstrap.php`; add hostile-row exact DB readback assertion |
-| SEC-02 | Each invalid URL field rejects before related writes with field-specific feedback; blanks pass and accepted URL values remain exact | Integration | Quick run above | Existing `tests/compat/csv-import.php`; add explicit prepared/import assertion for four blank optional URLs |
+| SEC-02 | Each invalid URL field rejects before related writes with field-specific feedback; blanks pass and accepted URL values remain exact | Integration | Quick run above | Existing `tests/compat/csv-import.php`; the blank fixture already passes validation, with an optional named assertion for traceability |
 
 ### Sampling Rate
 
