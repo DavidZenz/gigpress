@@ -5,16 +5,16 @@ milestone_name: Security Follow-up
 current_phase: 08
 current_phase_name: Archive Selection and Calendar Semantics
 status: executing
-stopped_at: Phase 08 context gathered
-last_updated: "2026-10-14T12:06:26.306Z"
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-10-14T12:40:33.891Z"
 last_activity: 2026-10-14
-last_activity_desc: Phase 07 complete, transitioned to Phase 8
-state_head: 70b1b2d00c6a22085fdc8c60607db393af1b9d59
+last_activity_desc: Phase 08 execution started
+state_head: 994c0d82b797e3dada3abb54b120ccaac4652556
 progress:
   total_phases: 8
   completed_phases: 7
   total_plans: 7
-  completed_plans: 4
+  completed_plans: 5
 ---
 
 # Project State
@@ -28,10 +28,10 @@ See: .planning/PROJECT.md (updated 2026-10-14)
 
 ## Current Position
 
-Phase: 08 (Archive Selection and Calendar Semantics) — READY TO EXECUTE
-Plan: Not started
+Phase: 08 (Archive Selection and Calendar Semantics) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-10-14 — Phase 07 complete, transitioned to Phase 8
+Last activity: 2026-10-14 — Phase 08 execution started
 
 Progress: [█████████░] 88%
 
@@ -64,6 +64,7 @@ Progress: [█████████░] 88%
 | Phase 07 P01 | 13m | 2 tasks | 5 files |
 | Phase 07 P02 | 13m | 2 tasks | 5 files |
 | Phase 07 P03 | 12m | 2 tasks | 3 files |
+| Phase 08 P01 | 9 min | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,7 @@ Progress: [█████████░] 88%
 - [Phase 07]: Keep the all-dates URL and Copy control available regardless of legacy subscription-link visibility, with selectable manual fallback.
 - [Phase 07]: All-dates metadata follows rss_head only and ignores display_subscriptions.
 - [Phase 07]: Visible all-dates links require owner-placed shortcode; default footer output remains unchanged.
+- [Phase 08]: Use normalized decimal-string comparison against PHP_INT_MAX when validating the all-dates history cap, avoiding float rounding at the integer boundary.
 
 ### Pending Todos
 
@@ -102,6 +104,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-10-14T11:24:12.885Z
-Stopped at: Phase 08 context gathered
-Resume file: .planning/phases/08-archive-selection-and-calendar-semantics/08-CONTEXT.md
+Last session: 2026-10-14T12:40:33.867Z
+Stopped at: Completed 08-01-PLAN.md
+Resume file: None
