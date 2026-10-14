@@ -10,8 +10,8 @@ This file defines the current milestone. Previously validated compatibility and 
 
 ### CSV Import Security
 
-- [ ] **SEC-01**: CSV-imported artist names containing markup render as inert text in the Artists administration table while their stored values remain unchanged, and the import/admin paths retain their required capability and nonce checks.
-- [ ] **SEC-02**: CSV import rejects invalid values in optional Artist URL, Venue URL, Ticket URL, and External URL columns before persistence, reports the affected column, and preserves accepted absolute HTTP(S) values unchanged.
+- [x] **SEC-01**: CSV-imported artist names containing markup render as inert text in the Artists administration table while their stored values remain unchanged, and the import/admin paths retain their required capability and nonce checks.
+- [x] **SEC-02**: CSV import rejects invalid values in optional Artist URL, Venue URL, Ticket URL, and External URL columns before persistence, reports the affected column, and preserves accepted absolute HTTP(S) values unchanged.
 
 ### All-dates iCalendar Feed
 
@@ -44,8 +44,8 @@ Each requirement will map to exactly one phase when the roadmap is approved.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SEC-01 | Phase 6 | Pending |
-| SEC-02 | Phase 6 | Pending |
+| SEC-01 | Phase 6 | Complete |
+| SEC-02 | Phase 6 | Complete |
 | CAL-01 | Phase 7 | Pending |
 | CAL-02 | Phase 8 | Pending |
 | CAL-03 | Phase 8 | Pending |

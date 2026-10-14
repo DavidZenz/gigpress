@@ -177,10 +177,11 @@ Plans:
   2. A CSV row with a malformed or unsupported nonblank Artist URL, Venue URL, Ticket URL, or External URL is rejected before it changes show or related records, and the site owner is told which column caused the rejection.
   3. Blank optional URL fields remain valid, and an accepted absolute HTTP(S) URL keeps its exact stored value through the existing CSV import and administration paths.
   4. CSV import and the affected administration actions retain their established capability and nonce protections.
-**Plans**: 1 plan
+
+**Plans**: 1/1 plans executed
 
 Plans:
-- [ ] 06-01-PLAN.md — Close exact hostile-name storage and explicit blank-URL acceptance evidence in the owned CSV workflow harness.
+- [x] 06-01-PLAN.md — Close exact hostile-name storage and explicit blank-URL acceptance evidence in the owned CSV workflow harness.
 
 ### Phase 7: All-Dates Subscription Contract
 
@@ -191,6 +192,7 @@ Plans:
   1. A site owner can use a stable, public, site-wide all-dates iCalendar URL that contains each non-deleted historical, ongoing, and future show.
   2. Visitors can find a clearly labelled all-dates subscription link on unfiltered public show-list pages alongside the established upcoming iCalendar link.
   3. Existing `gigpress-ical` subscriptions retain their route, upcoming-only membership, filters, and shared RSS/iCalendar limit behavior.
+
 **Plans**: TBD
 **UI hint**: yes
 
@@ -205,6 +207,7 @@ Plans:
   3. Subscribers receive one stable event identity per included show even when editable show details change; sold-out shows remain included, cancelled shows are marked cancelled, and deleted shows are excluded.
   4. Large all-dates subscriptions return their complete intended membership across bounded retrieval pages without duplicate or missing events at page boundaries.
   5. A calendar user can subscribe with the public all-dates URL and observe the returned event and cancellation state, without GigPress claiming a client-specific refresh or history-display guarantee.
+
 **Plans**: TBD
 
 ## Progress
@@ -216,6 +219,6 @@ Plans:
 | 3. Administration Workflows | 4/4 | Complete    | 2026-10-05 |
 | 4. Public Publishing | 5/5 | Complete    | 2026-10-11 |
 | 5. CSV Import/Export | 5/5 | Complete    | 2026-10-12 |
-| 6. CSV Import Security Revalidation | 0/TBD | Not started | - |
+| 6. CSV Import Security Revalidation | 1/1 | In Progress|  |
 | 7. All-Dates Subscription Contract | 0/TBD | Not started | - |
 | 8. Archive Selection and Calendar Semantics | 0/TBD | Not started | - |

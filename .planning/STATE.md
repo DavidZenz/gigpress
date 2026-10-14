@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Security Follow-up
-current_phase: 6
+current_phase: 06
 current_phase_name: CSV Import Security Revalidation
-status: executing
-stopped_at: Phase 6 context gathered
-last_updated: "2026-10-14T06:37:33.653Z"
-last_activity: 2026-10-13
-last_activity_desc: v1.0 roadmap created and requirements mapped
-state_head: c50bd1ef2dbdd2e61ada9181d947d42d15561156
+status: verifying
+stopped_at: Completed 06-01-PLAN.md
+last_updated: "2026-10-14T06:51:44.909Z"
+last_activity: 2026-10-14
+last_activity_desc: Phase 06 execution started
+state_head: 1037fd85b47ccde82023f101fad545589f5dc828
 progress:
   total_phases: 8
   completed_phases: 5
   total_plans: 1
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -24,14 +24,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-13)
 
 **Core value:** Site owners can manage show information and reliably publish it on their WordPress sites.
-**Current focus:** Phase 6 — CSV Import Security Revalidation.
+**Current focus:** Phase 06 — CSV Import Security Revalidation
 
 ## Current Position
 
-Phase: 6 (CSV Import Security Revalidation) — READY TO EXECUTE
-Plan: TBD
-Status: Ready to execute
-Last activity: 2026-10-13 — v1.0 roadmap created and requirements mapped
+Phase: 06 (CSV Import Security Revalidation) — EXECUTING
+Plan: 1 of 1
+Status: Phase complete — ready for verification
+Last activity: 2026-10-14 — Phase 06 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -54,6 +54,11 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: No v1.0 data yet
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 06-csv-import-security-revalidation P01 | 2m | 1 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -64,6 +69,8 @@ Progress: [░░░░░░░░░░] 0%
 - The all-dates feed is a new public route and link; `gigpress-ical`, its upcoming filter, and `rss_limit` remain unchanged.
 - `ical_all_limit` is independent: blank or zero is unlimited past history; a positive limit selects the most recent N past shows while retaining every ongoing and future show.
 - Stable event identity and explicit cancelled status are required; do not claim calendar-client refresh or history-display guarantees.
+- [Phase 06-csv-import-security-revalidation]: Use imported outcome artist_id for strict hostile-name storage readback.
+- [Phase 06-csv-import-security-revalidation]: Assert blank preservation only for the four locked optional URL columns.
 
 ### Pending Todos
 
@@ -83,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-10-14 — resumed Phase 6 planning
-Stopped at: Preparing the Phase 6 plan from approved context, research, validation, and pattern artifacts
-Resume file: .planning/phases/06-csv-import-security-revalidation/06-CONTEXT.md
+Last session: 2026-10-14T06:51:44.892Z
+Stopped at: Completed 06-01-PLAN.md
+Resume file: None
