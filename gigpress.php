@@ -182,6 +182,9 @@ function gigpress_head() {
 	// Adds auto-discovery of our RSS feed
 	echo('<link href="'.esc_url(GIGPRESS_RSS).'" rel="alternate" type="application/rss+xml" title="'.esc_attr($gpo['rss_title']).'" />
 ');
+	// Adds auto-discovery of the complete GigPress calendar.
+	echo('<link href="'.esc_url(gigpress_ical_all_url()).'" rel="alternate" type="text/calendar" title="'.esc_attr(gigpress_ical_all_title()).'" />
+');
 	}
 }
 
