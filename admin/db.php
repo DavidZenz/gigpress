@@ -111,6 +111,7 @@ $default_settings = array(
 	'rss_limit' => 100,
 	'rss_list' => 1,
 	'rss_title' => 'Upcoming shows',
+	'ical_all_title' => '',
 	'shows_page' => '',
 	'sidebar_link' => 0,
 	'target_blank' => 0,

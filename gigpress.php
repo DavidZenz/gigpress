@@ -470,7 +470,8 @@ function gigpress_ical_all_url() {
 /** Return the stored all-dates title or a site-title-based default. */
 function gigpress_ical_all_title() {
 	$settings = get_option('gigpress_settings');
-	$title = is_array($settings) && isset($settings['ical_all_title']) ? (string) $settings['ical_all_title'] : '';
+	$title = is_array($settings) && isset($settings['ical_all_title']) && is_scalar($settings['ical_all_title'])
+		? (string) $settings['ical_all_title'] : '';
 	if (trim($title) !== '') return $title;
 	return get_bloginfo('name') . ' — ' . __('All dates', 'gigpress');
 }
@@ -550,7 +551,7 @@ function gigpress_sanitize_settings($submitted) {
 	$flags = array('alternate_clock', 'display_country', 'artist_link', 'target_blank', 'autocreate_post', 'category_exclude',
 		'relatedlink_date', 'relatedlink_city', 'relatedlink_notes', 'rss_head', 'display_subscriptions', 'load_jquery', 'disable_css', 'disable_js');
 	$text = array('date_format', 'date_format_long', 'time_format', 'noupcoming', 'nopast', 'artist_label', 'tour_label',
-		'external_link_label', 'buy_tickets_label', 'age_restrictions', 'related_heading', 'related', 'rss_title');
+		'external_link_label', 'buy_tickets_label', 'age_restrictions', 'related_heading', 'related', 'rss_title', 'ical_all_title');
 	$choices = array('country_view' => array('', 'long'), 'related_position' => array('before', 'after', 'nowhere'),
 		'output_schema_json' => array('y', 'n'), 'user_level' => array('activate_plugins', 'edit_published_posts', 'publish_posts', 'edit_posts'));
 	$editable = array_merge($flags, $text, array_keys($choices), array('shows_page', 'rss_limit', 'related_category'));
