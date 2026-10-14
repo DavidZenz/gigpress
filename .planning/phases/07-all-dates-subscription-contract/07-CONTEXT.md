@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-Provide a separate, publicly fetchable, site-wide iCalendar feed containing historical and future non-deleted shows for integrations such as the label website. Site owners find a selectable feed URL with a Copy button beside GigPress's existing subscription settings, and can give the all-dates calendar a separate title. The feed is advertised in page metadata when the existing “Make the GigPress RSS feed discoverable” setting is enabled.
+Provide a separate, publicly fetchable, site-wide iCalendar feed containing historical, ongoing, and future non-deleted shows for integrations such as the label website. Site owners find a selectable feed URL with a Copy button beside GigPress's existing subscription settings, and can give the all-dates calendar a separate title. The feed is advertised in page metadata when the existing “Make the GigPress RSS feed discoverable” setting is enabled.
 
 Do not add an all-dates link to the bundled public show-list footer. Site owners may opt in to a visible link by placing the new shortcode where they want it; it renders independently of the existing “Show RSS and iCalendar subscription links” checkbox. Keep that checkbox's current behavior for existing subscriptions. Preserve the legacy `gigpress-ical` route, its upcoming-only membership, filters, and shared RSS/iCalendar limit. Phase 8 owns the independent history cap and stable calendar-event semantics.
 
