@@ -173,6 +173,61 @@ function gigpress_administration_settings_all_dates_controls_checks($baseline) {
     return $checks;
 }
 
+function gigpress_administration_settings_all_dates_discovery_checks($baseline) {
+    global $gpo;
+    $checks = array();
+    $old_gpo = $gpo;
+    $old_settings = get_option('gigpress_settings');
+    $hostile_title = '"><script id="all-dates-title-injected">alert(88)</script>&';
+
+    try {
+        foreach (array(0, 1) as $rss_head) {
+            foreach (array(0, 1) as $display_subscriptions) {
+                $settings = array_merge($baseline, array(
+                    'rss_head' => $rss_head,
+                    'display_subscriptions' => $display_subscriptions,
+                    'rss_title' => 'Legacy RSS Calendar',
+                    'ical_all_title' => $hostile_title,
+                ));
+                update_option('gigpress_settings', $settings);
+                $gpo = $settings;
+                ob_start();
+                gigpress_head();
+                $xpath = gigpress_administration_settings_dom(ob_get_clean());
+                $suffix = '_rss_head_' . $rss_head . '_subscriptions_' . $display_subscriptions;
+                $all = $xpath->query('//link[@rel="alternate"][@type="text/calendar"]');
+                $rss = $xpath->query('//link[@rel="alternate"][@type="application/rss+xml"]');
+                $expected_count = $rss_head ? 1 : 0;
+                $expected_title = gigpress_ical_all_title();
+
+                $checks['all_dates_metadata_gate_follows_rss_head' . $suffix] = $all->length === $expected_count;
+                $checks['all_dates_metadata_ignores_legacy_visibility' . $suffix] = $all->length === $expected_count;
+                if ($rss_head) {
+                    $link = $all->item(0);
+                    $legacy = $rss->item(0);
+                    $checks['all_dates_metadata_uses_canonical_url_and_effective_title' . $suffix] = $link
+                        && $link->getAttribute('href') === gigpress_ical_all_url()
+                        && $link->getAttribute('title') === $expected_title;
+                    $checks['all_dates_metadata_hostile_title_is_attribute_only' . $suffix] = $link
+                        && $link->getAttribute('title') === $hostile_title
+                        && $xpath->query('//script | //*[@onclick]')->length === 0;
+                    $checks['all_dates_metadata_preserves_legacy_rss_alternate' . $suffix] = $rss->length === 1 && $legacy
+                        && $legacy->getAttribute('href') === GIGPRESS_RSS
+                        && $legacy->getAttribute('title') === 'Legacy RSS Calendar';
+                } else {
+                    $checks['all_dates_metadata_suppresses_both_alternates' . $suffix] = $rss->length === 0;
+                }
+            }
+        }
+    } finally {
+        if (is_array($old_settings)) update_option('gigpress_settings', $old_settings);
+        else delete_option('gigpress_settings');
+        $gpo = $old_gpo;
+    }
+
+    return $checks;
+}
+
 /* Serialize successful controls in document order, including explicit unchecked
  * hidden values. This observes markup; it is not an HTTP/browser submission. */
 function gigpress_administration_settings_values($xpath, $uncheck = false) {
@@ -272,6 +327,7 @@ function gigpress_administration_settings_sections($baseline) {
     $GLOBALS['gpo'] = $old_gpo;
     $checks = array_merge($checks, gigpress_administration_settings_all_dates_title_checks($baseline));
     $checks = array_merge($checks, gigpress_administration_settings_all_dates_controls_checks($baseline));
+    $checks = array_merge($checks, gigpress_administration_settings_all_dates_discovery_checks($baseline));
     return $checks;
 }
 
