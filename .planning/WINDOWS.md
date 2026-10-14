@@ -1,10 +1,10 @@
 ---
 schema_version: 1
-open_count: 7
+open_count: 8
 waived_count: 0
 fixed_count: 3
-total_count: 10
-last_updated: 2026-10-04T21:26:14.671Z
+total_count: 11
+last_updated: 2026-10-14T09:20:42.133Z
 ---
 
 # Broken Windows Ledger
@@ -25,6 +25,7 @@ last_updated: 2026-10-04T21:26:14.671Z
 | 8 | 03 | unrun-verify | admin/settings.php |  | 03-04 must verify actual settings options.php HTTP save, invalid nonce and unauthorized denial, plus keyboard jump/focus behavior; 03-02 callback and markup checks do not establish these interactions. | open |  | 2026-10-04T21:07:11.104Z |  |
 | 9 | 03 | unrun-verify | admin/shows.php |  | Plan 03-04 must record actual HTTP/no-JS and keyboard single/bulk selection, Confirm/Cancel, retained list choices and per-ID feedback. | open |  | 2026-10-04T21:24:56.120Z |  |
 | 10 | 03 | deviation | admin/shows.php | 119 | Task 03-03-01 introduced safe local one-page pagination fallback early to unblock the confirmation tracer; Task 03-03-02 completed normalized page metadata. | fixed |  | 2026-10-04T21:25:44.506Z | 2026-10-04T21:26:14.671Z |
+| 11 | 07 | unrun-verify | .planning/phases/07-all-dates-subscription-contract/07-VALIDATION.md |  | End-of-phase browser check still needs keyboard activation, clipboard success/rejection fallback, retained URL selection, and visible Copy status. | open |  | 2026-10-14T09:20:42.133Z |  |
 
 ````json
 [
@@ -157,6 +158,19 @@ last_updated: 2026-10-04T21:26:14.671Z
     "recorded_at": "2026-10-04T21:25:44.506Z",
     "resolved_at": "2026-10-04T21:26:14.671Z",
     "milestone": null
+  },
+  {
+    "id": 11,
+    "kind": "unrun-verify",
+    "phase": "07",
+    "file": ".planning/phases/07-all-dates-subscription-contract/07-VALIDATION.md",
+    "line": null,
+    "description": "End-of-phase browser check still needs keyboard activation, clipboard success/rejection fallback, retained URL selection, and visible Copy status.",
+    "status": "open",
+    "reason": "",
+    "recorded_at": "2026-10-14T09:20:42.133Z",
+    "resolved_at": null,
+    "milestone": "v1.0"
   }
 ]
 ````
