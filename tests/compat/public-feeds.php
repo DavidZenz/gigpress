@@ -7,15 +7,22 @@ function gigpress_public_feeds_http($urls) {
 	$handles = array();
 	foreach ($urls as $key => $url) {
 		$handle = curl_init($url);
+		$headers = (object) array('values' => array());
 		curl_setopt_array($handle, array(
 			CURLOPT_RETURNTRANSFER => true,
 			CURLOPT_FOLLOWLOCATION => false,
 			CURLOPT_CONNECTTIMEOUT => 5,
 			CURLOPT_TIMEOUT => 15,
 			CURLOPT_HTTPHEADER => array('Host: ' . wp_parse_url(home_url('/'), PHP_URL_HOST)),
+			CURLOPT_HEADERFUNCTION => function ($curl, $line) use ($headers) {
+				$length = strlen($line);
+				$separator = strpos($line, ':');
+				if ($separator !== false) $headers->values[strtolower(trim(substr($line, 0, $separator)))] = trim(substr($line, $separator + 1));
+				return $length;
+			},
 		));
 		curl_multi_add_handle($multi, $handle);
-		$handles[$key] = $handle;
+		$handles[$key] = array('handle' => $handle, 'headers' => &$headers);
 	}
 	$running = null;
 	do {
@@ -24,11 +31,13 @@ function gigpress_public_feeds_http($urls) {
 		if ($running > 0 && curl_multi_select($multi, 1.0) === -1) usleep(100000);
 	} while ($running > 0);
 	$results = array();
-	foreach ($handles as $key => $handle) {
+	foreach ($handles as $key => $entry) {
+		$handle = $entry['handle'];
 		$results[$key] = array(
 			'body' => curl_multi_getcontent($handle),
 			'status' => (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE),
 			'content_type' => (string) curl_getinfo($handle, CURLINFO_CONTENT_TYPE),
+			'headers' => $entry['headers']->values,
 			'error' => curl_error($handle),
 		);
 		curl_multi_remove_handle($multi, $handle);
@@ -289,8 +298,15 @@ function gigpress_public_feeds_case($case) {
 		$icalBase = 'http://127.0.0.1/?feed=gigpress-ical';
 		$filterReads = gigpress_public_feeds_http(array($icalBase . '&artist=1891', $icalBase . '&tour=1891', $icalBase . '&venue=1891'));
 		$repeatReads = gigpress_public_feeds_http(array_fill(0, 4, $icalBase . '&artist=1891'));
+		$limitSettings = is_array($storedSettings) ? $storedSettings : array();
+		$limitSettings['rss_limit'] = 1;
+		update_option('gigpress_settings', $limitSettings);
+		$limitedRead = gigpress_public_feeds_http(array($icalBase . '&artist=1891'))[0] ?? array('body' => '', 'status' => 0, 'content_type' => '', 'headers' => array(), 'error' => 'missing response');
+		if (is_array($storedSettings)) update_option('gigpress_settings', $storedSettings);
+		$limitedParsed = gigpress_public_feeds_parse_ical($limitedRead['body']);
 		$selectedReads = array();
 		foreach (array(1891, 1892, 1893, 1894) as $id) $selectedReads[$id] = gigpress_public_feeds_http(array($icalBase . '&show_id=' . $id))[0] ?? array('body' => '', 'status' => 0, 'content_type' => '', 'error' => 'missing response');
+		$singleArtistRead = gigpress_public_feeds_http(array($icalBase . '&artist=1891'))[0] ?? array('headers' => array());
 		$filterParsed = array_map(function ($response) { return gigpress_public_feeds_parse_ical($response['body']); }, $filterReads);
 		$selectedParsed = array();
 		foreach ($selectedReads as $id => $response) $selectedParsed[$id] = gigpress_public_feeds_parse_ical($response['body']);
@@ -350,6 +366,13 @@ function gigpress_public_feeds_case($case) {
 		foreach ($events as $event) foreach (array_keys($event) as $key) if (strpos($key, 'TZID=') !== false) $noTZID = false;
 		$noInjection = count($events) === 4 && !isset($first['X-INJECTED']);
 		$checks['ical_real_anonymous_endpoints_and_all_filters_keep_exact_membership_order'] = $allHttp && $filterIds === array($expectedIds, $expectedIds, $expectedIds) && gigpress_public_feeds_ical_ids($selectedParsed[1891]) === array(1891) && gigpress_public_feeds_ical_ids($selectedParsed[1892]) === array(1892) && gigpress_public_feeds_ical_ids($selectedParsed[1893]) === array(1893) && gigpress_public_feeds_ical_ids($selectedParsed[1894]) === array(1894);
+		$checks['ical_legacy_shared_rss_limit_truncates_the_upcoming_filtered_route'] = $limitedRead['status'] === 200 && gigpress_public_feeds_ical_ids($limitedParsed) === array(1891);
+		$legacyTitle = $filterParsed[0]['properties']['X-WR-CALNAME'][0]['decoded'] ?? null;
+		$legacyDisposition = $singleArtistRead['headers']['content-disposition'] ?? '';
+		$summarySeparator = strpos((string) $firstSummary, ' at ');
+		$expectedLegacyTitle = $summarySeparator === false ? null : substr($firstSummary, 0, $summarySeparator);
+		$checks['ical_legacy_filter_title_remains_the_selected_artist'] = $legacyTitle === $expectedLegacyTitle;
+		$checks['ical_legacy_filter_filename_remains_artist_derived'] = strpos($legacyDisposition, 'attachment; filename="ab-quoted-') === 0 && substr($legacyDisposition, -strlen('-icalendar.ics"')) === '-icalendar.ics"';
 		$checks['ical_independent_parser_confirms_crlf_envelope_types_folds_and_utf8'] = $formatChecks && count($events) === 4 && $parsedAll['has_fold'] && $parsedAll['valid_envelope'];
 		$checks['ical_text_removes_forbidden_control_characters'] = $controlArtistSeeded && count($controlCharacterResponses) === 0 && $firstSummary === $expectedSummary;
 		$checks['ical_text_preserves_valid_c1_unicode'] = strpos($firstSummary ?? '', "\xC2\x85") !== false;
@@ -374,7 +397,7 @@ function gigpress_public_feeds_case($case) {
 		$after = gigpress_public_feeds_snapshot();
 		$checks['ical_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
 		$checks['ical_repeated_and_concurrent_reads_are_complete'] = $repeatComplete && count($repeatReads) === 4;
-		$evidence = array('expected_ids' => $expectedIds, 'filter_ids' => $filterIds, 'event_count' => count($events), 'folded' => $parsedAll['has_fold'] ?? false, 'repeated_responses' => count($repeatReads), 'repeated_complete' => $repeatComplete, 'decoded' => array('summary' => $firstSummary, 'expected_summary' => $expectedSummary, 'description' => $firstDescription, 'expected_description' => $expectedDescription, 'location' => $firstLocation, 'expected_location' => $expectedLocation, 'uid' => $firstUid, 'expected_uid' => $expectedStart . '-1891-' . get_bloginfo('admin_email'), 'url' => $first['URL']['value'] ?? null, 'expected_url' => get_bloginfo('url')), 'no_time' => array('start' => $noTimeStart, 'end' => $noTimeEnd), 'midnight' => array('start' => $midnightStart, 'dtend_count' => $midnightEndCount), 'timed_multi' => array('start' => $multiStart, 'end' => $multiEnd), 'snapshot_unchanged' => $before === $after);
+		$evidence = array('expected_ids' => $expectedIds, 'filter_ids' => $filterIds, 'event_count' => count($events), 'folded' => $parsedAll['has_fold'] ?? false, 'repeated_responses' => count($repeatReads), 'repeated_complete' => $repeatComplete, 'legacy_filter_title' => $legacyTitle, 'legacy_filter_filename' => $legacyDisposition, 'expected_filter_filename' => 'attachment; filename="' . sanitize_title($expectedArtistName) . '-icalendar.ics"', 'limited_ids' => gigpress_public_feeds_ical_ids($limitedParsed), 'decoded' => array('summary' => $firstSummary, 'expected_summary' => $expectedSummary, 'description' => $firstDescription, 'expected_description' => $expectedDescription, 'location' => $firstLocation, 'expected_location' => $expectedLocation, 'uid' => $firstUid, 'expected_uid' => $expectedStart . '-1891-' . get_bloginfo('admin_email'), 'url' => $first['URL']['value'] ?? null, 'expected_url' => get_bloginfo('url')), 'no_time' => array('start' => $noTimeStart, 'end' => $noTimeEnd), 'midnight' => array('start' => $midnightStart, 'dtend_count' => $midnightEndCount), 'timed_multi' => array('start' => $multiStart, 'end' => $multiEnd), 'snapshot_unchanged' => $before === $after);
 		$evidence['malformed_utf8'] = array('input_hex' => bin2hex($malformedText), 'serialized_property_hex' => bin2hex($serializedMalformedText), 'valid_utf8' => preg_match('//u', $serializedMalformedText) === 1, 'invalid_sequence_removed' => strpos($serializedMalformedText, $malformedSequence) === false, 'legacy_blog_charset' => 'ISO-8859-1');
 		$wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $seed['artist']['artist_name']), array('artist_id' => 1891));
 	}
@@ -429,6 +452,11 @@ function gigpress_public_feeds_case($case) {
 		$checks['ical_all_independent_parser_confirms_crlf_folding_and_utf8'] = $formatChecks && $parsed['has_fold'] && $parsed['valid_envelope'];
 		$checks['ical_all_deterministic_order_uses_show_id_for_matching_date_time'] = array_search(1892, $expectedIds, true) !== false && array_search(1893, $expectedIds, true) === array_search(1892, $expectedIds, true) + 1 && array_slice(gigpress_public_feeds_ical_ids($parsed), array_search(1892, $expectedIds, true), 2) === array(1892, 1893);
 		$checks['ical_all_hostile_unicode_values_are_encoded'] = $controlArtistSeeded && strpos($allReads[0]['body'] ?? '', "\xC2\x85") !== false && strpos($allReads[0]['body'] ?? '', "\x01") === false;
+		$allTitle = $parsed['properties']['X-WR-CALNAME'][0]['decoded'] ?? null;
+		$expectedAllTitle = get_bloginfo('name') . ' — ' . __('All dates', 'gigpress');
+		$allDisposition = $allReads[0]['headers']['content-disposition'] ?? '';
+		$checks['ical_all_uses_canonical_query_url_and_dynamic_default_title'] = function_exists('gigpress_ical_all_url') && gigpress_ical_all_url() === add_query_arg('feed', 'gigpress-ical-all', home_url('/')) && $allTitle === $expectedAllTitle;
+		$checks['ical_all_filename_is_distinct_from_legacy_filename'] = $allDisposition === 'attachment; filename="' . sanitize_title(get_bloginfo('name')) . '-icalendar-all.ics"';
 		$checks['ical_all_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
 		$evidence = array('expected_ids' => $expectedIds, 'read_ids' => array_map('gigpress_public_feeds_ical_ids', array_map('gigpress_public_feeds_parse_ical', array_column($allReads, 'body'))), 'snapshot_unchanged' => $before === $after, 'future_fixture_seeded' => $futureSeeded);
 		$wpdb->delete(GIGPRESS_SHOWS, array('show_id' => 1895));
