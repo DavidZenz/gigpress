@@ -100,6 +100,72 @@ function gigpress_administration_settings_all_dates_title_checks($baseline) {
     return $checks;
 }
 
+function gigpress_administration_settings_all_dates_controls_checks($baseline) {
+    global $gpo;
+    $checks = array();
+    $old_gpo = $gpo;
+    $old_blogname = get_option('blogname');
+
+    try {
+        update_option('blogname', 'GigPress Admin Dynamic Title');
+        foreach (array(0, 1) as $display_subscriptions) {
+            $settings = array_merge($baseline, array('display_subscriptions' => $display_subscriptions, 'ical_all_title' => ''));
+            $xpath = gigpress_administration_settings_dom(gigpress_administration_settings_render($settings));
+            $suffix = '_subscriptions_' . $display_subscriptions;
+            $feeds = $xpath->query('//section[@aria-labelledby="gp-settings-feeds"]')->item(0);
+            $url = $xpath->query('//input[@id="gigpress-ical-all-url"]')->item(0);
+            $url_label = $xpath->query('//label[@for="gigpress-ical-all-url"]')->item(0);
+            $url_help = $xpath->query('//*[@id="gigpress-ical-all-url-help"]')->item(0);
+            $title = $xpath->query('//input[@id="gp-setting-ical_all_title"]')->item(0);
+            $title_label = $xpath->query('//label[@for="gp-setting-ical_all_title"]')->item(0);
+            $title_help = $xpath->query('//*[@id="gp-setting-ical_all_title-help"]')->item(0);
+            $copy = $xpath->query('//button[@id="gigpress-ical-all-copy"]')->item(0);
+            $status = $xpath->query('//*[@id="gigpress-ical-all-copy-status"]')->item(0);
+
+            $checks['all_dates_admin_url_visible' . $suffix] = $feeds && $url && $url->getAttribute('value') === gigpress_ical_all_url();
+            $checks['all_dates_admin_url_readonly_selectable' . $suffix] = $url && $url->getAttribute('type') === 'text'
+                && $url->hasAttribute('readonly') && !$url->hasAttribute('disabled') && !$url->hasAttribute('name');
+            $checks['all_dates_admin_url_label_help' . $suffix] = $url_label && $url_help
+                && trim($url_label->textContent) !== '' && strpos($url->getAttribute('aria-describedby'), 'gigpress-ical-all-url-help') !== false;
+            $checks['all_dates_admin_title_raw_blank_not_computed' . $suffix] = $title && $title->getAttribute('name') === 'gigpress_settings[ical_all_title]'
+                && $title->getAttribute('value') === '' && $title_label && $title_help
+                && trim($title_label->textContent) !== ''
+                && strpos($title->getAttribute('aria-describedby'), 'gp-setting-ical_all_title-help') !== false
+                && gigpress_ical_all_title() === 'GigPress Admin Dynamic Title — ' . __('All dates', 'gigpress');
+            $checks['all_dates_admin_copy_keyboard_status' . $suffix] = $copy && $copy->getAttribute('type') === 'button'
+                && $status && $status->getAttribute('role') === 'status' && $status->getAttribute('aria-live') === 'polite'
+                && trim($status->textContent) !== '';
+            $values = gigpress_administration_settings_values($xpath);
+            $checks['all_dates_admin_form_posts_only_override' . $suffix] = ($values['ical_all_title'] ?? null) === ''
+                && !in_array(gigpress_ical_all_url(), $values, true)
+                && $xpath->query('//form//input[@name="gigpress_settings[ical_all_url]"]')->length === 0;
+        }
+
+        $hostile_title = '"><script id="all-dates-title-injected">alert(88)</script>&';
+        $hostile_xpath = gigpress_administration_settings_dom(gigpress_administration_settings_render(
+            array_merge($baseline, array('ical_all_title' => $hostile_title))
+        ));
+        $hostile_input = $hostile_xpath->query('//input[@id="gp-setting-ical_all_title"]')->item(0);
+        $checks['all_dates_admin_title_attribute_is_encoded'] = $hostile_input && $hostile_input->getAttribute('value') === $hostile_title
+            && $hostile_xpath->query('//script | //*[@onclick]')->length === 0;
+
+        $script = file_get_contents(WP_PLUGIN_DIR . '/gigpress/scripts/gigpress-admin.js');
+        $checks['all_dates_admin_copy_script_is_guarded_and_scoped'] = is_string($script)
+            && strpos($script, 'gigpress-ical-all-url') !== false
+            && strpos($script, 'gigpress-ical-all-copy') !== false
+            && strpos($script, 'gigpress-ical-all-copy-status') !== false;
+        $checks['all_dates_admin_copy_script_has_clipboard_fallback'] = is_string($script)
+            && strpos($script, 'navigator.clipboard') !== false
+            && strpos($script, "execCommand('copy')") !== false
+            && strpos($script, '.textContent') !== false;
+    } finally {
+        update_option('blogname', $old_blogname);
+        $gpo = $old_gpo;
+    }
+
+    return $checks;
+}
+
 /* Serialize successful controls in document order, including explicit unchecked
  * hidden values. This observes markup; it is not an HTTP/browser submission. */
 function gigpress_administration_settings_values($xpath, $uncheck = false) {
@@ -126,7 +192,7 @@ function gigpress_administration_settings_sections($baseline) {
         'display-formatting' => array('Display & formatting', array('date_format','date_format_long','time_format','alternate_clock','display_country','country_view')),
         'show-labels-links' => array('Show labels & links', array('shows_page','noupcoming','nopast','artist_label','tour_label','external_link_label','buy_tickets_label','age_restrictions','artist_link','target_blank')),
         'related-posts' => array('Related posts', array('related_position','related_heading','autocreate_post','related_category','category_exclude','relatedlink_date','relatedlink_city','relatedlink_notes','related')),
-        'feeds' => array('Feeds', array('rss_head','display_subscriptions','rss_title','rss_limit')),
+        'feeds' => array('Feeds', array('rss_head','display_subscriptions','rss_title','rss_limit','ical_all_title')),
         'permissions' => array('Permissions', array('user_level')),
         'advanced' => array('Advanced', array('output_schema_json','load_jquery','disable_css','disable_js')),
     );
@@ -198,6 +264,7 @@ function gigpress_administration_settings_sections($baseline) {
     $checks['feed_discovery_title_is_encoded_attribute'] = $feed_link && $feed_link->getAttribute('title') === $GLOBALS['gpo']['rss_title'] && $feed_dom->query('//script')->length === 0;
     $GLOBALS['gpo'] = $old_gpo;
     $checks = array_merge($checks, gigpress_administration_settings_all_dates_title_checks($baseline));
+    $checks = array_merge($checks, gigpress_administration_settings_all_dates_controls_checks($baseline));
     return $checks;
 }
 
