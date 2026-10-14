@@ -144,7 +144,7 @@ function gigpress_administration_settings_all_dates_past_limit_checks($baseline)
         ));
         gigpress_administration_settings_form_context(false);
         update_option('gigpress_settings', $prior);
-        foreach (array(array('', ''), array('0', 0), array('1', 1), array('25', 25)) as $valid_case) {
+        foreach (array(array('', ''), array('0', 0), array('1', 1), array('25', 25), array((string) PHP_INT_MAX, PHP_INT_MAX)) as $valid_case) {
             $submitted = $valid_case[0];
             $expected_value = $valid_case[1];
             gigpress_administration_settings_form_context(true);
@@ -163,6 +163,45 @@ function gigpress_administration_settings_all_dates_past_limit_checks($baseline)
             $checks['all_dates_past_limit_preserves_rss_limit_' . $suffix] = ($saved['rss_limit'] ?? null) === 0;
             $checks['all_dates_past_limit_no_settings_error_' . $suffix] = count(get_settings_errors('gigpress_settings')) === 0;
             $prior = $expected;
+        }
+
+        $prior = array_replace($prior, array('ical_all_past_limit' => 9));
+        gigpress_administration_settings_form_context(false);
+        update_option('gigpress_settings', $prior);
+        gigpress_administration_settings_form_context(true);
+        update_option('gigpress_settings', array('ical_all_past_limit' => '9'));
+        $valid_snapshot = get_option('gigpress_settings');
+        ksort($valid_snapshot);
+        ksort($prior);
+        $checks['all_dates_past_limit_repeated_valid_submission_idempotent'] = $valid_snapshot === $prior;
+
+        gigpress_administration_settings_form_context(false);
+        update_option('gigpress_settings', array('programmatic_marker' => 'retained'));
+        $programmatic = get_option('gigpress_settings');
+        $checks['all_dates_past_limit_programmatic_merge_preserves_value'] = ($programmatic['ical_all_past_limit'] ?? null) === 9
+            && ($programmatic['programmatic_marker'] ?? null) === 'retained';
+
+        $prior = array_replace($programmatic, array('ical_all_past_limit' => 7));
+        gigpress_administration_settings_form_context(false);
+        update_option('gigpress_settings', $prior);
+        $max_text = (string) PHP_INT_MAX;
+        $last_digit = (int) substr($max_text, -1);
+        $oversized = substr($max_text, 0, -1) . (string) ($last_digit + 1);
+        $invalid_values = array(
+            'array' => array('nested'), 'float' => 3.5, 'negative' => '-1', 'decimal' => '1.5',
+            'alphabetic' => 'not-a-number', 'whitespace' => ' 2 ', 'above_php_int_max' => $oversized,
+        );
+        foreach ($invalid_values as $kind => $invalid) {
+            gigpress_administration_settings_form_context(true);
+            $GLOBALS['wp_settings_errors'] = array();
+            update_option('gigpress_settings', array('ical_all_past_limit' => $invalid));
+            $after = get_option('gigpress_settings');
+            $errors = get_settings_errors('gigpress_settings');
+            $checks['all_dates_past_limit_invalid_preserves_snapshot_' . $kind] = $after === $prior;
+            $checks['all_dates_past_limit_invalid_reports_one_cap_error_' . $kind] = count($errors) === 1
+                && ($errors[0]['code'] ?? null) === 'gigpress-settings-ical_all_past_limit'
+                && is_string($errors[0]['message'] ?? null) && $errors[0]['message'] !== '';
+            $prior = $after;
         }
     } finally {
         gigpress_administration_settings_form_context(false);
