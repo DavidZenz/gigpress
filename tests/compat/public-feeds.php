@@ -454,6 +454,35 @@ function gigpress_public_feeds_case($case) {
 		$checks['ical_all_hostile_unicode_values_are_encoded'] = $controlArtistSeeded && strpos($allReads[0]['body'] ?? '', "\xC2\x85") !== false && strpos($allReads[0]['body'] ?? '', "\x01") === false;
 		$allTitle = $parsed['properties']['X-WR-CALNAME'][0]['decoded'] ?? null;
 		$expectedAllTitle = get_bloginfo('name') . ' — ' . __('All dates', 'gigpress');
+		$showStatuses = $wpdb->get_results("SELECT show_id, show_status FROM " . GIGPRESS_SHOWS, ARRAY_A);
+		$emptyAllBody = '';
+		$singleAllBody = '';
+		try {
+			if (is_array($showStatuses) && $showStatuses) {
+				$wpdb->query("UPDATE " . GIGPRESS_SHOWS . " SET show_status = 'deleted'");
+				ob_start();
+				gigpress_ical_all();
+				$emptyAllBody = ob_get_clean();
+				$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'active'), array('show_id' => 1891));
+				ob_start();
+				gigpress_ical_all();
+				$singleAllBody = ob_get_clean();
+			}
+		} finally {
+			if (is_array($showStatuses)) {
+				foreach ($showStatuses as $statusRow) {
+					$wpdb->update(GIGPRESS_SHOWS, array('show_status' => $statusRow['show_status']), array('show_id' => (int) $statusRow['show_id']));
+				}
+			}
+		}
+		$emptyAll = gigpress_public_feeds_parse_ical($emptyAllBody);
+		$singleAll = gigpress_public_feeds_parse_ical($singleAllBody);
+		$emptyAllTitle = $emptyAll['properties']['X-WR-CALNAME'][0]['decoded'] ?? null;
+		$singleAllTitle = $singleAll['properties']['X-WR-CALNAME'][0]['decoded'] ?? null;
+		$checks['ical_all_calendar_name_is_present_for_empty_and_single_event_feeds'] = count($emptyAll['events']) === 0
+			&& count($singleAll['events']) === 1
+			&& $emptyAllTitle === $expectedAllTitle
+			&& $singleAllTitle === $expectedAllTitle;
 		$allDisposition = $allReads[0]['headers']['content-disposition'] ?? '';
 		$checks['ical_all_uses_canonical_query_url_and_dynamic_default_title'] = function_exists('gigpress_ical_all_url') && gigpress_ical_all_url() === add_query_arg('feed', 'gigpress-ical-all', home_url('/')) && $allTitle === $expectedAllTitle;
 		$checks['ical_all_filename_is_distinct_from_legacy_filename'] = $allDisposition === 'attachment; filename="' . sanitize_title(get_bloginfo('name')) . '-icalendar-all.ics"';
