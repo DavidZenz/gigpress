@@ -17,7 +17,7 @@ The completed compatibility and workflow work remains recorded below. The v1.0 S
 - [x] **Phase 4: Public Publishing** - Make default show listings responsive and preserve public output and theme override contracts. (completed 2026-10-11)
 - [x] **Phase 5: CSV Import/Export** - Improve task clarity and outcome feedback while preserving CSV behavior and protecting mutations. (completed 2026-10-12)
 - [x] **Phase 6: CSV Import Security Revalidation** - Confirm the two fixed CSV security boundaries through the real import and administration paths. (completed 2026-10-14)
-- [ ] **Phase 7: All-Dates Subscription Contract** - Publish a separate site-wide iCalendar route and link while preserving the legacy upcoming feed.
+- [x] **Phase 7: All-Dates Subscription Contract** - Publish a separate site-wide iCalendar route and link while preserving the legacy upcoming feed. (completed 2026-10-14)
 - [ ] **Phase 8: Archive Selection and Calendar Semantics** - Give the all-dates feed its independent history policy and correct stable event behavior.
 
 ## Phase Details
@@ -195,7 +195,7 @@ Plans:
   4. Site owners can place a shortcode to show an all-dates link where they choose. The link is absent from the default public show-list footer and renders when manually placed regardless of the existing subscription-links setting.
   5. Existing `gigpress-ical` subscriptions retain their route, upcoming-only membership, filters, and shared RSS/iCalendar limit behavior.
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -233,5 +233,5 @@ Plans:
 | 4. Public Publishing | 5/5 | Complete    | 2026-10-11 |
 | 5. CSV Import/Export | 5/5 | Complete    | 2026-10-12 |
 | 6. CSV Import Security Revalidation | 1/1 | Complete    | 2026-10-14 |
-| 7. All-Dates Subscription Contract | 3/3 | In Progress|  |
+| 7. All-Dates Subscription Contract | 3/3 | Complete    | 2026-10-14 |
 | 8. Archive Selection and Calendar Semantics | 0/TBD | Not started | - |

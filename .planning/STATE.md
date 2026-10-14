@@ -2,19 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.0
 milestone_name: Security Follow-up
-current_phase: 07
-current_phase_name: All-Dates Subscription Contract
-status: verifying
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-10-14T09:35:33.577Z"
+current_phase: 8
+current_phase_name: Archive Selection and Calendar Semantics
+status: planning
+stopped_at: Phase 07 complete, ready to plan Phase 8
+last_updated: "2026-10-14T10:49:54.000Z"
 last_activity: 2026-10-14
-last_activity_desc: Phase 07 execution started
-state_head: 5bb8671492f6fd63c3a87f260d3dffb7ad5f2ab5
+last_activity_desc: Phase 07 complete, transitioned to Phase 8
+state_head: d43810b8102607933ab41166158b13fd771b71f9
 progress:
   total_phases: 8
-  completed_phases: 6
+  completed_phases: 7
   total_plans: 4
   completed_plans: 4
+  percent: 88
 ---
 
 # Project State
@@ -24,21 +25,21 @@ progress:
 See: .planning/PROJECT.md (updated 2026-10-14)
 
 **Core value:** Site owners can manage show information and reliably publish it on their WordPress sites.
-**Current focus:** Phase 07 — All-Dates Subscription Contract
+**Current focus:** Phase 08 — Archive Selection and Calendar Semantics
 
 ## Current Position
 
-Phase: 07 (All-Dates Subscription Contract) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-10-14 — Phase 07 execution started
+Phase: 8 — Archive Selection and Calendar Semantics
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-10-14 — Phase 07 complete, transitioned to Phase 8
 
-Progress: [████████░░] 75%
+Progress: [█████████░] 88%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 24 (previous delivery)
+- Total plans completed: 27 (previous delivery)
 - Average duration: not tracked for the new milestone
 - Total execution time: not tracked for the new milestone
 
@@ -49,6 +50,7 @@ Progress: [████████░░] 75%
 | 01-05 | 23 | historical | - |
 | 06-08 | TBD | 0 | - |
 | 06 | 1 | - | - |
+| 07 | 3 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: previous milestone only
@@ -101,6 +103,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-10-14T09:35:33.556Z
-Stopped at: Completed 07-03-PLAN.md
+Last session: 2026-10-14T10:49:54.000Z
+Stopped at: Phase 07 complete, ready to plan Phase 8
 Resume file: None

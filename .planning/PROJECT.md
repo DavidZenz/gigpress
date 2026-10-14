@@ -38,10 +38,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 - ✓ Publish readable bundled listings at 320 CSS pixels, with keyboard-usable links without JavaScript and preserved calendar date meanings — Phase 4, accepted browser and Apple Calendar checks
 - ✓ Preserve CSV import/export columns, filters, related-post associations, row handling, and migrated-data round trips — Phase 5
 - ✓ Provide clear import/export tasks, live export counts, actionable row outcomes, and recoverable tour conversion — Phase 5, accepted browser checks
+- ✓ **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged — Phase 7
 
 ### Active
 
-- [ ] **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged.
 - [ ] **CAL-02**: The all-dates feed is unlimited by default and has an independent optional past-history cap; when capped, it still includes every ongoing and future show plus the most recent N past shows, without using the existing RSS/iCalendar limit.
 - [ ] **CAL-03**: The all-dates feed uses stable event identities, includes sold-out shows, marks cancelled shows as cancelled, and excludes deleted shows.
 
@@ -80,7 +80,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; exact storage, inert rendering, URL validation, and blank-value behavior revalidated in Phase 6. |
-| Add a separate all-dates iCalendar feed without changing existing upcoming subscriptions; default to unlimited past history with an independent optional cap that retains all ongoing and future shows. | A label site needs one subscription URL for both historical and future shows, including archives larger than the shared 100-show limit. | Added to v1.0 scope; requirements include bounded keyset retrieval, stable event identity, and cancellation status. |
+| Add a separate all-dates iCalendar feed without changing existing upcoming subscriptions; default to unlimited past history with an independent optional cap that retains all ongoing and future shows. | A label site needs one subscription URL for both historical and future shows, including archives larger than the shared 100-show limit. | Phase 7 completed the separate route, admin URL/title, discovery metadata, and owner-placed shortcode. Phase 8 covers the history cap, bounded retrieval, stable event identity, and cancellation status. |
 | Set the minimum PHP version to 8.3. | User selected PHP 8.3+ as the support baseline. | Implemented and verified in Phase 1; PHP 8.2 remains diagnostic-only. |
 | Set the minimum WordPress version to 7.0. | User selected WordPress 7.0+ and 7.1+. | Implemented and verified in Phase 1 on WordPress 7.0.6 and 7.1.2. |
 | Treat the WordPress 7.1.2 / PHP 8.2 warning as an investigation clue, not a PHP 8.2 support commitment. | User clarified that PHP 8.2 is not a target. | Exact warning reproduced in a controlled fixture; the live callback identity is unproven. |
@@ -106,4 +106,4 @@ Site owners can manage show information and reliably publish it on their WordPre
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated: 2026-10-14 after Phase 6.*
+*Last updated: 2026-10-14 after Phase 7.*
