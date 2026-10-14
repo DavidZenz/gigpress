@@ -31,7 +31,7 @@
     {
       "number": "6",
       "name": "CSV Import Security Revalidation",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "7",
@@ -46,8 +46,8 @@
   ],
   "next": {
     "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 6 of 8 · executing"
+    "label": "Advance to the next step (plan phase 7)",
+    "reason": "Phase 7 of 8 — needs a plan"
   },
-  "updated_at": "2026-10-14T06:37:33.684Z"
+  "updated_at": "2026-10-14T07:08:46.941Z"
 }

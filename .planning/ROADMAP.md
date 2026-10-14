@@ -16,7 +16,7 @@ The completed compatibility and workflow work remains recorded below. The v1.0 S
 - [x] **Phase 3: Administration Workflows** - Improve show entry, show-list management, and settings while keeping established behavior. (completed 2026-10-05)
 - [x] **Phase 4: Public Publishing** - Make default show listings responsive and preserve public output and theme override contracts. (completed 2026-10-11)
 - [x] **Phase 5: CSV Import/Export** - Improve task clarity and outcome feedback while preserving CSV behavior and protecting mutations. (completed 2026-10-12)
-- [ ] **Phase 6: CSV Import Security Revalidation** - Confirm the two fixed CSV security boundaries through the real import and administration paths.
+- [x] **Phase 6: CSV Import Security Revalidation** - Confirm the two fixed CSV security boundaries through the real import and administration paths. (completed 2026-10-14)
 - [ ] **Phase 7: All-Dates Subscription Contract** - Publish a separate site-wide iCalendar route and link while preserving the legacy upcoming feed.
 - [ ] **Phase 8: Archive Selection and Calendar Semantics** - Give the all-dates feed its independent history policy and correct stable event behavior.
 
@@ -178,7 +178,7 @@ Plans:
   3. Blank optional URL fields remain valid, and an accepted absolute HTTP(S) URL keeps its exact stored value through the existing CSV import and administration paths.
   4. CSV import and the affected administration actions retain their established capability and nonce protections.
 
-**Plans**: 1/1 plans executed
+**Plans**: 1/1 plans complete
 
 Plans:
 - [x] 06-01-PLAN.md — Close exact hostile-name storage and explicit blank-URL acceptance evidence in the owned CSV workflow harness.
@@ -219,6 +219,6 @@ Plans:
 | 3. Administration Workflows | 4/4 | Complete    | 2026-10-05 |
 | 4. Public Publishing | 5/5 | Complete    | 2026-10-11 |
 | 5. CSV Import/Export | 5/5 | Complete    | 2026-10-12 |
-| 6. CSV Import Security Revalidation | 1/1 | In Progress|  |
+| 6. CSV Import Security Revalidation | 1/1 | Complete    | 2026-10-14 |
 | 7. All-Dates Subscription Contract | 0/TBD | Not started | - |
 | 8. Archive Selection and Calendar Semantics | 0/TBD | Not started | - |
