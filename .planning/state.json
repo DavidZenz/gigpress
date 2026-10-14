@@ -1,7 +1,7 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.0",
+  "milestone": "v1.0 — Security Follow-up",
   "phases": [
     {
       "number": "1",
@@ -27,12 +27,27 @@
       "number": "5",
       "name": "CSV Import/Export",
       "status": "complete"
+    },
+    {
+      "number": "6",
+      "name": "CSV Import Security Revalidation",
+      "status": "pending"
+    },
+    {
+      "number": "7",
+      "name": "All-Dates Subscription Contract",
+      "status": "pending"
+    },
+    {
+      "number": "8",
+      "name": "Archive Selection and Calendar Semantics",
+      "status": "pending"
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step (plan phase 6)",
+    "reason": "Phase 6 of 3 — needs a plan"
   },
-  "updated_at": "2026-10-13T16:40:48.512Z"
+  "updated_at": "2026-10-14T05:54:47.365Z"
 }
