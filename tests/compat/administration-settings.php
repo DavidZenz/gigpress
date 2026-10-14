@@ -100,6 +100,72 @@ function gigpress_administration_settings_all_dates_title_checks($baseline) {
     return $checks;
 }
 
+function gigpress_administration_settings_all_dates_past_limit_checks($baseline) {
+    global $gpo;
+    $checks = array();
+    $old_gpo = $gpo;
+    $old_settings = get_option('gigpress_settings');
+    $old_errors = $GLOBALS['wp_settings_errors'] ?? array();
+
+    try {
+        $legacy = $baseline;
+        unset($legacy['ical_all_past_limit']);
+        $merged = gigpress_db_merge_settings($legacy);
+        $checks['all_dates_past_limit_missing_default_blank'] = array_key_exists('ical_all_past_limit', $merged)
+            && $merged['ical_all_past_limit'] === '';
+        $checks['all_dates_past_limit_merge_idempotent'] = gigpress_db_merge_settings($merged) === $merged;
+
+        gigpress_administration_settings_form_context(false);
+        $xpath = gigpress_administration_settings_dom(gigpress_administration_settings_render($legacy));
+        $input = $xpath->query('//section[@aria-labelledby="gp-settings-feeds"]//input[@id="gp-setting-ical_all_past_limit"]')->item(0);
+        $label = $xpath->query('//label[@for="gp-setting-ical_all_past_limit"]')->item(0);
+        $help = $xpath->query('//*[@id="gp-setting-ical_all_past_limit-help"]')->item(0);
+        $checks['all_dates_past_limit_blank_accessible_number_control'] = $input
+            && $input->getAttribute('name') === 'gigpress_settings[ical_all_past_limit]'
+            && $input->getAttribute('type') === 'number'
+            && $input->getAttribute('value') === ''
+            && $input->getAttribute('min') === '0'
+            && $input->getAttribute('step') === '1'
+            && strpos($input->getAttribute('aria-describedby'), 'gp-setting-ical_all_past_limit-help') !== false;
+        $checks['all_dates_past_limit_locked_label_and_helper'] = $label && $help
+            && trim($label->textContent) === 'Past shows to include'
+            && trim($help->textContent) === 'Leave blank or enter 0 to include all past shows. Ongoing and future shows are always included.';
+        $checks['all_dates_past_limit_follows_title_and_url'] = $xpath->query(
+            '//tr[@id="gp-setting-row-ical_all_title"]/following-sibling::tr[1][@id="gp-setting-row-ical_all_url"]'
+        )->length === 1 && $xpath->query(
+            '//tr[@id="gp-setting-row-ical_all_url"]/following-sibling::tr[1][@id="gp-setting-row-ical_all_past_limit"]'
+        )->length === 1;
+
+        $prior = array_replace($baseline, array(
+            'ical_all_past_limit' => '', 'rss_limit' => 0,
+            'unknown_nested' => array('zero' => 0, 'false' => false, 'empty' => '', 'list' => array(1, '2')),
+            'unknown_false' => false, 'unknown_zero' => 0, 'unknown_empty' => '', 'unknown_null' => null,
+            'relatedlink_date' => false, 'relatedlink_city' => '',
+        ));
+        gigpress_administration_settings_form_context(false);
+        update_option('gigpress_settings', $prior);
+        foreach (array('' => '', '0' => 0, '1' => 1, '25' => 25) as $submitted => $expected_value) {
+            gigpress_administration_settings_form_context(true);
+            $GLOBALS['wp_settings_errors'] = array();
+            update_option('gigpress_settings', array('ical_all_past_limit' => $submitted));
+            $expected = array_replace($prior, array('ical_all_past_limit' => $expected_value));
+            $saved = get_option('gigpress_settings');
+            $checks['all_dates_past_limit_round_trip_' . ($submitted === '' ? 'blank' : $submitted)] = $saved === $expected
+                && ($saved['rss_limit'] ?? null) === 0
+                && count(get_settings_errors('gigpress_settings')) === 0;
+            $prior = $expected;
+        }
+    } finally {
+        gigpress_administration_settings_form_context(false);
+        if (is_array($old_settings)) update_option('gigpress_settings', $old_settings);
+        else delete_option('gigpress_settings');
+        $gpo = $old_gpo;
+        $GLOBALS['wp_settings_errors'] = $old_errors;
+    }
+
+    return $checks;
+}
+
 function gigpress_administration_settings_all_dates_controls_checks($baseline) {
     global $gpo;
     $checks = array();
@@ -254,7 +320,7 @@ function gigpress_administration_settings_sections($baseline) {
         'display-formatting' => array('Display & formatting', array('date_format','date_format_long','time_format','alternate_clock','display_country','country_view')),
         'show-labels-links' => array('Show labels & links', array('shows_page','noupcoming','nopast','artist_label','tour_label','external_link_label','buy_tickets_label','age_restrictions','artist_link','target_blank')),
         'related-posts' => array('Related posts', array('related_position','related_heading','autocreate_post','related_category','category_exclude','relatedlink_date','relatedlink_city','relatedlink_notes','related')),
-        'feeds' => array('Feeds', array('rss_head','display_subscriptions','rss_title','rss_limit','ical_all_title')),
+        'feeds' => array('Feeds', array('rss_head','display_subscriptions','rss_title','rss_limit','ical_all_title','ical_all_past_limit')),
         'permissions' => array('Permissions', array('user_level')),
         'advanced' => array('Advanced', array('output_schema_json','load_jquery','disable_css','disable_js')),
     );
@@ -326,6 +392,7 @@ function gigpress_administration_settings_sections($baseline) {
     $checks['feed_discovery_title_is_encoded_attribute'] = $feed_link && $feed_link->getAttribute('title') === $GLOBALS['gpo']['rss_title'] && $feed_dom->query('//script')->length === 0;
     $GLOBALS['gpo'] = $old_gpo;
     $checks = array_merge($checks, gigpress_administration_settings_all_dates_title_checks($baseline));
+    $checks = array_merge($checks, gigpress_administration_settings_all_dates_past_limit_checks($baseline));
     $checks = array_merge($checks, gigpress_administration_settings_all_dates_controls_checks($baseline));
     $checks = array_merge($checks, gigpress_administration_settings_all_dates_discovery_checks($baseline));
     return $checks;
