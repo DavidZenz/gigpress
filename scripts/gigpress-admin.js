@@ -66,6 +66,53 @@ $gp(document).ready(function()
 			exportDownload.addEventListener('submit', syncExportDownload);
 		}
 
+		var allDatesUrl = document.getElementById('gigpress-ical-all-url');
+		var allDatesCopyButton = document.getElementById('gigpress-ical-all-copy');
+		var allDatesCopyStatus = document.getElementById('gigpress-ical-all-copy-status');
+		var allDatesCopyMessages = (window.gigpressAdmin || {}).icalAllCopy || {};
+		if (allDatesUrl && allDatesCopyButton && allDatesCopyStatus) {
+			var selectAllDatesUrl = function() {
+				allDatesUrl.focus();
+				allDatesUrl.select();
+			};
+			var setAllDatesCopyStatus = function(message, fallback) {
+				allDatesCopyStatus.textContent = typeof message === 'string' && message !== '' ? message : fallback;
+			};
+			var fallbackAllDatesCopy = function() {
+				selectAllDatesUrl();
+				var copied = false;
+				try {
+					copied = typeof document.execCommand === 'function' && document.execCommand('copy') === true;
+				} catch (error) {}
+				if (copied) {
+					setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
+				} else {
+					selectAllDatesUrl();
+					setAllDatesCopyStatus(allDatesCopyMessages.manual, 'Copy was not confirmed. The URL remains selected; copy it manually.');
+				}
+			};
+			allDatesCopyButton.addEventListener('click', function() {
+				selectAllDatesUrl();
+				var clipboard = window.navigator && window.navigator.clipboard;
+				if (clipboard && typeof clipboard.writeText === 'function') {
+					try {
+						var copyResult = clipboard.writeText(allDatesUrl.value);
+						if (copyResult && typeof copyResult.then === 'function') {
+							copyResult.then(function() {
+								setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
+							}, fallbackAllDatesCopy);
+						} else {
+							setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
+						}
+					} catch (error) {
+						fallbackAllDatesCopy();
+					}
+				} else {
+					fallbackAllDatesCopy();
+				}
+			});
+		}
+
 		// The server renders every correction field for requests without JavaScript.
 		$gp('tr.gigpress-inactive, tbody.gigpress-inactive').hide();
 		var revealEndDate = function() {

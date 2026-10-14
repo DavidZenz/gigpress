@@ -105,8 +105,11 @@ function gigpress_administration_settings_all_dates_controls_checks($baseline) {
     $checks = array();
     $old_gpo = $gpo;
     $old_blogname = get_option('blogname');
+    $old_settings = get_option('gigpress_settings');
 
     try {
+        gigpress_administration_settings_form_context(false);
+        update_option('gigpress_settings', array_replace((array) $old_settings, array('ical_all_title' => '')));
         update_option('blogname', 'GigPress Admin Dynamic Title');
         foreach (array(0, 1) as $display_subscriptions) {
             $settings = array_merge($baseline, array('display_subscriptions' => $display_subscriptions, 'ical_all_title' => ''));
@@ -127,6 +130,8 @@ function gigpress_administration_settings_all_dates_controls_checks($baseline) {
                 && $url->hasAttribute('readonly') && !$url->hasAttribute('disabled') && !$url->hasAttribute('name');
             $checks['all_dates_admin_url_label_help' . $suffix] = $url_label && $url_help
                 && trim($url_label->textContent) !== '' && strpos($url->getAttribute('aria-describedby'), 'gigpress-ical-all-url-help') !== false;
+            $checks['all_dates_admin_url_status_association' . $suffix] = $url
+                && strpos($url->getAttribute('aria-describedby'), 'gigpress-ical-all-copy-status') !== false;
             $checks['all_dates_admin_title_raw_blank_not_computed' . $suffix] = $title && $title->getAttribute('name') === 'gigpress_settings[ical_all_title]'
                 && $title->getAttribute('value') === '' && $title_label && $title_help
                 && trim($title_label->textContent) !== ''
@@ -160,6 +165,8 @@ function gigpress_administration_settings_all_dates_controls_checks($baseline) {
             && strpos($script, '.textContent') !== false;
     } finally {
         update_option('blogname', $old_blogname);
+        if (is_array($old_settings)) update_option('gigpress_settings', $old_settings);
+        else delete_option('gigpress_settings');
         $gpo = $old_gpo;
     }
 

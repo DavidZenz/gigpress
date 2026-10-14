@@ -134,6 +134,10 @@ function gigpress_admin_head()	{
 			'updating' => __('updating…', 'gigpress'),
 			'error' => __('count unavailable; try reloading the page', 'gigpress'),
 		),
+		'icalAllCopy' => array(
+			'success' => __('All-dates URL copied.', 'gigpress'),
+			'manual' => __('Copy was not confirmed. The URL remains selected; copy it manually.', 'gigpress'),
+		),
 	));
 	wp_enqueue_style('gigpress-admin-css', plugins_url('css/gigpress-admin.css', __FILE__), array(), filemtime(__DIR__ . '/css/gigpress-admin.css'));
 }

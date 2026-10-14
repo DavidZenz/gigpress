@@ -42,6 +42,7 @@ function gigpress_settings() {
             'display_subscriptions' => array('checkbox', __('Show RSS and iCalendar subscription links', 'gigpress'), __('Display subscription links alongside your shows. Feed redirect plugins may affect these feeds.', 'gigpress')),
             'rss_title' => array('text', __('RSS and iCalendar feed title', 'gigpress'), __('The title shown in feed readers and calendar applications.', 'gigpress')),
             'rss_limit' => array('number', __('RSS and iCalendar feed limit', 'gigpress'), __('Maximum shows included in each feed. An empty or zero limit uses the existing default of 100.', 'gigpress')),
+            'ical_all_title' => array('text', __('All-dates calendar title', 'gigpress'), __('Leave this blank to use the current WordPress site title followed by “All dates.” This default follows later site-title changes until you enter a custom title.', 'gigpress')),
         )),
         'permissions' => array(__('Permissions', 'gigpress'), array(
             'user_level' => array('select', __('User level required to use GigPress', 'gigpress'), __('Choose who may manage shows. Saving these settings still requires a WordPress administrator.', 'gigpress'), array('activate_plugins' => __('Administrator', 'gigpress'), 'edit_published_posts' => __('Editor', 'gigpress'), 'publish_posts' => __('Author', 'gigpress'), 'edit_posts' => __('Contributor', 'gigpress'))),
@@ -126,6 +127,17 @@ function gigpress_settings() {
                                 <?php } ?>
                                 <?php if ($disabled) { echo ' ' . esc_html__('This stored value cannot be edited here and will be kept when you save.', 'gigpress'); } ?>
                                 </p>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                    <?php if ($slug === 'feeds') { ?>
+                        <tr id="gp-setting-row-ical_all_url">
+                            <th scope="row"><label for="gigpress-ical-all-url"><?php esc_html_e('All-dates iCalendar URL', 'gigpress'); ?></label></th>
+                            <td>
+                                <input type="text" class="regular-text code" id="gigpress-ical-all-url" value="<?php echo esc_url(gigpress_ical_all_url()); ?>" readonly="readonly" aria-describedby="gigpress-ical-all-url-help gigpress-ical-all-copy-status" />
+                                <p class="description" id="gigpress-ical-all-url-help"><?php esc_html_e('Use this public URL in integrations that need every show date. It remains available here when public subscription links are hidden.', 'gigpress'); ?></p>
+                                <button type="button" class="button" id="gigpress-ical-all-copy" aria-describedby="gigpress-ical-all-url-help gigpress-ical-all-copy-status"><?php esc_html_e('Copy URL', 'gigpress'); ?></button>
+                                <p class="description" id="gigpress-ical-all-copy-status" role="status" aria-live="polite"><?php esc_html_e('If Copy is unavailable, select the URL and use your browser’s copy command.', 'gigpress'); ?></p>
                             </td>
                         </tr>
                     <?php } ?>
