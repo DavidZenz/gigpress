@@ -1,8 +1,8 @@
 ---
 phase: "07"
 slug: "all-dates-subscription-contract"
-status: draft
-nyquist_compliant: false
+status: planned
+nyquist_compliant: true
 wave_0_complete: false
 created: "2026-10-14"
 ---
@@ -38,9 +38,12 @@ created: "2026-10-14"
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 07-01-01 | 01 | 1 | CAL-01 | T-07-01 | Public route returns correctly encoded calendar text; deleted shows are absent; legacy route contract is unchanged | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | ❌ Wave 0 | ⬜ pending |
-| 07-01-02 | 01 | 1 | CAL-01 | T-07-01 | Calendar title and metadata are escaped for their output contexts; admin mutation remains inside the Settings API | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | ❌ Wave 0 | ⬜ pending |
-| 07-01-03 | 01 | 1 | CAL-01 | T-07-01 | Shortcode derives its feed URL server-side and escapes link text and URL; no default footer link is injected | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | ❌ Wave 0 | ⬜ pending |
+| 07-01-01 | 01 | 1 | CAL-01 | T-07-01, T-07-02 | Anonymous all-dates route returns encoded historical/ongoing/future membership, excludes deleted rows, and is registered fail-closed | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | ❌ created by task | ⬜ pending |
+| 07-01-02 | 01 | 1 | CAL-01 | T-07-02, T-07-03 | New feed ignores legacy selectors and `rss_limit`; legacy `ical-contract` preserves route, membership, filters, limit, and serialization | regression/integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` plus `--case ical-contract` | ⏳ after 07-01-01 | ⬜ pending |
+| 07-02-01 | 02 | 2 | CAL-01 | T-07-05, T-07-06 | Blank title follows site-title changes until customized; invalid settings retain prior values through the real Settings API | integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | ❌ assertions added by task | ⬜ pending |
+| 07-02-02 | 02 | 2 | CAL-01 | T-07-07, T-07-08 | Admin URL/Copy/status DOM is safe, selectable, independent of `display_subscriptions`, and progressively enhanced | DOM/integration + manual browser | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | ⏳ after 07-02-01 | ⬜ pending |
+| 07-03-01 | 03 | 3 | CAL-01 | T-07-09, T-07-11 | All-dates metadata follows only `rss_head`, uses canonical URL/effective title, and escapes hostile attributes | DOM/integration | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | ⏳ after 07-02 | ⬜ pending |
+| 07-03-02 | 03 | 3 | CAL-01 | T-07-10, T-07-12 | Shortcode safely renders default/custom text regardless of `display_subscriptions`; bundled footer remains free of the link | integration + manual browser | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-all-contract` | ⏳ after 07-01-01 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -48,11 +51,11 @@ created: "2026-10-14"
 
 ## Wave 0 Requirements
 
-- [ ] Add `ical-all-contract` to `tests/compat/public-publishing.php` and every `tests/compat/run.sh` allowlist/required-case contract.
-- [ ] Extend `tests/compat/public-feeds.php` with all-dates membership, response, title, route/filter/limit independence, and legacy-regression assertions.
-- [ ] Extend `tests/compat/administration-settings.php` with URL control, title default/custom lifecycle, `rss_head`/`display_subscriptions` matrix, sanitization, and context-safe output assertions.
-- [ ] Add shortcode output and untouched-default-footer assertions to the public-publishing case.
-- [ ] Define manual browser acceptance steps for URL selection, clipboard success/fallback, keyboard use, and visible copy status.
+- [ ] Task 07-01-01 adds `ical-all-contract` to `tests/compat/public-publishing.php` and every `tests/compat/run.sh` allowlist/required-case contract before production route work.
+- [ ] Tasks 07-01-01/02 extend `tests/compat/public-feeds.php` with membership, response, title, selector/limit independence, deterministic order, state snapshots, and legacy-regression assertions.
+- [ ] Tasks 07-02-01/02 and 07-03-01 extend `tests/compat/administration-settings.php` with title lifecycle, URL/Copy controls, `rss_head`/`display_subscriptions` matrix, sanitization, and context-safe output assertions.
+- [ ] Task 07-03-02 adds shortcode output and untouched-default-footer assertions to `ical-all-contract`.
+- [x] Manual browser acceptance steps are defined below for URL selection, clipboard success/fallback, keyboard use, visible copy status, and opt-in shortcode placement.
 - [ ] No framework install is needed; existing infrastructure covers the phase requirement.
 
 ---
@@ -75,4 +78,4 @@ created: "2026-10-14"
 - [ ] Feedback latency < 30s for focused cells
 - [ ] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** plan tasks cover every automated and manual validation row; execution pending
