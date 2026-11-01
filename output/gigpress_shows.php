@@ -115,15 +115,19 @@ function gigpress_shows($filter = null, $content = null) {
 		&& realpath($gigpress_list_body_template) === realpath($gigpress_bundled_templates . 'shows-list.php')
 		&& realpath($gigpress_list_end_template) === realpath($gigpress_bundled_templates . 'shows-list-end.php');
 	
-	// If we're grouping by artist, we'll unfortunately have to first get all artists
-	// Then  make a query for each one. Looking for a better way to do this.
+	// Fetch unlimited groups together; preserve the legacy per-artist limit path.
 	
 	if($group_artists == 'yes' && !$artist && $total_artists > 1) { 
 		
 		$artists = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " ORDER BY " . $artist_order . "artist_alpha ASC");
+		$grouped_shows = array();
+		if (!$limit) {
+			$all_shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " AS v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY s.show_date " . $sort . ",s.show_expire " . $sort . ",s.show_time " . $sort);
+			foreach ((array) $all_shows as $show) $grouped_shows[$show->show_artist_id][] = $show;
+		}
 		
 		foreach($artists as $artist_group) {
-			$shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = " . $artist_group->artist_id . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY s.show_date " . $sort . ",s.show_expire " . $sort . ",s.show_time ". $sort . $limit);
+			$shows = !$limit ? ($grouped_shows[$artist_group->artist_id] ?? array()) : $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = " . $artist_group->artist_id . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY s.show_date " . $sort . ",s.show_expire " . $sort . ",s.show_time ". $sort . $limit);
 			
 			if($shows) {
 				// For each artist group

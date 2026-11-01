@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__) . '/lib/feed-response.php';
 
 /** Remove characters forbidden by XML 1.0 while preserving legal whitespace. */
 function gigpress_feed_xml_chars($value) {
@@ -70,8 +71,11 @@ function gigpress_feed_description($showdata, $show) {
 }
 
 function gigpress_feed() {
+	gigpress_feed_response('gigpress_feed_body', 'text/xml; charset=' . get_bloginfo('charset'));
+}
+
+function gigpress_feed_body() {
 	global $wpdb, $gpo;
-	header('Content-Type: text/xml; charset=' . get_bloginfo('charset'));
 	$charset = get_bloginfo('charset');
 	echo '<?xml version="1.0" encoding="' . gigpress_feed_xml($charset) . '"?>' . "\n";
 
@@ -80,7 +84,7 @@ function gigpress_feed() {
 	$filter .= isset($_GET['artist']) ? $wpdb->prepare('AND s.show_artist_id = %d ', absint($_GET['artist'])) : '';
 	$filter .= isset($_GET['venue']) ? $wpdb->prepare('AND s.show_venue_id = %d ', absint($_GET['venue'])) : '';
 	$limit = (!empty($gpo['rss_limit'])) ? $gpo['rss_limit'] : 100;
-	$shows = $wpdb->get_results(
+	$shows = gigpress_feed_rows(
 		$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_expire >= '" . GIGPRESS_NOW . "' AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $filter . "ORDER BY show_date ASC,show_time ASC LIMIT %d", $limit)
 	);
 	$shows = is_array($shows) ? $shows : array();

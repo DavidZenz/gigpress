@@ -1,4 +1,5 @@
 <?php
+require_once dirname(__DIR__) . '/lib/feed-response.php';
 
 /** Escape one RFC 5545 TEXT property value. */
 function gigpress_ical_escape_text($value) {
@@ -84,13 +85,14 @@ function gigpress_ical_exclusive_date($date) {
 
 function gigpress_ical() {
 	global $wpdb, $gpo;
+	try {
 	$further_where = '';
 	if (isset($_GET['show_id'])) $further_where .= $wpdb->prepare(' AND s.show_id = %d', absint($_GET['show_id']));
 	if (isset($_GET['artist'])) $further_where .= $wpdb->prepare(' AND s.show_artist_id = %d', absint($_GET['artist']));
 	if (isset($_GET['tour'])) $further_where .= $wpdb->prepare(' AND s.show_tour_id = %d', absint($_GET['tour']));
 	if (isset($_GET['venue'])) $further_where .= $wpdb->prepare(' AND s.show_venue_id = %d', absint($_GET['venue']));
 	$limit = (!empty($gpo['rss_limit'])) ? $gpo['rss_limit'] : 100;
-	$shows = $wpdb->get_results(
+	$shows = gigpress_feed_rows(
 		$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id" . $further_where . " AND s.show_expire >= '" . GIGPRESS_NOW . "' ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC LIMIT %d", $limit)
 	);
 	$shows = is_array($shows) ? $shows : array();
@@ -117,6 +119,7 @@ function gigpress_ical() {
 	}
 
 	return gigpress_ical_render($shows, $title, $filename);
+	} catch (Throwable $error) { error_log('GigPress calendar unavailable: ' . $error->getMessage()); gigpress_feed_unavailable(); }
 }
 
 /** Select every non-deleted show for the separate public all-dates feed. */
@@ -170,8 +173,8 @@ function gigpress_ical_all_rows(int $cap): Generator {
 	global $wpdb;
 	$cursor = null;
 	while (true) {
-		$rows = $wpdb->get_results(gigpress_ical_all_page_sql($cap, $cursor));
-		if (!is_array($rows) || !$rows) return;
+		$rows = gigpress_feed_rows(gigpress_ical_all_page_sql($cap, $cursor));
+		if (!$rows) return;
 		foreach ($rows as $show) {
 			$cursor = array((string) $show->show_date, (string) $show->show_expire, (string) $show->show_time, (int) $show->show_id);
 			yield $show;
@@ -182,10 +185,14 @@ function gigpress_ical_all_rows(int $cap): Generator {
 
 /** Render selected rows with the shared RFC 5545 serialization contract. */
 function gigpress_ical_render(iterable $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false, bool $all_dates_event_semantics = false): void {
+	gigpress_feed_response(function () use ($shows, $calendar_title, $always_emit_calendar_name, $all_dates_event_semantics) {
+		gigpress_ical_body($shows, $calendar_title, $always_emit_calendar_name, $all_dates_event_semantics);
+	}, 'text/calendar; charset=UTF-8', $filename . '.ics', true);
+}
+
+function gigpress_ical_body(iterable $shows, string $calendar_title, bool $always_emit_calendar_name, bool $all_dates_event_semantics): void {
 	global $gpo;
 	$total = is_countable($shows) ? count($shows) : null;
-	header('Content-Type: text/calendar');
-	header('Content-Disposition: attachment; filename="' . $filename . '.ics"');
 	echo "BEGIN:VCALENDAR\r\n";
 	echo gigpress_ical_property('VERSION', '2.0', 'text');
 	echo gigpress_ical_property('PRODID', 'GIGPRESS 2.0 WORDPRESS PLUGIN', 'text');
@@ -200,6 +207,7 @@ function gigpress_ical_render(iterable $shows, string $calendar_title, string $f
 		$startDate = gigpress_ical_date($show->show_date);
 		$noTime = (string) $show->show_time === '00:00:01';
 		$start = $noTime ? $startDate : gigpress_ical_utc_datetime($show->show_date, $show->show_time);
+		if ($start === '') throw new RuntimeException('GigPress event has an invalid start date.');
 		$end = '';
 		$dateProperty = $noTime;
 		if ($noTime) {

@@ -43,6 +43,7 @@ function gigpress_public_dates($year = false, $month = false, $request = null) {
 		$year = $request['gpy']; $month = $request['gpm'] ?? false; $queried = true;
 	}
 	$currentYear = (int) wp_date('Y');
+	if ($year === 'current') $year = $currentYear;
 	$hasYear = $year !== false && $year !== null && $year !== '';
 	$hasMonth = $month !== false && $month !== null && $month !== '' && $month !== '0';
 	if ($hasYear && (!is_scalar($year) || !preg_match('/\A[1-9][0-9]{3}\z/', (string) $year))) {

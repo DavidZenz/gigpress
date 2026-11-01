@@ -2,6 +2,10 @@
 # All PHP execution occurs in an official WordPress container via OrbStack.
 set -Eeuo pipefail
 IFS=$'\n\t'
+# RTK is optional outside the developer workstation (for example on CI runners).
+if ! command -v rtk >/dev/null 2>&1; then
+  rtk() { if [[ "${1:-}" == proxy ]]; then shift; fi; command "$@"; }
+fi
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 COMPAT_DIR="$ROOT/tests/compat"
@@ -578,7 +582,7 @@ run_matrix() {
     [[ -n "$wp_version" ]] || fail "matrix has no pinned WordPress patch for line $line"
     local -a cell_args=(cell --wp "$wp_version" --php "$branch" --scenario "$scenario")
     [[ -z "$image_ids" ]] || cell_args+=(--image-id "$(pinned_value "$image_ids" "$branch")")
-    [[ "$scenario" != upgrade-preservation && "$scenario" != administration-workflows && "$scenario" != public-publishing && "$scenario" != csv-workflows ]] || cell_args+=(--case "$upgrade_case")
+    [[ "$scenario" != upgrade-preservation && "$scenario" != administration-workflows && "$scenario" != public-publishing && "$scenario" != csv-workflows && "$scenario" != hardening ]] || cell_args+=(--case "$upgrade_case")
     if [[ -n "$conflict_fixture" ]]; then
       cell_args+=(--conflict-fixture "$conflict_fixture" --conflict-mode "$conflict_mode" --conflict-position "$conflict_position")
     fi

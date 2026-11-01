@@ -119,6 +119,7 @@ $default_settings = array(
 	'time_format' => 'g:ia',
 	'tour_label' => 'Tour',
 	'user_level' => 'edit_posts',
+	'uninstall_remove_data' => 0,
 	'welcome' => 'yes'
 );
 
@@ -297,6 +298,33 @@ function gigpress_db_bootstrap() {
 	global $wpdb, $gp_db, $default_settings, $gpo, $gigpress_db_bootstrap_result;
 	if (isset($gigpress_db_bootstrap_result)) return $gigpress_db_bootstrap_result;
 	$settings = get_option('gigpress_settings', false);
+	$recovery = get_option('gigpress_uninstall_state', false);
+	if ($recovery !== false) {
+		if (!gigpress_uninstall_lock()) return gigpress_db_block('uninstall_in_progress');
+		try {
+		// Another request may have finished recovery before this lock was acquired.
+		wp_cache_delete('gigpress_uninstall_state', 'options');
+		wp_cache_delete('alloptions', 'options');
+		$recovery = get_option('gigpress_uninstall_state', false);
+		$settings = get_option('gigpress_settings', false);
+		if ($recovery !== false) {
+		if (!is_array($recovery) || ($recovery['format'] ?? null) !== 1 || ($recovery['tables'] ?? null) !== gigpress_owned_tables()
+			|| !is_array($recovery['settings'] ?? null) || ($recovery['settings']['db_version'] ?? null) !== GIGPRESS_DB_VERSION) return gigpress_db_block('unsafe_uninstall_metadata');
+		// Only our verified, explicit cleanup journal permits reconstruction.
+		// Shows are dropped first during cleanup, so leftover related records remain safe.
+		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		if (!gigpress_uninstall_auxiliary_cleanup()) return gigpress_db_block('uninstall_recovery_cleanup');
+		dbDelta($gp_db);
+		if (!gigpress_db_tables_exist()) return gigpress_db_block('uninstall_recovery_schema');
+		$settings = gigpress_db_merge_settings($recovery['settings']);
+		$settings['uninstall_remove_data'] = 0;
+		update_option('gigpress_settings', $settings);
+		if (get_option('gigpress_settings') !== $settings) return gigpress_db_block('uninstall_recovery_settings');
+		delete_option('gigpress_uninstall_state');
+		if (get_option('gigpress_uninstall_state', false) !== false) return gigpress_db_block('uninstall_recovery_marker');
+		}
+		} finally { gigpress_uninstall_lock(true); }
+	}
 	if (!gigpress_db_tables_exist()) {
 		if ($settings !== false) return gigpress_db_block('metadata_without_tables');
 		require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
@@ -495,15 +523,69 @@ function gigpress_db_upgrade_160() {
 
 }
 
+function gigpress_owned_tables() {
+	return array(GIGPRESS_SHOWS, GIGPRESS_TOURS, GIGPRESS_VENUES, GIGPRESS_ARTISTS);
+}
+
+function gigpress_uninstall_lock_name() {
+	global $wpdb;
+	return 'gigpress-uninstall-' . substr(hash('sha256', $wpdb->dbname . ':' . $wpdb->prefix), 0, 40);
+}
+
+/** Serialize removal and repair across requests; never wait inside a web request. */
+function gigpress_uninstall_lock($release = false) {
+	global $wpdb;
+	$previous = $wpdb->suppress_errors(true);
+	try {
+		$wpdb->last_error = '';
+		$sql = $release ? 'SELECT RELEASE_LOCK(%s)' : 'SELECT GET_LOCK(%s, 0)';
+		$result = $wpdb->get_var($wpdb->prepare($sql, gigpress_uninstall_lock_name()));
+		return $wpdb->last_error === '' && (int) $result === 1;
+	} finally { $wpdb->suppress_errors($previous); }
+}
+
+/** Remove only GigPress journals and database-backed confirmation records. */
+function gigpress_uninstall_auxiliary_cleanup() {
+	global $wpdb;
+	$names = array('gigpress_upgrade_state', 'gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock');
+	$wpdb->last_error = '';
+	$temporary = $wpdb->get_col($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+		$wpdb->esc_like('_transient_gigpress_trash_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_trash_') . '%',
+		$wpdb->esc_like('_transient_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('gigpress_trash_claim_') . '%'));
+	if ($wpdb->last_error !== '' || !is_array($temporary)) return false;
+	foreach (array_merge($names, $temporary) as $name) {
+		if (strpos($name, '_transient_') === 0 && strpos($name, '_transient_timeout_') !== 0) delete_transient(substr($name, strlen('_transient_')));
+		else delete_option($name);
+		$wpdb->last_error = '';
+		$remaining = $wpdb->get_var($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name = %s', $name));
+		if ($remaining !== null || $wpdb->last_error !== '') return false;
+	}
+	return true;
+}
+
 function gigpress_uninstall() {
-
-	delete_option('gigpress_settings');
-
-	global $wpdb;	
-	$wpdb->query('DROP TABLE IF EXISTS . '
-	 . GIGPRESS_SHOWS . ', '
-	 . GIGPRESS_TOURS . ', '
-	 . GIGPRESS_VENUES . ', '
-	 . GIGPRESS_ARTISTS);
-
+	global $wpdb;
+	$settings = get_option('gigpress_settings', false);
+	if (!is_array($settings) || !in_array($settings['uninstall_remove_data'] ?? 0, array(1, '1'), true)) return true;
+	if (!gigpress_uninstall_lock()) return false;
+	$previous = $wpdb->suppress_errors(true);
+	try {
+		// Persist recovery metadata BEFORE destructive SQL. Never touch WordPress posts.
+		$journal = array('format' => 1, 'tables' => gigpress_owned_tables(), 'settings' => $settings);
+		update_option('gigpress_uninstall_state', $journal, false);
+		if (get_option('gigpress_uninstall_state', false) !== $journal) return false;
+		foreach (gigpress_owned_tables() as $table) {
+			$wpdb->last_error = '';
+			if ($wpdb->query('DROP TABLE IF EXISTS `' . str_replace('`', '``', $table) . '`') === false || $wpdb->last_error !== '') return false;
+			if ($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($table))) !== null || $wpdb->last_error !== '') return false;
+		}
+		if (!gigpress_uninstall_auxiliary_cleanup()) return false;
+		$deleted = delete_option('gigpress_settings');
+		if (!$deleted || get_option('gigpress_settings', false) !== false) return false;
+		delete_option('gigpress_uninstall_state');
+		return get_option('gigpress_uninstall_state', false) === false;
+	} finally {
+		$wpdb->suppress_errors($previous);
+		gigpress_uninstall_lock(true);
+	}
 }

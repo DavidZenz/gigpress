@@ -2,7 +2,11 @@
 /* Additional cases share the established disposable WordPress compatibility runner. */
 function gigpress_hardening_case($case) {
 	$registry = array('public-inputs' => array('hardening-public.php', 'gigpress_hardening_public'),
-		'performance' => array('hardening-performance.php', 'gigpress_hardening_performance'));
+		'permissions-dates' => array('hardening-admin.php', 'gigpress_hardening_admin'),
+		'csv-conflicts' => array('hardening-csv.php', 'gigpress_hardening_csv'),
+		'calendar-errors' => array('hardening-feeds.php', 'gigpress_hardening_feeds'),
+		'performance' => array('hardening-performance.php', 'gigpress_hardening_performance'),
+		'uninstall' => array('hardening-uninstall.php', 'gigpress_hardening_uninstall'));
 	if ($case === 'all') {
 		$records = array(); $checks = array();
 		foreach (array_keys($registry) as $name) {

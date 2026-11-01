@@ -90,7 +90,7 @@ function gigpress_show_validate($raw, $mode, $normalized = null) {
 	}
 	if (!gigpress_show_calendar_date(gigpress_show_received_date($raw))) $errors['show_date'] = __('Enter a valid date in YYYY-MM-DD format.', 'gigpress');
 	if (($raw['show_multi'] ?? '') === '1' && !gigpress_show_calendar_date(gigpress_show_received_date($raw, true))) $errors['show_end_date'] = __('Enter a valid end date in YYYY-MM-DD format.', 'gigpress');
-	if (($raw['show_multi'] ?? '') === '1' && !isset($errors['show_date'], $errors['show_end_date'])
+	if (($raw['show_multi'] ?? '') === '1' && !isset($errors['show_date']) && !isset($errors['show_end_date'])
 		&& gigpress_show_calendar_date(gigpress_show_received_date($raw)) && gigpress_show_calendar_date(gigpress_show_received_date($raw, true))
 		&& gigpress_show_received_date($raw, true) < gigpress_show_received_date($raw)) {
 		$errors['show_end_date'] = __('Enter an end date on or after the start date.', 'gigpress');

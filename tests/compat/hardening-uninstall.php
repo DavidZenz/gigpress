@@ -1,0 +1,52 @@
+<?php
+function gigpress_hardening_uninstall() {
+	global $wpdb, $gpo, $gigpress_db_bootstrap_result;
+	$checks = array(); $settings = get_option('gigpress_settings');
+	$fixture = gigpress_hardening_seed();
+	$auxiliary = array('gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock');
+	foreach ($auxiliary as $name) update_option($name, 'cleanup fixture');
+	set_transient('gigpress_tour_conversion_intent_fixture', array('owner' => 1), 900);
+	update_option('unrelated_hardening_option', 'retained');
+	$post = wp_insert_post(array('post_title' => 'Unrelated content survives', 'post_status' => 'publish'));
+	$before = $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A);
+	$checks['default_retention_preserves_data_and_settings'] = gigpress_uninstall() === true && gigpress_db_tables_exist()
+		&& $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A) && get_option('gigpress_settings') === $settings;
+	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
+	add_filter('pre_update_option_gigpress_uninstall_state', '__return_false');
+	$blocked = gigpress_uninstall(); remove_filter('pre_update_option_gigpress_uninstall_state', '__return_false');
+	$checks['journal_failure_blocks_all_destructive_sql'] = $blocked === false && gigpress_db_tables_exist() && $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A);
+	$other = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+	$held = (int) $other->get_var($other->prepare('SELECT GET_LOCK(%s, 0)', gigpress_uninstall_lock_name()));
+	$checks['concurrent_cleanup_blocks_without_changes'] = $held === 1 && gigpress_uninstall() === false && gigpress_db_tables_exist();
+	$other->get_var($other->prepare('SELECT RELEASE_LOCK(%s)', gigpress_uninstall_lock_name())); $other->close();
+	$dropCount = 0;
+	$failure = function ($sql) use (&$dropCount) {
+		if (strpos($sql, 'DROP TABLE IF EXISTS `') === 0 && ++$dropCount === 2) return 'SELECT * FROM gigpress_intentionally_missing_uninstall_table';
+		return $sql;
+	};
+	add_filter('query', $failure);
+	$failed = gigpress_uninstall(); remove_filter('query', $failure);
+	$checks['partial_cleanup_stops_and_keeps_recovery_metadata'] = $failed === false && $dropCount === 2 && is_array(get_option('gigpress_uninstall_state')) && is_array(get_option('gigpress_settings'));
+	unset($GLOBALS['gigpress_db_bootstrap_result']); $recovered = gigpress_db_bootstrap();
+	$checks['partial_cleanup_reinstall_usable_without_more_drops'] = $recovered['status'] === 'ready' && gigpress_db_tables_exist() && get_option('gigpress_uninstall_state', false) === false
+		&& get_option('gigpress_settings')['uninstall_remove_data'] === 0;
+	$checks['unrelated_post_survives_partial_cleanup'] = get_post_status($post) === 'publish';
+	$checks['owned_recovery_metadata_removed_and_unrelated_option_retained'] = get_option('gigpress_tour_restore_map', false) === false
+		&& get_option('gigpress_tour_conversion_journal', false) === false && get_option('gigpress_tour_conversion_lock', false) === false
+		&& get_transient('gigpress_tour_conversion_intent_fixture') === false && get_option('unrelated_hardening_option') === 'retained';
+	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
+	$checks['intentional_cleanup_verified'] = gigpress_uninstall() === true && !gigpress_db_tables_exist() && get_option('gigpress_settings', false) === false;
+	unset($GLOBALS['gigpress_db_bootstrap_result']); $fresh = gigpress_db_bootstrap();
+	$checks['clean_uninstall_reinstall_ready'] = $fresh['status'] === 'ready' && gigpress_db_tables_exist();
+	// Simulate deletion of the settings option failing after all table removals.
+	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
+	$failure = function ($sql) use ($wpdb) {
+		return strpos($sql, 'DELETE FROM `' . $wpdb->options . '` WHERE `option_name` = \'gigpress_settings\'') === 0 ? 'SELECT * FROM gigpress_intentionally_missing_uninstall_table' : $sql;
+	};
+	add_filter('query', $failure); $failed = gigpress_uninstall(); remove_filter('query', $failure);
+	$checks['settings_failure_retains_journal'] = $failed === false && is_array(get_option('gigpress_uninstall_state'));
+	unset($GLOBALS['gigpress_db_bootstrap_result']); $recovered = gigpress_db_bootstrap();
+	$checks['stale_settings_reinstall_recovered'] = $recovered['status'] === 'ready' && gigpress_db_tables_exist() && get_post_status($post) === 'publish';
+	update_option('gigpress_settings', $settings); $gpo = $settings;
+	return array('checks' => $checks, 'diagnostics' => array('partial' => $recovered, 'fresh' => $fresh, 'failed_cleanup' => $failed, 'drop_count' => $dropCount));
+}

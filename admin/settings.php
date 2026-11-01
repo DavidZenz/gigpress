@@ -49,6 +49,7 @@ function gigpress_settings() {
             'user_level' => array('select', __('User level required to use GigPress', 'gigpress'), __('Choose who may manage shows. Saving these settings still requires a WordPress administrator.', 'gigpress'), array('activate_plugins' => __('Administrator', 'gigpress'), 'edit_published_posts' => __('Editor', 'gigpress'), 'publish_posts' => __('Author', 'gigpress'), 'edit_posts' => __('Contributor', 'gigpress'))),
         )),
         'advanced' => array(__('Advanced', 'gigpress'), array(
+			'uninstall_remove_data' => array('checkbox', __('Delete GigPress data when uninstalling', 'gigpress'), __('Off by default: retain shows, artists, venues, tours and settings for reinstallation. Enable only to permanently remove those GigPress records when deleting the plugin. WordPress posts and unrelated content are retained. Back up first.', 'gigpress')),
             'output_schema_json' => array('radio', __('Include Schema.org Event structured data', 'gigpress'), __('Add JSON-LD event details to published shows for search engines.', 'gigpress'), array('y' => __('Yes', 'gigpress'), 'n' => __('No', 'gigpress'))),
             'load_jquery' => array('checkbox', __('Load jQuery into my theme', 'gigpress'), __('Disable this if your theme already loads the jQuery library itself.', 'gigpress')),
             'disable_css' => array('checkbox', __('Disable the default GigPress CSS', 'gigpress'), __('Use your own styles for published show displays.', 'gigpress')),

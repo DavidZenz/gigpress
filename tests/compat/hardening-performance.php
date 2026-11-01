@@ -3,6 +3,7 @@
 function gigpress_hardening_performance() {
 	global $wpdb, $gpo;
 	$original = $gpo; $settings = get_option('gigpress_settings');
+	foreach (array(GIGPRESS_SHOWS, GIGPRESS_ARTISTS, GIGPRESS_VENUES, GIGPRESS_TOURS) as $table) $wpdb->query('DELETE FROM ' . $table);
 	$gpo = array_replace($gpo, array('output_schema_json' => 'n', 'rss_limit' => 10000, 'ical_all_past_limit' => ''));
 	update_option('gigpress_settings', array_replace($settings, array('rss_limit' => 10000, 'ical_all_past_limit' => '')));
 	$wpdb->insert(GIGPRESS_VENUES, array('venue_name' => 'Benchmark Hall', 'venue_city' => 'Vienna', 'venue_country' => 'AT'));
@@ -48,6 +49,9 @@ function gigpress_hardening_performance() {
 		else $checks['rss_exact_membership'] = substr_count($output, '<item>') === 500;
 	}
 	$measurements['fixture'] = array('artists' => 50, 'shows_per_artist' => 10, 'shows' => 500, 'peak_php_memory_bytes' => memory_get_peak_usage(true));
+	$limited = gigpress_hardening_dom(gigpress_shows(array('scope' => 'all', 'group_artists' => 'yes', 'limit' => 2)));
+	$checks['per_artist_limit_preserved'] = $limited->query('//tr[contains(concat(" ",normalize-space(@class)," ")," gigpress-row ") and @data-show-id]')->length === 100;
+	$checks['unlimited_grouping_uses_one_show_query'] = $measurements['grouped_listing']['median_show_queries'] === 1;
 	update_option('gigpress_settings', $settings); $gpo = $original;
 	return array('checks' => $checks, 'measurements' => $measurements);
 }

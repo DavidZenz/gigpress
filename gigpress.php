@@ -3,7 +3,8 @@
 Plugin Name: GigPress
 Plugin URI: http://gigpress.com
 Description: GigPress is a live performance listing and management plugin built for musicians and performers.
-Version: 2.3.12
+Version: 2.4.0
+Update URI: https://github.com/DavidZenz/gigpress
 Author: Derek Hogue
 Author URI: http://amphibian.info
 Text Domain: gigpress
@@ -39,7 +40,7 @@ define('GIGPRESS_SHOWS', $wpdb->prefix . 'gigpress_shows');
 define('GIGPRESS_TOURS', $wpdb->prefix . 'gigpress_tours');
 define('GIGPRESS_ARTISTS', $wpdb->prefix . 'gigpress_artists');
 define('GIGPRESS_VENUES', $wpdb->prefix . 'gigpress_venues');
-define('GIGPRESS_VERSION', '2.3.12');
+define('GIGPRESS_VERSION', '2.4.0');
 define('GIGPRESS_DB_VERSION', '1.6');
 define('GIGPRESS_RSS', get_bloginfo('url') . '/?feed=gigpress');
 define('GIGPRESS_ICAL', get_bloginfo('url') . '/?feed=gigpress-ical');
@@ -211,23 +212,8 @@ function gigpress_template($path) {
 
 
 function gigpress_get_O_offset($offset) {
-	
-	$first = substr($offset, 0, 1);
-	$length = strlen($offset);
-	
-	switch($first) {
-		// Deal with GMT first
-		case '0':
-			return '+0000';
-			break;
-		// Negative offset ($length is either 2 or 3)
-		case '-':
-			return ($length == 3) ? $offset.'00' : '-0'.substr($offset, 1, 2).'00';
-			break;
-		// Positive offset ($length is either 1 or 2)
-		default:
-			return ($length == 2) ? '+'.$offset.'00' : '+0'.$offset.'00';
-	}
+	$minutes = is_numeric($offset) ? (int) round((float) $offset * 60) : 0;
+	return sprintf('%s%02d%02d', $minutes < 0 ? '-' : '+', intdiv(abs($minutes), 60), abs($minutes) % 60);
 }
 
 
@@ -324,7 +310,7 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['related_url'] = (!empty($show->show_related)) ? esc_url_raw(gigpress_related_link($show->show_related, 'url')) : '';
 		$showdata['related_edit'] = (!empty($show->show_related)) ? gigpress_related_link($show->show_related, 'edit') : '';
 		$showdata['related_link'] = (!empty($show->show_related)) ? gigpress_related_link($show->show_related, 'view') : '';
-		$showdata['rss_date'] = mysql2date('D, d M Y', $show->show_date, false). " ". $show->show_time." " . gigpress_get_O_offset(get_option('gmt_offset'));
+		$showdata['rss_date'] = (new DateTimeImmutable($show->show_date . ' ' . $show->show_time, wp_timezone()))->format('D, d M Y H:i:s O');
 		$showdata['status'] = $show->show_status;
 		switch($showdata['status']) {
 			case 'active': $showdata['ticket_link'] = ($show->show_tix_url && $show->show_expire >= GIGPRESS_NOW) ? '<a href="' . esc_url($show->show_tix_url)  . '"' . gigpress_target($show->show_tix_url) . ' class="gigpress-tickets-link">' . gigpress_public_text_fragment($gpo['buy_tickets_label']) . '</a>' : '';
@@ -565,7 +551,7 @@ function gigpress_sanitize_settings($submitted) {
 	if (!$is_form) return array_replace($stored, $submitted);
 
 	$flags = array('alternate_clock', 'display_country', 'artist_link', 'target_blank', 'autocreate_post', 'category_exclude',
-		'relatedlink_date', 'relatedlink_city', 'relatedlink_notes', 'rss_head', 'display_subscriptions', 'load_jquery', 'disable_css', 'disable_js');
+		'relatedlink_date', 'relatedlink_city', 'relatedlink_notes', 'rss_head', 'display_subscriptions', 'load_jquery', 'disable_css', 'disable_js', 'uninstall_remove_data');
 	$text = array('date_format', 'date_format_long', 'time_format', 'noupcoming', 'nopast', 'artist_label', 'tour_label',
 		'external_link_label', 'buy_tickets_label', 'age_restrictions', 'related_heading', 'related', 'rss_title', 'ical_all_title');
 	$choices = array('country_view' => array('', 'long'), 'related_position' => array('before', 'after', 'nowhere'),

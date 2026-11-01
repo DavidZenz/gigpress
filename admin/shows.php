@@ -42,13 +42,15 @@ function gigpress_admin_shows() {
 		<?php screen_icon('gigpress'); ?>
 		<h2><?php esc_html_e('Shows', 'gigpress'); ?></h2>
 		<?php echo $feedback; ?>
+		<?php if (isset($state['view_show_id'])) : ?><div class="notice notice-info"><p><?php echo esc_html(sprintf(__('Showing show #%d.', 'gigpress'), $state['view_show_id'])); ?> <a href="<?php echo esc_url($resetUrl); ?>"><?php esc_html_e('Reset filters to view all shows', 'gigpress'); ?></a></p></div><?php endif; ?>
 		<?php if ($invalid) : ?><div class="notice notice-warning" role="status"><p><?php esc_html_e('Invalid list choices were replaced with safe defaults. Check the filters and retry.', 'gigpress'); ?></p></div><?php endif; ?>
 		<ul class="subsubsub">
 		<?php foreach (array('all' => __('All', 'gigpress'), 'upcoming' => __('Upcoming', 'gigpress'), 'past' => __('Past', 'gigpress')) as $scope => $label) {
 			$where = "show_status != 'deleted'";
 			if ($scope !== 'all') $where .= $wpdb->prepare(' AND show_expire ' . ($scope === 'past' ? '<' : '>=') . ' %s', GIGPRESS_NOW);
 			$count = (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . GIGPRESS_SHOWS . ' WHERE ' . $where);
-			echo '<li><a href="' . esc_url(gigpress_list_url($state, array('scope' => $scope))) . '"' . ($state['scope'] === $scope ? ' class="current" aria-current="page"' : '') . '>' . esc_html($label) . '</a> <span class="count">(' . esc_html($count) . ')</span>' . ($scope !== 'past' ? ' | ' : '') . '</li>';
+			$tabState = $state; unset($tabState['view_show_id']);
+			echo '<li><a href="' . esc_url(gigpress_list_url($tabState, array('scope' => $scope))) . '"' . ($state['scope'] === $scope ? ' class="current" aria-current="page"' : '') . '>' . esc_html($label) . '</a> <span class="count">(' . esc_html($count) . ')</span>' . ($scope !== 'past' ? ' | ' : '') . '</li>';
 		} ?>
 		</ul>
 		<div class="tablenav">
