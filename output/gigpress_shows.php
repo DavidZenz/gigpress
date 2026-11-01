@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/../lib/public-input.php";
 
 // These two functions are for backwards-compatibility the shortcodes used in GigPress < 2.0
 function gigpress_upcoming($filter = null, $content = null) {
@@ -36,6 +37,14 @@ function gigpress_shows($filter = null, $content = null) {
 		), $filter)
 	);
 	
+	$scope = gigpress_public_choice($scope, array('upcoming', 'past', 'today', 'all'), 'upcoming');
+	$sort = gigpress_public_sort($sort, in_array($scope, array('past', 'all'), true) ? 'DESC' : 'ASC');
+	foreach (array('artist', 'tour', 'venue', 'limit') as $argument) $$argument = gigpress_public_id($$argument);
+	$group_artists = gigpress_public_choice($group_artists, array('yes', 'no'), 'yes');
+	$artist_order = gigpress_public_choice($artist_order, array('custom', 'alphabetical'), 'custom');
+	$show_menu = gigpress_public_choice($show_menu, array('monthly', 'yearly'), false);
+	$some_results = false;
+
 	$total_artists = $wpdb->get_var("SELECT count(*) from " . GIGPRESS_ARTISTS);
 	
 	// Date conditionals and sorting based on scope
@@ -63,66 +72,12 @@ function gigpress_shows($filter = null, $content = null) {
 	if($tour) $further_where .= ' AND show_tour_id = ' . $wpdb->prepare('%d', $tour);
 	if($venue) $further_where .= ' AND show_venue_id = ' . $wpdb->prepare('%d', $venue);
 	
-	// Date filtering
-	
-	// Query vars take precedence over function vars
-	if(isset($_REQUEST['gpy'])) { 
-		$year = $_REQUEST['gpy'];
-	
-		if(isset($_REQUEST['gpm'])) {
-			$month = $_REQUEST['gpm'];
-		} else {
-			unset($month);
-		}
-		$no_limit = TRUE;
-	}
-	
-	
-	// Validate year and date parameters
-	if($year || $month) {
-	
-		if($year) {
-			if(is_numeric($year) && strlen($year) == 4) {
-				$year = round($year);
-			} else {
-				$year = date('Y', current_time('timestamp'));
-			}
-		} else {
-			// We've only specified a month, so we'll assume the year is current
-			$year = date('Y', current_time('timestamp'));
-		}
-		
-		if($month) {
-			if($month == 'current') {
-				$month = date('m', current_time('timestamp'));
-			} elseif(round($month) == 0) {
-				// Probably using a month name
-				$month = date('m', strtotime($month));
-			} elseif(round($month) < 10) {
-				// Make sure the month is padded through 09
-				$month = str_pad($month, 2, 0, STR_PAD_LEFT);
-			} elseif(round($month) < 13) {
-				// Between 10 and 12 we're OK
-				$month = $month;
-			} else {
-				// Bogus month value (not a string and > 12)
-				// Sorry, bailing out. Your "month" will be ignored. Dink.
-				$month = FALSE;
-			}
-			$start_month = $end_month = $month;
-		}
-		
-		if(!$month) {
-			$start_month = '01';
-			$end_month = '12';
-		}
-		
-		$start = $year.'-'.$start_month.'-01';
-		$end = $year.'-'.$end_month.'-31';
-		$further_where .= ' AND show_date BETWEEN '.$wpdb->prepare('%s', $start).' AND '.$wpdb->prepare('%s', $end);
+	$date_filter = gigpress_public_dates($year, $month);
+	if ($date_filter['queried']) $no_limit = true;
+	if ($date_filter['from'] !== null) {
+		$further_where .= $wpdb->prepare(' AND show_date BETWEEN %s AND %s', $date_filter['from'], $date_filter['to']);
 	}
 
-	
 	$limit = ($limit && !isset($no_limit)) ? ' LIMIT ' . $wpdb->prepare('%d', $limit) : '';
 	$artist_order = ($artist_order == 'custom') ?  "artist_order ASC," : '';
 	
@@ -131,6 +86,7 @@ function gigpress_shows($filter = null, $content = null) {
 	$no_results_message = ($scope == 'upcoming') ? wptexturize($gpo['noupcoming']) : wptexturize($gpo['nopast']);
 	
 	ob_start();
+	foreach ($date_filter['errors'] as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
 	
 	// Are we showing our menu?
 	if($show_menu) {
@@ -176,7 +132,7 @@ function gigpress_shows($filter = null, $content = null) {
 				$current_tour = '';
 				$i = 0;
 				$showdata = array(
-					'artist' => (!empty($artist_group->artist_url) && !empty($gpo['artist_link'])) ? '<a href="' . esc_url($artist_group->artist_url) . '"' . gigpress_target($artist_group->artist_url) . '>' . wptexturize($artist_group->artist_name) . '</a>' : wptexturize($artist_group->artist_name),
+					'artist' => (!empty($artist_group->artist_url) && !empty($gpo['artist_link'])) ? '<a href="' . esc_url($artist_group->artist_url) . '"' . gigpress_target($artist_group->artist_url) . '>' . gigpress_public_text_fragment($artist_group->artist_name) . '</a>' : gigpress_public_text_fragment($artist_group->artist_name),
 					'artist_plain' => wptexturize($artist_group->artist_name),
 					'artist_id' => $artist_group->artist_id,
 					'artist_url' => (!empty($artist_group->artist_url)) ? esc_url($artist_group->artist_url) : '',
@@ -292,83 +248,59 @@ function gigpress_shows($filter = null, $content = null) {
 
 
 function gigpress_menu($options = null) {
-	
-	global $wpdb, $wp_locale, $gpo;	
-
-	extract(shortcode_atts(array(
-		'type' => 'monthly',
-		'base' => get_permalink(),
-		'scope' => 'upcoming',
-		'title' => FALSE,
-		'id' => 'gigpress_menu',
-		'show_count' => FALSE,
-		'artist' => FALSE,
-		'tour' => FALSE,
-		'venue' => FALSE,
-		'sort' => 'desc'
-	), $options));
-	
-	$base .= (strpos($base, '?') === FALSE) ? '?' : '&amp;';
-		
-	// Date conditionals based on scope
-	switch($scope) {
-		case 'upcoming':
-			$date_condition = ">= '" . GIGPRESS_NOW . "'";
-			break;
-		case 'past':
-			$date_condition = "< '" . GIGPRESS_NOW . "'";
-			break;
-		case 'all':
-			$date_condition = "!= ''";
+	global $wpdb, $wp_locale;
+	$options = shortcode_atts(array('type' => 'monthly', 'base' => get_permalink(), 'scope' => 'upcoming', 'title' => false,
+		'id' => 'gigpress_menu', 'show_count' => false, 'artist' => false, 'tour' => false, 'venue' => false, 'sort' => 'desc'), $options);
+	$type = gigpress_public_choice($options['type'], array('monthly', 'yearly'), 'monthly');
+	$scope = gigpress_public_choice($options['scope'], array('upcoming', 'past', 'all'), 'upcoming');
+	$sort = gigpress_public_sort($options['sort'], 'DESC');
+	$selection = gigpress_public_dates();
+	$errors = $selection['errors'];
+	$id = is_scalar($options['id']) ? (string) $options['id'] : '';
+	if (!preg_match('/\A[A-Za-z0-9_.:-]{1,128}\z/', $id)) {
+		$id = 'gigpress_menu';
+		$errors[] = __('The date menu identifier was invalid. Its default identifier is used.', 'gigpress');
 	}
-	
+	$base = gigpress_public_menu_base($options['base']);
+	if ($base === false) {
+		$base = gigpress_public_menu_base(get_permalink()) ?: home_url('/');
+		$errors[] = __('The date menu destination was invalid. The current page is used.', 'gigpress');
+	}
+	$title = is_scalar($options['title']) && (string) $options['title'] !== '' ? wp_strip_all_tags((string) $options['title'])
+		: ($type === 'monthly' ? __('Select Month', 'gigpress') : __('Select Year', 'gigpress'));
+	$condition = $scope === 'all' ? "show_date != ''" : $wpdb->prepare('show_date ' . ($scope === 'past' ? '<' : '>=') . ' %s', GIGPRESS_NOW);
 	$further_where = '';
-	
-	// Artist, tour and venue filtering
-	if($artist) $further_where .= ' AND show_artist_id = ' . $wpdb->prepare('%d', $artist);
-	if($tour) $further_where .= ' AND show_tour_id = ' . $wpdb->prepare('%d', $tour);
-	if($venue) $further_where .= ' AND show_venue_id = ' . $wpdb->prepare('%d', $venue);	
-	
-	// Variable operajigamarations based on monthly vs. yearly
-	switch($type) {
-		case 'monthly':
-			$sql_select_extra = 'MONTH(show_date) AS month, ';
-			$sql_group_extra = ', MONTH(show_date)';
-			$title = ($title) ? wptexturize(strip_tags($title)) : __('Select Month', 'gigpress');
-			$current = (isset($_REQUEST['gpy']) && isset($_REQUEST['gpm'])) ? $_REQUEST['gpy'].$_REQUEST['gpm'] : '';
-			break;
-		case 'yearly':
-			$sql_select_extra = $sql_group_extra = '';
-			$title = ($title) ? wptexturize(strip_tags($title)) : __('Select Year', 'gigpress');
-			$current = (isset($_REQUEST['gpy'])) ? $_REQUEST['gpy'] : '';
+	foreach (array('artist', 'tour', 'venue') as $kind) {
+		$value = gigpress_public_id($options[$kind]);
+		if ($value) $further_where .= $wpdb->prepare(' AND show_' . $kind . '_id = %d', $value);
 	}
-	
-	// Build query
-	$dates = $wpdb->get_results("
-		SELECT YEAR(show_date) AS year, " . $sql_select_extra . " count(show_id) as shows 
-		FROM ".GIGPRESS_SHOWS." 
-		WHERE show_status != 'deleted' 
-		AND show_date " . $date_condition . $further_where . " 
-		GROUP BY YEAR(show_date)" . $sql_group_extra . " 
-		ORDER BY show_date " . $sort);
-	
+	$monthly = $type === 'monthly';
+	$dates = $wpdb->get_results('SELECT YEAR(show_date) AS year, ' . ($monthly ? 'MONTH(show_date) AS month, ' : '')
+		. 'count(show_id) AS shows FROM ' . GIGPRESS_SHOWS . " WHERE show_status != 'deleted' AND " . $condition . $further_where
+		. ' GROUP BY YEAR(show_date)' . ($monthly ? ', MONTH(show_date)' : '') . ' ORDER BY MIN(show_date) ' . $sort);
+	$parts = wp_parse_url($base); $query = array();
+	if (!empty($parts['query'])) parse_str($parts['query'], $query);
+	$action = preg_replace('/[?#].*\z/', '', $base);
+	$current = $selection['year'] !== null ? sprintf('%04d', $selection['year']) : '';
+	if ($monthly) $current = $current !== '' && $selection['month'] !== null ? $current . sprintf('-%02d', $selection['month']) : '';
 	ob_start();
-	
-	if($dates) : ?>
-			
-			<select name="gigpress_menu" class="gigpress_menu" id="<?php echo $id; ?>">
-				<option value="<?php echo $base; ?>"><?php echo $title; ?></option>
-			<?php foreach($dates as $date) : ?>
-				<?php $this_date = ($type == 'monthly') ? $date->year.$date->month : $date->year; ?>
-				<option value="<?php echo $base.'gpy='.$date->year; if($type == 'monthly') echo '&amp;gpm='.$date->month; ?>"<?php if($this_date == $current) : ?> selected="selected"<?php endif; ?>>
-					<?php if($type == 'monthly') echo $wp_locale->get_month($date->month).' '; echo $date->year; ?> 
-					<?php if($show_count && $show_count == 'yes') : ?>(<?php echo $date->shows; ?>)<?php endif; ?>
-				</option>
-			<?php endforeach; ?>
+	foreach (array_unique($errors) as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
+	if ($dates) { ?>
+		<form class="gigpress-date-filter" method="get" action="<?php echo esc_url($action); ?>">
+			<?php gigpress_public_hidden_query($query); ?>
+			<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($title); ?></label>
+			<select name="gigpress_date" class="gigpress_menu" id="<?php echo esc_attr($id); ?>">
+				<option value=""><?php esc_html_e('All dates', 'gigpress'); ?></option>
+				<?php foreach ($dates as $date) {
+					$value = sprintf('%04d', (int) $date->year) . ($monthly ? sprintf('-%02d', (int) $date->month) : '');
+					$label = ($monthly ? $wp_locale->get_month((int) $date->month) . ' ' : '') . (int) $date->year;
+					if ($options['show_count'] === 'yes') $label .= ' (' . (int) $date->shows . ')'; ?>
+					<option value="<?php echo esc_attr($value); ?>"<?php selected($value, $current); ?>><?php echo esc_html($label); ?></option>
+				<?php } ?>
 			</select>
-	
-	<?php endif;
-	
+			<button type="submit"><?php esc_html_e('Show dates', 'gigpress'); ?></button>
+		</form>
+	<?php }
 	return ob_get_clean();
 }
 

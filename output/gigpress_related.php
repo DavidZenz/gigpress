@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/../lib/public-input.php";
 
 function gigpress_show_related_auto($content = '') {
 	return gigpress_show_related(null, $content);
@@ -17,6 +18,9 @@ function gigpress_show_related($args = array(), $content = '') {
 			'sort' => 'asc'
 		), $args));
 		
+		$scope = gigpress_public_choice($scope, array('upcoming', 'past', 'all'), 'all');
+		$sort = gigpress_public_sort($sort, 'ASC');
+
 		// Date conditionals based on scope
 		switch($scope) {
 			case 'upcoming':

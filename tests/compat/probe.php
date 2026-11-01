@@ -38,6 +38,7 @@ $upgradePreservation = null;
 $administrationWorkflows = null;
 $csvWorkflows = null;
 $publicPublishing = null;
+$hardening = null;
 $publicCase = $upgradeCase;
 $administrationRequiredCases = array('entry-create', 'entry-recovery', 'entry-controls', 'settings-save', 'settings-sections', 'list-single', 'list-navigation', 'list-bulk');
 
@@ -221,6 +222,8 @@ if (!is_blog_installed()) {
     update_option('home', 'http://gigpress-compat.test');
     update_option('siteurl', 'http://gigpress-compat.test');
 }
+// wp_install() leaves installation mode enabled; real requests run after installation.
+wp_installing(false);
 $admin = get_user_by('login', 'compat-admin');
 wp_set_current_user($admin->ID);
 $upgradeFixture = null;
@@ -920,8 +923,15 @@ if (in_array((getenv('COMPAT_PURPOSE') ?: 'activation-menu'), array('csv-roundtr
         }
     }
 }
+if ($purpose === 'hardening') {
+    require_once WP_PLUGIN_DIR . '/gigpress/tests/compat/hardening.php';
+    ob_start(); $hardening = gigpress_hardening_case($upgradeCase); $hardeningOutput = ob_get_clean();
+    $checks = $hardening['checks'] ?? array();
+    $hardening['assertion_count'] = count($checks);
+    $hardening['status'] = $checks && $hardeningOutput === '' && !array_filter($checks, function ($value) { return $value !== true; }) ? 'PASS' : 'FAIL';
+}
 $result = array(
-    'status' => $pluginErrors || ($purpose === 'administration-workflows' && ($administrationWorkflows['status'] ?? '') !== 'PASS') || ($purpose === 'public-publishing' && ($publicPublishing['status'] ?? '') !== 'PASS') || ($purpose === 'csv-workflows' && ($csvWorkflows['status'] ?? '') !== 'PASS') ? 'FAIL' : 'PASS',
+    'status' => $pluginErrors || ($purpose === 'hardening' && ($hardening['status'] ?? '') !== 'PASS') || ($purpose === 'administration-workflows' && ($administrationWorkflows['status'] ?? '') !== 'PASS') || ($purpose === 'public-publishing' && ($publicPublishing['status'] ?? '') !== 'PASS') || ($purpose === 'csv-workflows' && ($csvWorkflows['status'] ?? '') !== 'PASS') ? 'FAIL' : 'PASS',
     'wordpress_version' => get_bloginfo('version'),
     'php_version' => PHP_VERSION,
     'plugin_active' => is_plugin_active($plugin),
@@ -937,6 +947,7 @@ $result = array(
     'upgrade_preservation' => $upgradePreservation,
     'administration_workflows' => $administrationWorkflows,
     'public_publishing' => $publicPublishing,
+    'hardening' => $hardening,
     'csv_workflows' => $csvWorkflows,
     'fixture_runtime' => $fixtureRuntime,
     'real_plugin_runtime' => $realPluginRuntime,

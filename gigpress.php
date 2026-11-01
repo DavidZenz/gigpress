@@ -315,7 +315,7 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['id'] = $show->show_id;
 		$showdata['iso_date'] = $show->show_date."T".$show->show_time;
 		$showdata['iso_end_date'] = $show->show_expire."T".$show->show_time;
-		$notes = wptexturize($show->show_notes);
+		$notes = wptexturize((string) ($show->show_notes ?? ''));
 		// Block tags already create visual breaks; keep source line breaks inside plain text only.
 		$notes = preg_replace('~(<(?:p|div|ul|ol|li|blockquote|pre|h[1-6]|br)\b[^>]*>)\h*\R+|(<\/(?:p|div|ul|ol|li|blockquote|pre|h[1-6])>)\h*\R+~i', '$1$2', $notes);
 		$showdata['notes'] = wp_kses_post($notes);

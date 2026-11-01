@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . "/../lib/public-input.php";
 
 class Gigpress_widget extends WP_Widget
 {
@@ -199,6 +200,9 @@ function gigpress_load_widgets() {
 function gigpress_sidebar($filter = null) {
 
 	global $wpdb, $gpo;
+	$filter = is_array($filter) ? $filter : array();
+	$filter['scope'] = gigpress_public_choice($filter['scope'] ?? 'upcoming', array('upcoming', 'past', 'today', 'all'), 'upcoming');
+	$some_results = false;
 	$further_where = '';
 
 	// Variables we need for conditionals
@@ -230,7 +234,7 @@ function gigpress_sidebar($filter = null) {
 
 	
 	// Number of shows to list (per artist if grouping by artist)	
-	$limit = (isset($filter['limit']) && is_numeric($filter['limit'])) ? $wpdb->prepare('%d', $filter['limit']) : 5;
+	$limit = gigpress_public_id($filter['limit'] ?? 5) ?: 5;
 	
 	// Whether or not to display tour grouings
 	$show_tours = (isset($filter['show_tours']) && $filter['show_tours'] == 'yes') ? 'yes' : FALSE;
@@ -241,19 +245,21 @@ function gigpress_sidebar($filter = null) {
 	// Order in which to display artists if grouping
 	$artist_order = (isset($filter['artist_order']) && $filter['artist_order'] == 'custom') ? 'custom' : 'alphabetical';
 	
+	$sort = gigpress_public_sort($sort, in_array($filter['scope'], array('past', 'all'), true) ? 'DESC' : 'ASC');
+
 	// Filtering by artist, tour, or venue?
-	$artist = isset($filter['artist']) ? $filter['artist'] : FALSE;
-	$tour = isset($filter['tour']) ? $filter['tour'] : FALSE;
-	$venue = isset($filter['venue']) ? $filter['venue'] : FALSE;
+	$artist = gigpress_public_ids($filter['artist'] ?? false);
+	$tour = gigpress_public_ids($filter['tour'] ?? false);
+	$venue = gigpress_public_ids($filter['venue'] ?? false);
 	
 	// Display feed links and link to more shows?
 	$show_feeds = (isset($filter['show_feeds']) && $filter['show_feeds'] == 'yes') ? 'yes' : FALSE;
-	$link = (isset($filter['link_text']) && !empty($gpo['shows_page'])) ? wptexturize($filter['link_text']) : FALSE;
+	$link = (isset($filter['link_text']) && is_scalar($filter['link_text']) && !empty($gpo['shows_page'])) ? wptexturize((string) $filter['link_text']) : FALSE;
 
 	// Establish the variable parts of the query
-	if($artist) $further_where .= ' AND show_artist_id IN(' . $wpdb->prepare('%s', $artist).')';
-	if($tour) $further_where .= ' AND show_tour_id IN(' . $wpdb->prepare('%s', $tour).')';
-	if($venue) $further_where .= ' AND show_venue_id IN(' . $wpdb->prepare('%s', $venue).')';
+	if($artist) $further_where .= ' AND show_artist_id IN(' . implode(',', $artist).')';
+	if($tour) $further_where .= ' AND show_tour_id IN(' . implode(',', $tour).')';
+	if($venue) $further_where .= ' AND show_venue_id IN(' . implode(',', $venue).')';
 	$artist_order = ($artist_order == 'custom') ?  "artist_order ASC," : '';
 		
 	ob_start();
@@ -278,7 +284,7 @@ function gigpress_sidebar($filter = null) {
 				
 				// Data for artist heading
 				$showdata = array(
-					'artist' => wptexturize($artist_group->artist_name),
+					'artist' => gigpress_public_text_fragment($artist_group->artist_name),
 					'artist_id' => $artist_group->artist_id
 				);
 			
