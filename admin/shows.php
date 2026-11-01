@@ -35,6 +35,7 @@ function gigpress_admin_shows() {
 		$pagination['output'] = is_array($built) ? $built['output'] : '';
 	}
 	$reset = array_merge($state, array('artist_id' => -1, 'venue_id' => -1, 'tour_id' => -1, 'gp-page' => 1));
+	unset($reset['view_show_id']);
 	$resetUrl = gigpress_list_url($reset, array('reset_filters' => '1'));
 	?>
 	<div class="wrap gigpress">

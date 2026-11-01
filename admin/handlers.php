@@ -90,6 +90,11 @@ function gigpress_show_validate($raw, $mode, $normalized = null) {
 	}
 	if (!gigpress_show_calendar_date(gigpress_show_received_date($raw))) $errors['show_date'] = __('Enter a valid date in YYYY-MM-DD format.', 'gigpress');
 	if (($raw['show_multi'] ?? '') === '1' && !gigpress_show_calendar_date(gigpress_show_received_date($raw, true))) $errors['show_end_date'] = __('Enter a valid end date in YYYY-MM-DD format.', 'gigpress');
+	if (($raw['show_multi'] ?? '') === '1' && !isset($errors['show_date'], $errors['show_end_date'])
+		&& gigpress_show_calendar_date(gigpress_show_received_date($raw)) && gigpress_show_calendar_date(gigpress_show_received_date($raw, true))
+		&& gigpress_show_received_date($raw, true) < gigpress_show_received_date($raw)) {
+		$errors['show_end_date'] = __('Enter an end date on or after the start date.', 'gigpress');
+	}
 	$hour = $raw['gp_hh'] ?? 'na';
 	$minute = $raw['gp_min'] ?? 'na';
 	if ($hour !== 'na' && !preg_match('/\A(?:[01]?[0-9]|2[0-3])\z/', $hour)) $errors['gp_hh'] = __('Select an hour from 00 to 23, or Not specified.', 'gigpress');
@@ -105,12 +110,18 @@ function gigpress_show_validate($raw, $mode, $normalized = null) {
 		list($field, $table, $column) = $spec;
 		$value = $raw[$field] ?? ($kind === 'tour' || $kind === 'post' ? '0' : '');
 		if ($value === 'new') {
+			if ($kind === 'post') {
+				$postType = get_post_type_object('post');
+				if (!$postType || !current_user_can($postType->cap->create_posts)) $errors[$field] = __('Your account cannot create WordPress posts. Choose an editable existing post or None.', 'gigpress');
+			}
 			$required = $kind === 'venue' ? array('venue_name', 'venue_city') : ($kind === 'post' ? array() : array($kind . '_name'));
 			foreach ($required as $requiredField) if ($normalized[$requiredField] === '') $errors[$requiredField] = __('Enter a value for this required field.', 'gigpress');
 		} elseif (($kind === 'tour' || $kind === 'post') && $value === '0') {
 			continue;
 		} elseif (!preg_match('/\A[1-9][0-9]*\z/', $value) || strlen($value) > 18 || !$wpdb->get_var($wpdb->prepare('SELECT ' . $column . ' FROM ' . $table . ' WHERE ' . $column . ' = %d', $value))) {
 			$errors[$field] = __('Select an existing entry or choose Add a new entry.', 'gigpress');
+		} elseif ($kind === 'post' && !current_user_can('edit_post', (int) $value)) {
+			$errors[$field] = __('Choose a WordPress post your account can edit, or choose None.', 'gigpress');
 		}
 	}
 	if ($mode === 'update' && (!preg_match('/\A[1-9][0-9]*\z/', $raw['show_id'] ?? '') || strlen($raw['show_id'] ?? '') > 18)) $errors['show_id'] = __('The show identity is invalid. Open it again from the show list.', 'gigpress');
@@ -159,13 +170,19 @@ function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized
 			$write = $wpdb->insert(GIGPRESS_TOURS, array('tour_name' => $normalized['tour_name']));
 			$id = $write === false ? 0 : (int) $wpdb->insert_id;
 		} else {
+			$postType = get_post_type_object('post');
+			if (!$postType || !current_user_can($postType->cap->create_posts)) {
+				$prepared['field_errors']['show_related'] = __('Your account cannot create WordPress posts.', 'gigpress');
+				return $prepared;
+			}
+			$postStatus = current_user_can($postType->cap->publish_posts) ? 'publish' : 'draft';
 			$artist = $wpdb->get_var($wpdb->prepare('SELECT artist_name FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d', $show['show_artist_id']));
 			$venue = $wpdb->get_row($wpdb->prepare('SELECT venue_name, venue_city FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d', $show['show_venue_id']), ARRAY_A);
 			$title = strip_tags(trim($raw['show_related_title'] ?? $gpo['default_title']));
 			$title = str_replace(array('%date%', '%long_date%', '%artist%', '%venue%', '%city%'), array(mysql2date($gpo['date_format'], $date), mysql2date($gpo['date_format_long'], $date), $artist, $venue['venue_name'], $venue['venue_city']), $title);
 			$write = wp_insert_post(wp_slash(array('post_title' => $title, 'post_category' => array($gpo['related_category']),
 				'post_date' => ($raw['show_related_date'] ?? $gpo['related_date']) === 'show' ? $date . ' ' . $show['show_time'] : '',
-				'post_status' => 'publish', 'post_content' => '')), true);
+				'post_status' => $postStatus, 'post_content' => '')), true);
 			$id = is_wp_error($write) ? 0 : (int) $write;
 		}
 		if ($id === 0) {
@@ -237,6 +254,7 @@ function gigpress_show_save($mode) {
 	}
 	$outcome['status'] = 'saved';
 	$outcome['show_id'] = $id;
+	$outcome['related_post_draft'] = ($raw['show_related'] ?? '') === 'new' && !empty($show['show_related']) && get_post_status($show['show_related']) === 'draft';
 	if ($mode === 'add') {
 		foreach (array('date','time','ages','artist_id','venue_id','tour_id') as $key) {
 			$setting = array('artist_id' => 'artist', 'venue_id' => 'venue', 'tour_id' => 'tour')[$key] ?? $key;
@@ -261,6 +279,7 @@ function gigpress_show_outcome_notice($outcome) {
 			? __('Your show was successfully added. Add another show below.', 'gigpress') : __('Your show was successfully updated.', 'gigpress')) . ' ';
 		echo '<a href="' . esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gpaction=edit&show_id=' . $outcome['show_id'])) . '">' . esc_html__('Edit saved show', 'gigpress') . '</a> | ';
 		echo '<a href="' . esc_url(admin_url('admin.php?page=gigpress-shows')) . '">' . esc_html__('View list', 'gigpress') . '</a></p></div>';
+		if (!empty($outcome['related_post_draft'])) echo '<div class="notice notice-info"><p>' . esc_html__('The related post was saved as a draft. An authorized publisher can review and publish it in Posts.', 'gigpress') . '</p></div>';
 		return;
 	}
 	echo '<div id="gigpress-errors" class="notice notice-error" role="alert" tabindex="-1"><p>' . esc_html__('The show has not been saved. Correct the fields below or retry after the problem is resolved.', 'gigpress') . '</p>';
@@ -364,7 +383,14 @@ function gigpress_list_state($request, $persist = false, &$invalid = array()) {
 		foreach (array('artist_id', 'tour_id', 'venue_id') as $key) $state[$key] = -1;
 		$state['gp-page'] = 1;
 	}
-	if ($persist) foreach (array('scope' => 'gigpress_scope', 'limit' => 'gigpress_limit') as $key => $meta) update_user_meta($user, $meta, $state[$key]);
+	if (($request['reset_filters'] ?? null) !== '1' && array_key_exists('view_show_id', $request)) {
+		$id = gigpress_list_positive_id($request['view_show_id']);
+		if ($id) {
+			$state['view_show_id'] = $id; $state['scope'] = 'all'; $state['gp-page'] = 1;
+			foreach (array('artist_id', 'tour_id', 'venue_id') as $key) $state[$key] = -1;
+		} else $invalid[] = 'view_show_id';
+	}
+	if ($persist && !isset($state['view_show_id'])) foreach (array('scope' => 'gigpress_scope', 'limit' => 'gigpress_limit') as $key => $meta) update_user_meta($user, $meta, $state[$key]);
 	return $state;
 }
 
@@ -380,6 +406,7 @@ function gigpress_list_query(&$state) {
 	global $wpdb;
 	$from = ' FROM ' . GIGPRESS_SHOWS . ' s JOIN ' . GIGPRESS_ARTISTS . ' a ON s.show_artist_id = a.artist_id JOIN ' . GIGPRESS_VENUES . ' v ON s.show_venue_id = v.venue_id LEFT JOIN ' . GIGPRESS_TOURS . ' t ON s.show_tour_id = t.tour_id';
 	$where = " WHERE s.show_status != 'deleted'";
+	if (isset($state['view_show_id'])) $where .= $wpdb->prepare(' AND s.show_id = %d', $state['view_show_id']);
 	if ($state['scope'] !== 'all') $where .= $wpdb->prepare(' AND s.show_expire ' . ($state['scope'] === 'past' ? '<' : '>=') . ' %s', GIGPRESS_NOW);
 	foreach (array('artist_id' => 'show_artist_id', 'venue_id' => 'show_venue_id', 'tour_id' => 'show_tour_id') as $key => $column)
 		if ($state[$key] !== -1) $where .= $wpdb->prepare(' AND s.' . $column . ' = %d', $state[$key]);

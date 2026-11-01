@@ -86,7 +86,9 @@ function gigpress_administration_entry_control_checks($request) {
     foreach (array('equal' => '2032-05-06', 'earlier' => '2032-05-05') as $kind => $end) {
         $outcome = gigpress_administration_entry_request(array_merge($request, array('show_multi' => '1', 'show_end_date' => $end)))['outcome'];
         $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $outcome['show_id'] ?? 0), ARRAY_A);
-        $checks['end_' . $kind . '_semantics'] = $outcome['status'] === 'saved' && $row && $row['show_expire'] === $end && (int) $row['show_multi'] === 1;
+        $checks['end_' . $kind . '_semantics'] = $kind === 'earlier'
+            ? $outcome['status'] === 'invalid' && isset($outcome['field_errors']['show_end_date']) && !$row
+            : $outcome['status'] === 'saved' && $row && $row['show_expire'] === $end && (int) $row['show_multi'] === 1;
     }
     $settings = get_option('gigpress_settings');
     foreach (array('12' => 0, '24' => 1) as $clock => $alternate) {

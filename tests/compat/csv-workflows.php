@@ -78,7 +78,7 @@ function gigpress_csv_workflows_case($case) {
 		$checks['fresh_destination_created_once'] = ($imported['group'] ?? '') === 'imported' && ($retry['group'] ?? '') === 'duplicate' && !empty($stored) && (int) $stored['show_id'] !== 109 && (int) $stored['show_artist_id'] !== 41 && (int) $stored['show_venue_id'] !== 73;
 		$checks['duplicate_retry_is_unchanged'] = $sameSite && ($retry['show_id'] ?? 0) === ($imported['show_id'] ?? -1);
 		$checks['text_status_and_relationship_readback'] = is_array($stored) && $stored['show_status'] === 'active' && (int) $stored['show_tour_id'] > 0 && (int) $stored['show_related'] === (int) ($exported['Related ID'] ?? 0);
-		$checks['result_accounting_has_one_terminal_group'] = function_exists('gigpress_csv_import_result') && gigpress_csv_import_result(array($imported, $retry))['counts'] === array('imported' => 1, 'duplicate' => 1, 'rejected' => 0, 'failed' => 0);
+		$checks['result_accounting_has_one_terminal_group'] = function_exists('gigpress_csv_import_result') && gigpress_csv_import_result(array($imported, $retry))['counts'] === array('imported' => 1, 'duplicate' => 1, 'conflict' => 0, 'rejected' => 0, 'failed' => 0, 'skipped' => 0);
 	}
 	if ($case === 'migrated-contracts') {
 		require_once WP_PLUGIN_DIR . '/gigpress/tests/compat/csv-migrated.php';

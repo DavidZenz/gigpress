@@ -115,14 +115,14 @@ function gigpress_csv_import_case($case) {
 		$checks['rejected_and_duplicate_snapshots_unchanged'] = ($rejected['group'] ?? '') === 'rejected' && $beforeInvalid === $afterInvalid
 			&& ($again['group'] ?? '') === 'duplicate' && $afterFirst === $afterAgain;
 		$checks['all_groups_once_and_literal_storage_preserved'] = ($accounted['total'] ?? -1) === 3
-			&& ($accounted['counts'] ?? array()) === array('imported' => 1, 'duplicate' => 1, 'rejected' => 1, 'failed' => 0)
+			&& ($accounted['counts'] ?? array()) === array('imported' => 1, 'duplicate' => 1, 'conflict' => 0, 'rejected' => 1, 'failed' => 0, 'skipped' => 0)
 			&& ($storedArtist['artist_name'] ?? null) === $fixture['literals']['artist']
 			&& ($storedShow['show_tix_phone'] ?? null) === '+00012' && ($storedShow['show_notes'] ?? null) === $fixture['literals']['notes']
 			&& ($storedArtist['artist_url'] ?? null) === $literalRow['Artist URL']
 			&& ($storedVenue['venue_url'] ?? null) === $literalRow['Venue URL']
 			&& ($storedShow['show_tix_url'] ?? null) === $literalRow['Ticket URL']
 			&& ($storedShow['show_external_url'] ?? null) === $literalRow['External URL'];
-		$hostileRow = $fixture['base']; $hostileRow['Artist'] = '<img src=x onerror=alert(1)>'; $hostileRow['Artist URL'] = 'https://artist.example.test/hostile'; $hostileRow['Date'] = '2032-05-07';
+		$hostileRow = $fixture['base']; $hostileRow['Artist'] = '<img src=x onerror=alert(1)>'; $hostileRow['Artist URL'] = 'https://artist.example.test/hostile'; $hostileRow['Date'] = '2032-05-07'; $hostileRow['Venue'] = 'Hostile Artist Test Hall';
 		$hostileImport = gigpress_csv_import_records(array($hostileRow));
 		$hostileOutcome = $hostileImport['records']['imported'][0] ?? array();
 		$storedHostileArtist = empty($hostileOutcome['artist_id']) ? null : $wpdb->get_var($wpdb->prepare('SELECT artist_name FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d', (int) $hostileOutcome['artist_id']));

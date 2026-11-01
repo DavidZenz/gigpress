@@ -172,8 +172,8 @@ function gigpress_csv_export_case($case) {
 				'failed' => array(array('row' => 4, 'identity' => 'C — 2032-05-08 — Room', 'reason' => 'Database unavailable', 'next_step' => 'Retry after checking the database.')),
 				'skipped' => array(array('row' => 5, 'identity' => 'D — 2032-05-09 — Hall', 'reason' => 'Matching show already exists', 'next_step' => 'Correct source CSV and retry.'))));
 		$rendered = function_exists('gigpress_csv_render_import_result') ? gigpress_csv_render_import_result($result) : '';
-		$checks['result_counts_map_skipped_once_to_duplicate'] = strpos($rendered, '1 imported') !== false && strpos($rendered, '2 duplicates') !== false
-			&& strpos($rendered, '1 rejected') !== false && strpos($rendered, '1 failed') !== false && strpos($rendered, '1 skipped') === false;
+		$checks['result_counts_distinguish_skipped_and_duplicate'] = strpos($rendered, '1 imported') !== false && strpos($rendered, '1 duplicates') !== false
+			&& strpos($rendered, '1 rejected') !== false && strpos($rendered, '1 failed') !== false && strpos($rendered, '1 skipped') !== false;
 		$checks['row_details_and_recovery_actions'] = strpos($rendered, 'Row 3') !== false && strpos($rendered, 'Date') !== false
 			&& strpos($rendered, 'gigpress-shows') !== false && strpos($rendered, 'gp-import-file') !== false && strpos($rendered, 'not overwritten') !== false;
 	}

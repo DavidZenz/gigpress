@@ -119,11 +119,14 @@ function gigpress_add() {
 	$tours = array('0' => __('No', 'gigpress'), 'new' => __('Add a new tour', 'gigpress'));
 	foreach (fetch_gigpress_tours() ?: array() as $tour) $tours[$tour->tour_id] = $tour->tour_name;
 	$posts = array('0' => __('None', 'gigpress'), 'new' => __('Add a new post', 'gigpress'));
-	$entries = $wpdb->get_results("SELECT ID, post_title FROM {$wpdb->posts} WHERE post_status IN ('publish', 'future') AND post_type != 'page' ORDER BY post_date DESC LIMIT 500", ARRAY_A);
-	foreach ($entries as $post) $posts[$post['ID']] = $post['post_title'];
+	$postType = get_post_type_object('post');
+	$canPublishPost = $postType && current_user_can($postType->cap->publish_posts);
+	if (!$postType || !current_user_can($postType->cap->create_posts)) unset($posts['new']);
+	$entries = $wpdb->get_results($wpdb->prepare("SELECT ID, post_title FROM {$wpdb->posts} WHERE (post_status IN ('publish', 'future') OR (post_status IN ('draft', 'pending') AND post_author = %d)) AND post_type != 'page' ORDER BY post_date DESC LIMIT 500", get_current_user_id()), ARRAY_A);
+	foreach ($entries as $post) if (current_user_can('edit_post', (int) $post['ID'])) $posts[$post['ID']] = $post['post_title'];
 	if (ctype_digit((string) $state['show_related']) && (int) $state['show_related'] > 0 && !isset($posts[$state['show_related']])) {
 		$post = get_post((int) $state['show_related']);
-		if ($post) $posts[$post->ID] = $post->post_title;
+		if ($post && current_user_can('edit_post', $post->ID)) $posts[$post->ID] = $post->post_title;
 	}
 	?>
 	<div class="wrap gigpress gigpress-entry">
@@ -170,8 +173,9 @@ function gigpress_add() {
 			gigpress_entry_field_error($key, $errors);
 			if ($key === 'show_related_title') {
 				echo '<p class="description">' . esc_html__('Available placeholders: %date%, %long_date%, %artist%, %city%, %venue%.', 'gigpress') . '</p>';
-				echo '<fieldset id="show_related_date" tabindex="-1"'; gigpress_entry_error_attributes('show_related_date', $errors); echo '><legend>' . esc_html__('Publish related post', 'gigpress') . '</legend>';
-				foreach (array('now' => __('Publish now', 'gigpress'), 'show' => __('Publish on show date', 'gigpress')) as $choice => $text) {
+				if (!$canPublishPost) echo '<p class="description">' . esc_html__('New related posts will be saved as drafts because your account cannot publish posts.', 'gigpress') . '</p>';
+				echo '<fieldset id="show_related_date" tabindex="-1"'; gigpress_entry_error_attributes('show_related_date', $errors); echo '><legend>' . esc_html($canPublishPost ? __('Publish related post', 'gigpress') : __('Related draft date', 'gigpress')) . '</legend>';
+				foreach (array('now' => $canPublishPost ? __('Publish now', 'gigpress') : __('Use current date', 'gigpress'), 'show' => $canPublishPost ? __('Publish on show date', 'gigpress') : __('Use show date', 'gigpress')) as $choice => $text) {
 					echo '<label for="show_related_date_' . esc_attr($choice) . '"><input type="radio" id="show_related_date_' . esc_attr($choice) . '" name="show_related_date" value="' . esc_attr($choice) . '"' . checked($state['show_related_date'], $choice, false);
 					gigpress_entry_error_attributes('show_related_date', $errors);
 					echo ' /> ' . esc_html($text) . '</label> ';

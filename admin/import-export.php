@@ -2,11 +2,20 @@
 
 function gigpress_csv_render_import_result(array $result): string {
 	$records = is_array($result['records'] ?? null) ? $result['records'] : array();
-	$groups = array('imported' => array(), 'duplicate' => array(), 'rejected' => array(), 'failed' => array());
+	$groups = array('imported' => array(), 'duplicate' => array(), 'conflict' => array(), 'rejected' => array(), 'failed' => array(), 'skipped' => array());
 	foreach ($groups as $group => $_) if (is_array($records[$group] ?? null)) $groups[$group] = $records[$group];
-	if (is_array($records['skipped'] ?? null)) foreach ($records['skipped'] as $item) $groups['duplicate'][] = $item;
-	$counts = array('imported' => count($groups['imported']), 'duplicate' => count($groups['duplicate']), 'rejected' => count($groups['rejected']), 'failed' => count($groups['failed']));
-	$labels = array('imported' => __('imported', 'gigpress'), 'duplicate' => __('duplicates', 'gigpress'), 'rejected' => __('rejected', 'gigpress'), 'failed' => __('failed', 'gigpress'));
+	$counts = array_map('count', $groups);
+	$labels = array('imported' => __('imported', 'gigpress'), 'duplicate' => __('duplicates', 'gigpress'), 'conflict' => __('conflicts', 'gigpress'), 'rejected' => __('rejected', 'gigpress'), 'failed' => __('failed', 'gigpress'), 'skipped' => __('skipped', 'gigpress'));
+	$available = array();
+	if (gigpress_csv_user_can_manage()) {
+		global $wpdb;
+		$ids = array();
+		foreach (array('imported', 'duplicate') as $group) foreach ($groups[$group] as $item) {
+			$id = gigpress_list_positive_id($item['show_id'] ?? null);
+			if ($id) $ids[$id] = $id;
+		}
+		if ($ids) $available = array_fill_keys((array) $wpdb->get_col('SELECT show_id FROM ' . GIGPRESS_SHOWS . " WHERE show_status != 'deleted' AND show_id IN (" . implode(',', $ids) . ')'), true);
+	}
 	$html = '<section class="gigpress-csv-results" aria-labelledby="gp-csv-result-heading"><h4 id="gp-csv-result-heading">' . esc_html__('Import results', 'gigpress') . '</h4><p class="gp-csv-result-counts">';
 	$summary = array(); foreach ($counts as $group => $count) $summary[] = $count . ' ' . $labels[$group];
 	$html .= esc_html(implode(' · ', $summary)) . '</p>';
@@ -27,6 +36,12 @@ function gigpress_csv_render_import_result(array $result): string {
 			if (!empty($item['reason'])) $detail .= ' — ' . (string) $item['reason'];
 			$html .= '<li><p>' . esc_html($detail) . '</p>';
 			if (!empty($item['next_step'])) $html .= '<p>' . esc_html((string) $item['next_step']) . '</p>';
+			$id = (int) ($item['show_id'] ?? 0);
+			if (in_array($group, array('imported', 'duplicate'), true) && isset($available[$id])) {
+				$edit = add_query_arg(array('page' => 'gigpress/gigpress.php', 'gpaction' => 'edit', 'show_id' => $id), admin_url('admin.php'));
+				$view = add_query_arg(array('page' => 'gigpress-shows', 'scope' => 'all', 'view_show_id' => $id), admin_url('admin.php'));
+				$html .= '<p><a href="' . esc_url($edit) . '">' . esc_html__('Edit', 'gigpress') . '</a> | <a href="' . esc_url($view) . '">' . esc_html__('View', 'gigpress') . '</a></p>';
+			}
 			$html .= '</li>';
 		}
 		$html .= '</ul></details>';

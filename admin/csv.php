@@ -226,6 +226,17 @@ function gigpress_csv_persist_record(array $prepared) {
 	$venueQ = gigpress_csv_query_value($wpdb->prepare('SELECT venue_id FROM ' . GIGPRESS_VENUES . ' WHERE venue_name = %s AND venue_city = %s AND venue_country = %s LIMIT 1', $v['Venue'], $v['City'], $v['Country']), 'venue_id');
 	if (!$artistQ['ok'] || !$venueQ['ok']) return gigpress_csv_detail('failed', $row, $identity, '', __('A related record could not be checked.', 'gigpress'), __('Retry the import; no matching show was changed.', 'gigpress'));
 	$artistId = (int) $artistQ['value']; $venueId = (int) $venueQ['value']; $tourId = 0;
+	// Check venue identity before any writes, including creation of artists and tours.
+	if ($venueId) {
+		$wpdb->last_error = '';
+		$stored = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d', $venueId), ARRAY_A);
+		if ($wpdb->last_error !== '' || !is_array($stored)) return gigpress_csv_detail('failed', $row, $identity, 'Venue', __('The existing venue could not be checked.', 'gigpress'), __('Retry after the database issue is resolved.', 'gigpress'));
+		$conflicts = array();
+		foreach (array('venue_address' => 'Address', 'venue_state' => 'State', 'venue_postal_code' => 'Postal code', 'venue_phone' => 'Venue phone', 'venue_url' => 'Venue URL') as $column => $label) {
+			if ((string) ($stored[$column] ?? '') !== $v[$label]) $conflicts[] = $label;
+		}
+		if ($conflicts) return gigpress_csv_detail('conflict', $row, $identity, 'Venue', sprintf(__('Existing venue details differ in: %s. No records were changed for this row.', 'gigpress'), implode(', ', $conflicts)), __('Reconcile the CSV with the existing venue, or use a distinct venue name before retrying.', 'gigpress'));
+	}
 	if ($v['Tour'] !== '') {
 		$tourQ = gigpress_csv_query_value($wpdb->prepare("SELECT tour_id FROM " . GIGPRESS_TOURS . " WHERE tour_name = %s AND tour_status = 'active' LIMIT 1", $v['Tour']), 'tour_id');
 		if (!$tourQ['ok']) return gigpress_csv_detail('failed', $row, $identity, '', __('The tour could not be checked.', 'gigpress'), __('Retry the import; completed related records will be reused.', 'gigpress'));
@@ -275,13 +286,13 @@ function gigpress_csv_import_records(array $records, bool $include_related = fal
 }
 
 function gigpress_csv_import_result(array $records, ?array $file_error = null) {
-	$groups = array('imported' => array(), 'duplicate' => array(), 'rejected' => array(), 'failed' => array());
+	$groups = array('imported' => array(), 'duplicate' => array(), 'conflict' => array(), 'rejected' => array(), 'failed' => array(), 'skipped' => array());
 	foreach ($records as $record) {
 		$group = is_array($record) ? ($record['group'] ?? '') : '';
 		if (!isset($groups[$group])) $group = 'failed';
 		$groups[$group][] = $record;
 	}
-	return array('counts' => array('imported' => count($groups['imported']), 'duplicate' => count($groups['duplicate']), 'rejected' => count($groups['rejected']), 'failed' => count($groups['failed'])),
+	return array('counts' => array_map('count', $groups),
 		'total' => count($records), 'records' => $groups, 'file_error' => $file_error);
 }
 
@@ -330,7 +341,7 @@ function gigpress_csv_import_request() {
 		if (!empty($upload['owned']) && !empty($upload['path']) && is_file($upload['path']) && !@unlink($upload['path'])) $cleanupFailed = true;
 	}
 	if ($cleanupFailed) { $result['file_error'] = array('reason' => __('The temporary upload could not be removed after processing.', 'gigpress'), 'next_step' => __('Ask the site administrator to remove the temporary upload safely.', 'gigpress')); }
-	$labels = array('imported' => __('imported', 'gigpress'), 'duplicate' => __('duplicates', 'gigpress'), 'rejected' => __('rejected', 'gigpress'), 'failed' => __('failed', 'gigpress'));
+	$labels = array('imported' => __('imported', 'gigpress'), 'duplicate' => __('duplicates', 'gigpress'), 'conflict' => __('conflicts', 'gigpress'), 'rejected' => __('rejected', 'gigpress'), 'failed' => __('failed', 'gigpress'), 'skipped' => __('skipped', 'gigpress'));
 	echo '<section class="gigpress-csv-results"><h4>' . esc_html(__('Import results', 'gigpress')) . '</h4><ul>';
 	foreach ($result['counts'] as $group => $count) echo '<li>' . esc_html((string) $count . ' ' . $labels[$group]) . '</li>';
 	echo '</ul>';
