@@ -488,11 +488,11 @@ function gigpress_delete_show() {
 			$intent['identities'][$id] = gigpress_trash_identity($id, $intent['rows'][$id]);
 		}
 		$token = wp_generate_password(40, false, false);
-		if (!set_transient('gigpress_trash_' . $token, $intent, 900)) return gigpress_trash_blocked($state, __('The confirmation could not be saved. Reselect the shows and retry.', 'gigpress'));
+		if (!set_transient(gigpress_trash_intent_key($token), $intent, 900)) return gigpress_trash_blocked($state, __('The confirmation could not be saved. Reselect the shows and retry.', 'gigpress'));
 		gigpress_trash_preview_markup($intent, $token);
 		return array('status' => 'preview', 'ids' => $ids, 'state' => $state, 'changed_ids' => array());
 	}
-	$key = 'gigpress_trash_' . $token;
+	$key = gigpress_trash_intent_key($token);
 	$intent = get_transient($key);
 	if (!is_array($intent) || ($intent['owner'] ?? null) !== get_current_user_id() || ($intent['expires'] ?? 0) <= time() || ($intent['ids'] ?? null) !== $ids)
 		return gigpress_trash_blocked($state, __('This confirmation is invalid, expired or already used. Review the shows again.', 'gigpress'));

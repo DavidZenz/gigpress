@@ -2,6 +2,7 @@
 function gigpress_hardening_uninstall() {
 	global $wpdb, $gpo, $gigpress_db_bootstrap_result;
 	$checks = array(); $settings = get_option('gigpress_settings');
+	require_once WP_PLUGIN_DIR . '/gigpress/admin/tour-conversion.php';
 	$fixture = gigpress_hardening_seed();
 	$auxiliary = array('gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock');
 	foreach ($auxiliary as $name) update_option($name, 'cleanup fixture');
@@ -12,6 +13,10 @@ function gigpress_hardening_uninstall() {
 	$checks['default_retention_preserves_data_and_settings'] = gigpress_uninstall() === true && gigpress_db_tables_exist()
 		&& $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A) && get_option('gigpress_settings') === $settings;
 	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
+	$oldKeys = array(gigpress_trash_intent_key('external-cache-fixture'), gigpress_tour_conversion_intent_key('external-cache-fixture'));
+	$external = wp_using_ext_object_cache(); wp_using_ext_object_cache(true);
+	foreach ($oldKeys as $key) set_transient($key, array('owner' => 1), 900);
+	wp_using_ext_object_cache($external);
 	add_filter('pre_update_option_gigpress_uninstall_state', '__return_false');
 	$blocked = gigpress_uninstall(); remove_filter('pre_update_option_gigpress_uninstall_state', '__return_false');
 	$checks['journal_failure_blocks_all_destructive_sql'] = $blocked === false && gigpress_db_tables_exist() && $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A);
@@ -31,6 +36,10 @@ function gigpress_hardening_uninstall() {
 	$checks['partial_cleanup_reinstall_usable_without_more_drops'] = $recovered['status'] === 'ready' && gigpress_db_tables_exist() && get_option('gigpress_uninstall_state', false) === false
 		&& get_option('gigpress_settings')['uninstall_remove_data'] === 0;
 	$checks['unrelated_post_survives_partial_cleanup'] = get_post_status($post) === 'publish';
+	wp_using_ext_object_cache(true);
+	$checks['external_cached_confirmations_cannot_target_reinstalled_data'] = get_transient($oldKeys[0]) !== false && get_transient($oldKeys[1]) !== false
+		&& get_transient(gigpress_trash_intent_key('external-cache-fixture')) === false && get_transient(gigpress_tour_conversion_intent_key('external-cache-fixture')) === false;
+	wp_using_ext_object_cache($external);
 	$checks['owned_recovery_metadata_removed_and_unrelated_option_retained'] = get_option('gigpress_tour_restore_map', false) === false
 		&& get_option('gigpress_tour_conversion_journal', false) === false && get_option('gigpress_tour_conversion_lock', false) === false
 		&& get_transient('gigpress_tour_conversion_intent_fixture') === false && get_option('unrelated_hardening_option') === 'retained';
@@ -47,6 +56,10 @@ function gigpress_hardening_uninstall() {
 	$checks['settings_failure_retains_journal'] = $failed === false && is_array(get_option('gigpress_uninstall_state'));
 	unset($GLOBALS['gigpress_db_bootstrap_result']); $recovered = gigpress_db_bootstrap();
 	$checks['stale_settings_reinstall_recovered'] = $recovered['status'] === 'ready' && gigpress_db_tables_exist() && get_post_status($post) === 'publish';
+	$wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'New installation tour', 'tour_status' => 'active'));
+	$intent = gigpress_tour_conversion_intent(gigpress_tour_conversion_preview(array((int) $wpdb->insert_id)));
+	$checks['new_confirmations_work_after_reinstall'] = !empty($intent['token']) && gigpress_tour_conversion_get_intent($intent['token'], get_current_user_id()) === $intent
+		&& gigpress_tour_conversion_cancel($intent['token'], get_current_user_id());
 	update_option('gigpress_settings', $settings); $gpo = $settings;
 	return array('checks' => $checks, 'diagnostics' => array('partial' => $recovered, 'fresh' => $fresh, 'failed_cleanup' => $failed, 'drop_count' => $dropCount));
 }

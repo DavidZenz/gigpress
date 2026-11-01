@@ -37,7 +37,7 @@ function gigpress_tour_conversion_intent(array $preview) {
 }
 
 function gigpress_tour_conversion_intent_key($token) {
-	return 'gigpress_tour_conversion_intent_' . hash('sha256', (string) $token);
+	return 'gigpress_tour_conversion_intent_' . hash('sha256', (string) $token . (string) get_option('gigpress_confirmation_epoch', ''));
 }
 
 function gigpress_tour_conversion_get_intent($token, $owner_id) {

@@ -313,6 +313,7 @@ function gigpress_db_bootstrap() {
 		// Only our verified, explicit cleanup journal permits reconstruction.
 		// Shows are dropped first during cleanup, so leftover related records remain safe.
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		if (!gigpress_confirmation_epoch_rotate()) return gigpress_db_block('uninstall_recovery_confirmations');
 		if (!gigpress_uninstall_auxiliary_cleanup()) return gigpress_db_block('uninstall_recovery_cleanup');
 		dbDelta($gp_db);
 		if (!gigpress_db_tables_exist()) return gigpress_db_block('uninstall_recovery_schema');
@@ -527,6 +528,18 @@ function gigpress_owned_tables() {
 	return array(GIGPRESS_SHOWS, GIGPRESS_TOURS, GIGPRESS_VENUES, GIGPRESS_ARTISTS);
 }
 
+/** A random tombstone invalidates confirmations even in non-enumerable object caches. */
+function gigpress_confirmation_epoch_rotate() {
+	$epoch = wp_generate_uuid4();
+	update_option('gigpress_confirmation_epoch', $epoch, false);
+	return get_option('gigpress_confirmation_epoch', false) === $epoch;
+}
+
+function gigpress_trash_intent_key($token) {
+	$epoch = get_option('gigpress_confirmation_epoch', '');
+	return 'gigpress_trash_' . $token . ($epoch ? '_' . substr(hash('sha256', (string) $epoch), 0, 16) : '');
+}
+
 function gigpress_uninstall_lock_name() {
 	global $wpdb;
 	return 'gigpress-uninstall-' . substr(hash('sha256', $wpdb->dbname . ':' . $wpdb->prefix), 0, 40);
@@ -555,10 +568,14 @@ function gigpress_uninstall_auxiliary_cleanup() {
 	if ($wpdb->last_error !== '' || !is_array($temporary)) return false;
 	foreach (array_merge($names, $temporary) as $name) {
 		if (strpos($name, '_transient_') === 0 && strpos($name, '_transient_timeout_') !== 0) delete_transient(substr($name, strlen('_transient_')));
-		else delete_option($name);
+		// delete_transient uses the external cache when enabled; old DB rows may coexist.
+		delete_option($name);
 		$wpdb->last_error = '';
 		$remaining = $wpdb->get_var($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name = %s', $name));
-		if ($remaining !== null || $wpdb->last_error !== '') return false;
+		if ($remaining !== null || $wpdb->last_error !== '') {
+			error_log('GigPress cleanup could not remove owned option: ' . $name);
+			return false;
+		}
 	}
 	return true;
 }
@@ -574,6 +591,7 @@ function gigpress_uninstall() {
 		$journal = array('format' => 1, 'tables' => gigpress_owned_tables(), 'settings' => $settings);
 		update_option('gigpress_uninstall_state', $journal, false);
 		if (get_option('gigpress_uninstall_state', false) !== $journal) return false;
+		if (!gigpress_confirmation_epoch_rotate()) return false;
 		foreach (gigpress_owned_tables() as $table) {
 			$wpdb->last_error = '';
 			if ($wpdb->query('DROP TABLE IF EXISTS `' . str_replace('`', '``', $table) . '`') === false || $wpdb->last_error !== '') return false;

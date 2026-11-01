@@ -349,7 +349,7 @@ function gigpress_administration_list_single() {
     // Exercise expiry with the issued server record, rather than waiting 15 minutes.
     $expired = gigpress_administration_list_preview(array($other), $state, $other);
     $expiredPost = gigpress_administration_list_confirmation($expired, array($other), $state);
-    $key = 'gigpress_trash_' . $expiredPost['trash_token'];
+    $key = gigpress_trash_intent_key($expiredPost['trash_token']);
     $intent = get_transient($key);
     if (is_array($intent)) { $intent['expires'] = time() - 1; set_transient($key, $intent, 900); }
     gigpress_administration_list_request($expiredPost);
