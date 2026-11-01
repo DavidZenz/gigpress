@@ -1,0 +1,59 @@
+{
+  "stage": "final 2.4.0 grouped batching and atomic feed spooling",
+  "wordpress": "7.1.3",
+  "php": "8.3.35",
+  "image_id": "sha256:81a34254acaa6ff3b9a67268c2745e9a041c4094cbe5ccd35b75ed3bbdc033b5",
+  "fixture_installation_mode": false,
+  "measurements": {
+    "grouped_listing": {
+      "median_ms": 74.609,
+      "median_total_queries": 3,
+      "median_show_queries": 1,
+      "response_bytes": 697947,
+      "samples": 7,
+      "frequent_queries": {
+        "SELECT count(*) from wp_gigpress_artists": 7,
+        "SELECT * FROM wp_gigpress_artists ORDER BY artist_order ASC,artist_alpha ASC": 7,
+        "SELECT * FROM wp_gigpress_artists AS a, wp_gigpress_venues AS v, wp_gigpress_shows AS s LEFT JOIN wp_gigpress_tours AS t ON s.show_tour_id = t.tour_id WHERE show_expire != '' AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY s.show_date DESC,s.show_expire DESC,s.show_time DESC": 7
+      }
+    },
+    "all_dates_calendar": {
+      "median_ms": 59.831,
+      "median_total_queries": 6,
+      "median_show_queries": 6,
+      "response_bytes": 131585,
+      "samples": 7,
+      "frequent_queries": {
+        "SELECT * FROM wp_gigpress_artists AS a, wp_gigpress_venues AS v, wp_gigpress_shows AS s LEFT JOIN wp_gigpress_tours AS t ON s.show_tour_id = t.tour_id WHERE s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC LIMIT 100": 7,
+        "SELECT * FROM wp_gigpress_artists AS a, wp_gigpress_venues AS v, wp_gigpress_shows AS s LEFT JOIN wp_gigpress_tours AS t ON s.show_tour_id = t.tour_id WHERE s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id AND (s.show_date, s.show_expire, s.show_time, s.show_id) > ('2032-05-02', '2032-05-02', '19:30:00', 492) ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC LIMIT 100": 7,
+        "SELECT * FROM wp_gigpress_artists AS a, wp_gigpress_venues AS v, wp_gigpress_shows AS s LEFT JOIN wp_gigpress_tours AS t ON s.show_tour_id = t.tour_id WHERE s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id AND (s.show_date, s.show_expire, s.show_time, s.show_id) > ('2032-05-04', '2032-05-04', '19:30:00', 494) ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC LIMIT 100": 7,
+        "SELECT * FROM wp_gigpress_artists AS a, wp_gigpress_venues AS v, wp_gigpress_shows AS s LEFT JOIN wp_gigpress_tours AS t ON s.show_tour_id = t.tour_id WHERE s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id AND (s.show_date, s.show_expire, s.show_time, s.show_id) > ('2032-05-06', '2032-05-06', '19:30:00', 496) ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC LIMIT 100": 7,
+        "SELECT * FROM wp_gigpress_artists AS a, wp_gigpress_venues AS v, wp_gigpress_shows AS s LEFT JOIN wp_gigpress_tours AS t ON s.show_tour_id = t.tour_id WHERE s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id AND (s.show_date, s.show_expire, s.show_time, s.show_id) > ('2032-05-08', '2032-05-08', '19:30:00', 498) ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC LIMIT 100": 7
+      }
+    },
+    "rss": {
+      "median_ms": 58.214,
+      "median_total_queries": 1,
+      "median_show_queries": 1,
+      "response_bytes": 494677,
+      "samples": 7,
+      "frequent_queries": {
+        "SELECT * FROM wp_gigpress_artists AS a, wp_gigpress_venues as v, wp_gigpress_shows AS s LEFT JOIN wp_gigpress_tours AS t ON s.show_tour_id = t.tour_id WHERE show_expire >= '2026-11-01' AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY show_date ASC,show_time ASC LIMIT 10000": 7
+      }
+    },
+    "fixture": {
+      "artists": 50,
+      "shows_per_artist": 10,
+      "shows": 500,
+      "peak_php_memory_bytes": 46661632
+    }
+  },
+  "source_sha256": {
+    "gigpress.php": "4d9d9b15082f132b547617cb14910f732dfb0064ce058d2069989dac06ed6547",
+    "output/gigpress_shows.php": "91f6b0a59c5d001b5ae1b20a9b70b908595aaa6e702b33b369ea1f983760355e",
+    "output/ical.php": "c87a907d70c51c0e03c2247b5418723e14978a46363e3de23b2f4d9218b8ae0f",
+    "output/feed.php": "de6d54874c4a23720f9b6ecba0ac5ab32428b3f7133352333ed14fb7fc73eead",
+    "lib/public-input.php": "02fffa47638f79ca912f5c90803185e2f29a8f065aa4e2aad5e67bf5fab3c846",
+    "tests/compat/hardening-performance.php": "1622460b79ed7b21ab6c18882d2954b09fdae279ae81cd09a85418d44f4c1bfe"
+  }
+}

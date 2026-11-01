@@ -1,0 +1,146 @@
+{
+  "schema": "gigpress-plugin-audit-runtime/v1",
+  "date": "2026-11-01",
+  "source_revision": "111c00472127bd8a3ff11165156e82a0517470ca",
+  "source_sha256": {
+    "gigpress.php": "f47d7bf1b6784caa9fae3e0cd498870ae8d8d0fa2b37f64107954e192ef2be60",
+    "admin/db.php": "9bd129e1b76ebd047156f913641453953450b072447096adcdc6e8049d609a5b",
+    "admin/handlers.php": "4f08aa59ef8a65836fd2ff83850887df67e6242a4babd92e1e44fe2ccc0bba7c",
+    "admin/csv.php": "f6a7e4e5f6e4739d1d4d016a3db963db3af66b1295064b54c63cf9f73fff6fd1",
+    "output/gigpress_shows.php": "d86f9923f0ba86ea12ffdc6212f1e14b403e0e0bc7be81797579b2e97f4f5bb6",
+    "output/gigpress_related.php": "9fa821f8c8ee89df210a6ae3228b4466f58ad66e18dabb70a21bde2d742c8ae8",
+    "output/ical.php": "e4b71d93f8b07f1f16368ef133e2aeb88446be3fcce459fccb500a9a24f5139b"
+  },
+  "environment": {
+    "docker_context": "orbstack",
+    "images": [
+      {
+        "tags": [
+          "wordpress:php8.3-apache"
+        ],
+        "id": "sha256:81a34254acaa6ff3b9a67268c2745e9a041c4094cbe5ccd35b75ed3bbdc033b5"
+      },
+      {
+        "tags": [
+          "wordpress:php8.4-apache"
+        ],
+        "id": "sha256:309307430abf80009378a63a79df73554a6449b700fac59a991b4959e6dda8ca"
+      },
+      {
+        "tags": [
+          "wordpress:php8.5-apache"
+        ],
+        "id": "sha256:c12bed9c5af9d76261221c2af3a6216a074dd80b4fc2459588b3cbf2dd8e1798"
+      }
+    ],
+    "source_mount": "read-only",
+    "network": "none",
+    "real_database_loaded": false,
+    "wordpress_site_bootstrapped": false,
+    "containers": "disposable --rm"
+  },
+  "basic_php_probes": [
+    {
+      "php_version": "8.3.35",
+      "uses_real_database": false,
+      "named_month": "TypeError: round(): Argument #1 ($num) must be of type int|float, string given",
+      "request_month_array": "TypeError: round(): Argument #1 ($num) must be of type int|float, array given",
+      "menu_id_injects_additional_attribute": true,
+      "menu_base_injects_additional_attribute": true,
+      "menu_query_contains_unrestricted_sort_expression": true,
+      "listing_query_contains_unrestricted_sort_expression": true
+    },
+    {
+      "php_version": "8.4.26",
+      "uses_real_database": false,
+      "named_month": "TypeError: round(): Argument #1 ($num) must be of type int|float, string given",
+      "request_month_array": "TypeError: round(): Argument #1 ($num) must be of type int|float, array given",
+      "menu_id_injects_additional_attribute": true,
+      "menu_base_injects_additional_attribute": true,
+      "menu_query_contains_unrestricted_sort_expression": true,
+      "listing_query_contains_unrestricted_sort_expression": true
+    },
+    {
+      "php_version": "8.5.11",
+      "uses_real_database": false,
+      "named_month": "TypeError: round(): Argument #1 ($num) must be of type int|float, string given",
+      "request_month_array": "TypeError: round(): Argument #1 ($num) must be of type int|float, array given",
+      "menu_id_injects_additional_attribute": true,
+      "menu_base_injects_additional_attribute": true,
+      "menu_query_contains_unrestricted_sort_expression": true,
+      "listing_query_contains_unrestricted_sort_expression": true
+    }
+  ],
+  "wordpress_parser_probe": {
+    "php_version": "8.3.35",
+    "wordpress_core_version": "7.1.3",
+    "uses_real_database": false,
+    "wordpress_kses_preserves_shortcode_payload": true,
+    "menu_id_creates_real_extra_dom_attribute": true,
+    "menu_base_creates_real_extra_dom_attribute": true,
+    "parsed_shortcode_sort_reaches_sql_expression": true,
+    "parsed_listing_shortcode_sort_reaches_sql_expression": true
+  },
+  "behaviour_probes": {
+    "php_version": "8.3.35",
+    "uses_real_database": false,
+    "inverted_range_validation_errors": [],
+    "inverted_range_accepted": true,
+    "simulated_contributor": {
+      "can_edit_posts": true,
+      "can_publish_posts": false,
+      "save_status": "saved",
+      "capabilities_checked": [
+        "edit_posts"
+      ],
+      "requested_post_status": "publish"
+    },
+    "calendar_page_failure": {
+      "page_queries": 2,
+      "database_error": "Simulated page-two database failure",
+      "rendered_events": 100,
+      "ends_with_complete_calendar_marker": true
+    },
+    "uninstall_operations_with_simulated_query_failure": [
+      {
+        "operation": "delete_option",
+        "key": "gigpress_settings"
+      },
+      {
+        "operation": "query",
+        "sql": "DROP TABLE IF EXISTS . audit_shows, audit_tours, audit_venues, audit_artists"
+      }
+    ],
+    "settings_removed_despite_failed_drop": true,
+    "rss_offset_outputs": {
+      "0": "+0000",
+      "5.5": "+05.500",
+      "5.75": "+05.7500",
+      "-3.5": "-03.00"
+    }
+  },
+  "syntax_checks": [
+    {
+      "php_version": "8.3.35",
+      "files_checked": 40,
+      "failures": []
+    },
+    {
+      "php_version": "8.4.26",
+      "files_checked": 40,
+      "failures": []
+    },
+    {
+      "php_version": "8.5.11",
+      "files_checked": 40,
+      "failures": []
+    }
+  ],
+  "limitations": [
+    "SQL expressions were captured using database doubles, not executed against a database.",
+    "Harmless extra DOM attributes were parsed; event-handler JavaScript was not executed.",
+    "Contributor permissions and WordPress insertion were doubled; no real account or published post was created.",
+    "Calendar page failure and uninstall query failure were injected through database doubles; no real database was modified.",
+    "No fresh full WordPress/PHP integration matrix, visual audit, or calendar-client UAT was run."
+  ]
+}
