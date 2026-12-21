@@ -1,0 +1,669 @@
+--- a/admin/artists.php
++++ b/admin/artists.php
+@@ -22,9 +22,9 @@
+ 		$result = gigpress_update_artist();
+ 	}
+ 	
+-	if(isset($_GET['gpaction']) && $_GET['gpaction'] == "delete") {
+-		require_once('handlers.php');
+-		gigpress_delete_artist();		
++	if (($_REQUEST['gpaction'] ?? null) === 'permanent-delete' || ($_GET['gpaction'] ?? null) === 'delete') {
++		$deletion = gigpress_delete_artist();
++		if (($deletion['status'] ?? '') === 'preview') return $deletion;
+ 	}
+ 
+ 	if(isset($_GET['gpaction']) && $_GET['gpaction'] == "import-tours") {
+@@ -176,7 +176,7 @@
+ 							<button type="submit" class="button button-small" name="direction" value="down" <?php disabled($i, count($artists)); ?> aria-label="<?php echo esc_attr(sprintf(__('Move %s down', 'gigpress'), $artist->artist_name)); ?>"><?php esc_html_e('Down', 'gigpress'); ?></button>
+ 						</form>
+ 						<a href="<?php echo admin_url('admin.php?page=gigpress-artists&amp;gpaction=edit&amp;artist_id='.$artist->artist_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a>
+-						<?php if($can_delete) { ?> | <a href="<?php echo wp_nonce_url(admin_url('admin.php?page=gigpress-artists&amp;gpaction=delete&amp;artist_id='.$artist->artist_id . $url_args), 'gigpress-action'); ?>" class="delete"><?php _e("Delete", "gigpress"); ?></a><?php } ?>
++						<?php if ($can_delete) gigpress_permanent_preview_button('artist', (int) $artist->artist_id); ?>
+ 					</td>
+ 				</tr>
+ 				<?php }
+--- a/admin/csv.php
++++ b/admin/csv.php
+@@ -223,6 +223,13 @@
+ }
+ 
+ function gigpress_csv_persist_record(array $prepared, bool $preview = false) {
++	if ($preview) return gigpress_csv_write_record($prepared, true);
++	return gigpress_with_data_lock(function () use ($prepared) { return gigpress_csv_write_record($prepared); }, function () use ($prepared) {
++		return gigpress_csv_detail('failed', $prepared['row'] ?? 0, $prepared['identity'] ?? '', '', __('Another GigPress data change is in progress.', 'gigpress'), __('Retry this import; completed records will be checked and reused.', 'gigpress'));
++	});
++}
++
++function gigpress_csv_write_record(array $prepared, bool $preview = false) {
+ 	global $wpdb;
+ 	if (($prepared['group'] ?? '') !== 'prepared' || !isset($prepared['values'])) return gigpress_csv_detail('failed', $prepared['row'] ?? 0, $prepared['identity'] ?? '', '', __('The row could not be prepared.', 'gigpress'), __('Correct the row and retry the import.', 'gigpress'));
+ 	$v = $prepared['values']; $row = (int) $prepared['row']; $identity = (string) ($prepared['identity'] ?? gigpress_csv_identity($v));
+--- a/admin/db.php
++++ b/admin/db.php
+@@ -564,11 +564,12 @@
+ 	$wpdb->last_error = '';
+ 	if ((int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key = %s", '_gigpress_csv_preview')) !== 0 || $wpdb->last_error !== '') return false;
+ 	wp_clear_scheduled_hook('gigpress_csv_expire_preview');
++	wp_clear_scheduled_hook('gigpress_permanent_expire');
+ 	$names = array('gigpress_upgrade_state', 'gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock', 'gigpress_calendar_identity_state');
+ 	$wpdb->last_error = '';
+-	$temporary = $wpdb->get_col($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
++	$temporary = $wpdb->get_col($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+ 		$wpdb->esc_like('_transient_gigpress_trash_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_trash_') . '%',
+-		$wpdb->esc_like('_transient_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('gigpress_trash_claim_') . '%', $wpdb->esc_like('gigpress_calendar_event_') . '%'));
++		$wpdb->esc_like('_transient_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('gigpress_trash_claim_') . '%', $wpdb->esc_like('gigpress_calendar_event_') . '%', $wpdb->esc_like('gigpress_permanent_delete_') . '%'));
+ 	if ($wpdb->last_error !== '' || !is_array($temporary)) return false;
+ 	foreach (array_merge($names, $temporary) as $name) {
+ 		if (strpos($name, '_transient_') === 0 && strpos($name, '_transient_timeout_') !== 0) delete_transient(substr($name, strlen('_transient_')));
+--- a/admin/handlers.php
++++ b/admin/handlers.php
+@@ -1,5 +1,6 @@
+ <?php
+ require_once __DIR__ . '/tour-conversion.php';
++require_once __DIR__ . '/permanent-delete.php';
+ 
+ function gigpress_require_database_ready() {
+ 	$result = function_exists('gigpress_db_bootstrap') ? gigpress_db_bootstrap() : array('status' => 'blocked', 'code' => 'bootstrap_unavailable');
+@@ -230,6 +231,14 @@
+ }
+ 
+ function gigpress_show_save($mode) {
++	return gigpress_with_data_lock(function () use ($mode) { return gigpress_show_save_operation($mode); }, function () use ($mode) {
++		$raw = gigpress_show_raw_state();
++		return array('status' => 'blocked', 'mode' => $mode, 'raw_state' => $raw, 'field_errors' => array(),
++			'system_errors' => array(__('Another GigPress data change is in progress. Keep these values and retry.', 'gigpress')), 'created_ids' => gigpress_show_completed_ids($raw));
++	});
++}
++
++function gigpress_show_save_operation($mode) {
+ 	global $wpdb;
+ 	$raw = gigpress_show_raw_state();
+ 	$outcome = array('status' => 'invalid', 'mode' => $mode, 'raw_state' => $raw, 'field_errors' => array(), 'system_errors' => array(), 'created_ids' => gigpress_show_completed_ids($raw));
+@@ -494,6 +503,10 @@
+ }
+ 
+ function gigpress_delete_show() {
++	return gigpress_with_data_lock('gigpress_trash_show_operation', 'gigpress_data_busy_notice');
++}
++
++function gigpress_trash_show_operation() {
+ 	global $wpdb, $gpo;
+ 	$post = wp_unslash($_POST);
+ 	$state = gigpress_list_state($post);
+@@ -662,24 +675,7 @@
+ 
+ 
+ function gigpress_delete_venue() {
+-
+-	global $wpdb;
+-	
+-	$wpdb->show_errors();
+-	
+-	// Check the nonce
+-	check_admin_referer('gigpress-action');	
+-	if (!gigpress_require_database_ready()) return false;
+-	$venue_id = absint($_GET['venue_id']);
+-	if (gigpress_entity_has_show_dependencies('show_venue_id', $venue_id)) return gigpress_block_dependent_entity_deletion(__('Venue', 'gigpress'));
+-	
+-	// Delete the venue
+-	$trashvenue = $wpdb->query($wpdb->prepare("DELETE FROM ". GIGPRESS_VENUES ." WHERE venue_id = %d LIMIT 1", $venue_id));
+-	if($trashvenue != FALSE) {	?>	
+-		<div id="message" class="updated fade"><p><?php _e("Venue successfully deleted.", "gigpress"); ?></p></div>	
+-	<?php } elseif($trashvenue === FALSE) { ?>
+-		<div id="message" class="error fade"><p><?php _e("We ran into some trouble deleting the venue. Sorry.", "gigpress"); ?></p></div>				
+-	<?php }
++	return gigpress_permanent_delete('venue');
+ }
+ 
+ 
+@@ -770,6 +766,10 @@
+ 
+ 
+ function gigpress_delete_tour() {
++	return gigpress_with_data_lock('gigpress_trash_tour_operation', 'gigpress_data_busy_notice');
++}
++
++function gigpress_trash_tour_operation() {
+ 
+ 	global $wpdb;
+ 	$tour_id = absint($_GET['tour_id']);
+@@ -918,25 +918,7 @@
+ 
+ 
+ function gigpress_delete_artist() {
+-
+-	global $wpdb;
+-		
+-	$wpdb->show_errors();
+-	
+-	// Check the nonce
+-	check_admin_referer('gigpress-action');	
+-	if (!gigpress_require_database_ready()) return false;
+-	$artist_id = absint($_GET['artist_id']);
+-	if (gigpress_entity_has_show_dependencies('show_artist_id', $artist_id)) return gigpress_block_dependent_entity_deletion(__('Artist', 'gigpress'));
+-	
+-	// Delete the artist
+-	$trashartist = $wpdb->query($wpdb->prepare("DELETE FROM ". GIGPRESS_ARTISTS ." WHERE artist_id = %d LIMIT 1", $artist_id));
+-	if($trashartist != FALSE) {	?>	
+-		<div id="message" class="updated fade"><p><?php _e("Artist successfully deleted.", "gigpress"); ?></p></div>	
+-	<?php } elseif($trashartist === FALSE) { ?>
+-		
+-		<div id="message" class="error fade"><p><?php _e("We ran into some trouble deleting the artist. Sorry.", "gigpress"); ?></p></div>				
+-	<?php }
++	return gigpress_permanent_delete('artist');
+ }
+ 
+ 
+@@ -949,6 +931,10 @@
+ }
+ 
+ function gigpress_undo($type) {
++	return gigpress_with_data_lock(function () use ($type) { return gigpress_undo_operation($type); }, 'gigpress_data_busy_notice');
++}
++
++function gigpress_undo_operation($type) {
+ 
+ 	global $wpdb;
+ 	$wpdb->show_errors();
+@@ -1054,21 +1040,7 @@
+ 
+ 
+ function gigpress_empty_trash() {
+-
+-	global $wpdb;
+-	$wpdb->show_errors();
+-	check_admin_referer('gigpress-action');
+-	if (!gigpress_require_database_ready()) return false;
+-
+-	$trashshows = $wpdb->query("DELETE FROM ". GIGPRESS_SHOWS ." WHERE show_status = 'deleted'");
+-	$trashtours = $wpdb->query("DELETE FROM ". GIGPRESS_TOURS ." WHERE tour_status = 'deleted'");
+-
+-	if($trashshows || $trashtours) { ?>
+-		<div id="message" class="updated fade"><p><?php _e("All shows and tours in the trash have been permanently deleted.", "gigpress"); ?></p></div>
+-	<?php } else { ?>
+-		<div id="message" class="error fade"><p><?php _e("We ran into some trouble emptying the trash. Sorry.", "gigpress"); ?></p></div>				
+-	<?php }
+-	
++	return gigpress_permanent_delete('trash');
+ }
+ 
+ 
+--- /dev/null
++++ b/admin/permanent-delete.php
+@@ -0,0 +1,296 @@
++<?php
++/* POST-only, single-use reviews. Delete only the exact reviewed IDs, atomically. */
++function gigpress_permanent_config(string $kind): array {
++	$config = array(
++		'trash' => array('page' => 'gigpress-shows', 'groups' => array(
++			'shows' => array(GIGPRESS_SHOWS, 'show_id', "show_status = 'deleted'"),
++			'tours' => array(GIGPRESS_TOURS, 'tour_id', "tour_status = 'deleted'"))),
++		'artist' => array('page' => 'gigpress-artists', 'groups' => array('artists' => array(GIGPRESS_ARTISTS, 'artist_id', ''))),
++		'venue' => array('page' => 'gigpress-venues', 'groups' => array('venues' => array(GIGPRESS_VENUES, 'venue_id', ''))));
++	return $config[$kind] ?? array();
++}
++
++function gigpress_permanent_key(string $kind, ?int $owner = null): string {
++	return 'gigpress_permanent_delete_' . hash('sha256', get_current_blog_id() . ':' . ($owner ?? get_current_user_id()) . ':' . $kind . ':' . (string) get_option('gigpress_confirmation_epoch', ''));
++}
++
++function gigpress_permanent_rows(string $sql): array {
++	global $wpdb;
++	$wpdb->last_error = '';
++	$rows = $wpdb->get_results($sql, ARRAY_A);
++	if ($wpdb->last_error !== '' || !is_array($rows)) throw new RuntimeException('read_failed');
++	return $rows;
++}
++
++function gigpress_permanent_query(string $sql) {
++	global $wpdb;
++	$wpdb->last_error = '';
++	$result = $wpdb->query($sql);
++	if ($result === false || $wpdb->last_error !== '') throw new RuntimeException('write_failed');
++	return $result;
++}
++
++function gigpress_permanent_raw(string $key): ?string {
++	global $wpdb;
++	$rows = gigpress_permanent_rows($wpdb->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $key));
++	return $rows ? (string) $rows[0]['option_value'] : null;
++}
++
++function gigpress_permanent_consume(string $key, string $raw): bool {
++	global $wpdb;
++	$removed = gigpress_permanent_query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s AND BINARY option_value = BINARY %s", $key, $raw));
++	wp_cache_delete($key, 'options');
++	return $removed === 1;
++}
++
++function gigpress_permanent_recovery(): array {
++	global $wpdb;
++	$rows = gigpress_permanent_rows("SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name IN ('gigpress_tour_restore_map', 'gigpress_tour_conversion_journal') ORDER BY option_name");
++	$raw = array(); $journal = array();
++	foreach ($rows as $row) {
++		$value = maybe_unserialize($row['option_value']);
++		if (!is_array($value)) throw new RuntimeException('recovery_unavailable');
++		$raw[$row['option_name']] = $row['option_value'];
++		if ($row['option_name'] === 'gigpress_tour_conversion_journal') $journal = $value;
++	}
++	return array('hash' => hash('sha256', serialize($raw)), 'journal' => $journal);
++}
++
++function gigpress_permanent_snapshot(string $kind, int $target, bool $lock = false): array {
++	global $wpdb;
++	$config = gigpress_permanent_config($kind);
++	$snapshot = array('groups' => array());
++	foreach ($config['groups'] as $group => $spec) {
++		list($table, $pk, $predicate) = $spec;
++		$ids = array(); $sample = array(); $cursor = 0; $hash = hash_init('sha256');
++		do {
++			$where = $kind === 'trash' ? $predicate : $wpdb->prepare($pk . ' = %d', $target);
++			$rows = gigpress_permanent_rows($wpdb->prepare("SELECT * FROM {$table} WHERE {$where} AND {$pk} > %d ORDER BY {$pk} LIMIT 100", $cursor) . ($lock ? ' FOR UPDATE' : ''));
++			foreach ($rows as $row) {
++				$id = (int) $row[$pk]; $ids[] = $id; $cursor = $id;
++				hash_update($hash, serialize($row));
++				if (count($sample) < 20) {
++					if ($group === 'shows') $label = sprintf(__('Show #%1$d — %2$s — artist #%3$d, venue #%4$d', 'gigpress'), $id, $row['show_date'], $row['show_artist_id'], $row['show_venue_id']);
++					else $label = '#' . $id . ' — ' . $row[rtrim($group, 's') . '_name'];
++					$sample[] = $label;
++				}
++			}
++		} while (count($rows) === 100);
++		if ($kind !== 'trash' && count($ids) !== 1) throw new RuntimeException('selection_unavailable');
++		$snapshot['groups'][$group] = array('ids' => $ids, 'hash' => hash_final($hash), 'sample' => $sample);
++	}
++	if ($kind === 'artist' || $kind === 'venue') {
++		$column = $kind === 'artist' ? 'show_artist_id' : 'show_venue_id';
++		if (gigpress_permanent_rows($wpdb->prepare('SELECT show_id FROM ' . GIGPRESS_SHOWS . ' WHERE ' . $column . ' = %d LIMIT 1', $target) . ($lock ? ' FOR UPDATE' : ''))) throw new RuntimeException('show_dependencies');
++	}
++	if ($kind === 'trash') {
++		foreach (array_chunk($snapshot['groups']['tours']['ids'], 100) as $ids) {
++			if (gigpress_permanent_rows('SELECT show_id FROM ' . GIGPRESS_SHOWS . ' WHERE show_tour_id IN (' . implode(',', $ids) . ") AND (show_status IS NULL OR show_status <> 'deleted') LIMIT 1" . ($lock ? ' FOR UPDATE' : ''))) throw new RuntimeException('tour_dependencies');
++		}
++	}
++	$recovery = gigpress_permanent_recovery();
++	$selected = array(); foreach ($snapshot['groups'] as $group => $data) $selected[$group] = array_fill_keys($data['ids'], true);
++	foreach ($recovery['journal'] as $entry) {
++		if (!is_array($entry)) throw new RuntimeException('recovery_unavailable');
++		if (!empty($entry['terminal'])) continue;
++		if (!is_array($entry['shows'] ?? null)) throw new RuntimeException('recovery_unavailable');
++		if (isset($selected['tours'][(int) ($entry['tour_id'] ?? 0)]) || isset($selected['artists'][(int) ($entry['target_artist_id'] ?? 0)])) throw new RuntimeException('pending_recovery');
++		foreach ($entry['shows'] as $id => $show_state) {
++			if (!is_array($show_state)) throw new RuntimeException('recovery_unavailable');
++			if (isset($selected['shows'][(int) $id])) throw new RuntimeException('pending_recovery');
++			foreach (array('original', 'intended', 'latest') as $step) {
++				$reference = $show_state[$step] ?? null;
++				if ($reference !== null && !is_array($reference)) throw new RuntimeException('recovery_unavailable');
++				if (is_array($reference) && (isset($selected['artists'][(int) ($reference['artist_id'] ?? 0)]) || isset($selected['tours'][(int) ($reference['tour_id'] ?? 0)]))) throw new RuntimeException('pending_recovery');
++			}
++		}
++	}
++	$snapshot['recovery_hash'] = $recovery['hash'];
++	return $snapshot;
++}
++
++function gigpress_permanent_counts(array $snapshot): array {
++	$counts = array();
++	foreach ($snapshot['groups'] as $group => $data) $counts[$group] = count($data['ids']);
++	return $counts;
++}
++
++function gigpress_permanent_valid_snapshot(string $kind, array $snapshot): bool {
++	$groups = $snapshot['groups'] ?? null;
++	if (!is_array($groups) || array_keys($groups) !== array_keys(gigpress_permanent_config($kind)['groups'])
++		|| !is_string($snapshot['recovery_hash'] ?? null) || !preg_match('/\A[a-f0-9]{64}\z/D', $snapshot['recovery_hash'])) return false;
++	foreach ($groups as $group) {
++		if (!is_array($group) || !is_array($group['ids'] ?? null) || !array_is_list($group['ids']) || count(array_unique($group['ids'], SORT_REGULAR)) !== count($group['ids'])
++			|| !is_string($group['hash'] ?? null) || !preg_match('/\A[a-f0-9]{64}\z/D', $group['hash'])
++			|| !is_array($group['sample'] ?? null) || count($group['sample']) > 20) return false;
++		foreach ($group['ids'] as $id) if (!is_int($id) || $id < 1) return false;
++		foreach ($group['sample'] as $text) if (!is_string($text)) return false;
++	}
++	return true;
++}
++
++function gigpress_permanent_count_text(array $counts): string {
++	$parts = array();
++	foreach ($counts as $group => $count) {
++		// Literal calls keep all plural strings discoverable by translation tools.
++		if ($group === 'shows') $text = _n('%d show', '%d shows', $count, 'gigpress');
++		elseif ($group === 'tours') $text = _n('%d tour', '%d tours', $count, 'gigpress');
++		elseif ($group === 'artists') $text = _n('%d artist', '%d artists', $count, 'gigpress');
++		else $text = _n('%d venue', '%d venues', $count, 'gigpress');
++		$parts[] = sprintf($text, $count);
++	}
++	return implode(' · ', $parts);
++}
++
++function gigpress_permanent_url(string $kind, array $state): string {
++	return $kind === 'trash' ? gigpress_list_url($state) : add_query_arg(array('page' => gigpress_permanent_config($kind)['page'], 'gp-page' => $state['gp-page'] ?? 1), admin_url('admin.php'));
++}
++
++function gigpress_permanent_notice(string $kind, array $state, string $message, string $status = 'blocked', array $counts = array()): array {
++	$class = $status === 'completed' ? 'notice-success' : ($status === 'cancelled' ? 'notice-info' : 'notice-error');
++	echo '<div id="gp-permanent-result" tabindex="-1" class="notice inline ' . esc_attr($class) . '" role="' . ($status === 'blocked' || $status === 'unverified' ? 'alert' : 'status') . '"><p>' . esc_html($message) . ' <a href="' . esc_url(gigpress_permanent_url($kind, $state)) . '">' . esc_html__('Return to the list', 'gigpress') . '</a></p></div>';
++	return array('status' => $status, 'state' => $state, 'counts' => $counts);
++}
++
++function gigpress_permanent_form_fields(string $kind, int $target): void {
++	echo '<input type="hidden" name="gpaction" value="permanent-delete" /><input type="hidden" name="delete_kind" value="' . esc_attr($kind) . '" /><input type="hidden" name="delete_target" value="' . esc_attr($target) . '" />';
++}
++
++function gigpress_permanent_preview_button(string $kind, int $target = 0, array $state = array()): void {
++	echo '<form class="gp-permanent-start" method="post" action="' . esc_url(gigpress_permanent_url($kind, $state)) . '">';
++	gigpress_permanent_form_fields($kind, $target);
++	if ($kind === 'trash') gigpress_list_state_fields($state);
++	echo '<input type="hidden" name="delete_stage" value="preview" /><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('gigpress-permanent-preview-' . $kind)) . '" />';
++	echo '<button type="submit" class="button-link delete">' . esc_html($kind === 'trash' ? __('Review permanent deletion', 'gigpress') : __('Permanently delete…', 'gigpress')) . '</button></form>';
++}
++
++function gigpress_permanent_preview_markup(array $intent, string $token, bool $ack_missing = false): void {
++	$counts = gigpress_permanent_counts($intent['snapshot']); $total = array_sum($counts);
++	echo '<div class="wrap gigpress gp-permanent-review" id="gp-permanent-review" tabindex="-1"><h1>' . esc_html__('Review permanent deletion', 'gigpress') . '</h1>';
++	if ($ack_missing) echo '<p class="notice notice-error">' . esc_html__('Select the acknowledgment before confirming permanent deletion.', 'gigpress') . '</p>';
++	echo '<p><strong>' . esc_html(gigpress_permanent_count_text($counts)) . '</strong> (' . esc_html(sprintf(_n('%d record total', '%d records total', $total, 'gigpress'), $total)) . ')</p>';
++	echo '<p>' . esc_html__('These records will be permanently deleted. This cannot be undone in GigPress. WordPress posts and other records will be kept.', 'gigpress') . '</p>';
++	if ($intent['kind'] === 'trash') echo '<p>' . esc_html__('This includes all shows and tours currently in trash, regardless of the show-list filters. Shows still in use are kept.', 'gigpress') . '</p>';
++	echo '<ul>';
++	foreach ($intent['snapshot']['groups'] as $group) foreach ($group['sample'] as $label) echo '<li>' . esc_html($label) . '</li>';
++	echo '</ul>';
++	if (array_filter($counts, function ($count) { return $count > 20; })) echo '<p>' . esc_html__('Only the first 20 records of each type are listed. The exact total above includes every reviewed record.', 'gigpress') . '</p>';
++	echo '<p>' . esc_html__('The review expires in 15 minutes. If records, dependencies or recovery information change, you must review again.', 'gigpress') . '</p>';
++	echo '<form method="post" action="' . esc_url(gigpress_permanent_url($intent['kind'], $intent['state'])) . '">';
++	gigpress_permanent_form_fields($intent['kind'], $intent['target']);
++	echo '<input type="hidden" name="delete_token" value="' . esc_attr($token) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('gigpress-permanent-confirm-' . $token)) . '" /><input type="hidden" name="delete_cancel_nonce" value="' . esc_attr(wp_create_nonce('gigpress-permanent-cancel-' . $token)) . '" />';
++	echo '<p><label><input type="checkbox" name="delete_ack" value="1" required /> ' . esc_html__('I understand that these records will be permanently deleted and cannot be restored in GigPress.', 'gigpress') . '</label></p>';
++	echo '<button class="button button-primary" type="submit" name="delete_stage" value="confirm">' . esc_html(sprintf(_n('Permanently delete %d record', 'Permanently delete %d records', $total, 'gigpress'), $total)) . '</button> ';
++	echo '<button class="button" type="submit" name="delete_stage" value="cancel" formnovalidate>' . esc_html__('Cancel', 'gigpress') . '</button></form></div>';
++}
++
++function gigpress_permanent_delete(string $kind): array {
++	$post = wp_unslash($_POST); $config = gigpress_permanent_config($kind);
++	if (!$config) $kind = 'trash';
++	$state = $kind === 'trash' ? gigpress_list_state($post) : array('gp-page' => gigpress_list_positive_id($post['gp-page'] ?? null) ?: 1);
++	$deny = function (string $message) use ($kind, $state) { return gigpress_permanent_notice($kind, $state, $message); };
++	if (!$config || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($post['gpaction'] ?? '') !== 'permanent-delete' || ($post['delete_kind'] ?? '') !== $kind || !in_array($post['delete_stage'] ?? '', array('preview', 'confirm', 'cancel'), true)) return $deny(__('Use the list’s permanent-deletion review form. GET requests and direct deletion links cannot delete records.', 'gigpress'));
++	$settings = get_option('gigpress_settings', array());
++	$cap = is_array($settings) && is_string($settings['user_level'] ?? null) ? $settings['user_level'] : 'manage_options';
++	if (!$cap || !current_user_can($cap)) return $deny(__('Your account cannot permanently delete GigPress records.', 'gigpress'));
++	$stage = $post['delete_stage']; $token = $post['delete_token'] ?? '';
++	if (!is_string($token) || ($stage !== 'preview' && !preg_match('/\A[a-f0-9]{40}\z/D', $token))) return $deny(__('This review is invalid, expired or already used. Review the records again.', 'gigpress'));
++	$nonce = $stage === 'cancel' ? ($post['delete_cancel_nonce'] ?? '') : ($post['_wpnonce'] ?? '');
++	$nonce_action = $stage === 'preview' ? 'gigpress-permanent-preview-' . $kind : 'gigpress-permanent-' . $stage . '-' . $token;
++	if (!is_string($nonce) || !wp_verify_nonce($nonce, $nonce_action)) return $deny(__('The security check failed. Open a fresh permanent-deletion review.', 'gigpress'));
++	$target = $kind === 'trash' ? (($post['delete_target'] ?? null) === '0' ? 0 : false) : gigpress_list_positive_id($post['delete_target'] ?? null);
++	if ($target === false) return $deny(__('The deletion selection is invalid. Review the records again.', 'gigpress'));
++	if ($stage !== 'cancel' && !gigpress_require_database_ready()) return $deny(__('Deletion is paused until GigPress data and calendar identities are ready.', 'gigpress'));
++	return gigpress_with_data_lock(function () use ($kind, $target, $stage, $post, $state, $token, $deny) {
++		global $wpdb;
++		$previous = $wpdb->suppress_errors(true); $transaction = false; $intent = null; $delete_attempted = false;
++		try {
++			$key = gigpress_permanent_key($kind);
++			if ($stage === 'preview') {
++				$snapshot = gigpress_permanent_snapshot($kind, $target);
++				if (!array_sum(gigpress_permanent_counts($snapshot))) return $deny(__('There are no records to permanently delete.', 'gigpress'));
++				$token = bin2hex(random_bytes(20));
++				$intent = array('version' => 1, 'owner' => get_current_user_id(), 'blog' => get_current_blog_id(), 'kind' => $kind, 'target' => $target, 'expires' => time() + 900,
++					'token_hash' => hash('sha256', $token), 'snapshot' => $snapshot, 'state' => $state);
++				update_option($key, $intent, false);
++				$raw = gigpress_permanent_raw($key);
++				if ($raw === null || maybe_unserialize($raw) !== $intent) throw new RuntimeException('intent_storage');
++				wp_schedule_single_event($intent['expires'] + 1, 'gigpress_permanent_expire', array($key));
++				gigpress_permanent_preview_markup($intent, $token);
++				return array('status' => 'preview', 'state' => $state, 'counts' => gigpress_permanent_counts($snapshot));
++			}
++			$raw = gigpress_permanent_raw($key); $intent = $raw === null ? null : maybe_unserialize($raw);
++			if (!is_array($intent) || ($intent['version'] ?? 0) !== 1 || ($intent['owner'] ?? 0) !== get_current_user_id() || ($intent['blog'] ?? 0) !== get_current_blog_id()
++				|| ($intent['kind'] ?? '') !== $kind || ($intent['target'] ?? null) !== $target || !is_int($intent['expires'] ?? null) || $intent['expires'] <= time()
++				|| !is_string($intent['token_hash'] ?? null) || !hash_equals($intent['token_hash'], hash('sha256', $token)) || !is_array($intent['snapshot'] ?? null) || !gigpress_permanent_valid_snapshot($kind, $intent['snapshot']) || !is_array($intent['state'] ?? null)) return $deny(__('This review is invalid, expired or already used. Review the records again.', 'gigpress'));
++			$state = $intent['state'];
++			if ($stage === 'confirm' && ($post['delete_ack'] ?? '') !== '1') {
++				gigpress_permanent_preview_markup($intent, $token, true);
++				return array('status' => 'preview', 'state' => $state, 'counts' => gigpress_permanent_counts($intent['snapshot']));
++			}
++			// Persist consumption BEFORE destructive SQL; rollback/crash cannot re-arm a review.
++			if (!gigpress_permanent_consume($key, $raw)) throw new RuntimeException('intent_consumed');
++			if ($stage === 'cancel') return gigpress_permanent_notice($kind, $state, __('Cancelled. No records were deleted.', 'gigpress'), 'cancelled');
++			$tables = array(GIGPRESS_SHOWS);
++			foreach (gigpress_permanent_config($kind)['groups'] as $spec) $tables[] = $spec[0];
++			foreach (array_unique($tables) as $table) {
++				$engine = gigpress_permanent_rows($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
++				if (!$engine || strcasecmp($engine[0]['Engine'] ?? '', 'InnoDB') !== 0) throw new RuntimeException('transaction_required');
++			}
++			gigpress_permanent_query('START TRANSACTION'); $transaction = true;
++			$fresh = gigpress_permanent_snapshot($kind, $target, true);
++			if ($fresh !== $intent['snapshot']) throw new RuntimeException('selection_changed');
++			foreach (gigpress_permanent_config($kind)['groups'] as $group => $spec) {
++				list($table, $pk, $predicate) = $spec;
++				foreach (array_chunk($fresh['groups'][$group]['ids'], 100) as $ids) {
++					$where = $pk . ' IN (' . implode(',', $ids) . ')';
++					if ($predicate) $where .= ' AND ' . $predicate;
++					if ($kind === 'artist' || $kind === 'venue') $where .= ' AND NOT EXISTS (SELECT 1 FROM ' . GIGPRESS_SHOWS . ' WHERE show_' . $kind . '_id = ' . $table . '.' . $pk . ')';
++					$delete_attempted = true;
++					if (gigpress_permanent_query('DELETE FROM ' . $table . ' WHERE ' . $where) !== count($ids)) throw new RuntimeException('delete_mismatch');
++					if (gigpress_permanent_rows('SELECT ' . $pk . ' FROM ' . $table . ' WHERE ' . $pk . ' IN (' . implode(',', $ids) . ')')) throw new RuntimeException('delete_readback');
++				}
++			}
++			gigpress_permanent_query('COMMIT'); $transaction = false;
++			foreach (gigpress_permanent_config($kind)['groups'] as $group => $spec) {
++				foreach (array_chunk($fresh['groups'][$group]['ids'], 100) as $ids) {
++					if (gigpress_permanent_rows('SELECT ' . $spec[1] . ' FROM ' . $spec[0] . ' WHERE ' . $spec[1] . ' IN (' . implode(',', $ids) . ')')) throw new RuntimeException('commit_readback');
++				}
++			}
++			return gigpress_permanent_notice($kind, $state, sprintf(__('Permanently deleted and verified: %s. These records cannot be restored in GigPress.', 'gigpress'), gigpress_permanent_count_text(gigpress_permanent_counts($fresh))), 'completed', gigpress_permanent_counts($fresh));
++		} catch (Throwable $error) {
++			$reason = $error->getMessage(); $verified = !$delete_attempted;
++			if ($transaction) {
++				try {
++					gigpress_permanent_query('ROLLBACK'); $transaction = false;
++					if ($delete_attempted) $verified = is_array($intent) && gigpress_permanent_snapshot($kind, $target) === $intent['snapshot'];
++				} catch (Throwable $rollback_error) { $verified = !$delete_attempted; }
++			}
++			$messages = array(
++				'show_dependencies' => __('This artist or venue still has active or trashed shows. No records were deleted.', 'gigpress'),
++				'tour_dependencies' => __('A surviving show still references a trashed tour. Resolve that relationship before permanent deletion.', 'gigpress'),
++				'pending_recovery' => __('These records are needed by an unfinished tour conversion. Complete or resolve its recovery before permanent deletion.', 'gigpress'),
++				'recovery_unavailable' => __('Recovery information could not be verified. Resolve it before permanent deletion.', 'gigpress'),
++				'transaction_required' => __('Permanent deletion requires InnoDB tables for safe rollback. Ask your database administrator to check the GigPress tables.', 'gigpress'),
++				'selection_changed' => __('The records or recovery information changed after preview. No records were deleted. Open a fresh review.', 'gigpress'),
++				'selection_unavailable' => __('The selected record is no longer available. Open a fresh review.', 'gigpress'));
++			$message = $verified ? ($messages[$reason] ?? __('Deletion was not completed. Open a fresh review and retry after resolving the database issue.', 'gigpress'))
++				: __('Deletion could not be verified. Some records may have been deleted. Check the current lists and database before starting a fresh review; do not retry this confirmation.', 'gigpress');
++			return gigpress_permanent_notice($kind, $state, $message, $verified ? 'blocked' : 'unverified');
++		} finally {
++			if ($transaction) $wpdb->query('ROLLBACK');
++			$wpdb->suppress_errors($previous);
++		}
++	}, function () use ($deny) { return $deny(__('Another GigPress data change is in progress. Nothing was deleted by this request. Retry from the list.', 'gigpress')); });
++}
++
++function gigpress_permanent_expire(string $key): void {
++	if (strpos($key, 'gigpress_permanent_delete_') !== 0) return;
++	global $wpdb;
++	$previous = $wpdb->suppress_errors(true);
++	try {
++		$raw = gigpress_permanent_raw($key); $intent = $raw === null ? null : maybe_unserialize($raw);
++		if (is_array($intent) && is_int($intent['expires'] ?? null) && $intent['expires'] <= time()) gigpress_permanent_consume($key, $raw);
++	} catch (Throwable $error) { /* Expiration is also checked synchronously. */ }
++	finally { $wpdb->suppress_errors($previous); }
++}
+--- a/admin/shows.php
++++ b/admin/shows.php
+@@ -7,6 +7,11 @@
+ 	$state = gigpress_list_state(wp_unslash($_GET), true, $invalid);
+ 	ob_start();
+ 	$outcome = null;
++	if (($_REQUEST['gpaction'] ?? null) === 'permanent-delete' || ($_GET['gpaction'] ?? null) === 'trash') {
++		$outcome = gigpress_empty_trash();
++		if (($outcome['status'] ?? '') === 'preview') { echo ob_get_clean(); return $outcome; }
++		if (isset($outcome['state'])) $state = $outcome['state'];
++	}
+ 	if (($_REQUEST['gpaction'] ?? null) === 'delete') {
+ 		$outcome = gigpress_delete_show();
+ 		if (($outcome['status'] ?? '') === 'preview') { echo ob_get_clean(); return $outcome; }
+@@ -14,7 +19,6 @@
+ 	}
+ 	if (($_GET['gpaction'] ?? null) === 'undo') gigpress_undo('show');
+ 	if (($_POST['gpaction'] ?? null) === 'update') gigpress_update_show();
+-	if (($_GET['gpaction'] ?? null) === 'trash') gigpress_empty_trash();
+ 	$feedback = ob_get_clean();
+ 	$data = gigpress_list_query($state);
+ 	$pagination = array('output' => '', 'offset' => $data['offset'], 'records_per_page' => $state['limit'], 'total_pages' => $data['total_pages']);
+@@ -119,10 +123,11 @@
+ 				<?php
+ 				$trashShows = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_SHOWS . " WHERE show_status = 'deleted'");
+ 				$trashTours = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_TOURS . " WHERE tour_status = 'deleted'");
+-				if ($trashShows || $trashTours) echo '<small>' . esc_html(sprintf(__('You have %1$d shows and %2$d tours in your trash.', 'gigpress'), $trashShows, $trashTours)) . ' <a href="' . esc_url(wp_nonce_url(gigpress_list_url($state, array('gpaction' => 'trash')), 'gigpress-action')) . '">' . esc_html__('Take out the trash now', 'gigpress') . '</a>.</small>';
++				if ($trashShows || $trashTours) echo '<small>' . esc_html(sprintf(__('You have %1$d shows and %2$d tours in your trash.', 'gigpress'), $trashShows, $trashTours)) . '</small>';
+ 				?>
+ 			</div><?php echo $pagination['output']; ?></div>
+ 		</form>
++		<?php if ($trashShows || $trashTours) gigpress_permanent_preview_button('trash', 0, $state); ?>
+ 	</div>
+ 	<?php
+ 	return array('status' => 'list', 'state' => $state, 'pagination' => $pagination, 'ids' => array_map(function ($show) { return (int) $show->show_id; }, (array) $data['rows']), 'action_outcome' => $outcome);
+--- a/admin/tour-conversion.php
++++ b/admin/tour-conversion.php
+@@ -343,6 +343,12 @@
+ }
+ 
+ function gigpress_tour_conversion_confirm($token, $owner_id = null) {
++	return gigpress_with_data_lock(function () use ($token, $owner_id) { return gigpress_tour_conversion_confirm_operation($token, $owner_id); }, function () {
++		return array('status' => 'partial', 'completed' => array(), 'failed' => array(array('status' => 'failed', 'stage' => 'lock', 'reason' => 'conversion_in_progress')), 'results' => array());
++	});
++}
++
++function gigpress_tour_conversion_confirm_operation($token, $owner_id = null) {
+ 	if ($owner_id === null) $owner_id = get_current_user_id();
+ 	$intent = gigpress_tour_conversion_get_intent($token, $owner_id);
+ 	if (!$intent) return array('status' => 'rejected', 'reason' => 'invalid_intent');
+--- a/admin/venues.php
++++ b/admin/venues.php
+@@ -15,9 +15,9 @@
+ 		$result = gigpress_update_venue();
+ 	}
+ 	
+-	if(isset($_GET['gpaction']) && $_GET['gpaction'] == "delete") {
+-		require_once('handlers.php');
+-		gigpress_delete_venue();		
++	if (($_REQUEST['gpaction'] ?? null) === 'permanent-delete' || ($_GET['gpaction'] ?? null) === 'delete') {
++		$deletion = gigpress_delete_venue();
++		if (($deletion['status'] ?? '') === 'preview') return $deletion;
+ 	}
+ 		
+ 	$url_args = (isset($_GET['gp-page'])) ? '&amp;gp-page=' . sanitize_text_field($_GET['gp-page']) : '';	
+@@ -219,7 +219,7 @@
+ 					<td class="gp-centre"><?php echo $count; ?></td>
+ 					<td class="gp-centre">
+ 						<a href="<?php echo admin_url('admin.php?page=gigpress-venues&amp;gpaction=edit&amp;venue_id=' . $venue->venue_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a>
+-						<?php if($can_delete) { ?> | <a href="<?php echo wp_nonce_url(admin_url('admin.php?page=gigpress-venues&amp;gpaction=delete&amp;venue_id='.$venue->venue_id . $url_args), 'gigpress-action'); ?>" class="delete"><?php _e("Delete", "gigpress"); ?></a><?php } ?>
++						<?php if ($can_delete) gigpress_permanent_preview_button('venue', (int) $venue->venue_id, array('gp-page' => gigpress_list_positive_id($_GET['gp-page'] ?? null) ?: 1)); ?>
+ 					</td>
+ 				</tr>
+ 				<?php }
+--- a/changelog.txt
++++ b/changelog.txt
+@@ -1,6 +1,12 @@
+ # GigPress changelog
+ 
+ Historical release notes. Current release notes are also in readme.txt.
++
++= Unreleased =
++
++* Replace permanent-delete GET routes with POST-only, exact-count previews and explicit acknowledgment for emptying trash and deleting unused artists/venues.
++* Bind single-use reviews to the current user/site, reject expired or changed selections, and recheck active/trashed dependencies and pending conversion recovery.
++* Verify all deletes in an InnoDB transaction, roll back partial failures, and report uncertain commits without replay. Coordinate show entry, CSV, trash/Undo, conversion and uninstall to prevent new dependency races.
+ 
+ = 2.4.1 =
+ 
+--- a/css/gigpress-admin.css
++++ b/css/gigpress-admin.css
+@@ -133,6 +133,9 @@
+ 	cursor: move;
+ }
+ .gp-artist-move { display: inline-flex; flex-wrap: wrap; gap: .3em; margin: 0 .5em .4em 0; }
++.gp-permanent-start { display: inline-block; margin: .4em 0; }
++.gp-permanent-review { max-width: 60em; overflow-wrap: anywhere; }
++.gp-permanent-review:focus, #gp-permanent-result:focus { outline: 2px solid #2271b1; outline-offset: 3px; }
+ .gigpress-artist-sort tr:focus { outline: 2px solid #2271b1; outline-offset: -2px; }
+ 
+ #artist-sort-update {
+--- a/gigpress.php
++++ b/gigpress.php
+@@ -51,6 +51,7 @@
+ require_once __DIR__ . '/lib/event-time.php';
+ require_once __DIR__ . '/lib/calendar-state.php';
+ require('admin/db.php');
++require_once __DIR__ . '/lib/mutation-lock.php';
+ 
+ $gigpress_bootstrap = gigpress_db_bootstrap();
+ if ($gigpress_bootstrap['status'] !== 'ready') {
+@@ -71,6 +72,7 @@
+ require('admin/csv.php');
+ require('admin/csv-preview.php');
+ require('admin/import-export.php');
++require_once __DIR__ . '/admin/permanent-delete.php';
+ 
+ require('output/gigpress_shows.php');
+ require('output/gigpress_related.php');
+@@ -812,6 +814,7 @@
+ add_action('admin_post_gigpress_export', 'gigpress_export');
+ add_action('admin_post_gigpress_csv_template', 'gigpress_csv_template_download');
+ add_action('gigpress_csv_expire_preview', 'gigpress_csv_expire_preview');
++add_action('gigpress_permanent_expire', 'gigpress_permanent_expire');
+ add_action('admin_post_nopriv_gigpress_export', 'gigpress_export_nopriv');
+ add_action('admin_post_gigpress_move_artist', 'gigpress_move_artist');
+ add_action('wp_ajax_gigpress_reorder_artists', 'gigpress_reorder_artists');
+--- /dev/null
++++ b/lib/mutation-lock.php
+@@ -0,0 +1,14 @@
++<?php
++/** Serialize related writes with permanent deletion and uninstall, per operation.
++ * The database releases the advisory lock if the connection/process dies.
++ */
++function gigpress_with_data_lock(callable $operation, callable $busy) {
++	if (!gigpress_uninstall_lock()) return $busy();
++	try { return $operation(); }
++	finally { gigpress_uninstall_lock(true); }
++}
++
++function gigpress_data_busy_notice() {
++	echo '<div class="notice notice-warning" role="status"><p>' . esc_html__('Another GigPress data change is in progress. Your request was not applied. Keep your values and retry.', 'gigpress') . '</p></div>';
++	return false;
++}
+--- a/readme.txt
++++ b/readme.txt
+@@ -25,6 +25,12 @@
+ == Changelog ==
+ 
+ Earlier release history is available in `changelog.txt`.
++
++= Unreleased =
++
++* Replace permanent-delete GET routes with POST-only, exact-count previews and explicit acknowledgment for emptying trash and deleting unused artists/venues.
++* Bind single-use reviews to the current user/site, reject expired or changed selections, and recheck active/trashed dependencies and pending conversion recovery.
++* Verify all deletes in an InnoDB transaction, roll back partial failures, and report uncertain commits without replay. Coordinate show entry, CSV, trash/Undo, conversion and uninstall to prevent new dependency races.
+ 
+ = 2.4.1 =
+ 
+@@ -117,3 +123,9 @@
+ GigPress freezes the current regular and all-dates event UIDs, including across future date, timezone, email and hostname changes. Existing regular IDs can retain the historical administrator email for compatibility. Every feed includes CONFIRMED/CANCELLED status and persisted revision metadata.
+ 
+ The separate /?feed=gigpress-ical-stable feed uses non-personal random UUIDs with all-dates membership and the existing history limit. Do not add both UID sets to the same calendar: review a replacement subscription in an isolated calendar client first. No existing discovery or subscription links switch automatically. See docs/calendar-identity-migration.md for the migration and time model.
++
++= How do I permanently delete records? =
++
++Use Review permanent deletion on Shows to review all trashed shows and tours, regardless of list filters. Artist and venue deletion also starts with a review. Check the exact counts, acknowledge that the operation cannot be undone, then use the counted Permanently delete button. Cancel keeps the records.
++
++A review expires in 15 minutes and can be used once. Changed records, dependencies or pending tour-conversion recovery require a fresh review or resolution before deletion. WordPress posts, calendar identity metadata and unrelated recovery records are retained. Permanent deletion requires InnoDB GigPress tables for safe rollback; no table conversion is performed automatically.
+--- a/scripts/gigpress-admin.js
++++ b/scripts/gigpress-admin.js
+@@ -174,6 +174,8 @@
+ 		}
+ 		var importFeedback = document.getElementById('gp-import-review') || document.getElementById('gp-import-result');
+ 		if (importFeedback) importFeedback.focus();
++		var deleteFeedback = document.getElementById('gp-permanent-review') || document.getElementById('gp-permanent-result');
++		if (deleteFeedback) deleteFeedback.focus();
+ 		
+ 		// Return a helper with preserved width of cells
+ 		var fixHelper = function(e, ui) {

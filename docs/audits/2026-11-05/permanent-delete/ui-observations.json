@@ -1,0 +1,45 @@
+[
+  {
+    "ack": false,
+    "confirm": {
+      "bottom": 559.703125,
+      "height": 40,
+      "left": 10,
+      "right": 234.8515625,
+      "top": 519.703125,
+      "width": 224.8515625,
+      "x": 10,
+      "y": 519.703125
+    },
+    "focused": "gp-permanent-review",
+    "scrollWidth": 390,
+    "test": "review-390",
+    "width": 390
+  },
+  {
+    "confirm": {
+      "bottom": 644.03125,
+      "height": 40,
+      "left": 10,
+      "right": 234.8515625,
+      "top": 604.03125,
+      "width": 224.8515625,
+      "x": 10,
+      "y": 604.03125
+    },
+    "scrollWidth": 320,
+    "test": "review-320",
+    "width": 320
+  },
+  {
+    "focused": "",
+    "message": "Cancelled. No records were deleted. Return to the list",
+    "stillOffersReview": true,
+    "test": "cancel-without-ack"
+  },
+  {
+    "focused": "gp-permanent-result",
+    "message": "Cancelled. No records were deleted. Return to the list",
+    "test": "cancel-focus-final"
+  }
+]

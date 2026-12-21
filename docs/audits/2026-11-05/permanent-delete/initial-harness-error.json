@@ -1,0 +1,1 @@
+{"type":1,"message":"Uncaught Error: Failed opening required '\/compat\/browser-permanent.php' (include_path='.:\/usr\/local\/lib\/php') in \/compat\/browser-bootstrap.php:689\nStack trace:\n#0 {main}\n  thrown","file":"\/compat\/browser-bootstrap.php","line":689}

@@ -1,0 +1,482 @@
+{
+  "date": "2026-11-05",
+  "source_revision": "c902c382b6ea9e3cd845d74c772785431d8791d9",
+  "plugin": "GigPress 2.4.0",
+  "wordpress": "7.1.3",
+  "php": "8.3.36",
+  "environment": "Owned loopback-only WordPress fixture; synthetic records; in-app browser on macOS; Twenty Twenty-Five theme",
+  "production_source_changed": false,
+  "browser_observations": {
+    "browser": "Codex in-app browser on macOS; engine version not exposed",
+    "publicMobile": {
+      "viewport": 320,
+      "documentClientWidth": 320,
+      "documentScrollWidth": 320
+    },
+    "adminMobile": {
+      "viewport": 390,
+      "documentClientWidth": 390,
+      "documentScrollWidth": 495,
+      "tableRight": 495.453125,
+      "tableWidth": 485.453125
+    },
+    "publicDesktopCancelled": {
+      "foreground": "rgb(153,153,153)",
+      "background": "rgb(246,246,246)",
+      "fontSize": "21.7632px",
+      "fontWeight": "300",
+      "contrast": 2.636251119111727
+    },
+    "exportFilter": {
+      "artist": "Browser order 71",
+      "matchingShows": 0
+    },
+    "trashPreview": "Cancelled; no shows changed"
+  },
+  "tests": [
+    {
+      "suite": "hardening",
+      "status": "PASS",
+      "php": "8.3.36",
+      "wordpress": "7.1.3",
+      "checks": 115,
+      "errors": [],
+      "result": {
+        "status": "PASS",
+        "assertion_count": 115
+      }
+    },
+    {
+      "suite": "full-workflows",
+      "status": "PASS",
+      "php": "8.3.36",
+      "wordpress": "7.1.3",
+      "checks": null,
+      "errors": [],
+      "result": {
+        "status": "PASS",
+        "admin_create_edit_read": true,
+        "public_shortcode": true,
+        "rss": true,
+        "ical": true,
+        "csv_import_export": true,
+        "duplicate_preserved": true,
+        "csv_http_workflow": {
+          "status": "PASS",
+          "wordpress_version": "7.1.3",
+          "php_version": "8.3.36",
+          "checks": {
+            "compat_admin_authenticated": true,
+            "actual_import_form_and_nonce": true,
+            "authenticated_multipart_import_reaches_http_route": true,
+            "repeat_upload_is_classified_as_duplicate_without_writes": true,
+            "authenticated_export_route_returns_imported_csv": true
+          },
+          "assertion_count": 5,
+          "cases": [],
+          "errors": [],
+          "http_errors": [],
+          "public_fixture": null
+        }
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F01",
+      "priority": "Now",
+      "kind": "Confirmed bug",
+      "title": "Valid show times disappear during export and display",
+      "evidence": "The database stored 19:30:11, but the exported Time value was empty. A second probe stored 19:30:01 and the public display omitted its time and made a date-only Google Calendar link.",
+      "impact": "A CSV transfer can turn a timed performance into an event with no specified time. Different public outputs disagree about the same record.",
+      "fix": "Use one shared exact check for the legacy 00:00:01 sentinel. Preserve every other HH:MM:SS value through export, display, JSON-LD, Google Calendar and iCalendar.",
+      "verify": "Round-trip 00:00:00, 00:00:01, 19:30:00, 19:30:01, 19:30:11 and 19:30:51; assert exact values and consistent time semantics.",
+      "sources": [
+        "admin/csv-export.php:46",
+        "gigpress.php:285",
+        "gigpress.php:325"
+      ],
+      "effort": "Small"
+    },
+    {
+      "id": "F02",
+      "priority": "Now",
+      "kind": "Confirmed calendar/privacy defect",
+      "title": "Regular subscriptions have unstable IDs and omit cancellation status",
+      "evidence": "The regular iCalendar UID contains the event start date/time and the WordPress administrator email. Changing the date changed the UID. A cancelled show emitted STATUS:CANCELLED only with all-dates semantics enabled.",
+      "impact": "Rescheduling can appear as a new event in calendar clients; cancelled performances can remain presented as scheduled. The public feed discloses the configured administrator email.",
+      "fix": "Bring regular and per-show feeds onto stable, non-personal event identifiers and explicit cancellation semantics. Plan an existing-subscriber migration before changing legacy UIDs; prefer a persisted immutable event identifier.",
+      "verify": "Keep UID stable across date/time, email and other metadata changes. Fetch the actual public endpoints and verify cancellation. Observe updates in at least one real calendar client.",
+      "sources": [
+        "output/ical.php:232",
+        "output/ical.php:236",
+        "output/ical.php:141"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F03",
+      "priority": "Now",
+      "kind": "Confirmed serialization defect",
+      "title": "Single-day Google Calendar links have an empty date range",
+      "evidence": "A no-time event on 2032-05-06 produced dates=20320506/20320506. The iCalendar serializer already uses the following day as the exclusive end.",
+      "impact": "The generated Google Calendar action has a zero-length all-day range. The exact Google Calendar UI outcome was not exercised.",
+      "fix": "Reuse the exclusive-end date helper for Google Calendar all-day events, including single-day shows, and switch the Google Calendar destination to HTTPS.",
+      "verify": "Assert 20320506/20320507 for a one-day all-day show and the day after the inclusive end for multi-day shows; then open the generated action in a real client.",
+      "sources": [
+        "gigpress.php:285",
+        "gigpress.php:287",
+        "gigpress.php:333",
+        "output/ical.php:78"
+      ],
+      "effort": "Small"
+    },
+    {
+      "id": "F04",
+      "priority": "Now",
+      "kind": "Confirmed semantic defect",
+      "title": "Structured data invents a time for events with no time",
+      "evidence": "The no-time fixture generated startDate=2032-05-06T00:00:01. The serializer copies the legacy storage sentinel into JSON-LD. Price is free text and is emitted directly, with no separate currency field.",
+      "impact": "Search engines receive an invented clock time. The existing structured-data feature also lacks a reliable numeric-price/currency model.",
+      "fix": "Emit a date-only value when time is unknown, timezone-aware datetimes when known, and structured amount/currency where available. Add a single-event page option and validate its markup separately from schedule pages.",
+      "verify": "Check no-time, midnight, timed, multi-day, sold-out and cancelled events with Google Rich Results Test. Keep free-form display price separate from structured price.",
+      "sources": [
+        "gigpress.php:302",
+        "output/gigpress_shows.php:352",
+        "output/gigpress_shows.php:409"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F05",
+      "priority": "Next",
+      "kind": "Observed UI defect",
+      "title": "Admin filters lose their visual labels and overflow on phones",
+      "evidence": "On the desktop Shows screen the labels collect after the dropdowns. At a 390px viewport, document scroll width was 495px and the table right edge was 495.45px. The Actions column is beyond the visible screen.",
+      "impact": "Managers cannot easily tell which filter controls which value, and routine mobile editing requires horizontal scrolling.",
+      "fix": "Give each label/control pair its own wrapper and use a wrapping grid or flex layout. Add an intentional mobile list with date, artist, venue, status and visible row actions; keep desktop table semantics.",
+      "verify": "Exercise filtering, pagination, edit/copy and selection at 320px, 390px and desktop widths, with keyboard access and zoom.",
+      "sources": [
+        "admin/shows.php:56",
+        "admin/shows.php:82",
+        "admin/shows.php:132",
+        "css/gigpress-admin.css:43"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F06",
+      "priority": "Next",
+      "kind": "Accessibility defect",
+      "title": "Artist ordering depends on dragging an unlabeled image",
+      "evidence": "The Artists screenshot shows drag handles, and the DOM exposes no reorder buttons. The handle is an image with empty alt text; jQuery UI sortable is configured with only a drag handle. The feedback container has no live-region semantics.",
+      "impact": "Keyboard and assistive-technology users lack an equivalent way to change artist order, and may not hear whether an update succeeded.",
+      "fix": "Add Move up/Move down buttons or a labelled order control, preserve focus after a move, and announce the new position and save outcome. Keep dragging as an additional option.",
+      "verify": "Reorder using only Tab, Enter and Space; confirm saved order, focus position and screen-reader feedback.",
+      "sources": [
+        "admin/artists.php:158",
+        "admin/artists.php:192",
+        "scripts/gigpress-admin.js:163"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F07",
+      "priority": "Next",
+      "kind": "Measured accessibility defect",
+      "title": "Cancelled show information becomes too faint on desktop",
+      "evidence": "The public desktop screenshot uses rgb(153,153,153) on rgb(246,246,246), at 21.76px and weight 300. The contrast ratio is about 2.64:1. The mobile bundled layout restores dark text.",
+      "impact": "Visitors with low vision may miss the date, venue and time of a cancelled show. A cancelled event is still meaningful content, not a disabled control.",
+      "fix": "Keep readable text contrast and communicate cancellation through a prominent text badge and optional border treatment.",
+      "verify": "Measure the actual foreground/background pair in each supported theme and state; test desktop and mobile independently.",
+      "sources": [
+        "css/gigpress.css:128",
+        "templates/shows-list.php:17"
+      ],
+      "effort": "Small"
+    },
+    {
+      "id": "F08",
+      "priority": "Next",
+      "kind": "Workflow improvement",
+      "title": "Adding a show takes too much vertical travel",
+      "evidence": "The default 1280px-wide form screenshot is 1789px tall, with the primary action near its bottom. Ordinary text inputs are narrow; the date helper requests YYYY-MM-DD while the native picker displays a localized date. Only Date has a visible required marker, although artist and venue are also required.",
+      "impact": "Frequent entry is slower, required fields are less predictable, and users cannot easily review the resulting public event before saving.",
+      "fix": "Keep date, artist and venue together, make required fields explicit, use useful input widths, and group optional ticket/related-post details. Add a nearby save action and a public preview. Prefer searchable entity selectors at scale.",
+      "verify": "Complete an existing-venue show without unnecessary scrolling, then add a new venue and recover from errors without lost values.",
+      "sources": [
+        "admin/new.php:143",
+        "admin/new.php:156",
+        "admin/new.php:204"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F09",
+      "priority": "Next",
+      "kind": "Observed public UX opportunity",
+      "title": "Calendar utilities visually compete with buying tickets",
+      "evidence": "Both public screenshots show calendar actions before price, notes and the Buy Tickets link. On mobile, each event becomes a long stack; cancellation/sold-out status appears after the notes.",
+      "impact": "Visitors must read past utility links and details to discover availability or the main ticket action.",
+      "fix": "Present date, artist, location and status first, then a clear theme-compatible ticket action. Place calendar utilities after the main action. Keep cancelled/sold-out status immediately visible and avoid inviting users to add a cancelled event as if scheduled.",
+      "verify": "Review active, sold-out, cancelled and no-ticket states on desktop and 320px mobile using real-length notes and venue names.",
+      "sources": [
+        "templates/shows-list.php:43",
+        "templates/shows-list.php:77"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F10",
+      "priority": "Next",
+      "kind": "Data-safety workflow gap",
+      "title": "Permanent deletion has weaker safeguards than moving shows to trash",
+      "evidence": "The inspected Shows route dispatches gpaction=trash from GET directly to DELETE queries for every trashed show and tour. The generated link says “Take out the trash now.” This destructive route was reviewed in source and was not activated during the audit.",
+      "impact": "The copy does not clearly communicate the global, irreversible operation. Artist and venue deletion also use nonce-bearing GET links.",
+      "fix": "Use explicit POST-only confirmation with exact record counts and “Permanently delete” wording, and check capabilities at the mutation boundary. Reuse the stronger preview/confirm pattern already used for show trashing.",
+      "verify": "GET performs no deletion. Reject invalid nonce, changed selection and unauthorized roles; confirm the precise intended records and report partial failure.",
+      "sources": [
+        "admin/shows.php:17",
+        "admin/shows.php:122",
+        "admin/handlers.php:1027",
+        "admin/handlers.php:635",
+        "admin/handlers.php:891"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F11",
+      "priority": "Next",
+      "kind": "Confirmed scalability concern",
+      "title": "Several admin paths still do work proportional to the full archive",
+      "evidence": "Rendering 3 artists issued 6 per-artist show-count queries, 8 queries total. SHOW INDEX returned only PRIMARY for the shows table. Every normal bootstrap checked four tables. Export preview calls a selector that fetches and formats every matching row just to return its count.",
+      "impact": "Larger artist rosters and show archives increase database work and memory usage even for a simple filter-count update.",
+      "fix": "Batch active/dependency counts, separate COUNT-only preview from row retrieval, stream large CSV exports, and add measured indexes for entity/date/status access paths. Preserve migration safety while reducing repeated bootstrap checks.",
+      "verify": "Use EXPLAIN and representative large fixtures before choosing composite indexes. Assert query-count budgets and memory limits, not only correct output.",
+      "sources": [
+        "admin/artists.php:146",
+        "admin/handlers.php:14",
+        "admin/csv-export.php:35",
+        "admin/csv-export.php:85",
+        "admin/db.php:131",
+        "admin/db.php:41"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F12",
+      "priority": "Later",
+      "kind": "Maintenance/performance improvement",
+      "title": "Assets and legacy helpers have overly broad scope",
+      "evidence": "Public CSS and a jQuery-dependent script are registered on every front-end request. Admin assets are selected by the occurrence of “gigpress” in QUERY_STRING. Generic global function names custom_menu_order and add_upload_ext remain. screen_icon triggered deprecation notices in the standalone probe.",
+      "impact": "Unrelated pages pay plugin costs, asset invalidation is inconsistent, and future theme/plugin integrations face avoidable conflicts.",
+      "fix": "Use the standard enqueue hooks with exact screen detection; load public assets only when a listing/widget/related view needs them. Prefix global helpers, scope CSS and remove deprecated calls. Consolidate duplicated import-result rendering.",
+      "verify": "Inspect a page with no GigPress output and each supported rendering surface; verify dependencies, cache-busting, no missing styles and no deprecation notices.",
+      "sources": [
+        "gigpress.php:153",
+        "gigpress.php:165",
+        "gigpress.php:622",
+        "gigpress.php:651",
+        "gigpress.php:763",
+        "admin/import-export.php:3",
+        "admin/csv.php:342"
+      ],
+      "effort": "Medium"
+    },
+    {
+      "id": "F13",
+      "priority": "Later",
+      "kind": "Workflow opportunity",
+      "title": "CSV import needs a template and a review stage",
+      "evidence": "The import screen requires 23 exact columns, but has no template download or mapping step. The source tells users to export a template, while a zero-match export redirects without downloading. Import writes valid records in the same request as validation.",
+      "impact": "First-time imports and files from other tools are difficult to prepare. Users cannot see conflicts and intended changes before writing.",
+      "fix": "Provide a header-only template regardless of existing shows, a validate/preview stage, clear conflict choices and downloadable rejected rows. Add mapping only if third-party imports are a real product need.",
+      "verify": "Import the downloaded template after filling one row; review a mixed valid/conflict/rejected file without writes, then confirm only the accepted rows.",
+      "sources": [
+        "admin/import-export.php:69",
+        "admin/csv.php:92",
+        "admin/csv.php:277",
+        "gigpress.php:694"
+      ],
+      "effort": "Medium to large"
+    },
+    {
+      "id": "F14",
+      "priority": "Later",
+      "kind": "Product model decision",
+      "title": "Tour timezone and end-time semantics need an explicit model",
+      "evidence": "GIGPRESS_NOW uses a fixed UTC-minus-11 daily cutoff. Timed calendar conversion uses the WordPress site timezone. Neither show nor venue storage has a timezone field, and a multi-day event has an end date but no independent end time.",
+      "impact": "An international tour cannot express each venue’s local timezone reliably through the current model. The fixed archive cutoff can differ from a manager’s local day.",
+      "fix": "Document the current behavior, then design venue/show timezone and optional end-time fields with site defaults. Treat cutoff changes as a migration/product decision; retain existing dates intentionally.",
+      "verify": "Exercise Europe/Vienna, America/New_York, a fractional offset, daylight-saving transitions, midnight and multi-day events.",
+      "sources": [
+        "gigpress.php:47",
+        "output/ical.php:70",
+        "admin/db.php:17",
+        "admin/db.php:53"
+      ],
+      "effort": "Large"
+    },
+    {
+      "id": "F15",
+      "priority": "Later",
+      "kind": "WordPress authoring opportunity",
+      "title": "Make publishing a schedule easier to discover",
+      "evidence": "Publishing is exposed through shortcodes, legacy widgets and PHP helpers. No block registration or block.json exists in the reviewed source.",
+      "impact": "Site owners must learn shortcode attributes and edit separate settings before seeing a useful preview.",
+      "fix": "Add a server-rendered Shows block that reuses the existing renderer and supports artist/tour, upcoming/archive, date filtering and a live preview. Add a small setup checklist linking the listing page and calendar URLs.",
+      "verify": "A site owner can insert, configure and preview a listing in the editor while existing shortcodes and theme overrides remain compatible.",
+      "sources": [
+        "gigpress.php:788",
+        "readme.txt:38",
+        "admin/new.php:135"
+      ],
+      "effort": "Large"
+    }
+  ],
+  "steps": [
+    {
+      "number": 1,
+      "name": "Open Add a show",
+      "health": "Usable; unnecessarily long",
+      "images": [
+        "01-show-entry.png"
+      ],
+      "strength": "Clear sections and familiar WordPress controls. Existing artists and venues can be reused.",
+      "issue": "Small inputs, long gaps, inconsistent required markers and a save action far below the first screen. See F08.",
+      "a11y": "Labels are present. Form tables expose layout structure; test reading order and the required-field announcement with a screen reader."
+    },
+    {
+      "number": 2,
+      "name": "Submit incomplete show and inspect recovery",
+      "health": "Good foundation",
+      "images": [
+        "02-entry-validation.png"
+      ],
+      "strength": "Linked error summary, field-level text, preserved values and aria-invalid/aria-describedby are present.",
+      "issue": "Summary links use generic wording instead of naming the field. Improve them to “Artist name: enter a name” and “Venue: select a venue.”",
+      "a11y": "The code moves focus to save feedback and supports focusing correction fields. A screen-reader session and genuine disabled-JavaScript browser test remain unperformed."
+    },
+    {
+      "number": 3,
+      "name": "Review and filter the desktop show list",
+      "health": "Functional; layout defect",
+      "images": [
+        "03-shows-list.png"
+      ],
+      "strength": "Scope counts, pagination, individual selection, Copy and Edit actions are available.",
+      "issue": "Labels visually detach from their controls; every show uses a second full-width row for details. There is no text search. See F05.",
+      "a11y": "Row selection has accessible names. Repeated Edit/Copy links would benefit from event context in their accessible names."
+    },
+    {
+      "number": 4,
+      "name": "Preview trashing a show, then cancel",
+      "health": "Good safeguard",
+      "images": [
+        "04-trash-preview.png"
+      ],
+      "strength": "Preview identifies the selected show by ID, date, artist and venue. Cancel returned to the list with a “No shows were changed” message.",
+      "issue": "“Confirm” could say “Move 1 show to trash.” The permanent-empty route needs equivalent clarity and protection; see F10.",
+      "a11y": "Both confirmation actions are real buttons. Focus on arrival and after cancellation needs a dedicated keyboard/screen-reader test."
+    },
+    {
+      "number": 5,
+      "name": "Inspect settings and jump to Advanced",
+      "health": "Organized; cognitively heavy",
+      "images": [
+        "05-settings.png",
+        "06-settings-advanced.png"
+      ],
+      "strength": "Six section links, descriptions, format examples and visible data-retention wording. The Advanced jump visibly focused its heading.",
+      "issue": "A long page ends in one Save changes action. Add useful date/time presets, nearby save access, an event preview and clear unsaved-change feedback. Remove the technical jQuery decision from ordinary setup.",
+      "a11y": "Labels, fieldsets and a visible focused section heading are present. Synthetic “Current value” entries in these screenshots intentionally test preservation and are not normal defaults."
+    },
+    {
+      "number": 6,
+      "name": "Inspect import/export and change an export filter",
+      "health": "Clearer than the legacy forms; needs safer preparation",
+      "images": [
+        "07-import-export.png"
+      ],
+      "strength": "Separated Import/Export sections, collapsible reference, current selection summary and live count. Selecting an empty artist updated the count to 0.",
+      "issue": "A template and validation preview would reduce preparation mistakes. The count request currently loads all rows; see F11 and F13. No file upload was performed in the visual pass; the automated suite exercised real multipart upload.",
+      "a11y": "Labels and live status are present. Announce and focus import results, then test file errors and no-JavaScript submission in a real browser."
+    },
+    {
+      "number": 7,
+      "name": "Inspect artist management and ordering",
+      "health": "Functional pointer flow; keyboard gap",
+      "images": [
+        "08-artists.png"
+      ],
+      "strength": "Show counts link to the relevant listing; entity reuse and conversion preview exist.",
+      "issue": "Only a drag image represents reordering. Destructive conversion sits on the everyday artist screen. Separate the migration utility visually. See F06.",
+      "a11y": "No equivalent reorder buttons appear in the DOM. The save-status container is not a live region. Verify the replacement with keyboard and screen reader."
+    },
+    {
+      "number": 8,
+      "name": "Review public active, sold-out and cancelled shows on desktop",
+      "health": "Readable structure; action hierarchy and contrast need work",
+      "images": [
+        "09-public-desktop.png",
+        "09-public-desktop-viewport.png"
+      ],
+      "strength": "Theme typography is inherited; notes, admission, calendar actions and availability labels are visible.",
+      "issue": "Calendar links dominate before the primary ticket action, and cancellation is at the bottom of the event. See F07 and F09.",
+      "a11y": "Measured cancelled-text contrast is about 2.64:1 on the captured desktop fixture, below the normal-text target. Screenshots alone cannot certify overall accessibility."
+    },
+    {
+      "number": 9,
+      "name": "Review the same public listing at 320px",
+      "health": "Good responsive baseline",
+      "images": [
+        "10-public-mobile.png"
+      ],
+      "strength": "Viewport, document client width and scroll width were all 320px. Dates, place, details, ticket link and subscriptions remained visible.",
+      "issue": "Long repeated labels and details make the list tall. Put status and the main action nearer the date; optionally disclose secondary information while preserving no-script access.",
+      "a11y": "Dark mobile text improves on desktop cancellation contrast. Real device touch use, high zoom and assistive technology were not tested."
+    },
+    {
+      "number": 10,
+      "name": "Review the admin show list at 390px",
+      "health": "Needs repair",
+      "images": [
+        "11-admin-mobile.png"
+      ],
+      "strength": "The WordPress navigation adapts and the list still renders.",
+      "issue": "Document scroll width is 495px; Actions is offscreen, filters wrap into a confusing pile. See F05.",
+      "a11y": "The overflowing table and detached labels increase navigation effort. Verify responsive controls with keyboard, touch and zoom after repair."
+    }
+  ],
+  "limits": [
+    "One WordPress/PHP cell rerun; not the full supported runtime matrix.",
+    "No production theme/site or private user data inspected.",
+    "No real calendar-client import/update, screen-reader session, actual disabled-JavaScript browser test or real mobile-device test.",
+    "No critical exploit confirmed; this is a scoped source/runtime/UX review, not a penetration-test certification.",
+    "Permanent-delete routes were inspected in source and were not activated."
+  ],
+  "sources": [
+    [
+      "Google event structured data",
+      "https://developers.google.com/search/docs/appearance/structured-data/event"
+    ],
+    [
+      "Google Calendar event resource and exclusive end dates",
+      "https://developers.google.com/workspace/calendar/api/v3/reference/events"
+    ],
+    [
+      "WordPress enqueue guidance",
+      "https://developer.wordpress.org/plugins/javascript/enqueuing/"
+    ],
+    [
+      "W3C contrast guidance",
+      "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+    ]
+  ],
+  "cleanup": {
+    "cleanup": "PASS",
+    "owned_project": "gigpress_browser_17975_46912_1793902118",
+    "services_removed": true,
+    "volumes_removed": true
+  }
+}

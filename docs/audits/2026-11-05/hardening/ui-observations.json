@@ -1,0 +1,139 @@
+[
+  {
+    "actionsRight": 377,
+    "scroll": 390,
+    "surface": "admin-shows",
+    "viewport": 390
+  },
+  {
+    "actionsRight": 307,
+    "scroll": 320,
+    "surface": "admin-shows",
+    "viewport": 320
+  },
+  {
+    "actionsRight": 755,
+    "scroll": 768,
+    "surface": "admin-shows",
+    "viewport": 768
+  },
+  {
+    "actionsRight": 1259,
+    "scroll": 1280,
+    "surface": "admin-shows",
+    "viewport": 1280
+  },
+  {
+    "feedback": "Artist order updated. Browser order 71 is now position 1 of 3.",
+    "focused": "artist_2",
+    "order": [
+      "artist_2",
+      "artist_1",
+      "artist_3"
+    ],
+    "surface": "artist-keyboard"
+  },
+  {
+    "artist": "Search Example 11",
+    "detailsOpen": false,
+    "documentHeight": 1295,
+    "surface": "entry-search",
+    "venue": "Search Hall 12 (Vienna)"
+  },
+  {
+    "activeLinkOrder": [
+      "Buy Tickets",
+      "Add to Google Calendar",
+      "Download iCalendar"
+    ],
+    "cancelledBackground": "rgb(246, 246, 246)",
+    "cancelledColor": "rgb(89, 89, 89)",
+    "scroll": 1280,
+    "surface": "public-desktop",
+    "viewport": 1280
+  },
+  {
+    "scroll": 320,
+    "surface": "public-mobile",
+    "ticket": {
+      "bottom": 1412.7109375,
+      "height": 45.3828125,
+      "left": 39,
+      "right": 178.40625,
+      "top": 1367.328125,
+      "width": 139.40625,
+      "x": 39,
+      "y": 1367.328125
+    },
+    "viewport": 320
+  },
+  {
+    "save": {
+      "bottom": 229.1953125,
+      "height": 65.796875,
+      "left": 10,
+      "right": 378,
+      "top": 163.3984375,
+      "width": 368,
+      "x": 10,
+      "y": 163.3984375
+    },
+    "scrollWidth": 494,
+    "test": "entry-390",
+    "width": 390
+  },
+  {
+    "focused": "artist_name",
+    "save": {
+      "bottom": 111.796875,
+      "height": 65.796875,
+      "left": 10,
+      "right": 378,
+      "top": 46,
+      "width": 368,
+      "x": 10,
+      "y": 46
+    },
+    "scrollWidth": 390,
+    "test": "entry-390-correction",
+    "width": 390
+  },
+  {
+    "scrollWidth": 320,
+    "test": "entry-320",
+    "width": 320
+  },
+  {
+    "test": "empty-artist-filter",
+    "passed": false
+  },
+  {
+    "artist": "1",
+    "heading": "Add a show",
+    "scrollWidth": 320,
+    "test": "mobile-copy",
+    "width": 320
+  },
+  {
+    "countText": "Artist: All artists; Tour: All tours; Date scope: All dates; matching shows: 29.",
+    "focused": "",
+    "reviewVisible": true,
+    "test": "csv-preview"
+  },
+  {
+    "focused": "gp-import-result",
+    "hasError": true,
+    "test": "csv-result-focus-final"
+  },
+  {
+    "passed": true,
+    "scrollWidth": 390,
+    "test": "empty-artist-filter-final",
+    "width": 390
+  },
+  {
+    "scrollWidth": 390,
+    "test": "entry-390-final",
+    "width": 390
+  }
+]

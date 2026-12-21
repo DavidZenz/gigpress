@@ -1,0 +1,467 @@
+{
+  "checks": {
+    "artists_1000_one_aggregate_query": true,
+    "preview_1000_one_query_no_rows": true,
+    "preview_1000_same_count": true,
+    "artists_10000_one_aggregate_query": true,
+    "preview_10000_one_query_no_rows": true,
+    "preview_10000_same_count": true,
+    "calendar_50k_snapshot_completes_under_128mb": true,
+    "calendar_50k_bounded_metadata_and_exact_membership_under_128mb": true,
+    "artists_50000_one_aggregate_query": true,
+    "preview_50000_one_query_no_rows": true,
+    "preview_50000_same_count": true,
+    "candidate_indexes_built_in_disposable_fixture": true,
+    "next_preview_reflects_mutation_without_cache_invalidation": true
+  },
+  "measurements": {
+    "1000": {
+      "export_old_full_selection": {
+        "median_ms": 4.235,
+        "median_queries": 2,
+        "returned_bytes": 640780,
+        "max_retained_memory_delta": 1236176,
+        "samples": 5
+      },
+      "export_count_only": {
+        "median_ms": 1.385,
+        "median_queries": 1,
+        "returned_bytes": 134,
+        "max_retained_memory_delta": 1216,
+        "samples": 5
+      },
+      "without_indexes": {
+        "artist_visible": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "1000",
+              "Extra": "Using where"
+            }
+          ],
+          "timing": {
+            "median_ms": 0.165,
+            "median_queries": 1,
+            "returned_bytes": 39,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "artist_dependencies": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "1000",
+              "Extra": "Using where"
+            }
+          ],
+          "timing": {
+            "median_ms": 0.497,
+            "median_queries": 1,
+            "returned_bytes": 40,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "1000",
+              "Extra": "Using where; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 0.25,
+            "median_queries": 1,
+            "returned_bytes": 868,
+            "max_retained_memory_delta": 1128,
+            "samples": 5
+          }
+        },
+        "artist_upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "1000",
+              "Extra": "Using where; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 0.196,
+            "median_queries": 1,
+            "returned_bytes": 312,
+            "max_retained_memory_delta": 808,
+            "samples": 5
+          }
+        }
+      }
+    },
+    "10000": {
+      "export_old_full_selection": {
+        "median_ms": 43.127,
+        "median_queries": 2,
+        "returned_bytes": 6415659,
+        "max_retained_memory_delta": 12411752,
+        "samples": 5
+      },
+      "export_count_only": {
+        "median_ms": 6.96,
+        "median_queries": 1,
+        "returned_bytes": 135,
+        "max_retained_memory_delta": 1216,
+        "samples": 5
+      },
+      "without_indexes": {
+        "artist_visible": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "10000",
+              "Extra": "Using where"
+            }
+          ],
+          "timing": {
+            "median_ms": 1.706,
+            "median_queries": 1,
+            "returned_bytes": 40,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "artist_dependencies": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "10000",
+              "Extra": "Using where"
+            }
+          ],
+          "timing": {
+            "median_ms": 1.821,
+            "median_queries": 1,
+            "returned_bytes": 41,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "10000",
+              "Extra": "Using where; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 1.652,
+            "median_queries": 1,
+            "returned_bytes": 868,
+            "max_retained_memory_delta": 1128,
+            "samples": 5
+          }
+        },
+        "artist_upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "10000",
+              "Extra": "Using where; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 1.595,
+            "median_queries": 1,
+            "returned_bytes": 888,
+            "max_retained_memory_delta": 1128,
+            "samples": 5
+          }
+        }
+      }
+    },
+    "calendar_snapshot_50000": {
+      "elapsed_ms": 50847.032,
+      "retained_memory_delta": 18874368,
+      "peak_bytes": 98041856,
+      "limit": "128M"
+    },
+    "calendar_stream_50000": {
+      "elapsed_ms": 46225.951,
+      "events": 45454,
+      "peak_bytes": 98041856,
+      "limit": "128M"
+    },
+    "50000": {
+      "export_old_full_selection": {
+        "median_ms": 233.123,
+        "median_queries": 2,
+        "returned_bytes": 32120462,
+        "max_retained_memory_delta": 61780488,
+        "samples": 5
+      },
+      "export_count_only": {
+        "median_ms": 26.925,
+        "median_queries": 1,
+        "returned_bytes": 136,
+        "max_retained_memory_delta": 1216,
+        "samples": 5
+      },
+      "without_indexes": {
+        "artist_visible": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "47987",
+              "Extra": "Using where"
+            }
+          ],
+          "timing": {
+            "median_ms": 7.119,
+            "median_queries": 1,
+            "returned_bytes": 41,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "artist_dependencies": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "47987",
+              "Extra": "Using where"
+            }
+          ],
+          "timing": {
+            "median_ms": 5.864,
+            "median_queries": 1,
+            "returned_bytes": 41,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "47987",
+              "Extra": "Using where; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 8.43,
+            "median_queries": 1,
+            "returned_bytes": 868,
+            "max_retained_memory_delta": 1128,
+            "samples": 5
+          }
+        },
+        "artist_upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ALL",
+              "possible_keys": null,
+              "key": null,
+              "key_len": null,
+              "ref": null,
+              "rows": "47987",
+              "Extra": "Using where; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 9.287,
+            "median_queries": 1,
+            "returned_bytes": 888,
+            "max_retained_memory_delta": 1128,
+            "samples": 5
+          }
+        }
+      },
+      "with_candidate_indexes": {
+        "artist_visible": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "range",
+              "possible_keys": "gp_bench_artist",
+              "key": "gp_bench_artist",
+              "key_len": "135",
+              "ref": null,
+              "rows": "455",
+              "Extra": "Using where; Using index"
+            }
+          ],
+          "timing": {
+            "median_ms": 0.135,
+            "median_queries": 1,
+            "returned_bytes": 41,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "artist_dependencies": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "ref",
+              "possible_keys": "gp_bench_artist",
+              "key": "gp_bench_artist",
+              "key_len": "4",
+              "ref": "const",
+              "rows": "500",
+              "Extra": "Using index"
+            }
+          ],
+          "timing": {
+            "median_ms": 0.086,
+            "median_queries": 1,
+            "returned_bytes": 41,
+            "max_retained_memory_delta": 648,
+            "samples": 5
+          }
+        },
+        "upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "range",
+              "possible_keys": "gp_bench_expire",
+              "key": "gp_bench_expire",
+              "key_len": "134",
+              "ref": null,
+              "rows": "2500",
+              "Extra": "Using index condition; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 3.098,
+            "median_queries": 1,
+            "returned_bytes": 868,
+            "max_retained_memory_delta": 1128,
+            "samples": 5
+          }
+        },
+        "artist_upcoming": {
+          "plan": [
+            {
+              "id": "1",
+              "select_type": "SIMPLE",
+              "table": "wp_gigpress_shows",
+              "type": "range",
+              "possible_keys": "gp_bench_artist,gp_bench_expire",
+              "key": "gp_bench_artist",
+              "key_len": "135",
+              "ref": null,
+              "rows": "455",
+              "Extra": "Using index condition; Using filesort"
+            }
+          ],
+          "timing": {
+            "median_ms": 1.459,
+            "median_queries": 1,
+            "returned_bytes": 888,
+            "max_retained_memory_delta": 1128,
+            "samples": 5
+          }
+        }
+      }
+    },
+    "candidate_index_build_ms": 146.649,
+    "environment": {
+      "database": "11.4.5-MariaDB-ubu2404",
+      "shows": 50000,
+      "artists": 100,
+      "upcoming_fraction": 0.05,
+      "cache": "warm database; no application count cache; five measured runs after warmup",
+      "scope": "PHP component timings, not HTTP latency"
+    }
+  },
+  "case": "archive-bench",
+  "assertion_count": 13,
+  "status": "PASS"
+}
