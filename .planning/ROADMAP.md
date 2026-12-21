@@ -8,13 +8,13 @@
 
 ## v2.5.0 Calendar Subscriptions, Updates and Releases
 
-GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Start with Phase 09.
+GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phase 09 is complete. Phase 10 is next.
 
 [Requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Previous milestones](MILESTONES.md)
 
 ## Phases
 
-- [ ] **Phase 9: Filtered All-Dates Subscriptions** - Site owners can publish all-dates calendars for a particular artist, tour or venue while existing subscriptions continue to work.
+- [x] **Phase 9: Filtered All-Dates Subscriptions** - Site owners can publish all-dates calendars for a particular artist, tour or venue while existing subscriptions continue to work. (completed 2026-12-21)
 - [ ] **Phase 10: Calendar Subscription Management** - Administrators can generate, check and copy a calendar subscription link in GigPress settings.
 - [ ] **Phase 11: GitHub Updates in WordPress** - Administrators can discover and install verified GitHub release ZIPs from WordPress.
 - [ ] **Phase 12: Release Automation and Compatibility Testing** - Maintainers can validate a candidate, approve it and publish the exact ZIP that passed the checks.
@@ -33,10 +33,10 @@ GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in s
   4. A placed shortcode links to the requested calendar with default or custom text. No link appears automatically in a theme or default footer.
   5. Existing upcoming, site-wide all-dates and opt-in UUID subscriptions preserve URLs, membership, limits and identifiers. The old all-dates URL continues to ignore legacy selectors.
 
-The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records existing calendar behavior on 2.4.5.
+The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records existing calendar behavior on 2.4.5. The [verification report](phases/09-filtered-all-dates-subscriptions/09-VERIFICATION.md) covers all five criteria.
 
-**Canonical refs**: `output/ical.php`, `gigpress.php`, `lib/feed-response.php`, `lib/calendar-state.php`, `docs/calendar-identity-migration.md`, `tests/compat/public-feeds.php`, `.planning/research/ARCHITECTURE.md`
-**Plans**: 2/2 plans executed
+**Canonical refs**: `lib/calendar-selection.php`, `output/ical.php`, `gigpress.php`, `lib/feed-response.php`, `lib/calendar-state.php`, `docs/calendar-identity-migration.md`, `tests/compat/public-feeds.php`, `.planning/research/ARCHITECTURE.md`
+**Plans**: 2/2 plans complete
 
 **Wave 1**
 - [x] 09-01-PLAN.md — Serve filtered calendars with matching history and shared event IDs
@@ -93,7 +93,7 @@ Both plans preserve existing calendar routes and opt-in event identities.
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 9. Filtered All-Dates Subscriptions | 2/2 | In Progress|  |
+| 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
 | 10. Calendar Subscription Management | 0/TBD | Not started | — |
 | 11. GitHub Updates in WordPress | 0/TBD | Not started | — |
 | 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |

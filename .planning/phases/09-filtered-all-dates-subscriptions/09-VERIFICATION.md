@@ -1,0 +1,63 @@
+---
+phase: 09-filtered-all-dates-subscriptions
+verified: 2026-12-21T19:23:22Z
+status: passed
+score: 5/5 must-haves verified
+covered_files:
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-01-PLAN.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-01-SUMMARY.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-02-PLAN.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-02-SUMMARY.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-BASELINE.json
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-BASELINE.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-CONTEXT.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-DISCUSSION-LOG.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-PATTERNS.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-RESEARCH.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-RESULTS.json
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-REVIEW.md
+  - .planning/phases/09-filtered-all-dates-subscriptions/09-VALIDATION.md
+  - README.md
+  - gigpress.php
+  - lib/calendar-selection.php
+  - lib/feed-response.php
+  - output/ical.php
+  - readme.txt
+  - tests/compat/hardening-feeds.php
+  - tests/compat/public-feeds.php
+  - tests/compat/public-filtered-calendar.php
+covered_digest: "v2:sha256:ce3f85b992399f1b7eb2f77160b394844786ed593d28ee580bc6f9ced5b9224e"
+behavior_unverified: 0
+overrides_applied: 0
+decision_coverage:
+  honored: 4
+  total: 4
+  not_honored: []
+human_verification: []
+---
+
+# Phase 09 verification
+
+**Passed** · 5/5 success criteria · 4/4 decisions · Source `adea183`
+
+The [recorded results](09-RESULTS.json) cover 12 disposable WordPress jobs and 2,632 passing assertions, including repeated checks across runtimes. Source files are unchanged since the tested commit. No plugin errors, fatal errors or menu warnings were recorded.
+
+## Goal achievement
+
+| Criterion | Requirement | Evidence |
+| --- | --- | --- |
+| 1 · Exact selections and unavailable calendars | ICAL-01 | Verified all seven single and combined selections using anonymous HTTP. A valid empty tour yields a named 200 calendar. Invalid input returns 400, an unknown venue or deleted tour returns 404, and a failed lookup or second page returns 503 without calendar bytes. |
+| 2 · Matching history and pagination | ICAL-03 | With a cap of two the intersection returns shows 31002 and 31003 plus 31008–31010. Newer nonmatching shows cannot displace them. The 105 cap and zero cap both return the expected IDs once across tied pages. The original archive still returns 5,783 eligible rows on 58 pages without duplicates. |
+| 3 · Event identity and status | ICAL-04 | Compared the same event across the site, artist, tour, venue and intersection. A time edit increases its revision and the UID persists through cancellation, reinstatement, sold-out status and transfer. Deleted shows are absent. |
+| 4 · Shortcode placement | ICAL-06 | Parsed the rendered link, fetched its exact query and compared event IDs. Verified custom text, default names, renamed records, title overrides, omitted invalid links, unmodified templates and footer behavior. |
+| 5 · Compatibility | ICAL-05 | Public checks passed on WordPress 7.0.9 and 7.1.5 with PHP 8.3.38, 8.4.29, 8.5.14 and 8.6.1. The original all-dates and UUID feeds stay site-wide. Upcoming filters, discovery, theme overrides, pretty permalink settings, conditional reads and HEAD requests passed. |
+
+## Evidence
+
+- [Public calendar checks](../../../tests/compat/public-filtered-calendar.php) extend the [existing all-dates case](../../../tests/compat/public-feeds.php). Each of the eight public jobs ran ten cases and 224 checks.
+- [Feed response checks](../../../tests/compat/hardening-feeds.php) ran inside both 278-check hardening jobs. [Settings tests](../../../tests/compat/administration-settings.php) passed all 277 checks. The separate archive run passed seven checks.
+- [Plan 01](09-01-SUMMARY.md), [plan 02](09-02-SUMMARY.md), [validation instructions](09-VALIDATION.md) and [code review](09-REVIEW.md) document the sequence.
+
+## Scope
+
+This verifies the plugin and its public output. Native calendar refresh, client-side deduplication and the full release compatibility suite were outside this phase. The settings link generator and preview remain in Phase 10.

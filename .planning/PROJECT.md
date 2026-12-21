@@ -16,7 +16,7 @@ The [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) planning miles
 
 **Goal** — Let site owners publish calendars for a particular artist, tour or venue and install verified GigPress releases directly in WordPress.
 
-The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing subscribers keep their URLs, event identities and calendar behavior. The [roadmap](ROADMAP.md) continues from Phase 08.
+The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing subscribers keep their URLs, event identities and calendar behavior. [Phase 09](ROADMAP.md#phase-9-filtered-all-dates-subscriptions) adds a separate subscription URL for filtered calendars.
 
 ## Requirements
 
@@ -41,10 +41,10 @@ The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing
 - ✓ **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged — Phase 7
 - ✓ **CAL-02** — The all-dates feed defaults to full history. Its independent cap retains the latest N past shows and every ongoing and future show — Phase 8.
 - ✓ **CAL-03** — Stable event IDs survive edits. Sold-out shows stay visible, cancelled shows carry cancellation status, and deleted shows leave the feed. [Apple Calendar 16.0 passed the subscription test](milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-UAT.md) — Phase 8.
+- ✓ **ICAL-01, ICAL-03, ICAL-04, ICAL-05, ICAL-06** — Publish filtered all-dates calendars and shortcode links with matching history and shared event IDs. [Phase 09 passed all five criteria](phases/09-filtered-all-dates-subscriptions/09-VERIFICATION.md).
 
 ### Active
 
-- [ ] Phase 09 — Offer filtered all-dates subscriptions and shortcodes. Apply the history limit within the matching shows.
 - [ ] Phase 10 — Let administrators preview counts, generate URLs and copy subscription links with clear scope labels.
 - [ ] Phase 11 — Show eligible GitHub updates in WordPress and verify the installation ZIP before replacing the plugin.
 - [ ] Phase 12 — Automate compatibility checks, reproducible packaging, checksums and release notes. Keep publication subject to approval.
@@ -107,10 +107,11 @@ The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing
 | Process import confirmation before querying export counts and choices. | A confirmed row may introduce an artist or tour and change the export count. | A regression test checks all three on the same response. |
 | Derive the all-dates URL and default title at read time. | A domain or site title change must flow through without a settings migration. | Phase 7 verified the selectable URL, optional title override, clipboard fallback and discovery behavior. |
 | Keep event identity and cancellation handling specific to the all-dates renderer. | Existing upcoming subscribers rely on their current event format. | Phase 8 verified both routes and measured bounded queries without adding an index. |
+| Offer combined calendar filters on a separate public feed. | Existing site-wide links ignore older selector parameters. | Phase 09 verified all seven selections, matching history, shared UIDs and automatic names. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-21 for the start of v2.5.0.*
+*Last updated on 2026-12-21 after Phase 09 verification.*

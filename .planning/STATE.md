@@ -2,19 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
-current_phase: 09
-current_phase_name: Filtered All-Dates Subscriptions
-status: verifying
-stopped_at: Phase 09 plans complete and ready for final verification
-last_updated: "2026-12-21T19:22:31.871Z"
+current_phase: 10
+current_phase_name: Calendar Subscription Management
+status: planning
+stopped_at: Phase 09 complete, ready to plan Phase 10
+last_updated: "2026-12-21T19:23:28.521Z"
 last_activity: 2026-12-21
-last_activity_desc: Both plans passed their automated tests.
+last_activity_desc: Phase 09 complete, transitioned to Phase 10
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 2
   completed_plans: 2
-  percent: 0
+  percent: 25
 ---
 
 # Project State
@@ -25,25 +25,25 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Phase 09 opens the [four-phase roadmap](ROADMAP.md). The [milestone research](research/SUMMARY.md) covers all 18 [requirements](REQUIREMENTS.md) and their integration points.
+**Current focus** — Phase 09 is verified. Phase 10 is next on the [roadmap](ROADMAP.md). The [milestone research](research/SUMMARY.md) covers all 18 [requirements](REQUIREMENTS.md) and their integration points.
 
 ## Current Position
 
-Phase: 09 (Filtered All-Dates Subscriptions) — IN PROGRESS
-Plan: 2 of 2
-Status: Verifying Phase 09
-Last activity: 2026-12-21 — Both plans passed their automated tests.
+Phase: 10 — Calendar Subscription Management
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-21 — Phase 09 complete, transitioned to Phase 10
 
 The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 09 results](phases/09-filtered-all-dates-subscriptions/09-RESULTS.json) cover 12 passing compatibility jobs.
 
 ## Performance Metrics
 
-These metrics cover the archived deliveries.
+Duration totals cover Phases 06–09, where per-plan timings are available.
 
 **Velocity:**
-- Total plans completed: 30 (23 from the previous delivery and 7 from v1.0)
-- Average duration: 11.4 minutes
-- Total execution time: 80 minutes across 7 plans
+- Total plans completed: 32 (23 from the previous delivery, 7 from v1.0 and 2 from v2.5.0)
+- Average duration: 9.9 minutes
+- Total execution time: 89 minutes across 9 plans
 
 **By Phase:**
 
@@ -53,10 +53,11 @@ These metrics cover the archived deliveries.
 | 06 | 1 | 2 min | 2 min |
 | 07 | 3 | 38 min | 12.7 min |
 | 08 | 3 | 40 min | 13.3 min |
+| 09 | 2 | 9 min | 4.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 13, 12, 9, 9 and 22 minutes.
-- Phase 08 completed all three plans and passed all five acceptance criteria.
+- Last 5 plans: 9, 9, 22, 4 and 5 minutes.
+- Phase 09 completed both plans and passed all five acceptance criteria.
 
 **Per-Plan Metrics:**
 
@@ -92,10 +93,10 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 
 ## Session Continuity
 
-Last session: 2026-12-21T16:29:17.291Z
-Stopped at: Phase 09 plans complete and ready for final verification
+Last session: 2026-12-21T19:23:28.521Z
+Stopped at: Phase 09 complete, ready to plan Phase 10
 Resume file: None
 
 ## Operator Next Steps
 
-Verify the combined behavior against the five Phase 09 success criteria.
+Discuss the [Phase 10 settings workflow](phases/10-calendar-subscription-management/10-HANDOFF.md) before planning the preview and copy controls.
