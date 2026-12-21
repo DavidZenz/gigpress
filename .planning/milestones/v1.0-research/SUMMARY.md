@@ -1,8 +1,10 @@
 # Project Research Summary
 
-**Project:** GigPress v1.0 Security Follow-up  
+**Project:** GigPress v1.0 Security Follow-up
+
 **Domain:** Procedural WordPress publishing plugin: CSV-import safety and public iCalendar feeds
-**Researched:** 2026-10-13  
+**Researched:** 2026-10-13
+
 **Confidence:** MEDIUM
 
 ## Executive Summary
@@ -154,5 +156,6 @@ The security work stays at two existing boundaries: `gigpress_csv_validate_recor
 - [Apple Calendar subscriptions](https://support.apple.com/guide/calendar/subscribe-to-calendars-icl1022/mac), [Google Calendar URL subscriptions](https://support.google.com/calendar/answer/37100), and [Outlook subscriptions](https://support.microsoft.com/en-us/outlook/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web).
 
 ---
-*Research completed: 2026-10-13*  
+*Research completed: 2026-10-13*
+
 *Ready for roadmap: yes*
