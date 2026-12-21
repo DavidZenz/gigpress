@@ -21,3 +21,10 @@ Entry procedure: choose start and end dates with the native picker; equal dates;
 List procedure: Tab/Space select explicit rows, Enter request single and bulk trash; observe identity/count, Cancel and Confirm. Exercise scope/entity/sort/page-size/page choices and narrow Reset; an empty filter must explain the outcome. Observe mixed outcomes with a row changed between preview and Confirm. Repeat the entry and list sequence with script execution genuinely disabled in browser settings, documenting that setting and the resulting behavior.
 
 Settings procedure: reach and activate all six jump links by keyboard; Advanced is visible immediately; inspect labels/help and save one editable value using the single Save Changes button. Reload and independently read storage. Always stop the owned session afterwards, and record cleanup results without secrets.
+
+### Feeds regression checks
+
+- At 1440px and 375px, activate the Feeds link with Enter. Check the focus outline on the heading and tab through the URL, Copy URL button and Past shows to include field. Try a longer button label such as “Öffentliche Kalenderadresse in die Zwischenablage kopieren”. The button should wrap without widening the page.
+- In an isolated test browser, use a pending promise for `navigator.clipboard.writeText`. Activate Copy URL twice. Expect one write of the entire URL, a disabled button and no early success message. Resolve the promise and check that the button is enabled and the status announces success.
+- Reject a second write and simulate an unsuccessful legacy copy. Expect the full URL to remain selected, manual copy instructions and an enabled button. Repeat with the Clipboard API absent and a successful legacy copy.
+- Check server validation by submitting a negative history limit to `options.php` in the fixture, bypassing native number validation for this check. The error should name **Past shows to include** and the saved value should remain unchanged.

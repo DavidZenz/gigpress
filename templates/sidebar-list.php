@@ -3,9 +3,10 @@
 	STOP! DO NOT MODIFY THIS FILE!
 	If you wish to customize the output, you can safely do so by COPYING this file into a new folder called 'gigpress-templates' in your 'wp-content' directory	and then making your changes there. When in place, that file will load in place of this one.
 	
-	This template displays all of our individual show data in the sidebar/wudget shows listing.
+	This template displays individual shows in the sidebar widget.
 
-	If you're curious what all variables are available in the $showdata array, have a look at the docs: http://gigpress.com/docs/
+	For $showdata fields, see gigpress_prepare() in gigpress.php.
+	https://github.com/DavidZenz/gigpress/blob/master/docs/public-template-adoption.md
 */
 ?>
 

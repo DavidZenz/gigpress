@@ -1,0 +1,80 @@
+# GigPress
+
+Publish a concert schedule on your WordPress site. Add a show once, then use it on a tour page, in a sidebar widget, in a related post and in your subscribers’ calendars.
+
+[Download GigPress 2.4.3](https://github.com/DavidZenz/gigpress/releases/download/2.4.3/gigpress-2.4.3.zip) · [All releases](https://github.com/DavidZenz/gigpress/releases) · [Changelog](changelog.txt)
+
+**Requires WordPress 7.0+ and PHP 8.3+.** Tested through WordPress 7.1.
+
+## About this fork
+
+Derek Hogue created GigPress. The original project was [discontinued](https://wordpress.org/support/topic/overkill-bring-back-gigpress/) and its [WordPress.org listing](https://wordpress.org/plugins/gigpress/) closed on December 27, 2022. [David Zenz](https://github.com/DavidZenz) maintains this independent fork for sites that want to keep their GigPress shows, shortcodes and theme customizations.
+
+Get updates from [this repository’s releases](https://github.com/DavidZenz/gigpress/releases/latest). The plugin still uses the `gigpress` directory and the existing GigPress tables.
+
+## Install or update
+
+1. **Updating an existing site?** Back up the database, plugin directory and theme overrides. Test the update on a staging copy first. Keep the existing GigPress data in place.
+2. Download the `gigpress-<version>.zip` **release asset**. GitHub’s automatic source archives include development files and use a different directory name.
+3. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, select the ZIP and choose **Install Now**. For an update, choose **Replace current with uploaded**. Activate GigPress if needed.
+4. Check the site timezone under **Settings → General**. GigPress uses it for show times and calendar exports.
+
+On a site with an existing archive, check a past show, an upcoming show and any custom templates after updating. Keep the calendar identity options in your database backup. The [calendar migration guide](docs/calendar-identity-migration.md) explains how large archives initialize and how existing subscriptions keep their event IDs.
+
+## Publish your first show
+
+Open **GigPress → Add a show**. Select or create an artist and venue, choose a future date and save. You can also add a tour, ticket link, price, admission details, notes or a related WordPress post.
+
+Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the page. The listing updates when you edit a show.
+
+| What to display | Shortcode |
+| --- | --- |
+| Upcoming shows | `[gigpress_shows]` |
+| The next five shows for artist 12 | `[gigpress_shows artist="12" limit="5"]` |
+| Past shows, newest first | `[gigpress_shows scope="past"]` |
+| Past and upcoming shows with a month picker | `[gigpress_shows scope="all" show_menu="monthly"]` |
+| Shows linked to the current post | `[gigpress_related_shows]` |
+| A link to the all-dates calendar | `[gigpress_ical_all text="Subscribe to all shows"]` |
+
+Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
+
+## Share a calendar or RSS feed
+
+Go to **GigPress → Settings → Feeds**. Choose **Copy URL** beside **All-dates iCalendar URL** and paste it into your calendar app’s subscription dialog. A subscription can pick up rescheduled or cancelled shows. Importing an ICS file once gives you a snapshot.
+
+| Feed path on your site | What it contains |
+| --- | --- |
+| `/?feed=gigpress` | RSS for upcoming shows |
+| `/?feed=gigpress-ical` | The existing upcoming iCalendar feed |
+| `/?feed=gigpress-ical-all` | Past, ongoing and future shows |
+| `/?feed=gigpress-ical-stable` | The same all-dates selection with separate UUIDs for a planned subscription migration |
+
+**Past shows to include** controls both all-dates feeds. Leave it blank or enter `0` for the whole archive. Enter `20` to keep the 20 most recently ended shows plus every ongoing and future show. The upcoming feeds have a separate limit.
+
+Mark a show **cancelled** to publish a cancellation with the same event ID. Sold-out shows stay in the feed. Deleted shows drop out. Each calendar app controls when it refreshes and how it displays changes.
+
+These feeds are public even if you hide the subscription links. The existing upcoming calendar can include the historical administrator email in its event IDs. Review the [calendar migration guide](docs/calendar-identity-migration.md) before switching subscribers to the UUID feed to avoid duplicates.
+
+## Move shows with CSV
+
+Under **GigPress → Import/Export**, download the blank template or export existing shows. You can filter the export by artist, tour and date.
+
+- Keep all 23 headers in their original order and save as UTF-8. Import columns as text in a spreadsheet to preserve leading zeroes and literal values.
+- Each file can contain up to 5,000 shows and must fit within both 2 MB and the site’s upload limit. Repeat the header in each file if you split an export.
+- Preview the import and confirm the rows marked **Ready** within 15 minutes. Matching shows stay unchanged. Correct conflicts in the CSV and preview those rows again.
+
+## Customize the listing
+
+Copy the template partials you need from [templates/](templates/) to `gigpress-templates/` inside your child theme. GigPress checks the child theme, parent theme and `wp-content/gigpress-templates/` before using its bundled files. The [template guide](docs/public-template-adoption.md) covers the responsive layout, CSS classes and existing overrides.
+
+## Retain or remove data
+
+Uninstalling GigPress keeps your shows, artists, venues, tours and settings by default. To erase them, back up your site, enable **Delete GigPress data when uninstalling** under **GigPress → Settings → Advanced**, then delete the plugin. Related WordPress posts and theme templates remain. See the [WordPress readme](readme.txt) for individual record deletion and recovery details.
+
+## Contribute
+
+[Pull requests](https://github.com/DavidZenz/gigpress/pulls) are welcome. Describe the affected workflow, the WordPress and PHP versions you tested and how to reproduce the change. Use synthetic data for examples. The [compatibility workflow](.github/workflows/) shows the test matrix, and the [administration browser guide](tests/compat/ADMIN-BROWSER.md) explains how to start a disposable WordPress site.
+
+Thanks to original author Derek Hogue (`mrherbivore`), fork maintainer [David Zenz](https://github.com/DavidZenz), and the [contributors](https://github.com/DavidZenz/gigpress/graphs/contributors) who have worked on GigPress.
+
+Licensed under the [GNU General Public License, version 2 or later](https://www.gnu.org/licenses/gpl-2.0.html).

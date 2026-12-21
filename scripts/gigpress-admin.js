@@ -91,22 +91,24 @@ $gp(document).ready(function()
 					setAllDatesCopyStatus(allDatesCopyMessages.manual, 'Copy was not confirmed. The URL remains selected; copy it manually.');
 				}
 			};
-			allDatesCopyButton.addEventListener('click', function() {
+			allDatesCopyButton.addEventListener('click', async function() {
+				if (allDatesCopyButton.disabled) return;
 				selectAllDatesUrl();
-				var clipboard = window.navigator && window.navigator.clipboard;
-				if (clipboard && typeof clipboard.writeText === 'function') {
-					try {
-						var copyResult = clipboard.writeText(allDatesUrl.value);
-						if (copyResult && typeof copyResult.then === 'function') {
-							copyResult.then(function() {
-								setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
-							}, fallbackAllDatesCopy);
-						} else {
-							setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
-						}
-					} catch (error) {
-						fallbackAllDatesCopy();
+				var copied = false;
+				allDatesCopyButton.disabled = true;
+				try {
+					var clipboard = window.navigator && window.navigator.clipboard;
+					if (clipboard && typeof clipboard.writeText === 'function') {
+						await clipboard.writeText(allDatesUrl.value);
+						copied = true;
 					}
+				} catch (error) {
+					// Permission denial and synchronous errors use the same fallback.
+				} finally {
+					allDatesCopyButton.disabled = false;
+				}
+				if (copied) {
+					setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
 				} else {
 					fallbackAllDatesCopy();
 				}

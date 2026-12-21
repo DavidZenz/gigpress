@@ -99,7 +99,9 @@ function gigpress_calendar_initialize(): bool {
 	if ($marker === array('version' => 1, 'complete' => true)) return true;
 	if ($marker !== false) return false;
 	$lock = 'gigpress-calendar-' . substr(hash('sha256', $wpdb->dbname . ':' . $wpdb->prefix), 0, 40);
-	if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 0)', $lock)) !== 1) return false;
+	// Parallel first subscriptions can reuse the snapshot once its creator releases the lock.
+	// Bound the wait so a long migration still fails closed and can be retried.
+	if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)', $lock)) !== 1) return false;
 	$previous = $wpdb->suppress_errors(true);
 	try {
 		wp_cache_delete('gigpress_calendar_identity_state', 'options'); wp_cache_delete('notoptions', 'options');

@@ -134,7 +134,7 @@ function gigpress_add() {
 	?>
 	<div class="wrap gigpress gigpress-entry">
 	<h1 id="gigpress-entry-heading"><?php echo esc_html($mode === 'update' ? __('Edit this show', 'gigpress') : __('Add a show', 'gigpress')); ?></h1>
-	<?php if (($gpo['welcome'] ?? '') === 'yes') { ?><div class="notice notice-info"><p><?php echo esc_html__('Welcome to GigPress! Display shows by adding [gigpress_shows] to a page or post.', 'gigpress'); ?> <a href="https://gigpress.com/docs/"><?php esc_html_e('Documentation', 'gigpress'); ?></a> <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=gigpress/gigpress.php&gpaction=killwelcome'), 'gigpress-dismiss-welcome', '_gpwelcome_nonce')); ?>"><?php esc_html_e("Don't show this again", 'gigpress'); ?></a></p></div><?php } ?>
+	<?php if (($gpo['welcome'] ?? '') === 'yes') { ?><div class="notice notice-info"><p><?php echo esc_html__('Welcome to GigPress! Display shows by adding [gigpress_shows] to a page or post.', 'gigpress'); ?> <a href="https://github.com/DavidZenz/gigpress#readme"><?php esc_html_e('Documentation', 'gigpress'); ?></a> <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=gigpress/gigpress.php&gpaction=killwelcome'), 'gigpress-dismiss-welcome', '_gpwelcome_nonce')); ?>"><?php esc_html_e("Don't show this again", 'gigpress'); ?></a></p></div><?php } ?>
 	<form id="show_form" tabindex="-1" method="post" novalidate action="<?php echo esc_url(admin_url('admin.php?page=gigpress/gigpress.php')); ?>">
 	<?php wp_nonce_field('gigpress-action'); ?>
 	<input type="hidden" id="gpaction" name="gpaction" value="<?php echo esc_attr($mode); ?>" />

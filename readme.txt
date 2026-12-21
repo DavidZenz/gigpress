@@ -1,5 +1,5 @@
 === GigPress ===
-Contributors: mrherbivore
+Contributors: mrherbivore, DavidZenz
 Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
@@ -12,7 +12,9 @@ Manage and publish live performance schedules with WordPress shortcodes, widgets
 
 == Description ==
 
-GigPress helps musicians and performers manage shows in WordPress and publish schedules on their websites. GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
+GigPress lets musicians, venues and performers publish a live schedule from WordPress. Add a show once and use it in listings, widgets and calendar feeds.
+
+David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpress) of Derek Hogue's original plugin. The original project was discontinued and its [WordPress.org listing](https://wordpress.org/plugins/gigpress/) closed on December 27, 2022. Get updates from [GitHub Releases](https://github.com/DavidZenz/gigpress/releases/latest).
 
 * Manage artists, venues, tours, and shows from the WordPress admin, then reuse those details for future events.
 * Record show dates and times, multi-day events, venue details, admission and price information, ticket links, and notes.
@@ -24,7 +26,7 @@ GigPress helps musicians and performers manage shows in WordPress and publish sc
 
 == Changelog ==
 
-Earlier release history is available in `changelog.txt`.
+See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
 
 = 2.4.3 =
 
@@ -66,10 +68,11 @@ Earlier release history is available in `changelog.txt`.
 
 == Installation ==
 
-1. Upload the `gigpress` directory to `/wp-content/plugins/` on your web server.
-2. In WordPress, open **Plugins** and activate GigPress. The GigPress menu will appear in the dashboard.
-3. Add `[gigpress_shows]` to a page or post to display a show listing.
-4. Alternatively, add the GigPress widget to a widget area and configure its display options.
+1. Check for WordPress 7.0+ and PHP 8.3+. Back up an existing installation, including the database and theme overrides.
+2. Download the `gigpress-<version>.zip` asset from [GitHub Releases](https://github.com/DavidZenz/gigpress/releases/latest).
+3. Open **Plugins → Add Plugin → Upload Plugin**, select the ZIP and install it. Activate GigPress. When updating, replace the existing copy in the same `gigpress` directory.
+4. Open **GigPress → Add a show** and save a future date with an artist and venue.
+5. Add `[gigpress_shows]` to a page or post and preview your listing.
 
 == Frequently Asked Questions ==
 
@@ -79,7 +82,7 @@ GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
 
 = How do I display my shows? =
 
-Add `[gigpress_shows]` to a page or post, use the GigPress widget, or call a GigPress template function from your theme.
+Use `[gigpress_shows]` for upcoming shows, `[gigpress_shows scope="past"]` for an archive or `[gigpress_shows artist="12" limit="5"]` for one artist's next five dates. Replace 12 with the artist ID. A GigPress widget and PHP template functions are also available.
 
 = Can I import shows from another GigPress site? =
 
@@ -89,7 +92,7 @@ Review the preview and confirm the rows marked Ready. GigPress checks for duplic
 
 = Can I customize the show listing? =
 
-Yes. Use theme templates and CSS to customize the display without editing plugin files.
+Copy the partials you need into your child theme's `gigpress-templates/` folder. See the [template guide](https://github.com/DavidZenz/gigpress/blob/master/docs/public-template-adoption.md) for lookup order and responsive layouts.
 
 = How do date filters work? =
 
@@ -97,9 +100,9 @@ Use `[gigpress_shows scope="all" show_menu="monthly"]` for a labelled date form 
 
 The form submits `gigpress_date=2032-10` (or `2032` for yearly menus). Existing `gpy`/`gpm` GET links remain supported. Custom scripts expecting a select containing destination URLs should submit the new form. Menu IDs must use letters, numbers, underscores, periods, colons or hyphens. Menu base URLs must be HTTP(S) or site-relative; unsafe destinations fall back to the current site page.
 
-= Can a label subscribe to past and upcoming shows together? =
+= Can I subscribe to past and upcoming shows together? =
 
-Yes. The public `/?feed=gigpress-ical-all` URL includes all non-deleted past, ongoing and future shows, including more than 100. Copy its URL beside the subscription settings in GigPress Settings. It has no authentication and should contain only public information.
+Yes. In **GigPress → Settings → Feeds**, choose **Copy URL** beside **All-dates iCalendar URL**. Subscribe to this URL in your calendar app. The public `/?feed=gigpress-ical-all` feed can include more than 100 shows. Anyone with the URL can read it.
 
 The all-dates calendar has its own title, defaulting to the current site title followed by “All dates”. “Past shows to include” limits only the most recently ended shows; blank or 0 includes all history. Future and ongoing shows are always included. RSS and the existing `/?feed=gigpress-ical` retain their upcoming-only limits and optional artist, tour, venue and single-show filters. The all-dates endpoint does not accept those per-entity filters; its history limit is an administrator setting.
 
@@ -135,4 +138,4 @@ A review expires in 15 minutes and can be used once. Changed records, dependenci
 
 == Support ==
 
-For questions, bug reports, feature requests, or contributions, visit the [GigPress GitHub repository](https://github.com/DavidZenz/gigpress).
+See the [user guide](https://github.com/DavidZenz/gigpress#readme) and [release notes](https://github.com/DavidZenz/gigpress/releases). Contributions to this fork are welcome through [pull requests](https://github.com/DavidZenz/gigpress/pulls).

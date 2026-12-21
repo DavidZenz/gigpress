@@ -5,8 +5,8 @@
 //	into a new folder called 'gigpress-templates' in your 'wp-content' directory
 //	and then making your changes there. When in place, that file will load in place of this one.
 
-//	If you're curious what all variables are available in the $showdata array,
-//	have a look at the docs: http://gigpress.com/docs/
+//	For $showdata fields, see gigpress_prepare() in gigpress.php.
+//	https://github.com/DavidZenz/gigpress/blob/master/docs/public-template-adoption.md
 
 // Also available here:
 // $count = current related show (if you have mutliple)

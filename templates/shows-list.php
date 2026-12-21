@@ -5,7 +5,8 @@
 	
 	This template displays all of our individual show data in the main shows listing (upcoming and past).
 
-	If you're curious what all variables are available in the $showdata array, have a look at the docs: http://gigpress.com/docs/
+	For $showdata fields, see gigpress_prepare() in gigpress.php.
+	https://github.com/DavidZenz/gigpress/blob/master/docs/public-template-adoption.md
 */
 ?>
 

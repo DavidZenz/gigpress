@@ -1,12 +1,12 @@
 <?php
 /*
 Plugin Name: GigPress
-Plugin URI: http://gigpress.com
+Plugin URI: https://github.com/DavidZenz/gigpress
 Description: GigPress is a live performance listing and management plugin built for musicians and performers.
 Version: 2.4.3
 Update URI: https://github.com/DavidZenz/gigpress
-Author: Derek Hogue
-Author URI: http://amphibian.info
+Author: Derek Hogue and David Zenz
+Author URI: https://github.com/DavidZenz/gigpress/graphs/contributors
 Text Domain: gigpress
 Requires at least: 7.0
 Requires PHP: 8.3
@@ -162,8 +162,8 @@ function gigpress_enqueue_admin_assets($hook) {
 }
 
 function gigpress_admin_footer() {
-	
-	return (__("You're using", "gigpress").' <a href="http://gigpress.com">GigPress '.GIGPRESS_VERSION.'</a>. '. __("Like it?", "gigpress") . ' <a href="http://gigpress.com/donate">' . __("Make a donation", "gigpress") . '</a>.');
+	return '<a href="https://github.com/DavidZenz/gigpress">GigPress ' . esc_html(GIGPRESS_VERSION) . '</a> · '
+		. '<a href="https://github.com/DavidZenz/gigpress#readme">' . esc_html__('Documentation', 'gigpress') . '</a>';
 }
 
 
@@ -623,8 +623,9 @@ function gigpress_sanitize_settings($submitted) {
 			$stored[$key] = $value;
 		} else {
 			/* No option writes here: WordPress may sanitize more than once. */
+			$label = $key === 'ical_all_past_limit' ? __('Past shows to include', 'gigpress') : str_replace('_', ' ', $key);
 			add_settings_error('gigpress_settings', 'gigpress-settings-' . $key,
-				sprintf(__('The value for %s could not be saved. Its previous value has been kept.', 'gigpress'), str_replace('_', ' ', $key)));
+				sprintf(__('The value for %s could not be saved. Its previous value has been kept.', 'gigpress'), $label));
 		}
 	}
 	return $stored;

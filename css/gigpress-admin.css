@@ -335,6 +335,28 @@ legend {
 	outline: 2px solid currentColor;
 	outline-offset: .3em;
 }
+.gp-options #gigpress-ical-all-url {
+	width: min(100%, 55em);
+}
+.gp-options #gigpress-ical-all-copy {
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	height: auto;
+	line-height: 1.5;
+	padding-block: .5em;
+	margin-top: .5em;
+}
+@media screen and (max-width: 782px) {
+	.gp-options [aria-labelledby="gp-settings-feeds"] .form-table {
+		table-layout: fixed;
+		overflow-wrap: anywhere;
+	}
+	.gp-options [aria-labelledby="gp-settings-feeds"] .regular-text {
+		margin-inline: 0;
+		width: 100%;
+	}
+}
 
 /* Each filter keeps its visible label, independent of WordPress select floats. */
 .gp-admin-shows .gp-list-toolbar {

@@ -201,6 +201,9 @@ function gigpress_administration_settings_all_dates_past_limit_checks($baseline)
             $checks['all_dates_past_limit_invalid_reports_one_cap_error_' . $kind] = count($errors) === 1
                 && ($errors[0]['code'] ?? null) === 'gigpress-settings-ical_all_past_limit'
                 && is_string($errors[0]['message'] ?? null) && $errors[0]['message'] !== '';
+            $checks['all_dates_past_limit_error_uses_visible_label_' . $kind] = $label
+                && str_contains($errors[0]['message'] ?? '', trim($label->textContent))
+                && !str_contains($errors[0]['message'] ?? '', 'ical all past limit');
             $prior = $after;
         }
     } finally {
