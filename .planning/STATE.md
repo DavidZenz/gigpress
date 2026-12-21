@@ -4,15 +4,15 @@ milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
 current_phase: 09
 current_phase_name: Filtered All-Dates Subscriptions
-status: discussing
-stopped_at: Phase 09 discussion opened after milestone research
-last_updated: "2026-12-21T16:32:40.453Z"
+status: ready_to_execute
+stopped_at: Phase 09 planned and approved for implementation
+last_updated: "2026-12-21T19:10:46.886Z"
 last_activity: 2026-12-21
-last_activity_desc: Verified the calendar baseline and opened Phase 09 for discussion.
+last_activity_desc: Recorded all four decisions and verified both Phase 09 plans.
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 2
   completed_plans: 0
   percent: 0
 ---
@@ -29,10 +29,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 09 (Filtered All-Dates Subscriptions)
-Plan: None yet
-Status: Discussing Phase 09
-Last activity: 2026-12-21 — Verified the calendar baseline and opened Phase 09 for discussion.
+Phase: 09 (Filtered All-Dates Subscriptions) — READY TO EXECUTE
+Plan: 1 of 2
+Status: Ready to execute
+Last activity: 2026-12-21 — Recorded all four decisions and verified both Phase 09 plans.
 
 The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. No filtered all-dates features have been implemented yet.
 
@@ -91,9 +91,9 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 ## Session Continuity
 
 Last session: 2026-12-21T16:29:17.291Z
-Stopped at: Phase 09 discussion opened after milestone research
+Stopped at: Phase 09 planned and approved for implementation
 Resume file: None
 
 ## Operator Next Steps
 
-Continue `$gsd-discuss-phase 09` to settle the public selection and link behavior. Capture the agreed decisions before creating implementation plans.
+Execute 09-01 before 09-02 and verify the filtered subscription contract.

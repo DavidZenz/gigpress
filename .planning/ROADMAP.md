@@ -36,7 +36,15 @@ GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in s
 The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records existing calendar behavior on 2.4.5.
 
 **Canonical refs**: `output/ical.php`, `gigpress.php`, `lib/feed-response.php`, `lib/calendar-state.php`, `docs/calendar-identity-migration.md`, `tests/compat/public-feeds.php`, `.planning/research/ARCHITECTURE.md`
-**Plans**: TBD
+**Plans**: 2 plans
+
+**Wave 1**
+- [ ] 09-01-PLAN.md — Serve filtered calendars with matching history and shared event IDs
+
+**Wave 2** *(depends on Wave 1)*
+- [ ] 09-02-PLAN.md — Publish filtered shortcode links and check compatibility
+
+Both plans preserve existing calendar routes and opt-in event identities.
 
 ### Phase 10: Calendar Subscription Management
 

@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 09",
-    "label": "Discuss Phase 09",
-    "reason": "The three calendar baseline cases passed. Settle the behavior of filtered subscriptions before planning."
+    "command": "/gsd:execute-phase 09",
+    "label": "Execute Phase 09",
+    "reason": "The maintainer approved the four decisions and both plans are ready."
   },
-  "updated_at": "2026-12-21T16:32:40.453Z"
+  "updated_at": "2026-12-21T19:10:46.900Z"
 }
