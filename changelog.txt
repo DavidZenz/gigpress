@@ -2,6 +2,14 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.4.4 =
+
+* Show the “Past shows to include” label when the history limit is invalid and keep the previous value.
+* Keep the Feeds settings within narrow screens, wrap long translated button labels and prevent duplicate Copy URL requests while the clipboard is busy.
+* Give simultaneous calendar subscriptions up to two seconds to share the initial event identity snapshot.
+* Prevent database deadlocks when several subscribers request newly added shows at the same time.
+* Update the documentation, contributor credits and links to the maintained GitHub fork.
+
 = 2.4.3 =
 
 * Keep each site's pending CSV import reviews separate on WordPress Multisite. Cancelling a review or removing GigPress data on one site preserves reviews on other sites.

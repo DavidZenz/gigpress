@@ -2,7 +2,7 @@
 
 Publish a concert schedule on your WordPress site. Add a show once, then use it on a tour page, in a sidebar widget, in a related post and in your subscribers’ calendars.
 
-[Download GigPress 2.4.3](https://github.com/DavidZenz/gigpress/releases/download/2.4.3/gigpress-2.4.3.zip) · [All releases](https://github.com/DavidZenz/gigpress/releases) · [Changelog](changelog.txt)
+[Download GigPress 2.4.4](https://github.com/DavidZenz/gigpress/releases/download/2.4.4/gigpress-2.4.4.zip) · [All releases](https://github.com/DavidZenz/gigpress/releases) · [Changelog](changelog.txt)
 
 **Requires WordPress 7.0+ and PHP 8.3+.** Tested through WordPress 7.1.
 

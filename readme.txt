@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.4.3
+Stable tag: 2.4.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,14 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.4.4 =
+
+* Show the “Past shows to include” label when the history limit is invalid and keep the previous value.
+* Keep the Feeds settings within narrow screens, wrap long translated button labels and prevent duplicate Copy URL requests while the clipboard is busy.
+* Give simultaneous calendar subscriptions up to two seconds to share the initial event identity snapshot.
+* Prevent database deadlocks when several subscribers request newly added shows at the same time.
+* Update the documentation, contributor credits and links to the maintained GitHub fork.
 
 = 2.4.3 =
 

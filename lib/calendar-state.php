@@ -56,8 +56,13 @@ function gigpress_calendar_legacy_uid(object $show): string {
 	return $start . '-' . (int) $show->show_id . '-' . (string) get_bloginfo('admin_email');
 }
 
+function gigpress_calendar_lock_name(): string {
+	global $wpdb;
+	return 'gigpress-calendar-' . substr(hash('sha256', $wpdb->dbname . ':' . $wpdb->prefix), 0, 40);
+}
+
 /** Add missing identities atomically; concurrent creators read the winning values. */
-function gigpress_calendar_prime_events(array $shows): void {
+function gigpress_calendar_prime_events(array $shows, bool $snapshot_locked = false): void {
 	global $wpdb;
 	$keys = array();
 	foreach ($shows as $show) {
@@ -81,7 +86,18 @@ function gigpress_calendar_prime_events(array $shows): void {
 		$values[] = $wpdb->prepare('(%s, %s, %s)', $key, $raw, 'off'); $created[] = $key;
 	}
 	if ($values) {
-		if (gigpress_calendar_state_write('INSERT IGNORE INTO ' . $wpdb->options . ' (option_name, option_value, autoload) VALUES ' . implode(',', $values)) === false) throw new RuntimeException('GigPress calendar identities could not be saved.');
+		// Overlapping multi-row INSERT IGNORE statements can deadlock on the option_name index.
+		// The initial snapshot already holds this lock. Later feeds need it only for the insert.
+		$lock = gigpress_calendar_lock_name();
+		if (!$snapshot_locked && (int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)', $lock)) !== 1) {
+			throw new RuntimeException('GigPress calendar identity creation is busy.');
+		}
+		try {
+			$sql = 'INSERT IGNORE INTO ' . $wpdb->options . ' (option_name, option_value, autoload) VALUES ' . implode(',', $values);
+			if (gigpress_calendar_state_write($sql) === false) throw new RuntimeException('GigPress calendar identities could not be saved.');
+		} finally {
+			if (!$snapshot_locked) $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+		}
 		foreach ($created as $key) wp_cache_delete($key, 'options');
 		wp_cache_delete('notoptions', 'options');
 		wp_prime_option_caches($created);
@@ -98,7 +114,7 @@ function gigpress_calendar_initialize(): bool {
 	$marker = get_option('gigpress_calendar_identity_state', false);
 	if ($marker === array('version' => 1, 'complete' => true)) return true;
 	if ($marker !== false) return false;
-	$lock = 'gigpress-calendar-' . substr(hash('sha256', $wpdb->dbname . ':' . $wpdb->prefix), 0, 40);
+	$lock = gigpress_calendar_lock_name();
 	// Parallel first subscriptions can reuse the snapshot once its creator releases the lock.
 	// Bound the wait so a long migration still fails closed and can be retried.
 	if ((int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 2)', $lock)) !== 1) return false;
@@ -111,7 +127,7 @@ function gigpress_calendar_initialize(): bool {
 			$wpdb->last_error = '';
 			$rows = $wpdb->get_results($wpdb->prepare('SELECT s.*, a.*, v.*, t.* FROM ' . GIGPRESS_SHOWS . ' s JOIN ' . GIGPRESS_ARTISTS . ' a ON s.show_artist_id=a.artist_id JOIN ' . GIGPRESS_VENUES . ' v ON s.show_venue_id=v.venue_id LEFT JOIN ' . GIGPRESS_TOURS . ' t ON s.show_tour_id=t.tour_id WHERE s.show_id > %d ORDER BY s.show_id LIMIT 100', $cursor));
 			if ($wpdb->last_error !== '' || !is_array($rows)) throw new RuntimeException('GigPress calendar identity snapshot could not be read.');
-			gigpress_calendar_prime_events($rows);
+			gigpress_calendar_prime_events($rows, true);
 			gigpress_calendar_release_events($rows);
 			if ($rows) $cursor = (int) end($rows)->show_id;
 		} while (count($rows) === 100);

@@ -1,6 +1,6 @@
 ---
 phase: 08-archive-selection-and-calendar-semantics
-verified: 2026-12-21T10:02:16Z
+verified: 2026-12-21T10:48:33Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -28,10 +28,11 @@ covered_files:
   - scripts/gigpress-admin.js
   - tests/compat/ADMIN-BROWSER.md
   - tests/compat/administration-settings.php
+  - tests/compat/hardening-calendar-identities.php
   - tests/compat/public-feeds.php
   - tests/compat/public-publishing.php
   - tests/compat/run.sh
-covered_digest: "v2:sha256:1686ddf850066ddbbcb8d290fa371ade4524b9d837b00385d8dbc3dcdf24bc2e"
+covered_digest: "v2:sha256:c5467c353642367842260b1040a15723e5e1fa1dd097659f497c1b5da5096ca2"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -44,7 +45,7 @@ human_verification: []
 # Phase 08: Archive Selection and Calendar Semantics Verification Report
 
 **Phase Goal:** Site owners can control how much past history the all-dates feed publishes, and calendar subscribers receive stable, meaningful events.
-**Verified:** 2026-12-21T10:02:16Z
+**Verified:** 2026-12-21T10:48:33Z
 **Status:** passed
 **Re-verification:** Initial review on 2026-10-14. Client observation, UI fixes and runtime checks completed on 2026-12-21. See [validation](08-VALIDATION.md) for the tested source.
 
@@ -106,6 +107,12 @@ The table below records the original October checks. [December regression result
 | Legacy iCalendar compatibility | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case ical-contract` | 19/19 assertions; zero warnings, fatals, and plugin errors | ✓ PASS |
 | Query evidence shape | `node -e 'const d=require("./.planning/phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.json"); if(d.verdict!=="acceptable"||!(d.fixture.total_rows>=5000)||d.page_size!==100||d.scenarios.multi_page.page_boundaries<1||d.bounds.duplicate_rows!==0)process.exit(1)'` | `acceptable`; 6,100 fixture rows; 100-row pages; 57 boundaries; zero duplicates | ✓ PASS |
 
+### GigPress 2.4.4 regression checks
+
+The [2.4.4 release validation](../../../docs/audits/2.4.4-validation.json) records the first failure and the corrected run. Concurrent subscriptions could deadlock while creating IDs for newly added shows. The insert now uses the same site lock as the initial snapshot. In 30 rounds of five synchronized requests, all 150 responses contained the expected 221 events and the database reported zero deadlocks.
+
+All eight combinations of WordPress 7.0.9 and 7.1.5 with PHP 8.3 through 8.6 passed 277 settings checks, 38 all-dates checks and 19 legacy calendar checks each. The 272 hardening checks include three new tests for existing IDs, a busy lock and concurrent retries. The ZIP upgrade preserved the existing calendar data.
+
 ### Probe Execution
 
 No phase-declared or conventional `probe-*.sh` files were present. The named compatibility cells are the runnable phase evidence.
@@ -139,11 +146,11 @@ All 8 trackable Phase 08 `CONTEXT.md` decisions are honored by shipped artifacts
 
 ### Calendar-client acceptance
 
-[Apple Calendar 16.0 passed the subscription test](08-UAT.md) on 2026-12-21. The same event went from confirmed to cancelled on refresh, retained all four required details and kept its UID. The client observation covers this version and setup.
+[Apple Calendar 16.0 passed the subscription test](08-UAT.md) on 2026-12-21. The same event went from confirmed to cancelled on refresh, retained all four required details and kept its UID. This client observation predates the 2.4.4 locking change. The release checks exercised the feeds over HTTP. The calendar renderer and event format were unchanged.
 
 ## Gaps Summary
 
 All five observable truths passed. CAL-02 and CAL-03 are complete.
 
-_Verified: 2026-12-21T10:02:16Z_
+_Verified: 2026-12-21T10:48:33Z_
 _Verifier: Codex, following the original GSD review_

@@ -23,6 +23,31 @@ function gigpress_hardening_calendar_identities() {
 		$expectedLegacy = '20320903T193000Z-' . $id . '-' . $oldEmail;
 		$expectedAll = 'show-' . $id . '@' . strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
 		$checks['pre_edit_snapshot_completed'] = gigpress_calendar_initialize();
+		// Simulate a show added after the snapshot while another request owns the creation lock.
+		$lock = gigpress_calendar_lock_name();
+		$other = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+		try {
+			$held = (int) $other->get_var($other->prepare('SELECT GET_LOCK(%s, 0)', $lock));
+			$existing = gigpress_hardening_feed_http('gigpress-ical-stable');
+			$checks['existing_identities_do_not_wait_for_creation_lock'] = $held === 1 && $existing['status'] === 200;
+			$key = gigpress_calendar_state_key($fixture['shows'][1]);
+			delete_option($key);
+			$busy = gigpress_hardening_feed_http('gigpress-ical-stable');
+			$checks['busy_identity_creation_fails_without_partial_feed_or_write'] = $busy['status'] === 503
+				&& !str_contains($busy['body'], 'BEGIN:VCALENDAR') && str_contains($busy['headers']['cache-control'] ?? '', 'no-store')
+				&& $wpdb->get_var($wpdb->prepare("SELECT option_value FROM $wpdb->options WHERE option_name=%s", $key)) === null;
+		} finally {
+			$other->get_var($other->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+			$other->close();
+		}
+		$reads = gigpress_public_feeds_http(array_fill(0, 5, 'http://127.0.0.1/?feed=gigpress-ical-stable'));
+		$saved = gigpress_calendar_decode_state($wpdb->get_var($wpdb->prepare("SELECT option_value FROM $wpdb->options WHERE option_name=%s", $key)));
+		$match = count($reads) === 5;
+		foreach ($reads as $read) {
+			$event = $parse($read, $saved['stable_uid']);
+			$match = $match && $read['status'] === 200 && ($event['DTSTART;VALUE=DATE-TIME']['value'] ?? '') === '20321003T193000Z';
+		}
+		$checks['parallel_reads_share_one_saved_identity_after_contention'] = $match;
 		$wpdb->update(GIGPRESS_SHOWS, array('show_date' => '2032-09-04', 'show_expire' => '2032-09-04', 'show_time' => '19:30:11'), array('show_id' => $id));
 		$legacy = gigpress_hardening_feed_http('gigpress-ical', array(), 'GET', '&show_id=' . $id);
 		$event = $parse($legacy, $expectedLegacy);

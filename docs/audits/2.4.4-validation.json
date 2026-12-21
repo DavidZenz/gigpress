@@ -1,0 +1,248 @@
+{
+  "release": "2.4.4",
+  "base_revision": "3f2aaf45430905b50a602438e9cec86f3c886b0b",
+  "status": "PASS",
+  "local_jobs": 101,
+  "plugin_errors": 0,
+  "environment": "Local Docker Compose with disposable MariaDB 11.4.5 databases, cached official WordPress archives and pinned Apache images. All runtime checks use tests/compat/run.sh with E_ALL. A temporary runner reused official downloads and isolated results. Both PHP transition checks ran from the repository.",
+  "php_images": {
+    "8.3.38": "sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4",
+    "8.4.29": "sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e",
+    "8.5.14": "sha256:d010d86f6888f30257e8dc9c296b3337e82f674fd9073ec771f6378514a9bdc6",
+    "8.6.1": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410"
+  },
+  "php_lint_files": {
+    "8.3": 96,
+    "8.4": 96,
+    "8.5": 96,
+    "8.6": 96
+  },
+  "javascript_syntax": "PASS",
+  "matrix": {
+    "wordpress": [
+      "7.0.9",
+      "7.1.5"
+    ],
+    "php": [
+      "8.3.38",
+      "8.4.29",
+      "8.5.14",
+      "8.6.1"
+    ],
+    "scenarios": [
+      "hardening",
+      "full-workflows",
+      "csv-workflows",
+      "administration-workflows",
+      "public-publishing",
+      "upgrade-preservation",
+      "admin-menu",
+      "activation-menu",
+      "csv-roundtrip"
+    ],
+    "jobs": 72
+  },
+  "ci_pins": {
+    "wordpress": [
+      "7.0.7",
+      "7.1.3"
+    ],
+    "php": [
+      "8.3.38",
+      "8.4.29",
+      "8.5.14"
+    ],
+    "scenarios": [
+      "hardening",
+      "full-workflows"
+    ],
+    "jobs": 12
+  },
+  "additional_baseline": {
+    "wordpress": "7.1.3",
+    "php": "8.3.38",
+    "scenarios": [
+      "csv-workflows",
+      "administration-workflows",
+      "public-publishing",
+      "upgrade-preservation"
+    ],
+    "jobs": 4
+  },
+  "assertions_or_cases_per_run": {
+    "administration-workflows": 1171,
+    "csv-workflows": 131,
+    "hardening": 272,
+    "hardening-archive-bench": 13,
+    "multipart_csv": 12,
+    "public-publishing": 185,
+    "public-publishing-ical-query-evidence": 7,
+    "upgrade_preservation_cases": 11
+  },
+  "additional_cases": {
+    "archive_bench": {
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "shows": 50000,
+      "calendar_stream": {
+        "elapsed_ms": 39191.908,
+        "events": 45454,
+        "peak_bytes": 98041856,
+        "limit": "128M"
+      },
+      "calendar_snapshot": {
+        "elapsed_ms": 49118.26,
+        "retained_memory_delta": 18874368,
+        "peak_bytes": 98041856,
+        "limit": "128M"
+      }
+    },
+    "ical_query_evidence": {
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "shows": 6100,
+      "bounds": {
+        "max_rows_per_page": 100,
+        "page_count": 58,
+        "page_boundaries": 57,
+        "traversed_rows": 5783,
+        "duplicate_rows": 0
+      }
+    },
+    "admin_menu_order_conflict": {
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "positions": [
+        "before",
+        "after"
+      ]
+    },
+    "http_smoke": {
+      "wordpress": "7.1.2",
+      "php": "8.3.38",
+      "assertions": {
+        "permanent": 18,
+        "csv": 17,
+        "all": 54
+      }
+    },
+    "runtime_floor": {
+      "fixture": "PASS",
+      "plugin": "PASS",
+      "activation_and_data_preserved": true,
+      "transitions": {
+        "7.0.9": [
+          "8.3.38",
+          "8.2.37",
+          "8.3.38"
+        ],
+        "7.1.5": [
+          "8.3.38",
+          "8.2.37",
+          "8.3.38"
+        ]
+      }
+    },
+    "standalone_first_subscription": {
+      "7.1.5": {
+        "php": "8.3.38",
+        "assertions": 38,
+        "parallel_requests": 5,
+        "events_per_request": 217,
+        "status": "PASS"
+      },
+      "7.0.9": {
+        "php": "8.6.1",
+        "assertions": 38,
+        "parallel_requests": 5,
+        "events_per_request": 217,
+        "status": "PASS"
+      }
+    }
+  },
+  "supplementary_checks": [
+    "Runner self-test",
+    "Version metadata",
+    "Browser session and cleanup contracts",
+    "Public and administration evidence rejection contracts",
+    "Menu order contract (8 cases)",
+    "Core diagnostic attribution (8 unmatched diagnostics retained)",
+    "Two independent first-subscription runs on fresh WordPress sites, outside the 101 jobs"
+  ],
+  "core_diagnostics": {
+    "note": "WordPress 7.0.9 emits two distinct PHP 8.6 deprecations even without plugins. The HTTP probe reports exact matches to the independent control separately. No other diagnostics were accepted.",
+    "occurrences": {
+      "7.0.9-8.6-full-workflows": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      },
+      "7.0.9-8.6-csv-roundtrip": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      }
+    }
+  },
+  "compat_source_sha256": "3f7c962422920678bc4bea4d337251711bbc2aa82c6bc7efb2adebc6b73f6c7a",
+  "calendar_concurrency": {
+    "initial_run": "100 of 101 passed. The all-dates feed failed during parallel identity creation in public-publishing on WordPress 7.0.9 with PHP 8.5.14.",
+    "reproduction": "In an isolated copy of the all-dates fixture, five HTTP requests synchronized before missing identity batches. The test reset the 213 new identities between rounds. Each of 30 rounds expected 221 events per response.",
+    "before_fix": {
+      "http_200_with_221_events": 142,
+      "http_503": 8,
+      "innodb_deadlocks": 8
+    },
+    "fix": "Use the existing site lock for the missing identity insert after the initial snapshot. Existing identities require no lock.",
+    "after_fix": {
+      "http_200_with_221_events": 150,
+      "http_503": 0,
+      "innodb_deadlocks": 0
+    },
+    "test_correction": "An intermediate run stopped when the new test selected the first of three shows with the same start time. The final test selects by the saved UID and checks the start time separately.",
+    "regression_cases": [
+      "existing_identities_do_not_wait_for_creation_lock",
+      "busy_identity_creation_fails_without_partial_feed_or_write",
+      "parallel_reads_share_one_saved_identity_after_contention"
+    ],
+    "final_run": "All 101 jobs were run again on the corrected candidate."
+  },
+  "compat_source_hash_input": "git ls-files -s -- tests/compat",
+  "reproducible_package": "The working tree and staged snapshot produced byte-identical ZIP and manifest files. Every installed file matched the manifest.",
+  "package_sha256": "0cfc2cd245976d7fe61be0d67978aa1b0583259abedff9feee8d08956118206e",
+  "zip_upgrade": [
+    {
+      "phase": "install",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "version": "2.4.3",
+      "verified_files": 103,
+      "sha256": "de66da5e792b06157cb758a698975e3ba9aec326d97e32b56fffb273c229a607",
+      "status": "PASS"
+    },
+    {
+      "phase": "seed",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "original_show": true,
+      "pending_review": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "upgrade",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "version": "2.4.4",
+      "verified_files": 103,
+      "sha256": "0cfc2cd245976d7fe61be0d67978aa1b0583259abedff9feee8d08956118206e",
+      "active_after_replacement": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "verify",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "records_settings_calendar_unchanged": true,
+      "pending_review_imported_once": true,
+      "status": "PASS"
+    }
+  ]
+}
