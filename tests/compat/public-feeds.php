@@ -953,6 +953,8 @@ function gigpress_public_feeds_case($case) {
 		$wpdb->update(GIGPRESS_SHOWS, $seed['shows'][3], array('show_id' => 1894));
 		$wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $seed['artist']['artist_name']), array('artist_id' => 1891));
 		if (is_array($storedSettings)) update_option('gigpress_settings', $storedSettings);
+		require_once __DIR__ . '/public-filtered-calendar.php';
+		$checks += gigpress_public_filtered_calendar_checks($seed);
 	}
 
 	if ($case === 'empty-contracts') {

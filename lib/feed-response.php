@@ -1,20 +1,22 @@
 <?php
+const GIGPRESS_PUBLIC_FEEDS = array('gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-filtered', 'gigpress-ical-stable');
+
 /** Core's post-modification validators do not describe GigPress tables.
  * Capture ours before WP::send_headers can terminate a request using its own tag.
  */
 function gigpress_feed_capture_condition($wp): void {
-	if (!in_array($wp->query_vars['feed'] ?? '', array('gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-stable'), true)) return;
+	if (!in_array($wp->query_vars['feed'] ?? '', GIGPRESS_PUBLIC_FEEDS, true)) return;
 	$GLOBALS['gigpress_feed_request_condition'] = isset($_SERVER['HTTP_IF_NONE_MATCH']) && is_string($_SERVER['HTTP_IF_NONE_MATCH']) ? wp_unslash($_SERVER['HTTP_IF_NONE_MATCH']) : '';
 	unset($_SERVER['HTTP_IF_NONE_MATCH'], $_SERVER['HTTP_IF_MODIFIED_SINCE']);
 }
 
 function gigpress_feed_core_headers($headers, $wp) {
-	if (in_array($wp->query_vars['feed'] ?? '', array('gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-stable'), true)) unset($headers['ETag'], $headers['Last-Modified']);
+	if (in_array($wp->query_vars['feed'] ?? '', GIGPRESS_PUBLIC_FEEDS, true)) unset($headers['ETag'], $headers['Last-Modified']);
 	return $headers;
 }
 
 function gigpress_feed_allow_head($exit) {
-	return in_array(get_query_var('feed'), array('gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-stable'), true) ? false : $exit;
+	return in_array(get_query_var('feed'), GIGPRESS_PUBLIC_FEEDS, true) ? false : $exit;
 }
 add_action('parse_request', 'gigpress_feed_capture_condition');
 add_filter('wp_headers', 'gigpress_feed_core_headers', 10, 2);
@@ -41,12 +43,16 @@ function gigpress_feed_etag_matches(string $etag, string $condition): bool {
 }
 
 function gigpress_feed_unavailable(): void {
-	status_header(503);
+	gigpress_feed_error(503, __('GigPress could not generate a complete feed. Please try again later.', 'gigpress'));
+}
+
+function gigpress_feed_error(int $status, string $message): void {
+	status_header($status);
 	nocache_headers();
 	header_remove('ETag'); header_remove('Content-Disposition');
 	header('Cache-Control: no-store, max-age=0');
 	header('Content-Type: text/plain; charset=UTF-8');
-	if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') echo esc_html__('GigPress could not generate a complete feed. Please try again later.', 'gigpress');
+	if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'HEAD') echo esc_html($message);
 }
 
 /** Spool the entire response before emitting headers or bytes. Large feeds spill to disk.

@@ -1,5 +1,6 @@
 <?php
 require_once dirname(__DIR__) . '/lib/feed-response.php';
+require_once dirname(__DIR__) . '/lib/calendar-selection.php';
 
 /** Escape one RFC 5545 TEXT property value. */
 function gigpress_ical_escape_text($value) {
@@ -120,7 +121,27 @@ function gigpress_ical() {
 /** Select every non-deleted show for the separate public all-dates feed. */
 function gigpress_ical_all() { gigpress_ical_all_selection(false); }
 
-function gigpress_ical_all_selection(bool $stable_ids): void {
+/** Only this route interprets filters. The original all-dates URLs remain site-wide. */
+function gigpress_ical_filtered(): void {
+	try {
+		$filters = gigpress_ical_request_filters();
+		if ($filters === null) {
+			gigpress_feed_error(400, __('Choose one valid ID per artist, tour or venue filter.', 'gigpress'));
+			return;
+		}
+		$label = gigpress_ical_filter_label($filters);
+		if ($label === null) {
+			gigpress_feed_error(404, __('The selected artist, tour or venue is unavailable.', 'gigpress'));
+			return;
+		}
+		gigpress_ical_all_selection(false, $filters, $label);
+	} catch (Throwable $error) {
+		error_log('GigPress filtered calendar unavailable: ' . $error->getMessage());
+		gigpress_feed_unavailable();
+	}
+}
+
+function gigpress_ical_all_selection(bool $stable_ids, array $filters = array(), string $label = ''): void {
 	global $gpo;
 	$rawCap = $gpo['ical_all_past_limit'] ?? '';
 	$cap = 0;
@@ -129,9 +150,10 @@ function gigpress_ical_all_selection(bool $stable_ids): void {
 	} elseif (is_string($rawCap) && preg_match('/\A[0-9]+\z/D', $rawCap) === 1) {
 		$cap = (int) $rawCap;
 	}
-	$shows = gigpress_ical_all_rows($cap);
+	$shows = gigpress_ical_all_rows($cap, $filters);
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
-	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename, true, true, $stable_ids === true);
+	if ($filters) $filename .= '-' . implode('-', array_keys($filters)) . '-' . implode('-', $filters);
+	gigpress_ical_render($shows, gigpress_ical_all_title($label), $filename, true, true, $stable_ids === true);
 }
 
 /** Separate, opt-in subscription feed. Existing URLs and footer links are retained. */
@@ -145,19 +167,32 @@ function gigpress_ical_all_uid(object $show): string {
 	return 'show-' . (int) ($show->show_id ?? 0) . '@' . $host;
 }
 
+/** Use identical filters for history ranking and the final rows. Only IDs are variable. */
+function gigpress_ical_filter_sql(string $alias, array $filters, array &$params): string {
+	$sql = '';
+	foreach (array('artist', 'tour', 'venue') as $key) {
+		if (!isset($filters[$key])) continue;
+		$sql .= " AND $alias.show_{$key}_id = %d";
+		$params[] = $filters[$key];
+	}
+	return $sql;
+}
+
 /** Build one bounded, deterministic query page for the all-dates feed. */
-function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null): string {
+function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null, array $filters = array()): string {
 	global $wpdb;
 	$capJoin = '';
 	$params = array();
 	$membership = "s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id";
 	if ($cap > 0) {
-		$capJoin = " LEFT JOIN (SELECT past_s.show_id AS selected_past_show_id FROM " . GIGPRESS_SHOWS . " AS past_s INNER JOIN " . GIGPRESS_ARTISTS . " AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN " . GIGPRESS_VENUES . " AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != 'deleted' AND past_s.show_expire < %s ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d) AS capped_past ON capped_past.selected_past_show_id = s.show_id";
+		$pastFilter = gigpress_ical_filter_sql('past_s', $filters, $params);
+		$capJoin = " LEFT JOIN (SELECT past_s.show_id AS selected_past_show_id FROM " . GIGPRESS_SHOWS . " AS past_s INNER JOIN " . GIGPRESS_ARTISTS . " AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN " . GIGPRESS_VENUES . " AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != 'deleted'{$pastFilter} AND past_s.show_expire < %s ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d) AS capped_past ON capped_past.selected_past_show_id = s.show_id";
 		$params[] = (string) GIGPRESS_NOW;
 		$params[] = $cap;
 		$membership .= ' AND (s.show_expire >= %s OR capped_past.selected_past_show_id IS NOT NULL)';
 		$params[] = (string) GIGPRESS_NOW;
 	}
+	$membership .= gigpress_ical_filter_sql('s', $filters, $params);
 	if (is_array($cursor) && count($cursor) === 4) {
 		$membership .= ' AND (s.show_date, s.show_expire, s.show_time, s.show_id) > (%s, %s, %s, %d)';
 		$params[] = (string) $cursor[0];
@@ -171,11 +206,11 @@ function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null): string {
 }
 
 /** Yield all-dates rows in fixed-size keyset pages without materializing full membership. */
-function gigpress_ical_all_rows(int $cap): Generator {
+function gigpress_ical_all_rows(int $cap, array $filters = array()): Generator {
 	global $wpdb;
 	$cursor = null;
 	while (true) {
-		$rows = gigpress_feed_rows(gigpress_ical_all_page_sql($cap, $cursor));
+		$rows = gigpress_feed_rows(gigpress_ical_all_page_sql($cap, $cursor, $filters));
 		if (!$rows) return;
 		gigpress_calendar_prime_events($rows);
 		try {
