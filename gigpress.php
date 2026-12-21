@@ -476,6 +476,11 @@ function gigpress_ical_all_url() {
 	return add_query_arg('feed', 'gigpress-ical-all', home_url('/'));
 }
 
+/** Use the normalized ID order so each selection has one subscription URL. */
+function gigpress_ical_filtered_url(array $filters): string {
+	return add_query_arg(array('feed' => 'gigpress-ical-filtered') + $filters, home_url('/'));
+}
+
 /** Opt-in stable-ID feed; never redirect existing subscribers automatically. */
 function gigpress_ical_stable_url() {
 	return add_query_arg('feed', 'gigpress-ical-stable', home_url('/'));
@@ -493,11 +498,28 @@ function gigpress_ical_all_title(string $selection = '') {
 
 
 function gigpress_ical_all_shortcode($attributes = array()) {
-	$attributes = shortcode_atts(array(
-		'text' => __('Past and upcoming shows', 'gigpress'),
-	), is_array($attributes) ? $attributes : array(), 'gigpress_ical_all');
-
-	return '<a class="gigpress-ical-all" type="text/calendar" href="' . esc_url(gigpress_ical_all_url()) . '">' . esc_html($attributes['text']) . '</a>';
+	$attributes = is_array($attributes) ? $attributes : array();
+	$input = $attributes;
+	unset($input['text']);
+	$text = __('Past and upcoming shows', 'gigpress');
+	$url = gigpress_ical_all_url();
+	if ($input) {
+		// Check the entire selection before shortcode_atts can discard invalid attributes.
+		$filters = gigpress_ical_filters($input);
+		if ($filters === null) return '';
+		try {
+			$label = gigpress_ical_filter_label($filters);
+		} catch (Throwable $error) {
+			error_log('GigPress calendar link unavailable: ' . $error->getMessage());
+			return '';
+		}
+		if ($label === null) return '';
+		/* translators: %s: Selected artist, tour or venue. */
+		$text = sprintf(__('Past and upcoming shows — %s', 'gigpress'), $label);
+		$url = gigpress_ical_filtered_url($filters);
+	}
+	$attributes = shortcode_atts(array('text' => $text), $attributes, 'gigpress_ical_all');
+	return '<a class="gigpress-ical-all" type="text/calendar" href="' . esc_url($url) . '">' . esc_html($attributes['text']) . '</a>';
 }
 
 

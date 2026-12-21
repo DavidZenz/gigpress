@@ -1,6 +1,6 @@
 <?php
 /** Independent expectations for all seven selections. Run inside ical-all-contract. */
-function gigpress_public_filtered_calendar_checks(array $seed): array {
+function gigpress_public_filtered_calendar_checks(array $seed, callable $parseHtml): array {
 	global $wpdb;
 	$settings = get_option('gigpress_settings');
 	$checks = array();
@@ -67,6 +67,13 @@ function gigpress_public_filtered_calendar_checks(array $seed): array {
 		$empty = $read('&tour=21004');
 		$checks['filtered_valid_empty_calendar_is_named'] = $empty['status'] === 200 && $empty['valid_envelope']
 			&& !$empty['events'] && $empty['title'] === get_bloginfo('name') . ' — Empty — All dates';
+		$single = $read($artist . '&venue=1891');
+		$checks['filtered_single_event_calendar_is_named'] = $single['ids'] === array(31005)
+			&& $single['title'] === get_bloginfo('name') . ' — Alice at ' . $seed['venue']['venue_name'] . ' — All dates';
+		$stable = 'http://127.0.0.1/?feed=gigpress-ical-stable';
+		$uuid = gigpress_public_feeds_http(array($stable, $stable . $all));
+		$checks['filtered_selectors_leave_uuid_feed_site_wide'] = $uuid[0]['status'] === 200 && $uuid[1]['status'] === 200
+			&& str_contains($uuid[0]['body'], '@gigpress.invalid') && $uuid[0]['body'] === $uuid[1]['body'];
 		$wpdb->update(GIGPRESS_TOURS, array('tour_status' => 'deleted'), array('tour_id' => 21004));
 		foreach (array(
 			'missing_filter' => array('', 400), 'unknown_filter' => array('&artst=21001', 400),
@@ -84,6 +91,7 @@ function gigpress_public_filtered_calendar_checks(array $seed): array {
 		$checks['filtered_history_limit_is_per_intersection'] = $read($all)['ids'] === array(31002, 31003, 31008, 31009, 31010);
 		$checks['filtered_history_limit_is_per_artist'] = $read($artist)['ids'] === array(31005, 31006, 31008, 31009, 31010);
 		$checks += gigpress_public_filtered_revisions($read, $artist, $tour, $venue);
+		$checks += gigpress_public_filtered_links($read, $parseHtml, $options);
 
 		// Cap inside a tied group. More than one page must survive the cap.
 		for ($id = 31101; $id <= 31210; $id++) {
@@ -103,6 +111,43 @@ function gigpress_public_filtered_calendar_checks(array $seed): array {
 			}
 		}
 	}
+	return $checks;
+}
+
+function gigpress_public_filtered_links(callable $read, callable $parseHtml, array $options): array {
+	global $wpdb;
+	$checks = array();
+	$shortcode = '[gigpress_ical_all venue="21002" artist="21001" tour="21003"]';
+	$expected = home_url('/?feed=gigpress-ical-filtered&artist=21001&tour=21003&venue=21002');
+	$link = $parseHtml(do_shortcode($shortcode))->query('//a')->item(0);
+	$checks['filtered_shortcode_orders_ids_and_names'] = $link && $link->getAttribute('href') === $expected
+		&& $link->getAttribute('type') === 'text/calendar' && $link->textContent === 'Past and upcoming shows — Alice — Encore at Jazz Club';
+	$checks['filtered_shortcode_target_downloads_selection'] = false;
+	if ($link) {
+		$query = wp_parse_url($link->getAttribute('href'), PHP_URL_QUERY);
+		$response = gigpress_public_feeds_http(array('http://127.0.0.1/?' . $query))[0];
+		$checks['filtered_shortcode_target_downloads_selection'] = $response['status'] === 200
+			&& gigpress_public_feeds_ical_ids(gigpress_public_feeds_parse_ical($response['body'])) === array(31002, 31003, 31008, 31009, 31010);
+	}
+	$custom = $parseHtml(do_shortcode('[gigpress_ical_all artist="21001" text="Alice & friends <b>dates</b>"]'));
+	$anchor = $custom->query('//a')->item(0);
+	$checks['filtered_shortcode_custom_text_is_escaped'] = $anchor && $anchor->textContent === 'Alice & friends <b>dates</b>'
+		&& !$custom->query('//b')->length && $anchor->getAttribute('href') === home_url('/?feed=gigpress-ical-filtered&artist=21001');
+	$checks['filtered_shortcode_invalid_or_unavailable_selection_has_no_link'] =
+		do_shortcode('[gigpress_ical_all artist="21001" venue=""]') === ''
+		&& do_shortcode('[gigpress_ical_all artist="21001,1891"]') === ''
+		&& do_shortcode('[gigpress_ical_all artst="21001"]') === ''
+		&& do_shortcode('[gigpress_ical_all tour="21004"]') === ''
+		&& do_shortcode('[gigpress_ical_all venue="9999999" text="Missing"]') === '';
+
+	$name = 'Alice & Co. <Live> 東京';
+	$wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => $name), array('artist_id' => 21001));
+	$renamed = $parseHtml(do_shortcode($shortcode))->query('//a')->item(0);
+	$checks['filtered_rename_keeps_url_and_escapes_name'] = $renamed && $renamed->getAttribute('href') === $expected
+		&& str_contains($renamed->textContent, $name) && $read('&artist=21001')['title'] === get_bloginfo('name') . ' — ' . $name . ' — All dates';
+	update_option('gigpress_settings', array_replace($options, array('ical_all_title' => 'Concert dates')));
+	$checks['filtered_custom_title_keeps_selection'] = $read('&artist=21001')['title'] === 'Concert dates — ' . $name;
+	$wpdb->update(GIGPRESS_ARTISTS, array('artist_name' => 'Alice'), array('artist_id' => 21001));
 	return $checks;
 }
 
