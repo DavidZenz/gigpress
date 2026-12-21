@@ -4,17 +4,17 @@ milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
 current_phase: 09
 current_phase_name: Filtered All-Dates Subscriptions
-status: executing
-stopped_at: Phase 09 feed verified and ready for shortcode integration
-last_updated: "2026-12-21T19:16:03.329Z"
+status: verifying
+stopped_at: Phase 09 plans complete and ready for final verification
+last_updated: "2026-12-21T19:22:31.871Z"
 last_activity: 2026-12-21
-last_activity_desc: Completed the public feed and its HTTP checks.
+last_activity_desc: Both plans passed their automated tests.
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 1
-  percent: 50
+  completed_plans: 2
+  percent: 0
 ---
 
 # Project State
@@ -31,10 +31,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 09 (Filtered All-Dates Subscriptions) — IN PROGRESS
 Plan: 2 of 2
-Status: Executing plan 02
-Last activity: 2026-12-21 — Completed the public feed and its HTTP checks.
+Status: Verifying Phase 09
+Last activity: 2026-12-21 — Both plans passed their automated tests.
 
-The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The filtered feed passed 69 all-dates and 26 HTTP checks.
+The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 09 results](phases/09-filtered-all-dates-subscriptions/09-RESULTS.json) cover 12 passing compatibility jobs.
 
 ## Performance Metrics
 
@@ -70,6 +70,7 @@ These metrics cover the archived deliveries.
 | Phase 08 P02 | 9 min | 2 tasks | 2 files |
 | Phase 08 P03 | 22min | 2 tasks | 8 files |
 | Phase 09 P01 | 4 min | 2 tasks | 7 files |
+| Phase 09 P02 | 5 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -92,9 +93,9 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 ## Session Continuity
 
 Last session: 2026-12-21T16:29:17.291Z
-Stopped at: Phase 09 feed verified and ready for shortcode integration
+Stopped at: Phase 09 plans complete and ready for final verification
 Resume file: None
 
 ## Operator Next Steps
 
-Execute 09-02 and verify the combined calendar behavior.
+Verify the combined behavior against the five Phase 09 success criteria.

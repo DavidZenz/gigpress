@@ -1,0 +1,214 @@
+{
+  "date": "2026-12-21",
+  "source_revision": "adea183813a74548f8aab6ac0299cb44766aa9c7",
+  "status": "PASS",
+  "php_images": {
+    "8.3.38": "sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4",
+    "8.4.29": "sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e",
+    "8.5.14": "sha256:d010d86f6888f30257e8dc9c296b3337e82f674fd9073ec771f6378514a9bdc6",
+    "8.6.1": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410"
+  },
+  "plugin_errors": 0,
+  "assertions": 2632,
+  "jobs": [
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "ical-query-evidence",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 7,
+      "status": "PASS"
+    },
+    {
+      "scenario": "hardening",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 278,
+      "status": "PASS"
+    },
+    {
+      "scenario": "hardening",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "assertions": 278,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "settings-sections",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "assertions": 277,
+      "status": "PASS"
+    }
+  ],
+  "public_cases_per_run": {
+    "tracer-1.4": 19,
+    "migrated-contracts": 11,
+    "layout-main": 14,
+    "layout-compact": 8,
+    "override-priority": 11,
+    "html-json": 42,
+    "rss-contract": 17,
+    "ical-contract": 19,
+    "ical-all-contract": 77,
+    "empty-contracts": 6
+  },
+  "archive": {
+    "max_rows_per_page": 100,
+    "page_count": 58,
+    "page_boundaries": 57,
+    "traversed_rows": 5783,
+    "duplicate_rows": 0
+  },
+  "new_checks": {
+    "ical-all-contract": [
+      "filtered_exact_artist",
+      "filtered_exact_tour",
+      "filtered_exact_venue",
+      "filtered_exact_artist_tour",
+      "filtered_exact_artist_venue",
+      "filtered_exact_tour_venue",
+      "filtered_exact_all_three",
+      "filtered_selection_does_not_change_show_or_settings",
+      "filtered_title_combines_current_names",
+      "filtered_valid_empty_calendar_is_named",
+      "filtered_single_event_calendar_is_named",
+      "filtered_selectors_leave_uuid_feed_site_wide",
+      "filtered_rejects_missing_filter",
+      "filtered_rejects_unknown_filter",
+      "filtered_rejects_blank",
+      "filtered_rejects_zero",
+      "filtered_rejects_negative",
+      "filtered_rejects_list",
+      "filtered_rejects_array",
+      "filtered_rejects_duplicate",
+      "filtered_rejects_overflow",
+      "filtered_rejects_unknown_entity",
+      "filtered_rejects_deleted_tour",
+      "filtered_history_limit_is_per_intersection",
+      "filtered_history_limit_is_per_artist",
+      "filtered_overlapping_calendars_share_complete_event",
+      "filtered_reschedule_keeps_uid_and_advances_revision",
+      "filtered_status_cancelled",
+      "filtered_status_active",
+      "filtered_status_soldout",
+      "filtered_venue_transfer_changes_membership_only",
+      "filtered_shortcode_orders_ids_and_names",
+      "filtered_shortcode_target_downloads_selection",
+      "filtered_shortcode_custom_text_is_escaped",
+      "filtered_shortcode_invalid_or_unavailable_selection_has_no_link",
+      "filtered_rename_keeps_url_and_escapes_name",
+      "filtered_custom_title_keeps_selection",
+      "filtered_cap_spans_pages_with_tied_dates",
+      "filtered_zero_cap_pages_all_matches_once"
+    ],
+    "calendar-errors": [
+      "filtered_head_matches_get",
+      "filtered_conditional_read",
+      "filtered_invalid_head_has_no_calendar",
+      "filtered_lookup_failure_is_atomic",
+      "filtered_second_page_failure_is_atomic",
+      "filtered_query_url_also_works_with_pretty_permalinks"
+    ]
+  },
+  "php_lint": {
+    "files": [
+      "gigpress.php",
+      "lib/calendar-selection.php",
+      "lib/feed-response.php",
+      "output/ical.php",
+      "tests/compat/hardening-feeds.php",
+      "tests/compat/public-feeds.php",
+      "tests/compat/public-filtered-calendar.php"
+    ],
+    "results": [
+      {
+        "php": "8.3",
+        "succeeded": true,
+        "count": 7
+      },
+      {
+        "php": "8.4",
+        "succeeded": true,
+        "count": 7
+      },
+      {
+        "php": "8.5",
+        "succeeded": true,
+        "count": 7
+      },
+      {
+        "php": "8.6",
+        "succeeded": true,
+        "count": 7
+      }
+    ]
+  }
+}

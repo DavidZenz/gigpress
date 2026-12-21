@@ -11,8 +11,8 @@ Defined December 21, 2026 against [GigPress 2.4.5](../docs/audits/2.4.5-validati
 - [x] **ICAL-01**: Subscribers can follow the past, ongoing and future shows of a selected artist, tour or venue. A rejected selection never returns the full catalog.
 - [x] **ICAL-03**: Subscribers get up to the configured number of most recently ended matching shows and all matching ongoing and future shows. Blank or zero keeps the full matching history.
 - [x] **ICAL-04**: Subscribers retain event IDs across edits, cancellations and reinstatement. Sold-out shows remain present, cancellations keep their details and deleted shows are excluded.
-- [ ] **ICAL-05**: Existing subscribers and site owners keep the behavior of current feed URLs, event ID formats, discovery settings, limits, shortcodes and theme overrides.
-- [ ] **ICAL-06**: Site owners can place a filtered subscription link in WordPress content with a shortcode and optional link text. The link opens the requested calendar.
+- [x] **ICAL-05**: Existing subscribers and site owners keep the behavior of current feed URLs, event ID formats, discovery settings, limits, shortcodes and theme overrides.
+- [x] **ICAL-06**: Site owners can place a filtered subscription link in WordPress content with a shortcode and optional link text. The link opens the requested calendar.
 
 ### Calendar Subscription Management
 
@@ -59,8 +59,8 @@ The [previous requirements](milestones/v1.0-REQUIREMENTS.md#v2-requirements) ass
 | ICAL-01 | Phase 9 | Complete |
 | ICAL-03 | Phase 9 | Complete |
 | ICAL-04 | Phase 9 | Complete |
-| ICAL-05 | Phase 9 | Pending |
-| ICAL-06 | Phase 9 | Pending |
+| ICAL-05 | Phase 9 | Complete |
+| ICAL-06 | Phase 9 | Complete |
 | FEED-01 | Phase 10 | Pending |
 | FEED-02 | Phase 10 | Pending |
 | FEED-03 | Phase 10 | Pending |

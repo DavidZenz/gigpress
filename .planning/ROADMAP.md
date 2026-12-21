@@ -36,13 +36,13 @@ GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in s
 The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records existing calendar behavior on 2.4.5.
 
 **Canonical refs**: `output/ical.php`, `gigpress.php`, `lib/feed-response.php`, `lib/calendar-state.php`, `docs/calendar-identity-migration.md`, `tests/compat/public-feeds.php`, `.planning/research/ARCHITECTURE.md`
-**Plans**: 1/2 plans executed
+**Plans**: 2/2 plans executed
 
 **Wave 1**
 - [x] 09-01-PLAN.md — Serve filtered calendars with matching history and shared event IDs
 
 **Wave 2** *(depends on Wave 1)*
-- [ ] 09-02-PLAN.md — Publish filtered shortcode links and check compatibility
+- [x] 09-02-PLAN.md — Publish filtered shortcode links and check compatibility
 
 Both plans preserve existing calendar routes and opt-in event identities.
 
@@ -93,7 +93,7 @@ Both plans preserve existing calendar routes and opt-in event identities.
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 9. Filtered All-Dates Subscriptions | 1/2 | In Progress|  |
+| 9. Filtered All-Dates Subscriptions | 2/2 | In Progress|  |
 | 10. Calendar Subscription Management | 0/TBD | Not started | — |
 | 11. GitHub Updates in WordPress | 0/TBD | Not started | — |
 | 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |
