@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.4.4
+Stable tag: 2.4.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,10 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.4.5 =
+
+* Refresh the export count and the artist and tour filters as soon as a CSV import is confirmed. You can export the new shows without reloading the page, even with JavaScript disabled.
 
 = 2.4.4 =
 

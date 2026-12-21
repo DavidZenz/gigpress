@@ -1,0 +1,272 @@
+{
+  "release": "2.4.5",
+  "base_revision": "c3f7b72713771b9d93e676e74bef84dd2c34f22a",
+  "status": "PASS",
+  "local_jobs": 101,
+  "plugin_errors": 0,
+  "environment": "Local Docker Compose with disposable MariaDB 11.4.5 databases, cached official WordPress archives and pinned Apache images. All runtime checks use tests/compat/run.sh with E_ALL. A temporary runner reused official downloads and isolated results. Both PHP transition checks ran from the repository.",
+  "php_images": {
+    "8.3.38": "sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4",
+    "8.4.29": "sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e",
+    "8.5.14": "sha256:d010d86f6888f30257e8dc9c296b3337e82f674fd9073ec771f6378514a9bdc6",
+    "8.6.1": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410"
+  },
+  "php_lint_files": {
+    "8.3": 96,
+    "8.4": 96,
+    "8.5": 96,
+    "8.6": 96
+  },
+  "javascript_syntax": "PASS",
+  "matrix": {
+    "wordpress": [
+      "7.0.9",
+      "7.1.5"
+    ],
+    "php": [
+      "8.3.38",
+      "8.4.29",
+      "8.5.14",
+      "8.6.1"
+    ],
+    "scenarios": [
+      "hardening",
+      "full-workflows",
+      "csv-workflows",
+      "administration-workflows",
+      "public-publishing",
+      "upgrade-preservation",
+      "admin-menu",
+      "activation-menu",
+      "csv-roundtrip"
+    ],
+    "jobs": 72
+  },
+  "ci_pins": {
+    "wordpress": [
+      "7.0.7",
+      "7.1.3"
+    ],
+    "php": [
+      "8.3.38",
+      "8.4.29",
+      "8.5.14"
+    ],
+    "scenarios": [
+      "hardening",
+      "full-workflows"
+    ],
+    "jobs": 12
+  },
+  "additional_baseline": {
+    "wordpress": "7.1.3",
+    "php": "8.3.38",
+    "scenarios": [
+      "csv-workflows",
+      "administration-workflows",
+      "public-publishing",
+      "upgrade-preservation"
+    ],
+    "jobs": 4
+  },
+  "assertions_or_cases_per_run": {
+    "administration-workflows": 1171,
+    "csv-workflows": 131,
+    "hardening": 272,
+    "hardening-archive-bench": 13,
+    "multipart_csv": 12,
+    "public-publishing": 185,
+    "public-publishing-ical-query-evidence": 7,
+    "upgrade_preservation_cases": 11
+  },
+  "additional_cases": {
+    "archive_bench": {
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "shows": 50000,
+      "calendar_stream": {
+        "elapsed_ms": 45419.06,
+        "events": 45454,
+        "peak_bytes": 98041856,
+        "limit": "128M"
+      },
+      "calendar_snapshot": {
+        "elapsed_ms": 50699.689,
+        "retained_memory_delta": 18874368,
+        "peak_bytes": 98041856,
+        "limit": "128M"
+      }
+    },
+    "ical_query_evidence": {
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "shows": 6100,
+      "bounds": {
+        "max_rows_per_page": 100,
+        "page_count": 58,
+        "page_boundaries": 57,
+        "traversed_rows": 5783,
+        "duplicate_rows": 0
+      }
+    },
+    "admin_menu_order_conflict": {
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "positions": [
+        "before",
+        "after"
+      ]
+    },
+    "http_smoke": {
+      "wordpress": "7.1.2",
+      "php": "8.3.38",
+      "assertions": {
+        "permanent": 18,
+        "csv": 18,
+        "all": 54
+      }
+    },
+    "runtime_floor": {
+      "fixture": "PASS",
+      "plugin": "PASS",
+      "activation_and_data_preserved": true,
+      "transitions": {
+        "7.0.9": [
+          "8.3.38",
+          "8.2.37",
+          "8.3.38"
+        ],
+        "7.1.5": [
+          "8.3.38",
+          "8.2.37",
+          "8.3.38"
+        ]
+      }
+    },
+    "standalone_first_subscription": {
+      "7.1.5": {
+        "php": "8.3.38",
+        "assertions": 38,
+        "parallel_requests": 5,
+        "events_per_request": 217,
+        "status": "PASS"
+      },
+      "7.0.9": {
+        "php": "8.6.1",
+        "assertions": 38,
+        "parallel_requests": 5,
+        "events_per_request": 217,
+        "status": "PASS"
+      }
+    }
+  },
+  "supplementary_checks": [
+    "Runner self-test",
+    "Version metadata",
+    "Browser session and cleanup contracts",
+    "Public and administration evidence rejection contracts",
+    "Menu order contract (8 cases)",
+    "Core diagnostic attribution (8 unmatched diagnostics retained)",
+    "Two independent first-subscription runs on fresh WordPress sites, outside the 101 jobs"
+  ],
+  "core_diagnostics": {
+    "note": "WordPress 7.0.9 emits two distinct PHP 8.6 deprecations even without plugins. The HTTP probe reports exact matches to the independent control separately. No other diagnostics were accepted.",
+    "occurrences": {
+      "7.0.9-8.6-full-workflows": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      },
+      "7.0.9-8.6-csv-roundtrip": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      }
+    }
+  },
+  "compat_source_sha256": "296700d02c41004a189b8a8807e09ceb1f2624941b85dd1528a385e1aa378e6c",
+  "csv_confirmation": {
+    "http_regression": "csv.confirmation_refreshes_export_count_and_choices",
+    "test": "Two fresh sites. Preview left 26 shows. Each confirmation immediately showed 28 and offered the new artist and tour. Applying both filters returned the two imported shows.",
+    "sites": [
+      {
+        "wp": "7.1.2",
+        "browser": "159.0.8154.113",
+        "javascript": "disabled",
+        "counts": "2 imported \u00b7 0 duplicates \u00b7 0 conflicts \u00b7 0 rejected \u00b7 0 failed \u00b7 0 skipped",
+        "initial": "Artist: All artists; Tour: All tours; Date scope: All dates; matching shows: 26.",
+        "after": "Artist: All artists; Tour: All tours; Date scope: All dates; matching shows: 28.",
+        "filtered": "Artist: Closeout Band; Tour: Closeout Tour; Date scope: All dates; matching shows: 2.",
+        "status": "PASS"
+      },
+      {
+        "wp": "7.1.2",
+        "browser": "159.0.8154.113",
+        "javascript": "disabled",
+        "counts": "2 imported \u00b7 0 duplicates \u00b7 0 conflicts \u00b7 0 rejected \u00b7 0 failed \u00b7 0 skipped",
+        "initial": "Artist: All artists; Tour: All tours; Date scope: All dates; matching shows: 26.",
+        "after": "Artist: All artists; Tour: All tours; Date scope: All dates; matching shows: 28.",
+        "filtered": "Artist: Closeout Band; Tour: Closeout Tour; Date scope: All dates; matching shows: 2.",
+        "status": "PASS"
+      }
+    ],
+    "spreadsheet_text_import": {
+      "client": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+      "import_options": "44,34,76,1,1/2/2/2/3/2/4/2/5/2/6/2/7/2/8/2/9/2/10/2/11/2/12/2/13/2/14/2/15/2/16/2/17/2/18/2/19/2/20/2/21/2/22/2/23/2,1033,false,false,true,false,false,0,false,false,false",
+      "download_sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132",
+      "saved_sha256": "a35b0cc03a88d624f72882db097f78103f21c22b060d06abf945b03caad2ddc4",
+      "fields_per_row": 23,
+      "records": 2,
+      "formula_cells": 0,
+      "all_nonempty_cells_text": true
+    },
+    "reexport_sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132"
+  },
+  "wordpress_archives_sha256": {
+    "wordpress-7.0.7.tar.gz": "e4f12b690853e4cf65aa674d018536d5c46a58698313c5997ca0c5d2c6b8ba0d",
+    "wordpress-7.0.9.tar.gz": "786bf2fc7b2dfa0e2cc5d7833b1e360bfec304d56bae841626b5bb9863e5ac8c",
+    "wordpress-7.1.2.tar.gz": "c0c666689d66b870d8825500bb8e402ed04de52602c61a6f516c6236b8c9ac67",
+    "wordpress-7.1.3.tar.gz": "d2a09acb6a15e3b9c471d72557753c266d6f41a79ed19bfe04cbfe49e283b2a5",
+    "wordpress-7.1.5.tar.gz": "053857d980eaee8702c617c685948becb9be2523ba0dcbc98e4dbb2300367c79"
+  },
+  "compat_source_hash_input": "git ls-files -s -- tests/compat",
+  "reproducible_package": "The working tree and staged snapshot produced byte-identical ZIP and manifest files. Every installed file matched the manifest.",
+  "package_sha256": "e93b1208e9d8b0a57a5f78d4553bf2982e49da58f74086ecb8535f4adaba8708",
+  "zip_upgrade": [
+    {
+      "phase": "install",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "version": "2.4.4",
+      "verified_files": 103,
+      "sha256": "0cfc2cd245976d7fe61be0d67978aa1b0583259abedff9feee8d08956118206e",
+      "status": "PASS"
+    },
+    {
+      "phase": "seed",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "original_show": true,
+      "pending_review": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "upgrade",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "version": "2.4.5",
+      "verified_files": 103,
+      "sha256": "e93b1208e9d8b0a57a5f78d4553bf2982e49da58f74086ecb8535f4adaba8708",
+      "active_after_replacement": true,
+      "status": "PASS"
+    },
+    {
+      "phase": "verify",
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "confirmation_count": 2,
+      "new_artist_and_tour_available_immediately": true,
+      "records_settings_calendar_unchanged": true,
+      "pending_review_imported_once": true,
+      "status": "PASS"
+    }
+  ]
+}

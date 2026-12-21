@@ -68,7 +68,7 @@ Last activity: 2026-12-21 — Verified all five requirements and archived Phases
 
 ### Decisions
 
-See [Key Decisions](PROJECT.md#key-decisions) and the [milestone audit](milestones/v1.0-MILESTONE-AUDIT.md). The latest published version is GigPress 2.4.4. The confirmation fix in `7ea36c5` awaits a future release.
+See [Key Decisions](PROJECT.md#key-decisions) and the [milestone audit](milestones/v1.0-MILESTONE-AUDIT.md). GigPress 2.4.5 includes the confirmation fix in `7ea36c5`. See the [release checks](../docs/audits/2.4.5-validation.json).
 
 ### Pending Todos
 

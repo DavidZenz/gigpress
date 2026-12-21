@@ -10,7 +10,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-GigPress 2.4.4 is the latest published plugin release. The [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) planning milestone closed on December 21, 2026 with all five requirements verified. The working code also includes a post-release CSV correction in `7ea36c5`. The confirmation page now reflects the imported shows and filter choices immediately.
+The [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) planning milestone closed on December 21, 2026 with all five requirements verified. [GigPress 2.4.5](../docs/audits/2.4.5-validation.json) includes the CSV correction in `7ea36c5`. The confirmation page now reflects the imported shows and filter choices immediately.
 
 ## Next Milestone Goals
 

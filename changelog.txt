@@ -2,6 +2,10 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.4.5 =
+
+* Refresh the export count and the artist and tour filters as soon as a CSV import is confirmed. You can export the new shows without reloading the page, even with JavaScript disabled.
+
 = 2.4.4 =
 
 * Show the “Past shows to include” label when the history limit is invalid and keep the previous value.
