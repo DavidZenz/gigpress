@@ -12,9 +12,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 The [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) planning milestone closed on December 21, 2026 with all five requirements verified. [GigPress 2.4.5](../docs/audits/2.4.5-validation.json) includes the CSV correction in `7ea36c5`. The confirmation page now reflects the imported shows and filter choices immediately.
 
-## Next Milestone Goals
+## Current Milestone: v2.5.0 Calendar Subscriptions, Updates and Releases
 
-No new scope has been approved. The [deferred ideas](milestones/v1.0-REQUIREMENTS.md#v2-requirements) remain available for future planning.
+**Goal** — Let site owners publish calendars for a particular artist, tour or venue and install verified GigPress releases directly in WordPress.
+
+The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing subscribers keep their URLs, event identities and calendar behavior. The [roadmap](ROADMAP.md) continues from Phase 08.
 
 ## Requirements
 
@@ -42,7 +44,10 @@ No new scope has been approved. The [deferred ideas](milestones/v1.0-REQUIREMENT
 
 ### Active
 
-None. All five v1.0 requirements are recorded above.
+- [ ] Phase 09 — Offer filtered all-dates subscriptions and shortcodes. Apply the history limit within the matching shows.
+- [ ] Phase 10 — Let administrators preview counts, generate URLs and copy subscription links with clear scope labels.
+- [ ] Phase 11 — Show eligible GitHub updates in WordPress and verify the installation ZIP before replacing the plugin.
+- [ ] Phase 12 — Automate compatibility checks, reproducible packaging, checksums and release notes. Keep publication subject to approval.
 
 ### Out of Scope
 
@@ -108,4 +113,4 @@ None. All five v1.0 requirements are recorded above.
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated: 2026-12-21 after the v1.0 milestone audit.*
+*Last updated on 2026-12-21 for the start of v2.5.0.*

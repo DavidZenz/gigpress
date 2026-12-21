@@ -1,18 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.0
-milestone_name: Security Follow-up
-status: Awaiting next milestone
-stopped_at: v1.0 verified and archived
-last_updated: "2026-12-21T12:39:49Z"
+milestone: v2.5.0
+milestone_name: Calendar Subscriptions, Updates and Releases
+status: planning
+last_updated: "2026-12-21T16:21:40.544Z"
 last_activity: 2026-12-21
-last_activity_desc: Milestone v1.0 completed and archived
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -23,16 +21,18 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — The v1.0 milestone has closed. No new milestone is active.
+**Current focus** — Define the four approved phases of v2.5.0, beginning with filtered all-dates subscriptions.
 
 ## Current Position
 
-Phase: Milestone v1.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-21 — Verified all five requirements and archived Phases 06–08.
+Status: Defining requirements
+Last activity: 2026-12-21 — Milestone v2.5.0 started
 
 ## Performance Metrics
+
+These metrics cover the archived deliveries.
 
 **Velocity:**
 - Total plans completed: 30 (23 from the previous delivery and 7 from v1.0)
@@ -72,7 +72,7 @@ See [Key Decisions](PROJECT.md#key-decisions) and the [milestone audit](mileston
 
 ### Pending Todos
 
-None for v1.0.
+None carried over from v1.0.
 
 ### Blockers/Concerns
 
@@ -80,14 +80,14 @@ None. All 12 [ledger entries](WINDOWS.md) are resolved.
 
 ## Deferred Items
 
-The [requirements archive](milestones/v1.0-REQUIREMENTS.md#v2-requirements) retains four unscheduled ideas covering filtered feeds, client behavior, event operations and CSV mapping.
+Filtered subscriptions (ICAL-01) move into Phase 09. The remaining [deferred ideas](milestones/v1.0-REQUIREMENTS.md#v2-requirements) cover client behavior, event operations and CSV mapping.
 
 ## Session Continuity
 
-Last session: 2026-12-21T12:39:49Z
-Stopped at: v1.0 verified and archived
+Last session: 2026-12-21T16:21:40Z
+Stopped at: v2.5.0 scope confirmed
 Resume file: None
 
 ## Operator Next Steps
 
-Start the next milestone with `$gsd-new-milestone` when its goals have been selected.
+Research the four approved phases, map their requirements and begin Phase 09.

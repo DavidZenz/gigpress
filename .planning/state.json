@@ -1,28 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.0",
-  "phases": [
-    {
-      "number": "6",
-      "name": "CSV Import Security Revalidation",
-      "status": "complete"
-    },
-    {
-      "number": "7",
-      "name": "All-Dates Subscription Contract",
-      "status": "complete"
-    },
-    {
-      "number": "8",
-      "name": "Archive Selection and Calendar Semantics",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v2.5.0",
+  "phases": [],
   "next": {
-    "command": "/gsd:new-milestone",
-    "label": "Start a new milestone",
-    "reason": "All three v1.0 phases were verified and archived."
+    "command": "/gsd:discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-21T12:39:49Z"
+  "updated_at": "2026-12-21T16:21:40.546Z"
 }
