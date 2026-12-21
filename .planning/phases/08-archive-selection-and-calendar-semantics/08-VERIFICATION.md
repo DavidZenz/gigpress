@@ -1,8 +1,8 @@
 ---
 phase: 08-archive-selection-and-calendar-semantics
-verified: 2026-10-14T13:24:57Z
-status: human_needed
-score: 4/5 must-haves verified
+verified: 2026-12-21T10:02:16Z
+status: passed
+score: 5/5 must-haves verified
 covered_files:
   - .planning/phases/08-archive-selection-and-calendar-semantics/08-01-PLAN.md
   - .planning/phases/08-archive-selection-and-calendar-semantics/08-01-SUMMARY.md
@@ -12,33 +12,41 @@ covered_files:
   - .planning/phases/08-archive-selection-and-calendar-semantics/08-03-SUMMARY.md
   - .planning/phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.json
   - .planning/phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.md
+  - .planning/phases/08-archive-selection-and-calendar-semantics/08-UAT.md
+  - .planning/phases/08-archive-selection-and-calendar-semantics/08-UI-REVIEW.md
+  - .planning/phases/08-archive-selection-and-calendar-semantics/08-VALIDATION.md
+  - .planning/phases/08-archive-selection-and-calendar-semantics/COVERAGE.md
+  - .planning/phases/08-archive-selection-and-calendar-semantics/feeds-1440-default.png
+  - .planning/phases/08-archive-selection-and-calendar-semantics/feeds-375-default.png
+  - .planning/phases/08-archive-selection-and-calendar-semantics/feeds-375-long.png
   - admin/db.php
   - admin/settings.php
+  - css/gigpress-admin.css
   - gigpress.php
+  - lib/calendar-state.php
   - output/ical.php
+  - scripts/gigpress-admin.js
+  - tests/compat/ADMIN-BROWSER.md
   - tests/compat/administration-settings.php
   - tests/compat/public-feeds.php
   - tests/compat/public-publishing.php
   - tests/compat/run.sh
-covered_digest: "v2:sha256:12c8fc1886528a07a74d2799dea09279dd54c7a732b225cc270ad2763fa33caa"
+covered_digest: "v2:sha256:1686ddf850066ddbbcb8d290fa371ade4524b9d837b00385d8dbc3dcdf24bc2e"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
   honored: 8
   total: 8
   not_honored: []
-human_verification:
-  - test: "Subscribe a real calendar client to the public all-dates URL, then observe a cancelled show."
-    expected: "The client marks the show cancelled while retaining its original title, schedule, venue, and show-page URL."
-    why_human: "The feed contract proves the emitted iCalendar fields, but a real subscription client's presentation must be observed and recorded with its client/version."
+human_verification: []
 ---
 
 # Phase 08: Archive Selection and Calendar Semantics Verification Report
 
 **Phase Goal:** Site owners can control how much past history the all-dates feed publishes, and calendar subscribers receive stable, meaningful events.
-**Verified:** 2026-10-14T13:24:57Z
-**Status:** human_needed
-**Re-verification:** No — initial verification
+**Verified:** 2026-12-21T10:02:16Z
+**Status:** passed
+**Re-verification:** Initial review on 2026-10-14. Client observation, UI fixes and runtime checks completed on 2026-12-21. See [validation](08-VALIDATION.md) for the tested source.
 
 ## Goal Achievement
 
@@ -46,13 +54,13 @@ human_verification:
 
 | # | Truth | Status | Evidence |
 | --- | --- | --- | --- |
-| 1 | The all-dates feed has its own optional past-history setting: missing, blank, or zero keeps all past shows, and it never reads or changes the existing RSS/iCalendar limit. | ✓ VERIFIED | `admin/db.php` defaults `ical_all_past_limit` to `''`; Settings API validation keeps it distinct from `rss_limit`; `gigpress_ical_all()` reads only the cap. The fresh `settings-sections` cell passed 270 assertions, and `ical-all-contract` passed missing/blank/zero membership and legacy-limit isolation checks. |
+| 1 | The all-dates feed has its own optional past-history setting: missing, blank, or zero keeps all past shows, and it never reads or changes the existing RSS/iCalendar limit. | ✓ VERIFIED | `admin/db.php` defaults `ical_all_past_limit` to `''`; Settings API validation keeps it distinct from `rss_limit`; `gigpress_ical_all()` reads only the cap. The final `settings-sections` case passed 277 assertions, and `ical-all-contract` passed missing/blank/zero membership and legacy-limit isolation checks. |
 | 2 | With a positive past-history cap, the feed includes the most recent N past shows plus every ongoing and future show, in deterministic chronological order. | ✓ VERIFIED | `gigpress_ical_all_page_sql()` ranks past rows by end date descending, joins that cohort with all rows ending today or later, then orders by `(show_date, show_expire, show_time, show_id)`. The fresh HTTP contract passed cap, multi-day, tie, and chronology assertions. |
-| 3 | Subscribers receive one stable event identity per included show even when editable show details change; sold-out shows remain included, cancelled shows are marked cancelled, and deleted shows are excluded. | ✓ VERIFIED | `gigpress_ical_all_uid()` derives `show-{id}@{host}`; the all-dates renderer conditionally emits `STATUS:CANCELLED` under `METHOD:PUBLISH`. The fresh contract passed editable-field, cancellation-reversal, sold-out, and deleted-row assertions. |
-| 4 | Large all-dates subscriptions return their complete intended membership across bounded retrieval pages without duplicate or missing events at page boundaries. | ✓ VERIFIED | `gigpress_ical_all_rows()` advances the complete four-column keyset cursor over 100-row pages. The checked evidence fixture has 6,100 rows, 5,783 eligible rows, 57 page boundaries, and zero duplicates; its source revision matches the verified checkout. |
-| 5 | A calendar user can subscribe with the public all-dates URL and observe the returned event and cancellation state, without GigPress claiming a client-specific refresh or history-display guarantee. | ? UNCERTAIN — human verification required | The public route and VEVENT content are runtime-tested, but no named real calendar client/version observation exists. The roadmap and validation contract explicitly reserve this external-client presentation check for human verification. |
+| 3 | Subscribers receive one stable event identity per included show even when editable show details change; sold-out shows remain included, cancelled shows are marked cancelled, and deleted shows are excluded. | ✓ VERIFIED | `lib/calendar-state.php` persists the original `show-{id}@{host}` UID. The shared renderer publishes `STATUS:CANCELLED` under `METHOD:PUBLISH`. The fresh contract passed editable-field, cancellation-reversal, sold-out, and deleted-row assertions. |
+| 4 | Large all-dates subscriptions return their complete intended membership across bounded retrieval pages without duplicate or missing events at page boundaries. | ✓ VERIFIED | `gigpress_ical_all_rows()` advances the complete four-column keyset cursor over 100-row pages. The checked evidence fixture has 6,100 rows, 5,783 eligible rows, 57 page boundaries, and zero duplicates; the original benchmark and its source revision are preserved in the query evidence. |
+| 5 | A calendar user can subscribe with the public all-dates URL and observe the returned event and cancellation state, without GigPress claiming a client-specific refresh or history-display guarantee. | ✓ VERIFIED | [Apple Calendar 16.0](08-UAT.md) marked the existing show “ABGESAGT” on refresh. Its title, schedule, venue and show-page URL stayed intact. |
 
-**Score:** 4/5 truths verified (0 present, behavior-unverified)
+**Score:** 5/5 truths verified (0 present, behavior-unverified)
 
 ### Required Artifacts
 
@@ -61,7 +69,7 @@ human_verification:
 | `admin/db.php` | Migration-safe blank cap default | ✓ VERIFIED | `ical_all_past_limit => ''` is merged only for a missing key by `gigpress_db_merge_settings()`. |
 | `admin/settings.php` | Accessible Feeds cap control | ✓ VERIFIED | The control follows the all-dates title and URL row, with the locked label, help text, `number`, `min=0`, and `step=1` contract. |
 | `gigpress.php` | Registered sanitizer and route integration | ✓ VERIFIED | `register_gigpress_settings()` is attached to `admin_init`; feed registration is attached to `init`; the sanitizer separately validates the cap and preserves the prior value on invalid input. |
-| `output/ical.php` | Cap selector, stable UID, cancellation status, bounded renderer | ✓ VERIFIED | Contains real `$wpdb` queries, database-ranked membership, a 100-row keyset generator, and the all-dates-only serializer semantics. |
+| `output/ical.php` | Cap selector, stable UID, cancellation status, bounded renderer | ✓ VERIFIED | Contains real `$wpdb` queries, database-ranked membership, a 100-row keyset generator, and shared status and revision handling with feed-specific identifiers. |
 | `tests/compat/administration-settings.php` | Settings lifecycle coverage | ✓ VERIFIED | Exercises default merge, DOM order/copy/accessibility, valid values, invalid values, error count, idempotence, and preservation of `rss_limit` and unrelated values. |
 | `tests/compat/public-feeds.php` | Feed membership and event-semantics coverage | ✓ VERIFIED | Uses real WordPress HTTP reads, an independent iCalendar parser, direct fixture queries, and state transitions through cancelled, sold-out, and active statuses. |
 | `tests/compat/public-publishing.php`, `tests/compat/run.sh` | Fail-closed named-case dispatch | ✓ VERIFIED | Register and allowlist `ical-all-contract`, `ical-contract`, and `ical-query-evidence` before the runner accepts a cell. |
@@ -89,6 +97,8 @@ human_verification:
 
 ### Behavioral Spot-Checks
 
+The table below records the original October checks. [December regression results](08-VALIDATION.md) cover both WordPress lines and four PHP versions, with [rendered UI evidence](08-UI-REVIEW.md).
+
 | Behavior | Command | Result | Status |
 | --- | --- | --- | --- |
 | Settings default, validation, isolation, and UI contract | `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario administration-workflows --case settings-sections` | 270/270 assertions; zero warnings, fatals, and plugin errors | ✓ PASS |
@@ -113,7 +123,7 @@ No orphaned Phase 08 requirements were found: both CAL-02 and CAL-03 are claimed
 
 | Test File | Linked Req | Active | Skipped | Circular | Assertion Level | Verdict |
 | --- | --- | --- | --- | --- | --- | --- |
-| `tests/compat/administration-settings.php` | CAL-02 | 270 named boolean assertions in the fresh selected cell | 0 | No | Value and behavioral integration | ✓ Valid |
+| `tests/compat/administration-settings.php` | CAL-02 | 277 named boolean assertions in the final settings case | 0 | No | Value and behavioral integration | ✓ Valid |
 | `tests/compat/public-feeds.php` | CAL-02, CAL-03 | 38 named boolean assertions in the fresh selected cell | 0 | No | Behavioral HTTP integration | ✓ Valid |
 | `tests/compat/public-publishing.php`, `tests/compat/run.sh` | CAL-02, CAL-03 | Exact named-case registration and dispatch | 0 | No | Fail-closed execution contract | ✓ Valid |
 
@@ -127,21 +137,13 @@ No `TBD`, `FIXME`, or `XXX` markers were found in Phase 08 implementation or evi
 
 All 8 trackable Phase 08 `CONTEXT.md` decisions are honored by shipped artifacts. The decision-coverage gate returned `honored: 8`, `total: 8`, and no omissions. This is non-blocking evidence.
 
-### Human Verification Required
+### Calendar-client acceptance
 
-### 1. Calendar-client cancellation presentation
-
-**Test:** Subscribe a real calendar client to the public all-dates URL. Create or select a show marked cancelled, then refresh or otherwise obtain the subscription update in that client.
-
-**Expected:** The client presents the show as cancelled while retaining the original title, schedule, venue, and show-page URL. Record the calendar client and its version with the observation. Do not make a refresh-time or historical-display guarantee.
-
-**Why human:** The implementation and isolated WordPress HTTP tests prove the VEVENT payload and state transitions. They cannot prove how a particular subscription client presents a received cancellation update.
+[Apple Calendar 16.0 passed the subscription test](08-UAT.md) on 2026-12-21. The same event went from confirmed to cancelled on refresh, retained all four required details and kept its UID. The client observation covers this version and setup.
 
 ## Gaps Summary
 
-No implementation gaps were found. The phase is `human_needed` solely for the required real calendar-client observation.
+All five observable truths passed. CAL-02 and CAL-03 are complete.
 
----
-
-_Verified: 2026-10-14T13:24:57Z_
-_Verifier: the agent (gsd-verifier)_
+_Verified: 2026-12-21T10:02:16Z_
+_Verifier: Codex, following the original GSD review_

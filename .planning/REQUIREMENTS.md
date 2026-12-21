@@ -16,8 +16,8 @@ This file defines the current milestone. Previously validated compatibility and 
 ### All-dates iCalendar Feed
 
 - [x] **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged.
-- [ ] **CAL-02**: The all-dates feed is unlimited by default and has an independent optional past-history cap; when capped, it still includes every ongoing and future show plus the most recent N past shows, without using the existing RSS/iCalendar limit.
-- [ ] **CAL-03**: The all-dates feed uses stable event identities, includes sold-out shows, marks cancelled shows as cancelled, and excludes deleted shows.
+- [x] **CAL-02**: The all-dates feed is unlimited by default and has an independent optional past-history cap; when capped, it still includes every ongoing and future show plus the most recent N past shows, without using the existing RSS/iCalendar limit.
+- [x] **CAL-03**: The all-dates feed uses stable event identities, includes sold-out shows, marks cancelled shows as cancelled, and excludes deleted shows.
 
 ## v2 Requirements
 
@@ -40,15 +40,15 @@ Deferred until separately requested or supported by user evidence.
 
 ## Traceability
 
-Each requirement will map to exactly one phase when the roadmap is approved.
+Each of the five requirements maps to one completed phase.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | SEC-01 | Phase 6 | Complete |
 | SEC-02 | Phase 6 | Complete |
 | CAL-01 | Phase 7 | Complete |
-| CAL-02 | Phase 8 | Pending |
-| CAL-03 | Phase 8 | Pending |
+| CAL-02 | Phase 8 | Complete |
+| CAL-03 | Phase 8 | Complete |
 
 **Coverage:**
 - v1 requirements: 5 total
@@ -57,4 +57,4 @@ Each requirement will map to exactly one phase when the roadmap is approved.
 
 ---
 *Requirements defined: 2026-10-13*  
-*Last updated: 2026-10-13 after approval of all-dates feed and cap semantics*
+*Last updated: 2026-12-21 after Phase 08 verification*

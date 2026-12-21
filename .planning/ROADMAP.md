@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ Previous compatibility and workflow delivery — Phases 1-5 (completed 2026-10-12)
-- 🚧 **v1.0 Security Follow-up** — Phases 6-8 (in progress)
+- ✅ **v1.0 Security Follow-up** — Phases 6-8 complete (2026-12-21)
 
 ## Overview
 
@@ -18,7 +18,7 @@ The completed compatibility and workflow work remains recorded below. The v1.0 S
 - [x] **Phase 5: CSV Import/Export** - Improve task clarity and outcome feedback while preserving CSV behavior and protecting mutations. (completed 2026-10-12)
 - [x] **Phase 6: CSV Import Security Revalidation** - Confirm the two fixed CSV security boundaries through the real import and administration paths. (completed 2026-10-14)
 - [x] **Phase 7: All-Dates Subscription Contract** - Publish a separate site-wide iCalendar route and link while preserving the legacy upcoming feed. (completed 2026-10-14)
-- [ ] **Phase 8: Archive Selection and Calendar Semantics** - Give the all-dates feed its independent history policy and correct stable event behavior.
+- [x] **Phase 8: Archive Selection and Calendar Semantics** - Give the all-dates feed its independent history policy and correct stable event behavior. (completed 2026-12-21)
 
 ## Phase Details
 
@@ -221,12 +221,12 @@ Plans:
   4. Large all-dates subscriptions return their complete intended membership across bounded retrieval pages without duplicate or missing events at page boundaries.
   5. A calendar user can subscribe with the public all-dates URL and observe the returned event and cancellation state, without GigPress claiming a client-specific refresh or history-display guarantee.
 
-**Plans**: 3/3 plans executed
+**Plans**: 3/3 plans complete
 **Wave 1**
 - [x] 08-01-PLAN.md — Add the independent blank-default history cap to Feeds settings with strict storage validation.
 - [x] 08-02-PLAN.md — Preserve stable all-dates event identity and native cancellation semantics while isolating the legacy feed.
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2**
 - [x] 08-03-PLAN.md — Apply capped membership through bounded keyset pages and record production-shaped query evidence.
 
 ## Progress
@@ -240,4 +240,4 @@ Plans:
 | 5. CSV Import/Export | 5/5 | Complete    | 2026-10-12 |
 | 6. CSV Import Security Revalidation | 1/1 | Complete    | 2026-10-14 |
 | 7. All-Dates Subscription Contract | 3/3 | Complete    | 2026-10-14 |
-| 8. Archive Selection and Calendar Semantics | 3/3 | In Progress|  |
+| 8. Archive Selection and Calendar Semantics | 3/3 | Complete    | 2026-12-21 |

@@ -39,11 +39,12 @@ Site owners can manage show information and reliably publish it on their WordPre
 - ✓ Preserve CSV import/export columns, filters, related-post associations, row handling, and migrated-data round trips — Phase 5
 - ✓ Provide clear import/export tasks, live export counts, actionable row outcomes, and recoverable tour conversion — Phase 5, accepted browser checks
 - ✓ **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged — Phase 7
+- ✓ **CAL-02** — The all-dates feed defaults to full history. Its independent cap retains the latest N past shows and every ongoing and future show — Phase 8.
+- ✓ **CAL-03** — Stable event IDs survive edits. Sold-out shows stay visible, cancelled shows carry cancellation status, and deleted shows leave the feed. [Apple Calendar 16.0 passed the subscription test](phases/08-archive-selection-and-calendar-semantics/08-UAT.md) — Phase 8.
 
 ### Active
 
-- [ ] **CAL-02**: The all-dates feed is unlimited by default and has an independent optional past-history cap; when capped, it still includes every ongoing and future show plus the most recent N past shows, without using the existing RSS/iCalendar limit.
-- [ ] **CAL-03**: The all-dates feed uses stable event identities, includes sold-out shows, marks cancelled shows as cancelled, and excludes deleted shows.
+All five requirements for the current milestone have passed.
 
 ### Out of Scope
 
@@ -64,8 +65,8 @@ Site owners can manage show information and reliably publish it on their WordPre
 - Three inherited CSV/conversion review defects remain required Phase 5 fixes in `.planning/CSV-REVIEW-FOLLOWUPS.md`; Phase 3 acceptance does not establish plugin-wide safety.
 - Phase 4 is complete: all 22 UAT checks pass, and canonical verification is passed. The final-source public matrix covers six WordPress/PHP cells, nine cases each and 852 assertions; browser, keyboard and Apple Calendar acceptance remain separate recorded evidence. The user accepted the static privacy assessment on 2026-10-11. The UI review's 17/24 advisory findings remain documented in `04-UI-REVIEW.md`.
 - Phase 5 is complete: the CSV matrix covers 54 passing records across six runtime cells, and the user accepted its browser checks with D-01 explicitly waived and untested. The optional spreadsheet-client workflow remains unobserved.
-- Phase 01 review findings CR-01 (artist-name output escaping) and WR-01 (optional CSV URL validation) were fixed in commit `47285be`. The review disposition records both as fixed, with a hostile artist-name rendering regression and URL rejection/value-preservation checks in `tests/compat/csv-import.php`; this milestone will revalidate that evidence against the final source.
-- The current public iCalendar endpoint filters out shows whose end date is before today and uses the shared RSS/iCalendar limit (default 100). The user added a separate all-dates iCalendar feed to this milestone; it must preserve the current upcoming feed and use its own optional past-history cap, unlimited by default while retaining all ongoing and future shows. Research recommends bounded keyset retrieval, stable event identities, and explicit cancellation status.
+- Phase 01 review findings CR-01 (artist-name output escaping) and WR-01 (optional CSV URL validation) were fixed in commit `47285be`. The review disposition records both as fixed, with a hostile artist-name rendering regression and URL rejection/value-preservation checks in `tests/compat/csv-import.php`; Phase 6 revalidated these checks.
+- Phases 7 and 8 added a separate all-dates subscription with an optional history cap and 100-row keyset pagination. The existing upcoming feed continues to use the shared RSS/iCalendar limit.
 
 ## Constraints
 
@@ -106,4 +107,4 @@ Site owners can manage show information and reliably publish it on their WordPre
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated: 2026-10-14 after Phase 7.*
+*Last updated: 2026-12-21 after Phase 8.*

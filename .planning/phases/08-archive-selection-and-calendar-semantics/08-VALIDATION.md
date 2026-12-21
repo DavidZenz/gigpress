@@ -63,7 +63,7 @@ created: "2026-10-14"
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Observe a cancelled all-dates event in a calendar client | CAL-03 | Clients may present or refresh subscribed calendar state differently; automated feed assertions cannot establish each client's UI. | Subscribe a test calendar to the public all-dates URL, request a cancelled show, and confirm the client displays its cancellation state while retaining the original title, schedule, venue, and show-page link. **Result: Pending user observation.** Record client/version and observation; make no refresh-time or history-display guarantee. |
+| Observe a cancelled all-dates event in a calendar client | CAL-03 | Clients may present or refresh subscribed calendar state differently; automated feed assertions cannot establish each client's UI. | Subscribe a test calendar to the public all-dates URL, request a cancelled show, and confirm the client displays its cancellation state while retaining the original title, schedule, venue, and show-page link. [Apple Calendar 16.0 passed](08-UAT.md) on 2026-12-21. |
 
 ---
 
@@ -76,7 +76,22 @@ created: "2026-10-14"
 - [x] Feedback latency is measured and under 30 seconds, or an explicit phase-specific limit is approved
 - [x] `nyquist_compliant: true` set in frontmatter after validation
 
-**Approval:** Automated validation passed; calendar-client cancellation UAT remains pending.
+Automated checks and the Apple Calendar subscription test passed on 2026-12-21.
+
+## Closeout checks on 2026-12-21
+
+Runtime changes are in `d4dfb20`. The two matrices ran on the working tree before commit. Both used `--case all --wp-lines 7.0,7.1 --wp-patches latest --php-supported upstream --php-min 8.3 --error-reporting E_ALL` with `bash tests/compat/run.sh matrix`.
+
+| Scenario | WordPress | PHP | Result |
+| --- | --- | --- | --- |
+| `administration-workflows` | 7.0.9 and 7.1.5 | 8.3.38, 8.4.29, 8.5.14, 8.6.1 | All 8 passed with 1,171 assertions each, including 277 settings checks |
+| `public-publishing` | 7.0.9 and 7.1.5 | Same four versions | All 8 passed with 185 assertions each, including 38 all-dates and 19 legacy calendar checks |
+| `hardening --case all` | 7.1.5 | 8.3.38 | All 269 assertions passed |
+| `full-workflows` | 7.1.5 | 8.3.38 | Passed |
+
+All rows reported zero plugin errors. The isolated `ical-all-contract` initially failed when five first requests competed to initialize calendar identities. Initialization now allows up to two seconds to acquire the existing database lock before retrying the completion check. The isolated test passed on WordPress 7.1.5 / PHP 8.3.38 and WordPress 7.0.9 / PHP 8.6.1. Long migrations can still require a retry.
+
+The [rendered Feeds review](08-UI-REVIEW.md) and [subscription test](08-UAT.md) cover the client observations. The October query evidence still meets the measured page-size, boundary and duplicate checks.
 
 ## Validation Audit 2026-10-14
 
@@ -89,4 +104,4 @@ created: "2026-10-14"
 - All six plan tasks have passing automated evidence.
 - The six-cell WordPress 7.0/7.1 × PHP 8.3/8.4/8.5 matrix passed 184 assertions per cell with zero plugin errors.
 - Prior Phase 06 CSV import and Phase 07 settings regression contracts passed 18 and 270 assertions respectively.
-- Calendar-client cancellation observation remains a separate human-only UAT item.
+- The calendar observation was outstanding in October and passed on 2026-12-21.

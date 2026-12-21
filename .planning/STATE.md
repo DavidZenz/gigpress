@@ -4,56 +4,57 @@ milestone: v1.0
 milestone_name: Security Follow-up
 current_phase: 08
 current_phase_name: Archive Selection and Calendar Semantics
-status: verifying
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-10-14T13:19:40.101Z"
-last_activity: 2026-10-14
-last_activity_desc: Phase 08 execution started
-state_head: ee6643784701abdfc74db0c7fa2eccecda55415d
+status: completed
+stopped_at: Phase 08 complete — all phases complete
+last_updated: "2026-12-21T10:02:22.578Z"
+last_activity: 2026-12-21
+last_activity_desc: Phase 08 complete
+state_head: d4dfb202fc812c8e11034dc4cf36930c01993cc1
 progress:
   total_phases: 8
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 7
   completed_plans: 7
+  percent: 100
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-10-14)
+See: .planning/PROJECT.md (updated 2026-12-21)
 
 **Core value:** Site owners can manage show information and reliably publish it on their WordPress sites.
-**Current focus:** Phase 08 — Archive Selection and Calendar Semantics
+**Current focus:** All eight phases complete. The v1.0 follow-up is ready for milestone review.
 
 ## Current Position
 
-Phase: 08 (Archive Selection and Calendar Semantics) — EXECUTING
-Plan: 3 of 3
-Status: Phase complete — ready for verification
-Last activity: 2026-10-14 — Phase 08 execution started
+Phase: 08 (Archive Selection and Calendar Semantics)
+Plan: 3 of 3 complete
+Status: All phases complete
+Last activity: 2026-12-21 — Phase 08 complete
 
-Progress: [█████████░] 88%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 27 (previous delivery)
-- Average duration: not tracked for the new milestone
-- Total execution time: not tracked for the new milestone
+- Total plans completed: 30 (23 from the previous delivery and 7 from v1.0)
+- Average duration: 11.4 minutes
+- Total execution time: 80 minutes across 7 plans
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-05 | 23 | historical | - |
-| 06-08 | TBD | 0 | - |
-| 06 | 1 | - | - |
-| 07 | 3 | - | - |
+| 06 | 1 | 2 min | 2 min |
+| 07 | 3 | 38 min | 12.7 min |
+| 08 | 3 | 40 min | 13.3 min |
 
 **Recent Trend:**
-- Last 5 plans: previous milestone only
-- Trend: No v1.0 data yet
+- Last 5 plans: 13, 12, 9, 9 and 22 minutes.
+- Phase 08 completed all three plans and passed all five acceptance criteria.
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -91,12 +92,13 @@ Progress: [█████████░] 88%
 
 ### Pending Todos
 
-None yet.
+None for Phase 08.
 
 ### Blockers/Concerns
 
-- [Phase 8] Benchmark the final bounded keyset query and inspect its production-shaped query plan before considering an index.
-- [Phase 8] A hard-deleted event can remain in a client until that client refreshes; cancellation is the reliable user-visible withdrawal state.
+The [query benchmark](phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.md) passed across 57 page boundaries with zero duplicates. No index change was needed.
+
+[Apple Calendar 16.0](phases/08-archive-selection-and-calendar-semantics/08-UAT.md) displayed the cancellation after refresh. Other clients control their own refresh timing and history.
 
 ## Deferred Items
 
@@ -107,6 +109,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-10-14T12:48:11.541Z
-Stopped at: Completed 08-02-PLAN.md
+Last session: 2026-12-21T10:02:22.578Z
+Stopped at: Phase 08 complete — all phases complete
 Resume file: None
