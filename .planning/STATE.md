@@ -2,11 +2,15 @@
 gsd_state_version: "1.0"
 milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
-status: planning
-last_updated: "2026-12-21T16:21:40.544Z"
+current_phase: 09
+current_phase_name: Filtered All-Dates Subscriptions
+status: discussing
+stopped_at: Phase 09 discussion opened after milestone research
+last_updated: "2026-12-21T16:32:40.453Z"
 last_activity: 2026-12-21
+last_activity_desc: Verified the calendar baseline and opened Phase 09 for discussion.
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,14 +25,16 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Define the four approved phases of v2.5.0, beginning with filtered all-dates subscriptions.
+**Current focus** — Phase 09 opens the [four-phase roadmap](ROADMAP.md). The [milestone research](research/SUMMARY.md) covers all 18 [requirements](REQUIREMENTS.md) and their integration points.
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-21 — Milestone v2.5.0 started
+Phase: 09 (Filtered All-Dates Subscriptions)
+Plan: None yet
+Status: Discussing Phase 09
+Last activity: 2026-12-21 — Verified the calendar baseline and opened Phase 09 for discussion.
+
+The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. No filtered all-dates features have been implemented yet.
 
 ## Performance Metrics
 
@@ -80,14 +86,14 @@ None. All 12 [ledger entries](WINDOWS.md) are resolved.
 
 ## Deferred Items
 
-Filtered subscriptions (ICAL-01) move into Phase 09. The remaining [deferred ideas](milestones/v1.0-REQUIREMENTS.md#v2-requirements) cover client behavior, event operations and CSV mapping.
+The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior, event operations and CSV mapping.
 
 ## Session Continuity
 
-Last session: 2026-12-21T16:21:40Z
-Stopped at: v2.5.0 scope confirmed
+Last session: 2026-12-21T16:29:17.291Z
+Stopped at: Phase 09 discussion opened after milestone research
 Resume file: None
 
 ## Operator Next Steps
 
-Research the four approved phases, map their requirements and begin Phase 09.
+Continue `$gsd-discuss-phase 09` to settle the public selection and link behavior. Capture the agreed decisions before creating implementation plans.

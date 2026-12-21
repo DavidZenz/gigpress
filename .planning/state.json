@@ -1,12 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.5.0",
-  "phases": [],
+  "milestone": "v2.5.0 — Calendar Subscriptions, Updates and Releases",
+  "phases": [
+    {
+      "number": "9",
+      "name": "Filtered All-Dates Subscriptions",
+      "status": "in_progress"
+    },
+    {
+      "number": "10",
+      "name": "Calendar Subscription Management",
+      "status": "pending"
+    },
+    {
+      "number": "11",
+      "name": "GitHub Updates in WordPress",
+      "status": "pending"
+    },
+    {
+      "number": "12",
+      "name": "Release Automation and Compatibility Testing",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd:discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd:discuss-phase 09",
+    "label": "Discuss Phase 09",
+    "reason": "The three calendar baseline cases passed. Settle the behavior of filtered subscriptions before planning."
   },
-  "updated_at": "2026-12-21T16:21:40.546Z"
+  "updated_at": "2026-12-21T16:32:40.453Z"
 }

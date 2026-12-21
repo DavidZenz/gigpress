@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-21",
+  "source_revision": "65cca244889478ae57fb267a522742aced4c4a2c",
+  "plugin_version": "2.4.5",
+  "wordpress_version": "7.1.5",
+  "php_version": "8.3.38",
+  "image_id": "sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4",
+  "scenario": "public-publishing",
+  "cases": [
+    {
+      "case": "ical-contract",
+      "status": "PASS",
+      "assertion_count": 19,
+      "checks": {
+        "feed_fixture_seeded": true,
+        "anonymous_http_client_available": true,
+        "ical_real_anonymous_endpoints_and_all_filters_keep_exact_membership_order": true,
+        "ical_legacy_shared_rss_limit_truncates_the_upcoming_filtered_route": true,
+        "ical_legacy_filter_title_remains_the_selected_artist": true,
+        "ical_legacy_filter_filename_remains_artist_derived": true,
+        "ical_independent_parser_confirms_crlf_envelope_types_folds_and_utf8": true,
+        "ical_text_removes_forbidden_control_characters": true,
+        "ical_text_preserves_valid_c1_unicode": true,
+        "ical_malformed_utf8_is_replaced_before_serialization_with_legacy_blog_charset": true,
+        "ical_decoded_text_uri_uid_and_filter_identity_are_exact": true,
+        "ical_text_escapes_backslash_punctuation_and_newlines_without_injection": true,
+        "ical_date_only_exclusive_end_preserves_no_time_multi_day_range": true,
+        "ical_actual_midnight_is_timed_and_equal_end_is_omitted": true,
+        "ical_meaningful_timed_multi_day_end_is_preserved": true,
+        "ical_utc_stamps_are_valid_and_timezone_is_not_misapplied": true,
+        "ical_legacy_cancelled_event_keeps_legacy_uid_with_cancellation_status": true,
+        "ical_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged": true,
+        "ical_repeated_and_concurrent_reads_are_complete": true
+      }
+    },
+    {
+      "case": "ical-all-contract",
+      "status": "PASS",
+      "assertion_count": 38,
+      "checks": {
+        "feed_fixture_seeded": true,
+        "anonymous_http_client_available": true,
+        "ical_all_public_endpoint_returns_historical_ongoing_future_and_excludes_deleted": true,
+        "ical_all_route_ignores_legacy_selectors_and_shared_limit": true,
+        "ical_all_independent_parser_confirms_crlf_folding_and_utf8": true,
+        "ical_all_deterministic_order_uses_show_id_for_matching_date_time": true,
+        "ical_all_hostile_unicode_values_are_encoded": true,
+        "ical_all_calendar_name_is_present_for_empty_and_single_event_feeds": true,
+        "ical_all_uses_canonical_query_url_and_dynamic_default_title": true,
+        "ical_all_filename_is_distinct_from_legacy_filename": true,
+        "ical_all_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged": true,
+        "ical_all_positive_cap_two_selects_end_date_ranked_past_plus_all_current_rows": true,
+        "ical_all_positive_cap_counts_cancelled_and_soldout_and_excludes_deleted_before_limit": true,
+        "ical_all_positive_cap_keeps_deterministic_order_and_one_envelope": true,
+        "ical_all_missing_blank_zero_and_above_count_caps_have_expected_membership": true,
+        "ical_all_positive_cap_one_selects_exactly_one_ranked_past_show": true,
+        "ical_all_equal_end_rank_ties_use_descending_show_id": true,
+        "ical_all_today_end_date_is_ongoing_and_205_tied_rows_cross_keyset_pages_once": true,
+        "ical_all_uid_uses_only_stable_show_id_and_canonical_public_host": true,
+        "ical_all_calendar_keeps_publish_method": true,
+        "ical_all_cancelled_uid_is_unchanged": true,
+        "ical_all_cancelled_status_is_native_and_unique": true,
+        "ical_all_cancelled_event_retains_ordinary_properties": true,
+        "ical_all_cancelled_calendar_keeps_publish_method": true,
+        "ical_all_soldout_event_keeps_normal_status_and_stable_uid": true,
+        "ical_all_cancellation_reversal_restores_same_uid_with_confirmed_status": true,
+        "ical_all_uid_survives_date_time_title_details_location_and_external_link_edits": true,
+        "ical_all_uid_survives_show_page_permalink_setting_change": true,
+        "ical_all_footer_path_resolves_to_unchanged_bundled_template": true,
+        "ical_all_shortcode_default_link_is_canonical_subscriptions_0": true,
+        "ical_all_shortcode_custom_text_is_visible_and_inert_subscriptions_0": true,
+        "ical_all_footer_never_adds_default_all_dates_link_subscriptions_0": true,
+        "ical_all_footer_preserves_legacy_subscription_visibility_subscriptions_0": true,
+        "ical_all_shortcode_default_link_is_canonical_subscriptions_1": true,
+        "ical_all_shortcode_custom_text_is_visible_and_inert_subscriptions_1": true,
+        "ical_all_footer_never_adds_default_all_dates_link_subscriptions_1": true,
+        "ical_all_footer_preserves_legacy_subscription_visibility_subscriptions_1": true,
+        "ical_all_shortcode_output_ignores_legacy_visibility": true
+      }
+    },
+    {
+      "case": "ical-query-evidence",
+      "status": "PASS",
+      "assertion_count": 7,
+      "checks": {
+        "fixture_seeded_6100_production_shaped_rows": true,
+        "fixture_covers_time_status_multiday_and_ties": true,
+        "explain_and_repeated_timings_available": true,
+        "multipage_traversal_has_50_boundaries_and_100_row_bound": true,
+        "multipage_generator_returns_over_5000_exact_eligible_rows": true,
+        "query_fixture_within_php_memory_limit": true,
+        "query_shapes_do_not_use_offset": true
+      }
+    }
+  ],
+  "query_fixture": {
+    "total_rows": 6100,
+    "eligible_rows": 5783,
+    "distribution": {
+      "past": 3660,
+      "ongoing": 1220,
+      "future": 1220,
+      "cancelled": 252,
+      "soldout": 190,
+      "deleted": 322,
+      "multi_day": 2440,
+      "tied_order_rows": 210
+    }
+  },
+  "query_bounds": {
+    "max_rows_per_page": 100,
+    "page_count": 58,
+    "page_boundaries": 57,
+    "traversed_rows": 5783,
+    "duplicate_rows": 0
+  }
+}
