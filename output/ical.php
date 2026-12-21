@@ -53,6 +53,9 @@ function gigpress_ical_property($name, $value, $type = 'text') {
 		case 'date-time':
 			if (!preg_match('/^\d{8}T\d{6}Z$/', $value)) return '';
 			break;
+		case 'integer':
+			if (!preg_match('/\A[0-9]+\z/D', $value)) return '';
+			break;
 		default:
 			return '';
 	}
@@ -61,26 +64,18 @@ function gigpress_ical_property($name, $value, $type = 'text') {
 
 /** Convert a site-local stored event date/time into a UTC calendar stamp. */
 function gigpress_ical_utc_datetime($date, $time) {
-	$gmt = get_gmt_from_date((string) $date . ' ' . (string) $time);
-	$parsed = DateTime::createFromFormat('!Y-m-d H:i:s', $gmt, new DateTimeZone('UTC'));
-	$errors = DateTime::getLastErrors();
-	if (!$parsed || (is_array($errors) && ($errors['warning_count'] || $errors['error_count']))) return '';
-	return $parsed->format('Ymd\THis\Z');
+	try { return gigpress_event_datetime((string) $date, (string) $time)->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z'); }
+	catch (InvalidArgumentException $error) { return ''; }
 }
 
 function gigpress_ical_date($date) {
-	$parsed = DateTime::createFromFormat('!Y-m-d', (string) $date, new DateTimeZone('UTC'));
-	$errors = DateTime::getLastErrors();
-	if (!$parsed || (is_array($errors) && ($errors['warning_count'] || $errors['error_count']))) return '';
-	return $parsed->format('Ymd');
+	try { return gigpress_event_date((string) $date)->format('Ymd'); }
+	catch (InvalidArgumentException $error) { return ''; }
 }
 
 function gigpress_ical_exclusive_date($date) {
-	$parsed = DateTime::createFromFormat('!Y-m-d', (string) $date, new DateTimeZone('UTC'));
-	$errors = DateTime::getLastErrors();
-	if (!$parsed || (is_array($errors) && ($errors['warning_count'] || $errors['error_count']))) return '';
-	$parsed->modify('+1 day');
-	return $parsed->format('Ymd');
+	try { return gigpress_event_date((string) $date)->modify('+1 day')->format('Ymd'); }
+	catch (InvalidArgumentException $error) { return ''; }
 }
 
 function gigpress_ical() {
@@ -123,7 +118,9 @@ function gigpress_ical() {
 }
 
 /** Select every non-deleted show for the separate public all-dates feed. */
-function gigpress_ical_all() {
+function gigpress_ical_all() { gigpress_ical_all_selection(false); }
+
+function gigpress_ical_all_selection(bool $stable_ids): void {
 	global $gpo;
 	$rawCap = $gpo['ical_all_past_limit'] ?? '';
 	$cap = 0;
@@ -134,11 +131,16 @@ function gigpress_ical_all() {
 	}
 	$shows = gigpress_ical_all_rows($cap);
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
-	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename, true, true);
+	gigpress_ical_render($shows, gigpress_ical_all_title(), $filename, true, true, $stable_ids === true);
 }
+
+/** Separate, opt-in subscription feed. Existing URLs and footer links are retained. */
+function gigpress_ical_stable() { gigpress_ical_all_selection(true); }
 
 /** Build a stable all-dates event identifier from its immutable row ID and public host. */
 function gigpress_ical_all_uid(object $show): string {
+	$raw = get_option(gigpress_calendar_state_key((int) ($show->show_id ?? 0)), false);
+	if ($raw !== false) return gigpress_calendar_decode_state($raw)['all_uid'];
 	$host = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
 	return 'show-' . (int) ($show->show_id ?? 0) . '@' . $host;
 }
@@ -175,24 +177,29 @@ function gigpress_ical_all_rows(int $cap): Generator {
 	while (true) {
 		$rows = gigpress_feed_rows(gigpress_ical_all_page_sql($cap, $cursor));
 		if (!$rows) return;
-		foreach ($rows as $show) {
-			$cursor = array((string) $show->show_date, (string) $show->show_expire, (string) $show->show_time, (int) $show->show_id);
-			yield $show;
-		}
+		gigpress_calendar_prime_events($rows);
+		try {
+			foreach ($rows as $show) {
+				$cursor = array((string) $show->show_date, (string) $show->show_expire, (string) $show->show_time, (int) $show->show_id);
+				yield $show;
+			}
+		} finally { gigpress_calendar_release_events($rows); }
 		if (count($rows) < 100) return;
 	}
 }
 
 /** Render selected rows with the shared RFC 5545 serialization contract. */
-function gigpress_ical_render(iterable $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false, bool $all_dates_event_semantics = false): void {
-	gigpress_feed_response(function () use ($shows, $calendar_title, $always_emit_calendar_name, $all_dates_event_semantics) {
-		gigpress_ical_body($shows, $calendar_title, $always_emit_calendar_name, $all_dates_event_semantics);
+function gigpress_ical_render(iterable $shows, string $calendar_title, string $filename, bool $always_emit_calendar_name = false, bool $all_dates_event_semantics = false, bool $stable_ids = false): void {
+	gigpress_feed_response(function () use ($shows, $calendar_title, $always_emit_calendar_name, $all_dates_event_semantics, $stable_ids) {
+		if (!gigpress_calendar_initialize()) throw new RuntimeException('GigPress calendar identity snapshot is unavailable.');
+		gigpress_ical_body($shows, $calendar_title, $always_emit_calendar_name, $all_dates_event_semantics, $stable_ids);
 	}, 'text/calendar; charset=UTF-8', $filename . '.ics', true);
 }
 
-function gigpress_ical_body(iterable $shows, string $calendar_title, bool $always_emit_calendar_name, bool $all_dates_event_semantics): void {
-	global $gpo;
+function gigpress_ical_body(iterable $shows, string $calendar_title, bool $always_emit_calendar_name, bool $all_dates_event_semantics, bool $stable_ids = false): void {
 	$total = is_countable($shows) ? count($shows) : null;
+	$array_rows = is_array($shows) ? array_values($shows) : null;
+	$position = 0;
 	echo "BEGIN:VCALENDAR\r\n";
 	echo gigpress_ical_property('VERSION', '2.0', 'text');
 	echo gigpress_ical_property('PRODID', 'GIGPRESS 2.0 WORDPRESS PLUGIN', 'text');
@@ -202,41 +209,21 @@ function gigpress_ical_body(iterable $shows, string $calendar_title, bool $alway
 	if ($always_emit_calendar_name || $total > 1) echo gigpress_ical_property('X-WR-CALNAME', $calendar_title, 'text');
 
 	foreach ($shows as $show) {
-		$showdata = gigpress_prepare($show, 'ical');
-		$plain = isset($showdata['plain']) && is_array($showdata['plain']) ? $showdata['plain'] : array();
-		$startDate = gigpress_ical_date($show->show_date);
-		$noTime = (string) $show->show_time === '00:00:01';
-		$start = $noTime ? $startDate : gigpress_ical_utc_datetime($show->show_date, $show->show_time);
-		if ($start === '') throw new RuntimeException('GigPress event has an invalid start date.');
-		$end = '';
-		$dateProperty = $noTime;
-		if ($noTime) {
-			$end = gigpress_ical_exclusive_date($show->show_expire);
-		} elseif ($show->show_expire !== $show->show_date) {
-			$end = gigpress_ical_utc_datetime($show->show_expire, $show->show_time);
-			if ($end !== '' && $end <= $start) $end = '';
-		}
-
-		$details = '';
-		if (!empty($plain['tour'])) $details .= (string) $gpo['tour_label'] . ': ' . $plain['tour'] . '. ';
-		if (!empty($plain['price'])) $details .= __('Price', 'gigpress') . ': ' . $plain['price'] . '. ';
-		if (!empty($plain['ticket_phone'])) $details .= __('Box office', 'gigpress') . ': ' . $plain['ticket_phone'] . '. ';
-		if (!empty($plain['venue_phone'])) $details .= __('Venue phone', 'gigpress') . ': ' . $plain['venue_phone'] . '. ';
-		if (!empty($plain['notes'])) $details .= __('Notes', 'gigpress') . ': ' . $plain['notes'] . ' ';
-		if (!empty($plain['admittance'])) $details .= $plain['admittance'];
+		if ($array_rows !== null && $position++ % 100 === 0) gigpress_calendar_prime_events(array_slice($array_rows, $position - 1, 100));
+		$payload = gigpress_calendar_payload($show);
+		$revision = gigpress_calendar_revision($show, $payload);
+		$start = $payload['start']; $end = $payload['end']; $dateProperty = $payload['untimed'];
 
 		echo "BEGIN:VEVENT\r\n";
-		echo gigpress_ical_property('SUMMARY', $plain['calendar_title'] ?? '', 'text');
-		echo gigpress_ical_property('DESCRIPTION', $details, 'text');
-		echo gigpress_ical_property('LOCATION', $plain['calendar_location'] ?? '', 'text');
-		$uid = $all_dates_event_semantics
-			? gigpress_ical_all_uid($show)
-			: ($noTime ? $startDate : $start) . '-' . (int) $show->show_id . '-' . (string) get_bloginfo('admin_email');
+		echo gigpress_ical_property('SUMMARY', $payload['summary'], 'text');
+		echo gigpress_ical_property('DESCRIPTION', $payload['description'], 'text');
+		echo gigpress_ical_property('LOCATION', $payload['location'], 'text');
+		$uid = $revision[$stable_ids ? 'stable_uid' : ($all_dates_event_semantics ? 'all_uid' : 'regular_uid')];
 		echo gigpress_ical_property('UID', $uid, 'text');
-		if ($all_dates_event_semantics && ($show->show_status ?? null) === 'cancelled') {
-			echo gigpress_ical_property('STATUS', 'CANCELLED', 'text');
-		}
-		echo gigpress_ical_property('URL', $showdata['permalink'] ?? get_bloginfo('url'), 'uri');
+		echo gigpress_ical_property('STATUS', $payload['status'], 'text');
+		echo gigpress_ical_property('SEQUENCE', (string) $revision['sequence'], 'integer');
+		echo gigpress_ical_property('LAST-MODIFIED', $revision['modified'], 'date-time');
+		echo gigpress_ical_property('URL', $payload['url'], 'uri');
 		if ($dateProperty) {
 			echo gigpress_ical_property('DTSTART;VALUE=DATE', $start, 'date');
 			if ($end !== '') echo gigpress_ical_property('DTEND;VALUE=DATE', $end, 'date');
@@ -244,7 +231,8 @@ function gigpress_ical_body(iterable $shows, string $calendar_title, bool $alway
 			echo gigpress_ical_property('DTSTART;VALUE=DATE-TIME', $start, 'date-time');
 			if ($end !== '') echo gigpress_ical_property('DTEND;VALUE=DATE-TIME', $end, 'date-time');
 		}
-		echo gigpress_ical_property('DTSTAMP', gmdate('Ymd\THis\Z'), 'date-time');
+		echo gigpress_ical_property('DTSTAMP', $revision['modified'], 'date-time');
+		if ($array_rows !== null) gigpress_calendar_release_events(array($show));
 		echo "END:VEVENT\r\n";
 	}
 	echo "END:VCALENDAR\r\n";

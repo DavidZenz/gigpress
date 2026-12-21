@@ -369,7 +369,15 @@ function gigpress_administration_list_single() {
         $checks['replay_no_changes'] = $changed === gigpress_administration_list_snapshot() && empty($replay['outcome']['changed_ids']);
         $render = gigpress_administration_list_request(array(), $state, true, 'GET');
         $checks['row_trash_button'] = strpos($render['html'], 'name="trash_single_id" value="' . $other . '"') !== false;
-        $checks['single_list_form_no_nested_forms'] = substr_count($render['html'], '<form') === 2 && substr_count($render['html'], '</form>') === 2;
+        preg_match_all('/<\/?form\b[^>]*>/i', $render['html'], $formTags);
+        $depth = 0; $nested = false;
+        foreach ($formTags[0] as $tag) {
+            $depth += strpos($tag, '</') === 0 ? -1 : 1;
+            if ($depth < 0 || $depth > 1) $nested = true;
+        }
+        $checks['single_list_form_no_nested_forms'] = !$nested && $depth === 0
+            && substr_count($render['html'], '<form') === 3 && substr_count($render['html'], '</form>') === 3
+            && strpos($render['html'], 'class="gp-permanent-start" method="post"') !== false;
     } else $checks['confirmed_protocol_exists'] = false;
     return $checks;
 }

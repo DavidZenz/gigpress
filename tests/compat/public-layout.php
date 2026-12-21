@@ -272,12 +272,17 @@ function gigpress_public_layout_case($case) {
 			&& strpos($main, 'Sold-out details remain visible.') !== false && strpos($main, 'Cancelled details remain visible.') !== false;
 		$checks['calendar_action_labels_and_placement'] = preg_match('/<tr class="gigpress-info active[^"]*" data-show-id="801">(.*?)<\/tr>/s', $main, $actionRow) === 1
 			&& strpos($actionRow[1], 'Add to Google Calendar') !== false && strpos($actionRow[1], 'Download iCalendar') !== false
-			&& strpos($actionRow[1], 'gigpress-calendar-actions') < strpos($actionRow[1], 'Admission:');
+			&& strpos($actionRow[1], 'gigpress-primary-actions') < strpos($actionRow[1], 'Admission:')
+			&& strpos($actionRow[1], 'Admission:') < strpos($actionRow[1], 'gigpress-calendar-actions');
+		$checks['cancelled_status_precedes_details_and_calendar_action_is_explicit'] = preg_match('/<tr class="gigpress-row cancelled[^"]*" data-show-id="803">(.*?)<\/tr>/s', $main, $cancelledHeader) === 1
+			&& strpos($cancelledHeader[1], 'Cancelled') !== false
+			&& preg_match('/<tr class="gigpress-info cancelled[^"]*" data-show-id="803">(.*?)<\/tr>/s', $main, $cancelledDetails) === 1
+			&& strpos($cancelledDetails[1], 'Download cancellation (iCalendar)') !== false && strpos($cancelledDetails[1], 'Add to Google Calendar') === false;
 		$checks['long_details_are_rendered'] = strpos($main, str_repeat('Readable long detail ', 35)) !== false && strpos($main, 'All Ages') !== false && strpos($main, 'Long address') !== false;
 		$css = file_get_contents(WP_PLUGIN_DIR . '/gigpress/css/gigpress.css');
 		$checks['bundled_only_responsive_css'] = is_string($css) && strpos($css, '@media screen and (max-width: 42em)') !== false
 			&& strpos($css, '.gigpress-layout-bundled > tbody > tr.gigpress-row') !== false
-			&& strpos($css, 'content:') === false;
+			&& preg_match('/(?:^|[;{])\s*content\s*:/m', $css) === 0;
 		$checks['bundled_long_table_and_heading_values_wrap'] = is_string($css)
 			&& strpos($css, '.gigpress-layout-bundled th,') !== false
 			&& strpos($css, '.gigpress-layout-bundled-heading') !== false

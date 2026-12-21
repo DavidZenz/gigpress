@@ -5,11 +5,19 @@ function gigpress_hardening_case($case) {
 		'permissions-dates' => array('hardening-admin.php', 'gigpress_hardening_admin'),
 		'csv-conflicts' => array('hardening-csv.php', 'gigpress_hardening_csv'),
 		'calendar-errors' => array('hardening-feeds.php', 'gigpress_hardening_feeds'),
+		'time-calendar' => array('hardening-time-calendar.php', 'gigpress_hardening_time_calendar'),
+		'calendar-identities' => array('hardening-calendar-identities.php', 'gigpress_hardening_calendar_identities'),
+		'import-preview' => array('hardening-import-preview.php', 'gigpress_hardening_import_preview'),
+		'admin-usability' => array('hardening-admin-usability.php', 'gigpress_hardening_admin_usability'),
+		'permanent-delete' => array('hardening-permanent-delete.php', 'gigpress_hardening_permanent_delete'),
 		'performance' => array('hardening-performance.php', 'gigpress_hardening_performance'),
-		'uninstall' => array('hardening-uninstall.php', 'gigpress_hardening_uninstall'));
+		'uninstall' => array('hardening-uninstall.php', 'gigpress_hardening_uninstall'),
+		'archive-bench' => array('hardening-archive-bench.php', 'gigpress_hardening_archive_bench'));
 	if ($case === 'all') {
 		$records = array(); $checks = array();
-		foreach (array_keys($registry) as $name) {
+		// The 50k archive benchmark is an explicit case: its legacy comparison
+		// needs 512 MB. Keep routine regressions on the normal 128 MB limit.
+		foreach (array_diff(array_keys($registry), array('archive-bench')) as $name) {
 			$record = gigpress_hardening_case($name); $records[] = $record;
 			foreach ($record['checks'] as $key => $value) $checks[$name . '/' . $key] = $value;
 		}

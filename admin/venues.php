@@ -15,9 +15,9 @@ function gigpress_venues() {
 		$result = gigpress_update_venue();
 	}
 	
-	if(isset($_GET['gpaction']) && $_GET['gpaction'] == "delete") {
-		require_once('handlers.php');
-		gigpress_delete_venue();		
+	if (($_REQUEST['gpaction'] ?? null) === 'permanent-delete' || ($_GET['gpaction'] ?? null) === 'delete') {
+		$deletion = gigpress_delete_venue();
+		if (($deletion['status'] ?? '') === 'preview') return $deletion;
 	}
 		
 	$url_args = (isset($_GET['gp-page'])) ? '&amp;gp-page=' . sanitize_text_field($_GET['gp-page']) : '';	
@@ -25,7 +25,7 @@ function gigpress_venues() {
 
 	<div class="wrap gigpress gp-venues">
 
-	<?php screen_icon('gigpress'); ?>		
+
 	<h2><?php _e("Venues", "gigpress"); ?></h2>	
 	
 	<?php
@@ -219,7 +219,7 @@ function gigpress_venues() {
 					<td class="gp-centre"><?php echo $count; ?></td>
 					<td class="gp-centre">
 						<a href="<?php echo admin_url('admin.php?page=gigpress-venues&amp;gpaction=edit&amp;venue_id=' . $venue->venue_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a>
-						<?php if($can_delete) { ?> | <a href="<?php echo wp_nonce_url(admin_url('admin.php?page=gigpress-venues&amp;gpaction=delete&amp;venue_id='.$venue->venue_id . $url_args), 'gigpress-action'); ?>" class="delete"><?php _e("Delete", "gigpress"); ?></a><?php } ?>
+						<?php if ($can_delete) gigpress_permanent_preview_button('venue', (int) $venue->venue_id, array('gp-page' => gigpress_list_positive_id($_GET['gp-page'] ?? null) ?: 1)); ?>
 					</td>
 				</tr>
 				<?php }

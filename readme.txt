@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.4.0
+Stable tag: 2.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,6 +25,28 @@ GigPress helps musicians and performers manage shows in WordPress and publish sc
 == Changelog ==
 
 Earlier release history is available in `changelog.txt`.
+
+= 2.4.3 =
+
+* Keep each site's pending CSV import reviews separate on WordPress Multisite. Cancelling a review or removing GigPress data on one site preserves reviews on other sites.
+* Enforce the 2 MB and 5,000-show import limits during file reading and parsing, including direct imports. Split larger files and keep the header in each part.
+
+= 2.4.2 =
+
+* Replace permanent-delete GET routes with POST-only, exact-count previews and explicit acknowledgment for emptying trash and deleting unused artists/venues.
+* Bind single-use reviews to the current user/site, reject expired or changed selections, and recheck active/trashed dependencies and pending conversion recovery.
+* Verify all deletes in an InnoDB transaction, roll back partial failures, and report uncertain commits without replay. Coordinate show entry, CSV, trash/Undo, conversion and uninstall to prevent new dependency races.
+
+= 2.4.1 =
+
+* Preserve exact show seconds and actual midnight across CSV, entry forms and public output. Only 00:00:01 means time unspecified.
+* Share timezone-aware calendar dates, reject nonexistent local clock times on new writes, use date-only structured data for unknown times and exclusive all-day Google ends.
+* Freeze current calendar UIDs, emit cancellation/revision metadata, and provide a separate opt-in stable-ID feed for reviewed migration. Existing legacy UIDs can still contain the historical administrator email.
+* Make mobile show filters/actions fit at 320px and 390px; add native keyboard artist ordering, focus/status feedback and readable cancelled text.
+* Group optional show details, add searchable artist/venue selectors and sticky Save actions, and move public ticket actions/status ahead of calendar utilities.
+* Add a blank CSV template and row-level import review with expiring, user/site-bound, single-use confirmation. Keep the direct import API for compatibility.
+* Batch artist counts and use count-only export previews. Remove deprecated screen icons and load admin assets through exact screen/page detection.
+* Preserve the database schema, daily archive cutoff, shortcodes, theme overrides and existing feed URLs. No subscriber migration or deployment is performed.
 
 = 2.4.0 =
 
@@ -61,7 +83,9 @@ Add `[gigpress_shows]` to a page or post, use the GigPress widget, or call a Gig
 
 = Can I import shows from another GigPress site? =
 
-Yes. Export the shows as CSV and import the file on the destination site. Keep the 23 column headers and their order unchanged. Matching shows are not overwritten.
+Yes. Export the shows as CSV and import the file on the destination site. Keep the 23 column headers in their original order. You can also download a blank template. Each file can contain up to 5,000 shows and must fit within both the 2 MB limit and your site's upload limit.
+
+Review the preview and confirm the rows marked Ready. GigPress checks for duplicates and conflicts again at confirmation and leaves matching shows unchanged. Correct skipped rows in the source CSV and preview them again. Reviews expire after 15 minutes. On Multisite, each site keeps its own pending review for each user.
 
 = Can I customize the show listing? =
 
@@ -96,6 +120,18 @@ CSV exports preserve exact values, including leading zeroes and formula-like tex
 = What happens when I delete GigPress? =
 
 By default, shows, artists, venues, tours and settings remain for reinstallation. To remove those records permanently, an administrator must first enable “Delete GigPress data when uninstalling” under Advanced settings, then delete the plugin. Back up first. WordPress posts, theme templates and unrelated content are retained. Cleanup is verified and stops on a failure; a recognized recovery journal lets reinstallation rebuild missing plugin tables while preserving remaining records. A small random confirmation guard remains to invalidate old cached confirmations; it contains no show data. Cleanup does not flush unrelated caches. It cannot restore records already intentionally removed; use your backup for that.
+
+= How do calendar identities work after a reschedule? =
+
+GigPress freezes the current regular and all-dates event UIDs, including across future date, timezone, email and hostname changes. Existing regular IDs can retain the historical administrator email for compatibility. Every feed includes CONFIRMED/CANCELLED status and persisted revision metadata.
+
+The separate `/?feed=gigpress-ical-stable` feed uses random UUIDs and the same history limit as the all-dates feed. Test a replacement subscription in a separate calendar first to avoid duplicate events. Existing discovery and subscription links stay unchanged. See `docs/calendar-identity-migration.md` for migration instructions and details on event times.
+
+= How do I permanently delete records? =
+
+On the Shows screen, choose Review permanent deletion to see all trashed shows and tours, regardless of list filters. Artist and venue deletion also starts with a review. Check the counts, acknowledge that the operation cannot be undone, then choose Permanently delete. Cancel keeps the records.
+
+A review expires in 15 minutes and can be used once. Changed records, dependencies or pending tour-conversion recovery require a fresh review or resolution before deletion. WordPress posts, calendar identity metadata and unrelated recovery records are retained. Permanent deletion requires InnoDB GigPress tables for safe rollback. GigPress does not convert tables automatically.
 
 == Support ==
 

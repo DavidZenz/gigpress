@@ -30,7 +30,7 @@ function gigpress_tours() {
 
 	<div class="wrap gigpress gp-tours">
 
-	<?php screen_icon('gigpress'); ?>		
+
 	<h2><?php _e("Tours", "gigpress"); ?></h2>
 	
 	<p><?php _e("A tour is simply a named collection of shows that you want to group together.", "gigpress"); ?></p>

@@ -338,7 +338,9 @@ run_self_test() {
   (run_runtime_floor --plugin unknown/plugin.php --wp-lines 7.1 --supported-php 8.3 --diagnostic-php 8.2) >/dev/null 2>&1 && fail "runtime-floor accepted an unknown real-plugin target"
   grep -q "fixture-activate" "$COMPAT_DIR/probe.php" || fail "fixture lifecycle probe is missing"
   grep -q "real_plugin_inventory" "$COMPAT_DIR/probe.php" || fail "real-plugin inventory contract is missing"
-  grep -Fq "if (!in_array(\$purpose, array('real-recover', 'real-low-live'), true))" "$COMPAT_DIR/probe.php" || fail "real-plugin low-floor and recovery probes do not use normal active-plugin bootstrap"
+  grep -Fq "\$realActiveRequest = in_array(\$purpose, array('real-supported', 'real-low-live', 'real-recover'), true)" "$COMPAT_DIR/probe.php" &&
+    grep -Fq 'if (!$realActiveRequest)' "$COMPAT_DIR/probe.php" &&
+    grep -Fq '$skipGigPressActivation = $realActiveRequest' "$COMPAT_DIR/probe.php" || fail "runtime-floor probes must load the active plugin without reactivation"
   ! grep -Fq "\$_FILES = array('gp_import'" "$COMPAT_DIR/probe.php" || fail "CSV full-workflow probe must not fabricate an upload"
   ! grep -Fq 'gigpress_import();' "$COMPAT_DIR/probe.php" || fail "CSV full-workflow probe must use the authenticated HTTP importer"
   grep -Fq 'browser_multipart_upload($page, $fields' "$COMPAT_DIR/browser-bootstrap.php" || fail "CSV HTTP probe must submit an actual multipart upload"
@@ -1228,7 +1230,10 @@ run_runtime_floor() {
     if [[ "$target" == fixture ]]; then
       supported_state=$(run_fixture_phase fixture-activate)
     else
-      supported_state=$(run_real_plugin_phase real-activate)
+      # Activation runs after init. Take the baseline on the next normal request,
+      # when the calendar identity snapshot has run, just as it has on recovery.
+      run_real_plugin_phase real-activate >/dev/null
+      supported_state=$(run_real_plugin_phase real-supported)
     fi
     PHP_VERSION=$diagnostic_php
     if ! compose_env up -d --force-recreate wordpress >/dev/null; then cleanup_floor; fail "could not start diagnostic fixture cell $line/PHP $diagnostic_php"; fi
@@ -1246,8 +1251,8 @@ run_runtime_floor() {
     else
       compose_env exec -T wordpress php -r 'exit(PHP_VERSION_ID >= 80300 ? 0 : 1);' || fail "real-plugin recovery did not return to a supported PHP runtime"
       recovered_state=$(run_real_plugin_phase real-recover)
-      printf '%s\n' "$supported_state" "$diagnostic_state" "$recovered_state" | rtk jq -s '.[0].real_plugin_runtime.active_state == .[1].real_plugin_runtime.active_state and .[1].real_plugin_runtime.active_state == .[2].real_plugin_runtime.active_state and .[0].real_plugin_runtime.data_snapshot == .[1].real_plugin_runtime.data_snapshot and .[1].real_plugin_runtime.data_snapshot == .[2].real_plugin_runtime.data_snapshot' | rtk jq -e . >/dev/null || fail "real-plugin runtime-floor changed active state or GigPress data/options"
-      printf '%s\n' "$supported_state" "$diagnostic_state" "$recovered_state" | rtk jq -s --arg wp "$WP_VERSION" '{status:"PASS",wordpress:$wp,php_transition:[.[0].php_version,.[1].php_version,.[2].php_version],plugin_active_preserved:(.[0].real_plugin_runtime.active_state == .[1].real_plugin_runtime.active_state and .[1].real_plugin_runtime.active_state == .[2].real_plugin_runtime.active_state),data_preserved:(.[0].real_plugin_runtime.data_snapshot == .[1].real_plugin_runtime.data_snapshot and .[1].real_plugin_runtime.data_snapshot == .[2].real_plugin_runtime.data_snapshot),low_floor:.[1].real_plugin_runtime,recovery:.[2].real_plugin_runtime}'
+      printf '%s\n' "$supported_state" "$diagnostic_state" "$recovered_state" | rtk proxy jq -s '.[0].real_plugin_runtime.active_state == .[1].real_plugin_runtime.active_state and .[1].real_plugin_runtime.active_state == .[2].real_plugin_runtime.active_state and .[0].real_plugin_runtime.data_snapshot == .[1].real_plugin_runtime.data_snapshot and .[1].real_plugin_runtime.data_snapshot == .[2].real_plugin_runtime.data_snapshot' | rtk proxy jq -e . >/dev/null || fail "real-plugin runtime-floor changed active state or GigPress data/options"
+      printf '%s\n' "$supported_state" "$diagnostic_state" "$recovered_state" | rtk proxy jq -s --arg wp "$WP_VERSION" '{status:"PASS",wordpress:$wp,php_transition:[.[0].php_version,.[1].php_version,.[2].php_version],plugin_active_preserved:(.[0].real_plugin_runtime.active_state == .[1].real_plugin_runtime.active_state and .[1].real_plugin_runtime.active_state == .[2].real_plugin_runtime.active_state),data_preserved:(.[0].real_plugin_runtime.data_snapshot == .[1].real_plugin_runtime.data_snapshot and .[1].real_plugin_runtime.data_snapshot == .[2].real_plugin_runtime.data_snapshot),low_floor:.[1].real_plugin_runtime,recovery:.[2].real_plugin_runtime}'
     fi
     cleanup_floor
   done
@@ -1337,7 +1342,7 @@ run_browser_fixture() {
     esac
   done
   [[ "$action" =~ ^(smoke|start|status|check|stop)$ ]] || fail "browser-fixture requires smoke, start, status, check or stop"
-  [[ "$browser_case" =~ ^(entry|settings|guards|csv|all)$ ]] || fail "unknown browser HTTP case"
+  [[ "$browser_case" =~ ^(entry|settings|guards|csv|permanent|all)$ ]] || fail "unknown browser HTTP case"
   if [[ "$action" == status || "$action" == check || "$action" == stop ]]; then
     # No eval/source: reconstruct only allowlisted fields after strict private-file checks.
     [[ -n "$session" && -f "$session" && ! -L "$session" && ! -L "$(dirname "$session")" ]] || fail "not an owned private browser session"
@@ -1756,7 +1761,7 @@ case "$SCENARIO" in
   upgrade-preservation) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|safety-1\.4|metadata-classification|versions-1\.0-1\.2|versions-1\.3-1\.5|current-1\.6|settings-repeat|show-lifecycle|optional-request-fields|entity-guards|tour-undo|all)$ ]] || fail "unsupported upgrade-preservation case: $UPGRADE_CASE" ;;
   csv-workflows) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|import-rows|import-retry|upload-guards|export-filters|export-literals|conversion-confirm|conversion-retry|all)$ ]] || fail "unsupported csv-workflows case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
   administration-workflows) [[ "$UPGRADE_CASE" =~ ^(entry-create|entry-recovery|entry-controls|settings-save|settings-sections|list-single|list-navigation|list-bulk|all)$ ]] || fail "unsupported administration-workflows case: $UPGRADE_CASE" ;;
-  hardening) [[ "$UPGRADE_CASE" =~ ^(public-inputs|permissions-dates|uninstall|calendar-errors|csv-conflicts|performance|all)$ ]] || fail "unsupported hardening case: $UPGRADE_CASE" ;;
+  hardening) [[ "$UPGRADE_CASE" =~ ^(public-inputs|permissions-dates|uninstall|calendar-errors|time-calendar|calendar-identities|admin-usability|import-preview|archive-bench|permanent-delete|csv-conflicts|performance|all)$ ]] || fail "unsupported hardening case: $UPGRADE_CASE" ;;
   public-publishing) [[ "$UPGRADE_CASE" =~ ^(tracer-1\.4|migrated-contracts|layout-main|layout-compact|override-priority|html-json|rss-contract|ical-contract|ical-all-contract|ical-query-evidence|empty-contracts|all)$ ]] || fail "unsupported public-publishing case: $UPGRADE_CASE"; TABLE_PREFIX='compat_legacy_' ;;
   *) fail "unsupported cell scenario: $SCENARIO" ;;
 esac

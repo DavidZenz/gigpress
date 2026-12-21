@@ -15,6 +15,9 @@
 	
 		<td class="gigpress-date"><span class="gigpress-mobile-label"><?php esc_html_e("Date", "gigpress"); ?>:</span> <?php echo $showdata['date']; ?>
 			<?php if($showdata['end_date']) : ?> - <?php echo $showdata['end_date']; ?><?php endif; ?>
+			<?php if (in_array($showdata['status'], array('cancelled', 'soldout'), true)) : ?>
+				<span class="gigpress-event-status"><?php echo $showdata['ticket_link']; ?></span>
+			<?php endif; ?>
 		</td>
 		
 	<?php if((!$artist && $group_artists == 'no') && $total_artists > 1) : ?>
@@ -36,14 +39,12 @@
 	<tr class="gigpress-info <?php echo esc_attr($class); ?>" data-show-id="<?php echo (int) $showdata['id']; ?>">
 	
 		<td colspan="<?php echo (int) $cols; ?>" class="gigpress-details">
+			<?php if ($showdata['status'] === 'active' && !empty($showdata['ticket_link'])) : ?>
+				<div class="gigpress-primary-actions"><?php echo $showdata['ticket_link']; ?></div>
+			<?php endif; ?>
 		
 			<?php if($showdata['time']) : ?>
 				<span class="gigpress-info-item"><span class="gigpress-info-label"><?php esc_html_e("Time", "gigpress"); ?>:</span> <?php echo $showdata['time']; ?>.</span>
-			<?php endif; ?>
-			<?php
-			// Keep per-show actions beside the saved date/time data and directly usable without JavaScript.
-			if($scope != 'past') : ?>
-				<span class="gigpress-info-item gigpress-calendar-actions"><?php echo $showdata['gcal']; ?> | <?php echo str_replace(__('Download iCal', 'gigpress'), __('Download iCalendar', 'gigpress'), $showdata['ical']); ?></span>
 			<?php endif; ?>
 			
 			<?php if($showdata['price']) : ?>
@@ -74,8 +75,11 @@
 				<span class="gigpress-info-item"><?php echo $showdata['related_link']; ?></span> 
 			<?php endif; ?>
 			
-				<?php if(!empty($showdata['ticket_link'])) : ?>
-				<span class="gigpress-info-item"><?php echo $showdata['ticket_link']; ?></span>
+			<?php if ($scope !== 'past') : ?>
+				<span class="gigpress-info-item gigpress-calendar-actions"><?php
+				if ($showdata['status'] !== 'cancelled') echo $showdata['gcal'] . ' | ';
+				echo str_replace(__('Download iCal', 'gigpress'), $showdata['status'] === 'cancelled' ? __('Download cancellation (iCalendar)', 'gigpress') : __('Download iCalendar', 'gigpress'), $showdata['ical']);
+				?></span>
 			<?php endif; ?>
 
 			<?php if($showdata['external_link']) : ?>

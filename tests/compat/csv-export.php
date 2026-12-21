@@ -139,7 +139,7 @@ function gigpress_csv_export_case($case) {
 		ob_start(); gigpress_import_export(); $page = ob_get_clean();
 		$importPos = strpos($page, 'gp-csv-import-heading'); $exportPos = strpos($page, 'gp-csv-export-heading');
 		$checks['stacked_visible_sections_and_exact_controls'] = $importPos !== false && $exportPos !== false && $importPos < $exportPos
-			&& strpos($page, 'Import shows') !== false && strpos($page, 'Download CSV') !== false
+			&& strpos($page, 'Validate and preview CSV') !== false && strpos($page, 'Download CSV') !== false
 			&& preg_match('/<input[^>]+name="include_related"[^>]*>/', $page, $checkbox) === 1 && strpos($checkbox[0], 'checked') === false
 			&& strpos($page, 'destination site') !== false;
 		$checks['native_disclosures_and_bounded_spreadsheet_guidance'] = strpos($page, '<details') !== false && strpos($page, '<summary') !== false

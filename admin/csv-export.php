@@ -32,7 +32,7 @@ function gigpress_csv_export_predicate(array $state): array {
 	return array('state' => $state, 'from' => $from, 'where' => $sqlWhere, 'params' => $params);
 }
 
-function gigpress_csv_export_selection(array $state): array {
+function gigpress_csv_export_selection(array $state, bool $include_rows = true): array {
 	global $wpdb;
 	$query = gigpress_csv_export_predicate($state);
 	$countSql = 'SELECT COUNT(*)' . $query['from'] . $query['where'];
@@ -40,10 +40,11 @@ function gigpress_csv_export_selection(array $state): array {
 	if ($query['params']) { $countSql = $wpdb->prepare($countSql, $query['params']); $rowsSql = $wpdb->prepare($rowsSql, $query['params']); }
 	$count = $wpdb->get_var($countSql);
 	$countError = $wpdb->last_error;
+	if (!$include_rows) return array('state' => $query['state'], 'count' => $countError === '' ? (int) $count : 0, 'rows' => array(), 'error' => $countError === '' ? null : __('The export selection could not be read. Reload the page and try again.', 'gigpress'));
 	$rows = $wpdb->get_results($rowsSql, ARRAY_A);
 	if ($countError !== '' || $wpdb->last_error !== '' || !is_array($rows)) return array('state' => $query['state'], 'count' => 0, 'rows' => array(), 'error' => __('The export selection could not be read. Reload the page and try again.', 'gigpress'));
 	$rows = array_map(function ($row) {
-		$row['Time'] = isset($row['Time'][7]) && $row['Time'][7] === '1' ? '' : (string) ($row['Time'] ?? '');
+		$row['Time'] = gigpress_time_is_unspecified($row['Time'] ?? null) ? '' : (string) ($row['Time'] ?? '');
 		$row['End date'] = (string) ($row['Date'] ?? '') === (string) ($row['End date'] ?? '') ? '' : (string) ($row['End date'] ?? '');
 		$row['Status'] = (string) ($row['Status'] ?? '');
 		$row['Related ID'] = (string) ($row['Related ID'] ?? '');
@@ -83,7 +84,7 @@ function gigpress_csv_user_can_manage(): bool {
 function gigpress_export_preview() {
 	if (!gigpress_csv_user_can_manage()) wp_send_json_error(array('message' => __('You are not authorized to preview exports.', 'gigpress')), 403);
 	check_ajax_referer('gigpress-export-preview', '_ajax_nonce');
-	$selection = gigpress_csv_export_selection(gigpress_csv_export_state($_POST));
+	$selection = gigpress_csv_export_selection(gigpress_csv_export_state($_POST), false);
 	if (!empty($selection['error'])) wp_send_json_error(array('message' => (string) $selection['error']), 500);
 	wp_send_json_success(array('count' => (int) $selection['count']));
 }

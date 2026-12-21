@@ -3,18 +3,18 @@
  * Capture ours before WP::send_headers can terminate a request using its own tag.
  */
 function gigpress_feed_capture_condition($wp): void {
-	if (!in_array($wp->query_vars['feed'] ?? '', array('gigpress', 'gigpress-ical', 'gigpress-ical-all'), true)) return;
+	if (!in_array($wp->query_vars['feed'] ?? '', array('gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-stable'), true)) return;
 	$GLOBALS['gigpress_feed_request_condition'] = isset($_SERVER['HTTP_IF_NONE_MATCH']) && is_string($_SERVER['HTTP_IF_NONE_MATCH']) ? wp_unslash($_SERVER['HTTP_IF_NONE_MATCH']) : '';
 	unset($_SERVER['HTTP_IF_NONE_MATCH'], $_SERVER['HTTP_IF_MODIFIED_SINCE']);
 }
 
 function gigpress_feed_core_headers($headers, $wp) {
-	if (in_array($wp->query_vars['feed'] ?? '', array('gigpress', 'gigpress-ical', 'gigpress-ical-all'), true)) unset($headers['ETag'], $headers['Last-Modified']);
+	if (in_array($wp->query_vars['feed'] ?? '', array('gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-stable'), true)) unset($headers['ETag'], $headers['Last-Modified']);
 	return $headers;
 }
 
 function gigpress_feed_allow_head($exit) {
-	return in_array(get_query_var('feed'), array('gigpress', 'gigpress-ical', 'gigpress-ical-all'), true) ? false : $exit;
+	return in_array(get_query_var('feed'), array('gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-stable'), true) ? false : $exit;
 }
 add_action('parse_request', 'gigpress_feed_capture_condition');
 add_filter('wp_headers', 'gigpress_feed_core_headers', 10, 2);

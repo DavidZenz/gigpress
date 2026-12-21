@@ -126,7 +126,7 @@ tr.gigpress-info td.description {
 
 /* Greys-out cancelled shows */
 tr.gigpress-row.cancelled, tr.gigpress-info.cancelled, tr.cancelled span.gigpress-info-label, tr.cancelled .gigpress-info-item {
-	color: #999;
+	color: #595959;
 }
 
 /* This wraps each of the bits of info in the "info" cell */
@@ -227,6 +227,25 @@ a.gigpress-address {
 	border-radius: 0.2em;
 	font-size: 0.9em;
 }
+
+/* The ticket action and availability precede secondary calendar utilities. */
+.gigpress-layout-bundled .gigpress-primary-actions { margin: .35em 0 .65em; }
+.gigpress-layout-bundled .gigpress-primary-actions a.gigpress-tickets-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	box-sizing: border-box;
+	max-width: 100%;
+	padding: .45em 1em;
+	border: 2px solid currentColor;
+	text-decoration: none;
+	text-transform: none;
+}
+.gigpress-layout-bundled .gigpress-primary-actions a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gigpress-layout-bundled .gigpress-event-status { display: block; margin-top: .4em; }
+.gigpress-layout-bundled .gigpress-calendar-actions { display: block; margin-top: .65em; font-weight: normal; font-size: .9em; }
+.gigpress-layout-bundled .gigpress-calendar-actions a { font-weight: inherit; }
 
 /* The default list footer stays compact, labelled and naturally wraps. */
 p.gigpress-subscribe {

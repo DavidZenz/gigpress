@@ -39,7 +39,24 @@ function gigpress_csv_import_case($case) {
 		$raw = implode(',', array_map($encode, $fixture['headers'])) . "\r\n" . implode(',', array_map(function ($key) use ($encode, $literalRow) { return $encode($literalRow[$key]); }, $fixture['headers'])) . "\r\n";
 		$path = tempnam(sys_get_temp_dir(), 'gigpress-csv-parser-');
 		file_put_contents($path, "\xEF\xBB\xBF" . $raw);
-		$parsed = gigpress_csv_parse_upload($path); @unlink($path);
+		$parsed = gigpress_csv_parse_upload($path);
+		$header = implode(',', $fixture['headers']) . "\r\n";
+		$emptyRow = str_repeat(',', count($fixture['headers']) - 1);
+		$atRowLimit = $header . str_repeat($emptyRow . "\r\n", GIGPRESS_CSV_MAX_ROWS - 1) . $emptyRow;
+		file_put_contents($path, $atRowLimit);
+		$checks['upload_accepts_exact_row_limit_without_trailing_newline'] = count(gigpress_csv_parse_upload($path)['records'] ?? array()) === GIGPRESS_CSV_MAX_ROWS;
+		file_put_contents($path, $atRowLimit . "\r\n" . $emptyRow);
+		$checks['upload_rejects_over_row_limit_without_returning_partial_records'] = gigpress_csv_parse_upload($path) === gigpress_csv_row_limit_error();
+		$atByteLimit = $header . $emptyRow . str_repeat('A', GIGPRESS_CSV_MAX_BYTES - strlen($header . $emptyRow));
+		file_put_contents($path, $atByteLimit);
+		$fullUpload = gigpress_csv_parse_upload($path);
+		$checks['upload_accepts_exact_byte_limit'] = strlen($fullUpload['records'][0]['Related URL'] ?? '') === GIGPRESS_CSV_MAX_BYTES - strlen($header . $emptyRow);
+		file_put_contents($path, $atByteLimit . 'A');
+		$overByteLimit = gigpress_csv_parse_upload($path);
+		$checks['upload_rejects_over_byte_limit_without_returning_partial_records'] = !empty($overByteLimit['error']) && !isset($overByteLimit['records']);
+		unlink($path);
+		$wide = gigpress_csv_decode($header . $emptyRow . str_repeat(',', 80) . "\r\n" . $emptyRow);
+		$checks['wide_row_is_rejected_without_losing_next_row'] = ($wide['records'][0]['group'] ?? null) === 'rejected' && ($wide['records'][1]['Date'] ?? null) === '';
 		$checks['utf8_bom_and_csv_literals_preserved'] = ($parsed['records'][0]['Artist'] ?? null) === $fixture['literals']['artist']
 			&& ($parsed['records'][0]['Ticket phone'] ?? null) === '+00012' && ($parsed['records'][0]['Notes'] ?? null) === $fixture['literals']['notes'];
 		$checks['empty_header_only_and_invalid_encoding_are_file_errors'] = gigpress_csv_decode($fixture['raw']['empty'])['error'] !== null

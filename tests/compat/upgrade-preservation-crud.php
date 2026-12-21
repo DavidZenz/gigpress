@@ -3,6 +3,7 @@
 
 function gigpress_upgrade_preservation_request($handler, $request, $files = array(), &$outcome = null) {
 	if ($handler === 'gigpress_delete_show') return gigpress_upgrade_preservation_confirmed_trash($request, $outcome);
+	if (in_array($handler, array('gigpress_delete_artist', 'gigpress_delete_venue', 'gigpress_empty_trash'), true)) return gigpress_upgrade_preservation_confirmed_permanent($handler, $request, $outcome);
 	$nonce = wp_create_nonce('gigpress-action');
 	$_SERVER['REQUEST_METHOD'] = 'POST';
 	$_GET = $request;
@@ -14,6 +15,19 @@ function gigpress_upgrade_preservation_request($handler, $request, $files = arra
 	ob_start();
 	$outcome = call_user_func($handler);
 	return ob_get_clean();
+}
+
+function gigpress_upgrade_preservation_confirmed_permanent($handler, $request, &$outcome = null) {
+	$kind = $handler === 'gigpress_delete_artist' ? 'artist' : ($handler === 'gigpress_delete_venue' ? 'venue' : 'trash');
+	$_SERVER['REQUEST_METHOD'] = 'POST'; $_GET = array();
+	$_POST = array('gpaction' => 'permanent-delete', 'delete_kind' => $kind, 'delete_target' => (string) ($request[$kind . '_id'] ?? 0), 'delete_stage' => 'preview', '_wpnonce' => wp_create_nonce('gigpress-permanent-preview-' . $kind));
+	$_REQUEST = $_POST;
+	ob_start(); $outcome = call_user_func($handler); $html = ob_get_clean();
+	if (($outcome['status'] ?? '') !== 'preview') return $html;
+	preg_match('/name="delete_token" value="([^"]+)"/', $html, $token);
+	$_POST = array_merge($_POST, array('delete_stage' => 'confirm', 'delete_token' => $token[1] ?? '', 'delete_ack' => '1', '_wpnonce' => wp_create_nonce('gigpress-permanent-confirm-' . ($token[1] ?? '')))); $_REQUEST = $_POST;
+	ob_start(); $outcome = call_user_func($handler);
+	return $html . ob_get_clean();
 }
 
 /* Trash now travels through the same preview and issued confirmation as the UI. */
@@ -38,6 +52,7 @@ function gigpress_upgrade_preservation_confirmed_trash($request, &$outcome = nul
 }
 
 function gigpress_upgrade_preservation_forged_request($handler, $request, $files = array()) {
+	if ($handler === 'gigpress_empty_trash') $request = array_merge($request, array('gpaction' => 'permanent-delete', 'delete_kind' => 'trash', 'delete_target' => '0', 'delete_stage' => 'preview'));
 	$_SERVER['REQUEST_METHOD'] = 'POST';
 	$_GET = $request;
 	$_POST = $request;
@@ -49,6 +64,7 @@ function gigpress_upgrade_preservation_forged_request($handler, $request, $files
 		$result = call_user_func($handler);
 		$output = ob_get_clean();
 		if ($handler === 'gigpress_import') return $result === false && strpos($output, 'request expired') !== false;
+		if ($handler === 'gigpress_empty_trash') return is_array($result) && $result['status'] === 'blocked' && strpos($output, 'security check failed') !== false;
 		return false;
 	} catch (RuntimeException $exception) {
 		while (ob_get_level() > $level) ob_end_clean();

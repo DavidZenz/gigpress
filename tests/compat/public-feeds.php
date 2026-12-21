@@ -435,7 +435,7 @@ function gigpress_public_feeds_case($case) {
 			if ($descriptionLink->textContent === 'More & <Events>') $unsafeExternalLabelPresent = true;
 		}
 		$checks['rss_rich_notes_are_safe_and_cdata_terminator_round_trips'] = $descriptionParsed && strpos($descriptionText, ']]>') !== false && $richTextPreserved && !$descriptionDom->getElementsByTagName('script')->length && strpos($descriptionText, 'X-Injected: no') !== false;
-		$checks['rss_description_links_keep_saved_destinations_and_calendar_identity'] = $ticketLink === $seed['shows'][0]['show_tix_url'] && $externalLink === $seed['shows'][0]['show_external_url'] && $relatedLink === $relatedUrl && strpos($calendarLink, 'http://www.google.com/calendar/event?action=TEMPLATE') === 0 && strpos($icalLink, GIGPRESS_ICAL . '&show_id=1891') === 0;
+		$checks['rss_description_links_keep_saved_destinations_and_calendar_identity'] = $ticketLink === $seed['shows'][0]['show_tix_url'] && $externalLink === $seed['shows'][0]['show_external_url'] && $relatedLink === $relatedUrl && strpos($calendarLink, 'https://www.google.com/calendar/event?action=TEMPLATE') === 0 && strpos($icalLink, GIGPRESS_ICAL . '&show_id=1891') === 0;
 		$checks['rss_unsafe_external_url_is_omitted'] = $secondDescriptionParsed && !$unsafeExternalLabelPresent && strpos($reads[0]['body'] ?? '', 'javascript:alert(1)') === false;
 		$checks['rss_xml_10_control_characters_are_removed_from_text_and_cdata'] = $controlArtistSeeded && $controlNotesSeeded && strpos($reads[0]['body'] ?? '', "\x01") === false && strpos($descriptionText, "\x01") === false;
 		$checks['rss_google_calendar_values_are_plain_text_with_readable_notes'] = isset($calendarQuery['text'], $calendarQuery['location'], $calendarQuery['details'])
@@ -555,9 +555,9 @@ function gigpress_public_feeds_case($case) {
 		$checks['ical_actual_midnight_is_timed_and_equal_end_is_omitted'] = $midnightStart === gigpress_public_feeds_expected_utc('2031-06-14', '00:00:00') && $midnightEndCount === 0 && $firstStart === $expectedStart && $firstEndCount === 0;
 		$checks['ical_meaningful_timed_multi_day_end_is_preserved'] = $multiStart === $expectedMultiStart && $multiEnd === $expectedMultiEnd && $multiEnd > $multiStart;
 		$checks['ical_utc_stamps_are_valid_and_timezone_is_not_misapplied'] = $timeStampsValid && $noTZID;
-		$checks['ical_legacy_cancelled_event_keeps_legacy_uid_without_status'] = $legacyCancelledFixture
+		$checks['ical_legacy_cancelled_event_keeps_legacy_uid_with_cancellation_status'] = $legacyCancelledFixture
 			&& ($first['UID']['decoded'] ?? null) === $expectedStart . '-1891-' . get_bloginfo('admin_email')
-			&& !isset($first['STATUS']);
+			&& ($first['STATUS']['value'] ?? null) === 'CANCELLED';
 		if ($legacyOriginalStatus !== null) $wpdb->update(GIGPRESS_SHOWS, array('show_status' => $legacyOriginalStatus), array('show_id' => 1891));
 		$after = gigpress_public_feeds_snapshot();
 		$checks['ical_public_reads_leave_migrated_rows_settings_schema_and_links_unchanged'] = $before === $after;
@@ -740,7 +740,7 @@ function gigpress_public_feeds_case($case) {
 			&& in_array(1903, $cappedExpectedIds, true);
 		$checks['ical_all_positive_cap_counts_cancelled_and_soldout_and_excludes_deleted_before_limit'] = $cappedCancelled !== null
 			&& ($cappedCancelled['STATUS']['value'] ?? null) === 'CANCELLED'
-			&& $cappedSoldout !== null && !isset($cappedSoldout['STATUS'])
+			&& $cappedSoldout !== null && ($cappedSoldout['STATUS']['value'] ?? null) === 'CONFIRMED'
 			&& !in_array(1900, $cappedExpectedIds, true)
 			&& count($cappedExpectedIds) === count(array_unique($cappedExpectedIds));
 		$checks['ical_all_positive_cap_keeps_deterministic_order_and_one_envelope'] = $cappedParsed['valid_envelope']
@@ -847,14 +847,14 @@ function gigpress_public_feeds_case($case) {
 			list(, $soldoutParsed, $soldoutEvent) = $readAllEvent();
 			$checks['ical_all_soldout_event_keeps_normal_status_and_stable_uid'] = $soldoutEvent !== null
 				&& ($soldoutEvent['UID']['decoded'] ?? null) === $baselineUid
-				&& !isset($soldoutEvent['STATUS'])
+				&& ($soldoutEvent['STATUS']['value'] ?? null) === 'CONFIRMED'
 				&& isset($soldoutEvent['SUMMARY'], $soldoutEvent['DESCRIPTION'], $soldoutEvent['LOCATION'])
 				&& ($soldoutParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
 			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'active'), array('show_id' => 1891));
 			list(, $activeParsed, $activeAgainEvent) = $readAllEvent();
-			$checks['ical_all_cancellation_reversal_restores_same_uid_without_status'] = $activeAgainEvent !== null
+			$checks['ical_all_cancellation_reversal_restores_same_uid_with_confirmed_status'] = $activeAgainEvent !== null
 				&& ($activeAgainEvent['UID']['decoded'] ?? null) === $baselineUid
-				&& !isset($activeAgainEvent['STATUS'])
+				&& ($activeAgainEvent['STATUS']['value'] ?? null) === 'CONFIRMED'
 				&& ($activeParsed['properties']['METHOD'][0]['decoded'] ?? null) === 'PUBLISH';
 			$editMutations = array(
 				array('show', array('show_date' => '2001-06-09')),

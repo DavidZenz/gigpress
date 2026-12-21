@@ -1,11 +1,16 @@
 <?php
 require_once __DIR__ . '/tour-conversion.php';
+require_once __DIR__ . '/permanent-delete.php';
 
 function gigpress_require_database_ready() {
 	$result = function_exists('gigpress_db_bootstrap') ? gigpress_db_bootstrap() : array('status' => 'blocked', 'code' => 'bootstrap_unavailable');
 	if (!is_array($result) || ($result['status'] ?? 'blocked') !== 'ready') {
 		$code = is_array($result) && !empty($result['code']) ? $result['code'] : 'unsafe_metadata';
 		echo '<div id="message" class="error fade"><p>' . esc_html(sprintf(__('GigPress data upgrade is paused (%s). Resolve the database condition before changing show data.', 'gigpress'), $code)) . '</p></div>';
+		return false;
+	}
+	if (!gigpress_calendar_initialize()) {
+		echo '<div class="notice notice-error"><p>' . esc_html__('Calendar identities could not be preserved. No show data was changed. Resolve the database condition and retry.', 'gigpress') . '</p></div>';
 		return false;
 	}
 	return true;
@@ -71,12 +76,26 @@ function gigpress_show_normalized_required_fields($raw) {
 	return $normalized;
 }
 
+/** Older callers do not submit seconds; retain them on an otherwise unchanged edit. */
+function gigpress_show_received_time(array $raw): string {
+	global $wpdb;
+	$hour = $raw['gp_hh'] ?? 'na';
+	if ($hour === 'na') return '00:00:01';
+	$minute = ($raw['gp_min'] ?? 'na') === 'na' ? 0 : (int) $raw['gp_min'];
+	$second = $raw['gp_sec'] ?? '00';
+	if (!array_key_exists('gp_sec', $raw) && ($raw['gpaction'] ?? '') === 'update' && preg_match('/\A[1-9][0-9]{0,17}\z/', $raw['show_id'] ?? '')) {
+		$stored = $wpdb->get_var($wpdb->prepare('SELECT show_time FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $raw['show_id']));
+		if (is_string($stored) && !gigpress_time_is_unspecified($stored) && substr($stored, 0, 5) === sprintf('%02d:%02d', (int) $hour, $minute)) $second = substr($stored, 6, 2);
+	}
+	return sprintf('%02d:%02d:%02d', (int) $hour, $minute, (int) $second);
+}
+
 function gigpress_show_validate($raw, $mode, $normalized = null) {
 	global $wpdb;
 	if ($normalized === null) $normalized = gigpress_show_normalized_required_fields($raw);
 	$errors = array();
 	$fields = array('gpaction', 'show_id', 'show_date', 'show_end_date', 'show_date_picker', 'show_end_date_picker', 'replace_show_date', 'replace_show_end_date',
-		'gp_yy', 'gp_mm', 'gp_dd', 'exp_yy', 'exp_mm', 'exp_dd', 'gp_hh', 'gp_min', 'show_multi',
+		'gp_yy', 'gp_mm', 'gp_dd', 'exp_yy', 'exp_mm', 'exp_dd', 'gp_hh', 'gp_min', 'gp_sec', 'show_multi',
 		'show_artist_id', 'artist_name', 'artist_url', 'show_venue_id', 'venue_name', 'venue_address', 'venue_city', 'venue_state', 'venue_postal_code',
 		'venue_country', 'venue_url', 'venue_phone', 'show_tour_id', 'tour_name', 'show_related', 'show_related_title', 'show_related_date',
 		'show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_ages', 'show_notes', 'show_status',
@@ -99,6 +118,17 @@ function gigpress_show_validate($raw, $mode, $normalized = null) {
 	$minute = $raw['gp_min'] ?? 'na';
 	if ($hour !== 'na' && !preg_match('/\A(?:[01]?[0-9]|2[0-3])\z/', $hour)) $errors['gp_hh'] = __('Select an hour from 00 to 23, or Not specified.', 'gigpress');
 	if ($minute !== 'na' && !preg_match('/\A[0-5]?[0-9]\z/', $minute)) $errors['gp_min'] = __('Select a minute from 00 to 59.', 'gigpress');
+	if (isset($raw['gp_sec']) && !preg_match('/\A[0-5]?[0-9]\z/', $raw['gp_sec'])) $errors['gp_sec'] = __('Enter seconds from 00 to 59.', 'gigpress');
+	if ($hour !== 'na' && !array_intersect(array_keys($errors), array('show_date', 'show_end_date', 'gp_hh', 'gp_min', 'gp_sec'))) {
+		try {
+			$time = gigpress_show_received_time($raw);
+			if (gigpress_time_is_unspecified($time)) $errors['gp_sec'] = __('00:00:01 is reserved for an unspecified time. Choose another second or Not specified.', 'gigpress');
+			gigpress_event_datetime(gigpress_show_received_date($raw), $time);
+			if (($raw['show_multi'] ?? '') === '1') gigpress_event_datetime(gigpress_show_received_date($raw, true), $time);
+		} catch (InvalidArgumentException $error) {
+			$errors['gp_hh'] = __('This clock time does not exist on the selected dates in the site timezone. Choose another time.', 'gigpress');
+		}
+	}
 	if (!in_array($raw['show_status'] ?? 'active', array('active', 'soldout', 'cancelled'), true)) $errors['show_status'] = __('Select an available show status.', 'gigpress');
 	if (isset($raw['show_related_date']) && !in_array($raw['show_related_date'], array('now', 'show'), true)) $errors['show_related_date'] = __('Select when to publish the related post.', 'gigpress');
 	if (isset($raw['venue_country'])) {
@@ -140,7 +170,7 @@ function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized
 	$date = gigpress_show_received_date($raw);
 	$hour = $raw['gp_hh'] ?? 'na';
 	$minute = $raw['gp_min'] ?? 'na';
-	$show = array('show_date' => $date, 'show_time' => $hour === 'na' ? '00:00:01' : sprintf('%02d:%02d:00', (int) $hour, $minute === 'na' ? 0 : (int) $minute),
+	$show = array('show_date' => $date, 'show_time' => gigpress_show_received_time($raw),
 		'show_multi' => ($raw['show_multi'] ?? '') === '1' ? 1 : 0,
 		'show_expire' => ($raw['show_multi'] ?? '') === '1' ? gigpress_show_received_date($raw, true) : $date,
 		'show_status' => $raw['show_status'] ?? 'active');
@@ -201,6 +231,14 @@ function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized
 }
 
 function gigpress_show_save($mode) {
+	return gigpress_with_data_lock(function () use ($mode) { return gigpress_show_save_operation($mode); }, function () use ($mode) {
+		$raw = gigpress_show_raw_state();
+		return array('status' => 'blocked', 'mode' => $mode, 'raw_state' => $raw, 'field_errors' => array(),
+			'system_errors' => array(__('Another GigPress data change is in progress. Keep these values and retry.', 'gigpress')), 'created_ids' => gigpress_show_completed_ids($raw));
+	});
+}
+
+function gigpress_show_save_operation($mode) {
 	global $wpdb;
 	$raw = gigpress_show_raw_state();
 	$outcome = array('status' => 'invalid', 'mode' => $mode, 'raw_state' => $raw, 'field_errors' => array(), 'system_errors' => array(), 'created_ids' => gigpress_show_completed_ids($raw));
@@ -465,6 +503,10 @@ function gigpress_trash_preview_markup($intent, $token) {
 }
 
 function gigpress_delete_show() {
+	return gigpress_with_data_lock('gigpress_trash_show_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_trash_show_operation() {
 	global $wpdb, $gpo;
 	$post = wp_unslash($_POST);
 	$state = gigpress_list_state($post);
@@ -633,24 +675,7 @@ function gigpress_update_venue() {
 
 
 function gigpress_delete_venue() {
-
-	global $wpdb;
-	
-	$wpdb->show_errors();
-	
-	// Check the nonce
-	check_admin_referer('gigpress-action');	
-	if (!gigpress_require_database_ready()) return false;
-	$venue_id = absint($_GET['venue_id']);
-	if (gigpress_entity_has_show_dependencies('show_venue_id', $venue_id)) return gigpress_block_dependent_entity_deletion(__('Venue', 'gigpress'));
-	
-	// Delete the venue
-	$trashvenue = $wpdb->query($wpdb->prepare("DELETE FROM ". GIGPRESS_VENUES ." WHERE venue_id = %d LIMIT 1", $venue_id));
-	if($trashvenue != FALSE) {	?>	
-		<div id="message" class="updated fade"><p><?php _e("Venue successfully deleted.", "gigpress"); ?></p></div>	
-	<?php } elseif($trashvenue === FALSE) { ?>
-		<div id="message" class="error fade"><p><?php _e("We ran into some trouble deleting the venue. Sorry.", "gigpress"); ?></p></div>				
-	<?php }
+	return gigpress_permanent_delete('venue');
 }
 
 
@@ -741,6 +766,10 @@ function gigpress_update_tour() {
 
 
 function gigpress_delete_tour() {
+	return gigpress_with_data_lock('gigpress_trash_tour_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_trash_tour_operation() {
 
 	global $wpdb;
 	$tour_id = absint($_GET['tour_id']);
@@ -889,25 +918,7 @@ function gigpress_update_artist() {
 
 
 function gigpress_delete_artist() {
-
-	global $wpdb;
-		
-	$wpdb->show_errors();
-	
-	// Check the nonce
-	check_admin_referer('gigpress-action');	
-	if (!gigpress_require_database_ready()) return false;
-	$artist_id = absint($_GET['artist_id']);
-	if (gigpress_entity_has_show_dependencies('show_artist_id', $artist_id)) return gigpress_block_dependent_entity_deletion(__('Artist', 'gigpress'));
-	
-	// Delete the artist
-	$trashartist = $wpdb->query($wpdb->prepare("DELETE FROM ". GIGPRESS_ARTISTS ." WHERE artist_id = %d LIMIT 1", $artist_id));
-	if($trashartist != FALSE) {	?>	
-		<div id="message" class="updated fade"><p><?php _e("Artist successfully deleted.", "gigpress"); ?></p></div>	
-	<?php } elseif($trashartist === FALSE) { ?>
-		
-		<div id="message" class="error fade"><p><?php _e("We ran into some trouble deleting the artist. Sorry.", "gigpress"); ?></p></div>				
-	<?php }
+	return gigpress_permanent_delete('artist');
 }
 
 
@@ -920,6 +931,10 @@ function gigpress_tour_restore_should_fail($point) {
 }
 
 function gigpress_undo($type) {
+	return gigpress_with_data_lock(function () use ($type) { return gigpress_undo_operation($type); }, 'gigpress_data_busy_notice');
+}
+
+function gigpress_undo_operation($type) {
 
 	global $wpdb;
 	$wpdb->show_errors();
@@ -1025,21 +1040,7 @@ function gigpress_import() {
 
 
 function gigpress_empty_trash() {
-
-	global $wpdb;
-	$wpdb->show_errors();
-	check_admin_referer('gigpress-action');
-	if (!gigpress_require_database_ready()) return false;
-
-	$trashshows = $wpdb->query("DELETE FROM ". GIGPRESS_SHOWS ." WHERE show_status = 'deleted'");
-	$trashtours = $wpdb->query("DELETE FROM ". GIGPRESS_TOURS ." WHERE tour_status = 'deleted'");
-
-	if($trashshows || $trashtours) { ?>
-		<div id="message" class="updated fade"><p><?php _e("All shows and tours in the trash have been permanently deleted.", "gigpress"); ?></p></div>
-	<?php } else { ?>
-		<div id="message" class="error fade"><p><?php _e("We ran into some trouble emptying the trash. Sorry.", "gigpress"); ?></p></div>				
-	<?php }
-	
+	return gigpress_permanent_delete('trash');
 }
 
 

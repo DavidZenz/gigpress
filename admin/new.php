@@ -26,7 +26,7 @@ function gigpress_entry_date($key, $value, $state, $errors) {
 	echo '<input type="' . ($valid ? 'date' : 'text') . '" name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" value="' . esc_attr($value) . '"';
 	gigpress_entry_error_attributes($key, $errors, $key . '-help');
 	echo ' />';
-	echo '<p id="' . esc_attr($key) . '-help" class="description">' . esc_html__('Use YYYY-MM-DD. The received value can be corrected here.', 'gigpress') . '</p>';
+	echo '<p id="' . esc_attr($key) . '-help" class="description">' . esc_html($valid ? __('Choose a date using your browser’s local date format.', 'gigpress') : __('Use YYYY-MM-DD. The received value can be corrected here.', 'gigpress')) . '</p>';
 	if ($replacement) {
 		echo '<p><label for="' . esc_attr($key . '_picker') . '">' . esc_html__('Choose a replacement date', 'gigpress') . '</label> ';
 		$picker = $state[$key . '_picker'] ?? '';
@@ -63,15 +63,16 @@ function gigpress_add() {
 			update_option('gigpress_settings', $gpo);
 		}
 	}
-	$defaults = array('show_date' => $gpo['default_date'], 'show_end_date' => $gpo['default_date'], 'gp_hh' => 'na', 'gp_min' => 'na', 'show_multi' => '0',
+	$defaults = array('show_date' => $gpo['default_date'], 'show_end_date' => $gpo['default_date'], 'gp_hh' => 'na', 'gp_min' => 'na', 'gp_sec' => '00', 'show_multi' => '0',
 		'show_artist_id' => (string) ($gpo['default_artist'] ?? 'new'), 'show_venue_id' => (string) ($gpo['default_venue'] ?? ''),
 		'show_tour_id' => (string) ($gpo['default_tour'] ?? '0'), 'show_related' => !empty($gpo['autocreate_post']) ? 'new' : '0',
 		'venue_country' => $gpo['default_country'], 'show_related_title' => $gpo['default_title'], 'show_related_date' => $gpo['related_date'],
 		'show_status' => 'active', 'show_ages' => $gpo['default_ages'] ?? 'Not sure');
 	$time = explode(':', $gpo['default_time']);
-	if (($time[2] ?? '') !== '01') {
+	if (!gigpress_time_is_unspecified($gpo['default_time'])) {
 		$defaults['gp_hh'] = $time[0] ?? 'na';
 		$defaults['gp_min'] = $time[1] ?? 'na';
+		$defaults['gp_sec'] = $time[2] ?? '00';
 	}
 	$state = $defaults;
 	$mode = 'add';
@@ -92,8 +93,9 @@ function gigpress_add() {
 					$state = array_merge($defaults, $saved);
 					$state['show_end_date'] = $saved['show_expire'];
 					$time = explode(':', $saved['show_time']);
-					$state['gp_hh'] = ($time[2] ?? '') === '01' ? 'na' : $time[0];
-					$state['gp_min'] = ($time[2] ?? '') === '01' ? 'na' : $time[1];
+					$state['gp_hh'] = gigpress_time_is_unspecified($saved['show_time']) ? 'na' : $time[0];
+					$state['gp_min'] = gigpress_time_is_unspecified($saved['show_time']) ? 'na' : $time[1];
+					$state['gp_sec'] = gigpress_time_is_unspecified($saved['show_time']) ? '00' : $time[2];
 				}
 			}
 		}
@@ -105,8 +107,9 @@ function gigpress_add() {
 			$state = array_merge($defaults, $row);
 			$state['show_end_date'] = $row['show_expire'];
 			$time = explode(':', $row['show_time']);
-			$state['gp_hh'] = ($time[2] ?? '') === '01' ? 'na' : $time[0];
-			$state['gp_min'] = ($time[2] ?? '') === '01' ? 'na' : $time[1];
+			$state['gp_hh'] = gigpress_time_is_unspecified($row['show_time']) ? 'na' : $time[0];
+			$state['gp_min'] = gigpress_time_is_unspecified($row['show_time']) ? 'na' : $time[1];
+			$state['gp_sec'] = gigpress_time_is_unspecified($row['show_time']) ? '00' : $time[2];
 			if ($_GET['gpaction'] === 'edit') { $mode = 'update'; $id = (int) $row['show_id']; }
 		} else {
 			gigpress_show_outcome_notice(array('status' => 'failed', 'field_errors' => array(), 'system_errors' => array(__('This show could not be loaded. Return to the show list and open it again.', 'gigpress'))));
@@ -138,6 +141,11 @@ function gigpress_add() {
 	<?php if ($mode === 'update') { ?><input type="hidden" id="show_id" name="show_id" value="<?php echo esc_attr($id); ?>" /><?php } ?>
 	<?php foreach (($outcome['created_ids'] ?? array()) as $kind => $createdId) { ?><input type="hidden" name="<?php echo esc_attr('created_' . $kind . '_id'); ?>" value="<?php echo esc_attr($createdId); ?>" /><?php } ?>
 	<?php gigpress_entry_field_error('gpaction', $errors); gigpress_entry_field_error('show_id', $errors); ?>
+	<div class="gp-entry-savebar">
+		<button type="submit" class="button button-primary"><?php echo esc_html($mode === 'update' ? __('Update show', 'gigpress') : __('Add show', 'gigpress')); ?></button>
+		<span class="description"><?php esc_html_e('Required: date, artist and venue.', 'gigpress'); ?></span>
+		<?php if ($mode === 'update') { ?><a href="<?php echo esc_url(admin_url('admin.php?page=gigpress-shows')); ?>"><?php esc_html_e('Cancel', 'gigpress'); ?></a><?php } ?>
+	</div>
 	<table class="form-table gp-table"><tbody>
 	<tr class="gigpress-entry-section"><th colspan="2"><h2><?php esc_html_e('Dates and time', 'gigpress'); ?></h2></th></tr>
 	<tr><th scope="row"><label for="show_date"><?php esc_html_e('Date', 'gigpress'); ?> <span class="gp-required">*</span></label></th><td><?php gigpress_entry_date('show_date', $state['show_date'], $state, $errors); ?></td></tr>
@@ -146,8 +154,10 @@ function gigpress_add() {
 	<?php $hours = array('na' => __('Not specified', 'gigpress')); for ($hour = 0; $hour < 24; $hour++) $hours[sprintf('%02d', $hour)] = !empty($gpo['alternate_clock']) ? sprintf('%02d', $hour) : sprintf('%d %s', $hour % 12 ?: 12, $hour < 12 ? __('AM', 'gigpress') : __('PM', 'gigpress')); gigpress_entry_options($hours, $state['gp_hh']); ?>
 	</select><label for="gp_min"><?php esc_html_e('Minute', 'gigpress'); ?></label>
 	<select name="gp_min" id="gp_min"<?php gigpress_entry_error_attributes('gp_min', $errors, 'gigpress-time-help'); ?>><?php $minutes = array('na' => __('Not specified', 'gigpress')); for ($minute = 0; $minute < 60; $minute++) $minutes[sprintf('%02d', $minute)] = sprintf('%02d', $minute); gigpress_entry_options($minutes, $state['gp_min']); ?></select>
+	<label for="gp_sec"><?php esc_html_e('Second', 'gigpress'); ?></label>
+	<input type="number" min="0" max="59" step="1" name="gp_sec" id="gp_sec" value="<?php echo esc_attr($state['gp_sec']); ?>"<?php gigpress_entry_error_attributes('gp_sec', $errors, 'gigpress-time-help'); ?> />
 	<p id="gigpress-time-help" class="description"><?php esc_html_e('Choose Not specified for an event without a time. Choose an hour and minute for a timed event; an unspecified minute means :00.', 'gigpress'); ?></p>
-	<?php gigpress_entry_field_error('gp_hh', $errors); gigpress_entry_field_error('gp_min', $errors); ?>
+	<?php gigpress_entry_field_error('gp_hh', $errors); gigpress_entry_field_error('gp_min', $errors); gigpress_entry_field_error('gp_sec', $errors); ?>
 	<p><label for="show_multi"><input type="checkbox" id="show_multi" name="show_multi" value="1"<?php checked($state['show_multi'], '1'); gigpress_entry_error_attributes('show_multi', $errors, 'gigpress-end-date-help'); ?> /> <?php esc_html_e('This is a multi-day event', 'gigpress'); ?></label><?php gigpress_entry_field_error('show_multi', $errors); ?></p></td></tr>
 	<tr id="expire"<?php if ((string) $state['show_multi'] !== '1') echo ' class="gigpress-inactive"'; ?>><th scope="row"><label for="show_end_date"><?php esc_html_e('End date — last day of the event', 'gigpress'); ?></label></th><td><?php gigpress_entry_date('show_end_date', $state['show_end_date'], $state, $errors); ?><p id="gigpress-end-date-help" class="description"><?php esc_html_e('The event remains upcoming through its last date under GigPress’s existing daily cutoff. This end date is used only for a multi-day event.', 'gigpress'); ?></p></td></tr>
 	<tr class="gigpress-entry-section"><th colspan="2"><h2><?php esc_html_e('Artists, venues and related content', 'gigpress'); ?></h2></th></tr>
@@ -159,7 +169,13 @@ function gigpress_add() {
 		'show_related' => array(__('Related post', 'gigpress'), $posts, array('show_related_title' => __('Related post title', 'gigpress'))));
 	foreach ($groups as $field => $group) {
 		list($label, $options, $extra) = $group;
-		echo '<tr><th scope="row"><label for="' . esc_attr($field) . '">' . esc_html($label) . '</label></th><td><select class="can-add-new" id="' . esc_attr($field) . '" name="' . esc_attr($field) . '"';
+		$essential = in_array($field, array('show_artist_id', 'show_venue_id'), true);
+		echo '<tr><th scope="row"><label for="' . esc_attr($field) . '">' . esc_html($label) . ($essential ? ' <span class="gp-required">*</span>' : '') . '</label></th><td>';
+		if ($essential) {
+			$search_label = $field === 'show_artist_id' ? __('Find an artist', 'gigpress') : __('Find a venue', 'gigpress');
+			echo '<div class="gp-entity-search" hidden data-select="' . esc_attr($field) . '"><label for="' . esc_attr($field . '-search') . '">' . esc_html($search_label) . '</label> <input type="search" id="' . esc_attr($field . '-search') . '" aria-controls="' . esc_attr($field) . '" aria-describedby="' . esc_attr($field . '-matches') . '" autocomplete="off" /><span class="screen-reader-text" id="' . esc_attr($field . '-matches') . '" role="status" aria-live="polite"></span></div>';
+		}
+		echo '<select class="can-add-new" id="' . esc_attr($field) . '" name="' . esc_attr($field) . '"' . ($essential ? ' aria-required="true"' : '');
 		gigpress_entry_error_attributes($field, $errors);
 		echo '>'; gigpress_entry_options($options, $state[$field]); echo '</select>'; gigpress_entry_field_error($field, $errors); echo '</td></tr></tbody>';
 		echo '<tbody id="' . esc_attr($field . '_new') . '" class="gigpress-addition' . ($state[$field] === 'new' ? '' : ' gigpress-inactive') . '">';
@@ -188,9 +204,13 @@ function gigpress_add() {
 		echo '</tbody><tbody>';
 	}
 	$ages = array('Not sure' => __('Not sure', 'gigpress'));
-	echo '<tr class="gigpress-entry-section"><th colspan="2"><h2>' . esc_html__('Tickets and other details', 'gigpress') . '</h2></th></tr>';
+	// Keep availability visible while secondary details use a native, no-script disclosure.
+	$details_fields = array('show_ages', 'show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_notes');
+	$details_open = (bool) array_intersect(array_keys($errors), $details_fields);
+	foreach (array('show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_notes') as $detail_field) if (!empty($state[$detail_field])) $details_open = true;
 	foreach (explode('|', $gpo['age_restrictions']) as $age) $ages[trim($age)] = trim($age);
 	foreach (array('show_status' => array(__('Status', 'gigpress'), array('active' => __('Active', 'gigpress'), 'soldout' => __('Sold Out', 'gigpress'), 'cancelled' => __('Cancelled', 'gigpress'))), 'show_ages' => array(__('Admittance', 'gigpress'), $ages)) as $field => $config) {
+		if ($field === 'show_ages') echo '</tbody></table><details class="gp-entry-details"' . ($details_open ? ' open' : '') . '><summary>' . esc_html__('Tickets and other details', 'gigpress') . '</summary><table class="form-table gp-table"><tbody>';
 		echo '<tr><th scope="row"><label for="' . esc_attr($field) . '">' . esc_html($config[0]) . '</label></th><td><select name="' . esc_attr($field) . '" id="' . esc_attr($field) . '"'; gigpress_entry_error_attributes($field, $errors); echo '>'; gigpress_entry_options($config[1], $state[$field]); echo '</select>'; gigpress_entry_field_error($field, $errors); echo '</td></tr>';
 	}
 	foreach (array('show_price' => __('Price (include currency symbol)', 'gigpress'), 'show_tix_url' => __('Ticket URL', 'gigpress'), 'show_tix_phone' => __('Ticket phone', 'gigpress'), 'show_external_url' => __('External URL', 'gigpress'), 'show_notes' => __('Notes', 'gigpress')) as $field => $label) {
@@ -204,7 +224,7 @@ function gigpress_add() {
 		echo '</td></tr>';
 	}
 	?>
-	</tbody></table>
+	</tbody></table></details>
 	<p class="submit"><input type="submit" class="button button-primary" value="<?php echo esc_attr($mode === 'update' ? __('Update show', 'gigpress') : __('Add show', 'gigpress')); ?>" /> <?php if ($mode === 'update') { ?><a href="<?php echo esc_url(admin_url('admin.php?page=gigpress-shows')); ?>"><?php esc_html_e('Cancel', 'gigpress'); ?></a><?php } ?></p>
 	</form></div>
 	<?php

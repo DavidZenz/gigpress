@@ -106,7 +106,10 @@ function gigpress_administration_entry_control_checks($request) {
     $minuteHtml = substr($html, $start, strpos($html, '</select>', $start) - $start);
     $checks['all_minutes_available'] = preg_match_all('/<option value="[0-5][0-9]"/', $minuteHtml) === 60;
     $checks['no_js_minutes_reachable'] = strpos($minuteHtml, 'disabled') === false;
-    $checks['no_js_end_and_creation_reachable'] = strpos($html, ' hidden') === false && strpos($html, 'style="display:') === false && strpos($html, 'id="show_end_date"') !== false && strpos($html, 'id="venue_name"') !== false;
+    // Only the progressive search helpers require JavaScript. Native selects,
+    // dates and creation fields must remain available without it.
+    $nativeHtml = preg_replace('/<div class="gp-entity-search" hidden[^>]*>.*?<\/div>/s', '', $html, -1, $searchHelpers);
+    $checks['no_js_end_and_creation_reachable'] = $searchHelpers === 2 && strpos($nativeHtml, ' hidden') === false && strpos($nativeHtml, 'style="display:') === false && strpos($nativeHtml, 'id="show_end_date"') !== false && strpos($nativeHtml, 'id="venue_name"') !== false;
     preg_match_all('/<(?:input|select|textarea)\b[^>]*\bid="([^"]+)"[^>]*>/', $html, $controls, PREG_SET_ORDER);
     foreach ($controls as $control) {
         if (strpos($control[0], 'type="hidden"') !== false) continue;

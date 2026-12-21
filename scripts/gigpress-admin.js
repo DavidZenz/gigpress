@@ -123,6 +123,8 @@ $gp(document).ready(function()
 		var enableMinutes = function() {
 			var minutes = $gp('.gigpress-entry #gp_min');
 			minutes.prop('disabled', $gp('.gigpress-entry #gp_hh').val() === 'na' && minutes.attr('aria-invalid') !== 'true');
+			var seconds = $gp('.gigpress-entry #gp_sec');
+			seconds.prop('disabled', $gp('.gigpress-entry #gp_hh').val() === 'na' && seconds.attr('aria-invalid') !== 'true');
 		};
 		$gp('.gigpress-entry #gp_hh').on('change', enableMinutes);
 		enableMinutes();
@@ -136,10 +138,32 @@ $gp(document).ready(function()
 			reveal();
 		});
 		if ($gp('.gigpress-entry').length) {
+			$gp('.gp-entity-search').each(function() {
+				var wrapper = this;
+				var select = document.getElementById(wrapper.dataset.select);
+				if (!select || select.options.length <= 8) return;
+				var choices = Array.from(select.options);
+				var input = wrapper.querySelector('input');
+				var status = wrapper.querySelector('[role="status"]');
+				wrapper.hidden = false;
+				input.addEventListener('input', function() {
+					var query = input.value.trim().toLocaleLowerCase();
+					var value = select.value;
+					var matches = 0;
+					var visible = choices.filter(function(option) {
+						var matching = option.value && option.value !== 'new' && option.text.toLocaleLowerCase().includes(query);
+						if (matching) matches++;
+						return !option.value || option.value === 'new' || option.value === value || matching;
+					});
+					$gp(select).empty().append(visible).val(value);
+					status.textContent = ((window.gigpressAdmin || {}).entityMatches || '%d matching entries.').replace('%d', matches);
+				});
+			});
 			$gp('#gigpress-errors a[href^="#"]').on('click', function(event) {
 				var target = document.getElementById(this.hash.slice(1));
 				if (target) {
 					event.preventDefault();
+					$gp(target).closest('details').prop('open', true);
 					$gp(target).closest('#expire, tbody.gigpress-addition').show();
 					target.focus();
 				}
@@ -148,6 +172,10 @@ $gp(document).ready(function()
 			var feedback = document.getElementById('gigpress-errors') || document.querySelector('#message.notice-success');
 			if (feedback) feedback.focus();
 		}
+		var importFeedback = document.getElementById('gp-import-review') || document.getElementById('gp-import-result');
+		if (importFeedback) importFeedback.focus();
+		var deleteFeedback = document.getElementById('gp-permanent-review') || document.getElementById('gp-permanent-result');
+		if (deleteFeedback) deleteFeedback.focus();
 		
 		// Return a helper with preserved width of cells
 		var fixHelper = function(e, ui) {
@@ -157,27 +185,69 @@ $gp(document).ready(function()
 			return ui;
 		};
 				
-		// Sortable artist table
+		// Dragging and native keyboard buttons share the existing authorized AJAX writer.
+		var artistBody = $gp('.gigpress-artist-sort');
+		var artistConfig = window.gigpressAdmin || {};
+		var artistFeedback = $gp('#artist-sort-update');
+		var artistBusy = false;
+		var previousArtists = [];
+		var updateArtistButtons = function() {
+			var rows = artistBody.children('tr');
+			rows.each(function(index) {
+				$gp(this).find('button[value="up"]').prop('disabled', artistBusy || index === 0);
+				$gp(this).find('button[value="down"]').prop('disabled', artistBusy || index === rows.length - 1);
+			});
+		};
+		var focusArtist = function(row, direction) {
+			if (!row || !row.length) return;
+			var button = row.find('button[value="' + direction + '"]');
+			if (button.length && !button.prop('disabled')) button.trigger('focus');
+			else row.trigger('focus');
+		};
+		var persistArtists = function(previous, row, direction) {
+			artistBusy = true;
+			updateArtistButtons();
+			artistBody.sortable('disable');
+			artistFeedback.text(artistConfig.reorderPending).show();
+			var failed = function(message) {
+				artistBody.append(previous);
+				artistFeedback.text(message || artistConfig.reorderError).show();
+			};
+			$gp.ajax({url: ajaxurl, type: 'POST', dataType: 'json', data: artistBody.sortable('serialize') + '&action=gigpress_reorder_artists&_ajax_nonce=' + encodeURIComponent(artistConfig.reorderNonce || '')})
+				.done(function(response) {
+					if (!response || !response.success) { failed(response && response.data && response.data.message); return; }
+					var position = row ? artistBody.children('tr').index(row) + 1 : 0;
+					var text = response.data && response.data.message || '';
+					if (row && artistConfig.reorderPosition) text += ' ' + artistConfig.reorderPosition.replace('%1$s', row.attr('data-artist-name')).replace('%2$d', position).replace('%3$d', artistBody.children('tr').length);
+					artistFeedback.text(text).show();
+				})
+				.fail(function(xhr) { failed(xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message); })
+				.always(function() {
+					artistBusy = false;
+					artistBody.sortable('enable');
+					updateArtistButtons();
+					if (direction) focusArtist(row, direction);
+				});
+		};
 		$gp('img.gp-sort-handle').show();
-		$gp('.gigpress-artist-sort').sortable({
-			handle: '.gp-sort-handle', 
-			axis: 'y',
-			helper: fixHelper,
-			update : function () { 
-		      var order = $gp('.gigpress-artist-sort').sortable('serialize');
-		      var feedback = $gp('#artist-sort-update');
-		      var config = window.gigpressAdmin || {};
-		      $gp.ajax({url: ajaxurl, type: 'POST', dataType: 'json', data: order + '&action=gigpress_reorder_artists&_ajax_nonce=' + encodeURIComponent(config.reorderNonce || '')})
-		        .done(function(response) {
-		          feedback.text(response.data && response.data.message || config.reorderError).show();
-		          if (response.success) feedback.delay(1500).fadeOut(100);
-		        })
-		        .fail(function(xhr) {
-		          var response = xhr.responseJSON;
-		          feedback.text(response && response.data && response.data.message || config.reorderError).show();
-		        });
-		    } 
+		artistBody.sortable({handle: '.gp-sort-handle', axis: 'y', helper: fixHelper,
+			start: function() { previousArtists = artistBody.children('tr').get(); },
+			update: function(event, ui) { persistArtists(previousArtists, ui.item); }
 		});
+		artistBody.on('click', '.gp-artist-move button', function(event) {
+			if (artistBusy || this.disabled) return;
+			event.preventDefault();
+			var row = $gp(this).closest('tr');
+			var direction = this.value;
+			var previous = artistBody.children('tr').get();
+			var neighbour = direction === 'up' ? row.prev('tr') : row.next('tr');
+			if (!neighbour.length) return;
+			if (direction === 'up') row.insertBefore(neighbour); else row.insertAfter(neighbour);
+			persistArtists(previous, row, direction);
+		});
+		updateArtistButtons();
+		var movedArtistNotice = document.querySelector('[data-artist-focus]');
+		if (movedArtistNotice && movedArtistNotice.dataset.artistFocus !== '0') focusArtist($gp(document.getElementById('artist_' + movedArtistNotice.dataset.artistFocus)), movedArtistNotice.dataset.orderDirection);
 					
 	}
 );

@@ -7,6 +7,11 @@ function gigpress_admin_shows() {
 	$state = gigpress_list_state(wp_unslash($_GET), true, $invalid);
 	ob_start();
 	$outcome = null;
+	if (($_REQUEST['gpaction'] ?? null) === 'permanent-delete' || ($_GET['gpaction'] ?? null) === 'trash') {
+		$outcome = gigpress_empty_trash();
+		if (($outcome['status'] ?? '') === 'preview') { echo ob_get_clean(); return $outcome; }
+		if (isset($outcome['state'])) $state = $outcome['state'];
+	}
 	if (($_REQUEST['gpaction'] ?? null) === 'delete') {
 		$outcome = gigpress_delete_show();
 		if (($outcome['status'] ?? '') === 'preview') { echo ob_get_clean(); return $outcome; }
@@ -14,7 +19,6 @@ function gigpress_admin_shows() {
 	}
 	if (($_GET['gpaction'] ?? null) === 'undo') gigpress_undo('show');
 	if (($_POST['gpaction'] ?? null) === 'update') gigpress_update_show();
-	if (($_GET['gpaction'] ?? null) === 'trash') gigpress_empty_trash();
 	$feedback = ob_get_clean();
 	$data = gigpress_list_query($state);
 	$pagination = array('output' => '', 'offset' => $data['offset'], 'records_per_page' => $state['limit'], 'total_pages' => $data['total_pages']);
@@ -38,8 +42,8 @@ function gigpress_admin_shows() {
 	unset($reset['view_show_id']);
 	$resetUrl = gigpress_list_url($reset, array('reset_filters' => '1'));
 	?>
-	<div class="wrap gigpress">
-		<?php screen_icon('gigpress'); ?>
+	<div class="wrap gigpress gp-admin-shows">
+
 		<h2><?php esc_html_e('Shows', 'gigpress'); ?></h2>
 		<?php echo $feedback; ?>
 		<?php if (isset($state['view_show_id'])) : ?><div class="notice notice-info"><p><?php echo esc_html(sprintf(__('Showing show #%d.', 'gigpress'), $state['view_show_id'])); ?> <a href="<?php echo esc_url($resetUrl); ?>"><?php esc_html_e('Reset filters to view all shows', 'gigpress'); ?></a></p></div><?php endif; ?>
@@ -53,8 +57,8 @@ function gigpress_admin_shows() {
 			echo '<li><a href="' . esc_url(gigpress_list_url($tabState, array('scope' => $scope))) . '"' . ($state['scope'] === $scope ? ' class="current" aria-current="page"' : '') . '>' . esc_html($label) . '</a> <span class="count">(' . esc_html($count) . ')</span>' . ($scope !== 'past' ? ' | ' : '') . '</li>';
 		} ?>
 		</ul>
-		<div class="tablenav">
-			<form action="<?php echo esc_url(admin_url('admin.php')); ?>" method="get" class="alignleft">
+		<div class="tablenav gp-list-toolbar">
+			<form action="<?php echo esc_url(admin_url('admin.php')); ?>" method="get" class="gp-list-filters">
 				<input type="hidden" name="page" value="gigpress-shows" />
 				<input type="hidden" name="scope" value="<?php echo esc_attr($state['scope']); ?>" />
 				<input type="hidden" name="gp-page" value="<?php echo esc_attr($state['gp-page']); ?>" />
@@ -79,7 +83,7 @@ function gigpress_admin_shows() {
 		<form action="<?php echo esc_url(gigpress_list_url($state)); ?>" method="post">
 			<?php wp_nonce_field('gigpress-action'); gigpress_list_state_fields($state); ?>
 			<input type="hidden" name="gpaction" value="delete" /><input type="hidden" name="trash_stage" value="preview" />
-			<table class="widefat">
+			<table class="widefat gp-shows-list" role="table">
 				<?php foreach (array('thead' => 1, 'tfoot' => 2) as $section => $number) : ?>
 				<<?php echo $section; ?>><tr>
 					<th scope="col" class="column-cb check-column"><input id="cb-select-all-<?php echo $number; ?>" type="checkbox" /><label class="screen-reader-text" for="cb-select-all-<?php echo $number; ?>"><?php esc_html_e('Select all shows on this page', 'gigpress'); ?></label></th>
@@ -91,18 +95,18 @@ function gigpress_admin_shows() {
 					$showdata = gigpress_prepare($show, 'admin');
 					foreach (array('date', 'end_date', 'artist', 'venue', 'city', 'state', 'country', 'tour', 'time', 'price', 'admittance', 'ticket_link', 'external_link', 'ticket_phone', 'notes', 'related_edit') as $key) $showdata[$key] = wp_kses_post($showdata[$key]);
 				?>
-					<tr class="<?php echo esc_attr('gigpress-' . $showdata['status']); ?>">
+					<tr class="<?php echo esc_attr('gp-show-row gigpress-' . $showdata['status']); ?>" role="row">
 						<th scope="row" class="check-column"><input id="gp-select-show-<?php echo esc_attr($show->show_id); ?>" type="checkbox" name="show_id[]" value="<?php echo esc_attr($show->show_id); ?>" /><label class="screen-reader-text" for="gp-select-show-<?php echo esc_attr($show->show_id); ?>"><?php echo esc_html(sprintf(__('Select show #%d', 'gigpress'), $show->show_id)); ?></label></th>
-						<td><span class="gigpress-date"><?php echo $showdata['date']; if ($showdata['end_date']) echo ' - ' . $showdata['end_date']; ?></span></td>
-						<td><?php echo $showdata['artist']; ?></td><td><?php echo $showdata['venue']; ?></td>
-						<td><?php echo $showdata['city']; if (!empty($showdata['state'])) echo ', ' . $showdata['state']; ?></td>
-						<td><?php echo $showdata['country']; ?></td><td><?php echo $showdata['tour']; ?></td>
-						<td class="gp-centre">
-							<?php foreach (array('edit' => __('Edit', 'gigpress'), 'copy' => __('Copy', 'gigpress')) as $action => $label) echo '<a href="' . esc_url(gigpress_list_url($state, array('page' => 'gigpress/gigpress.php', 'gpaction' => $action, 'show_id' => $show->show_id))) . '">' . esc_html($label) . '</a> | '; ?>
+						<td role="cell"><?php gigpress_list_mobile_label(__('Date', 'gigpress')); ?><span class="gigpress-date"><?php echo $showdata['date']; if ($showdata['end_date']) echo ' - ' . $showdata['end_date']; ?><?php if (in_array($show->show_status, array('cancelled', 'soldout'), true)) echo ' <span class="gp-show-status">' . esc_html($show->show_status === 'cancelled' ? __('Cancelled', 'gigpress') : __('Sold Out', 'gigpress')) . '</span>'; ?></span></td>
+						<td role="cell"><?php gigpress_list_mobile_label(__('Artist', 'gigpress')); echo $showdata['artist']; ?></td><td role="cell"><?php gigpress_list_mobile_label(__('Venue', 'gigpress')); echo $showdata['venue']; ?></td>
+						<td role="cell"><?php gigpress_list_mobile_label(__('City', 'gigpress')); echo $showdata['city']; if (!empty($showdata['state'])) echo ', ' . $showdata['state']; ?></td>
+						<td role="cell"><?php gigpress_list_mobile_label(__('Country', 'gigpress')); echo $showdata['country']; ?></td><td role="cell"><?php gigpress_list_mobile_label(__('Tour', 'gigpress')); echo $showdata['tour']; ?></td>
+						<td class="gp-centre gp-row-actions" role="cell">
+							<?php gigpress_list_mobile_label(__('Actions', 'gigpress')); foreach (array('edit' => __('Edit', 'gigpress'), 'copy' => __('Copy', 'gigpress')) as $action => $label) echo '<a aria-label="' . esc_attr(sprintf(__('%1$s show #%2$d', 'gigpress'), $label, $show->show_id)) . '" href="' . esc_url(gigpress_list_url($state, array('page' => 'gigpress/gigpress.php', 'gpaction' => $action, 'show_id' => $show->show_id))) . '">' . esc_html($label) . '</a> | '; ?>
 							<button type="submit" class="button-link" name="trash_single_id" value="<?php echo esc_attr($show->show_id); ?>" aria-label="<?php echo esc_attr(sprintf(__('Trash show #%d', 'gigpress'), $show->show_id)); ?>"><?php esc_html_e('Trash', 'gigpress'); ?></button>
 						</td>
 					</tr>
-					<tr class="<?php echo esc_attr('alternate gigpress-' . $showdata['status']); ?>"><td colspan="8"><small>
+					<tr class="<?php echo esc_attr('gp-show-details alternate gigpress-' . $showdata['status']); ?>" role="row"><td colspan="8" role="cell"><small>
 						<?php
 						if ($showdata['time']) echo $showdata['time'] . '. ';
 						if ($showdata['price']) echo esc_html__('Price', 'gigpress') . ': ' . $showdata['price'] . '. ';
@@ -119,17 +123,22 @@ function gigpress_admin_shows() {
 				<?php
 				$trashShows = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_SHOWS . " WHERE show_status = 'deleted'");
 				$trashTours = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_TOURS . " WHERE tour_status = 'deleted'");
-				if ($trashShows || $trashTours) echo '<small>' . esc_html(sprintf(__('You have %1$d shows and %2$d tours in your trash.', 'gigpress'), $trashShows, $trashTours)) . ' <a href="' . esc_url(wp_nonce_url(gigpress_list_url($state, array('gpaction' => 'trash')), 'gigpress-action')) . '">' . esc_html__('Take out the trash now', 'gigpress') . '</a>.</small>';
+				if ($trashShows || $trashTours) echo '<small>' . esc_html(sprintf(__('You have %1$d shows and %2$d tours in your trash.', 'gigpress'), $trashShows, $trashTours)) . '</small>';
 				?>
 			</div><?php echo $pagination['output']; ?></div>
 		</form>
+		<?php if ($trashShows || $trashTours) gigpress_permanent_preview_button('trash', 0, $state); ?>
 	</div>
 	<?php
 	return array('status' => 'list', 'state' => $state, 'pagination' => $pagination, 'ids' => array_map(function ($show) { return (int) $show->show_id; }, (array) $data['rows']), 'action_outcome' => $outcome);
 }
 
 function gigpress_list_select($key, $label, $options, $value) {
-	echo '<label for="gp-list-' . esc_attr($key) . '">' . esc_html($label) . '</label> <select id="gp-list-' . esc_attr($key) . '" name="' . esc_attr($key) . '">';
+	echo '<div class="gp-filter-field"><label for="gp-list-' . esc_attr($key) . '">' . esc_html($label) . '</label><select id="gp-list-' . esc_attr($key) . '" name="' . esc_attr($key) . '">';
 	foreach ($options as $choice => $text) echo '<option value="' . esc_attr($choice) . '"' . selected((string) $value, (string) $choice, false) . '>' . esc_html($text) . '</option>';
-	echo '</select> ';
+	echo '</select></div>';
+}
+
+function gigpress_list_mobile_label($label) {
+	echo '<span class="gp-mobile-label" aria-hidden="true">' . esc_html($label) . ':</span> ';
 }

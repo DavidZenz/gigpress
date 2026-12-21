@@ -343,6 +343,12 @@ function gigpress_tour_conversion_process_tour($intent, $tour) {
 }
 
 function gigpress_tour_conversion_confirm($token, $owner_id = null) {
+	return gigpress_with_data_lock(function () use ($token, $owner_id) { return gigpress_tour_conversion_confirm_operation($token, $owner_id); }, function () {
+		return array('status' => 'partial', 'completed' => array(), 'failed' => array(array('status' => 'failed', 'stage' => 'lock', 'reason' => 'conversion_in_progress')), 'results' => array());
+	});
+}
+
+function gigpress_tour_conversion_confirm_operation($token, $owner_id = null) {
 	if ($owner_id === null) $owner_id = get_current_user_id();
 	$intent = gigpress_tour_conversion_get_intent($token, $owner_id);
 	if (!$intent) return array('status' => 'rejected', 'reason' => 'invalid_intent');

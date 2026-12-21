@@ -16,7 +16,7 @@ function gigpress_csv_render_import_result(array $result): string {
 		}
 		if ($ids) $available = array_fill_keys((array) $wpdb->get_col('SELECT show_id FROM ' . GIGPRESS_SHOWS . " WHERE show_status != 'deleted' AND show_id IN (" . implode(',', $ids) . ')'), true);
 	}
-	$html = '<section class="gigpress-csv-results" aria-labelledby="gp-csv-result-heading"><h4 id="gp-csv-result-heading">' . esc_html__('Import results', 'gigpress') . '</h4><p class="gp-csv-result-counts">';
+	$html = '<section id="gp-import-result" tabindex="-1" class="gigpress-csv-results" aria-labelledby="gp-csv-result-heading"><h4 id="gp-csv-result-heading">' . esc_html__('Import results', 'gigpress') . '</h4><p class="gp-csv-result-counts">';
 	$summary = array(); foreach ($counts as $group => $count) $summary[] = $count . ' ' . $labels[$group];
 	$html .= esc_html(implode(' · ', $summary)) . '</p>';
 	$fileError = $result['file_error'] ?? null;
@@ -53,7 +53,7 @@ function gigpress_csv_render_import_result(array $result): string {
 
 function gigpress_import_export() {
 	$state = gigpress_csv_export_state($_GET);
-	$selection = gigpress_csv_export_selection($state);
+	$selection = gigpress_csv_export_selection($state, false);
 	$artists = fetch_gigpress_artists();
 	$tours = fetch_gigpress_tours();
 	$artistLabel = __('All artists', 'gigpress');
@@ -63,25 +63,32 @@ function gigpress_import_export() {
 	$scopeLabels = array('-1' => __('All dates', 'gigpress'), 'upcoming' => __('Upcoming dates', 'gigpress'), 'past' => __('Past dates', 'gigpress'));
 	?>
 	<div class="wrap gigpress gp-options gp-import-export">
-		<?php screen_icon('gigpress'); ?>
+
 		<h2><?php esc_html_e('Import/Export', 'gigpress'); ?></h2>
 		<section class="gp-csv-section gp-import-panel" aria-labelledby="gp-csv-import-heading">
 			<h3 id="gp-csv-import-heading"><?php esc_html_e('Import', 'gigpress'); ?></h3>
 			<p><?php esc_html_e('Upload a UTF-8 CSV file to import show records. Keep the 23 column names and their order unchanged.', 'gigpress'); ?></p>
+			<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
+				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
+				<input type="hidden" name="action" value="gigpress_csv_template" />
+				<p><button class="button" type="submit"><?php esc_html_e('Download blank CSV template', 'gigpress'); ?></button></p>
+			</form>
 			<form action="" enctype="multipart/form-data" method="post">
-				<?php wp_nonce_field('gigpress-action'); ?>
-				<input type="hidden" name="gpaction" value="import" />
+				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
+				<input type="hidden" name="gpaction" value="import-preview" />
 				<label for="gp-import-file"><?php esc_html_e('CSV file', 'gigpress'); ?></label>
 				<input id="gp-import-file" type="file" name="gp_import" accept=".csv,text/csv" />
 				<p><label><input type="checkbox" name="include_related" value="y" /> <?php esc_html_e('Include related-post associations', 'gigpress'); ?></label></p>
 				<p class="description"><?php esc_html_e('Related post IDs must identify exact posts on this destination site.', 'gigpress'); ?></p>
-				<button type="submit" class="button button-primary"><?php esc_html_e('Import shows', 'gigpress'); ?></button>
+				<p class="description"><?php esc_html_e('Preview up to 2 MB and 5,000 rows. Review the results before importing.', 'gigpress'); ?></p>
+				<button type="submit" class="button button-primary"><?php esc_html_e('Validate and preview CSV', 'gigpress'); ?></button>
 			</form>
 			<?php
-			if (isset($_POST['gpaction']) && is_scalar($_POST['gpaction']) && wp_unslash((string) $_POST['gpaction']) === 'import') {
+			if (isset($_POST['gpaction']) && is_scalar($_POST['gpaction']) && in_array(wp_unslash((string) $_POST['gpaction']), array('import', 'import-preview', 'import-confirm', 'import-cancel'), true)) {
 				require_once __DIR__ . '/handlers.php';
-				ob_start(); $importResult = gigpress_import(); $handlerOutput = ob_get_clean();
-				if (is_array($importResult)) echo gigpress_csv_render_import_result($importResult); else echo $handlerOutput;
+				ob_start(); $importResult = in_array($_POST['gpaction'], array('import-confirm', 'import-cancel'), true) ? gigpress_csv_confirm_preview() : gigpress_import(); $handlerOutput = ob_get_clean();
+				if (!empty($importResult['preview'])) echo gigpress_csv_render_preview($importResult);
+				elseif (is_array($importResult)) echo gigpress_csv_render_import_result($importResult); else echo $handlerOutput;
 			}
 			?>
 			<details class="gp-csv-help"><summary><?php esc_html_e('CSV column reference', 'gigpress'); ?></summary>
@@ -116,7 +123,7 @@ function gigpress_import_export() {
 			</form>
 			<p id="gp-export-summary" class="description" role="status" aria-live="polite"><?php echo esc_html(sprintf(__('Artist: %1$s; Tour: %2$s; Date scope: %3$s; matching shows: %4$d.', 'gigpress'), $artistLabel, $tourLabel, $scopeLabels[$state['scope']], (int) $selection['count'])); ?></p>
 			<form class="gp-csv-download" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
-				<?php wp_nonce_field('gigpress-action'); ?>
+				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
 				<input type="hidden" name="action" value="gigpress_export" />
 				<input type="hidden" name="artist_id" value="<?php echo esc_attr($state['artist_id']); ?>" />
 				<input type="hidden" name="tour_id" value="<?php echo esc_attr($state['tour_id']); ?>" />

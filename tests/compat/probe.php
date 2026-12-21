@@ -210,7 +210,8 @@ if (in_array($purpose, array('fixture-low', 'fixture-recover'), true)) {
     exit($result['status'] === 'PASS' ? 0 : 1);
 }
 
-if (!in_array($purpose, array('real-recover', 'real-low-live'), true)) {
+$realActiveRequest = in_array($purpose, array('real-supported', 'real-low-live', 'real-recover'), true);
+if (!$realActiveRequest) {
     define('WP_INSTALLING', true);
 }
 require_once '/var/www/html/wp-load.php';
@@ -508,7 +509,7 @@ if ($purpose === 'upgrade-preservation') {
 }
 $fixturePurpose = in_array($purpose, array('fixture-activate', 'fixture-low', 'fixture-recover'), true);
 $plugin = $fixturePurpose ? 'php-floor-plugin.php' : 'gigpress/gigpress.php';
-$skipGigPressActivation = $purpose === 'real-low-live'
+$skipGigPressActivation = $realActiveRequest
     || ($purpose === 'diagnose-menu' && (getenv('COMPAT_SKIP_GIGPRESS_ACTIVATION') ?: '') === '1');
 /* WP_INSTALLING skips active-plugin loading in child probes; activation must
  * include the real plugin afresh before administration cases use its constants. */
@@ -736,7 +737,7 @@ $real_plugin_inventory = array(
     'modules' => array('admin/db.php', 'output/gigpress_shows.php', 'output/ical.php'),
 );
 $realPluginRuntime = null;
-if (in_array($purpose, array('real-activate', 'real-recover', 'real-low-live'), true)) {
+if ($purpose === 'real-activate' || $realActiveRequest) {
     $capture_notices = function () {
         ob_start();
         do_action('admin_notices');
@@ -790,6 +791,7 @@ if (in_array($purpose, array('real-activate', 'real-recover', 'real-low-live'), 
         $ok = is_plugin_active($plugin)
             && $normalSurface
             && $normalHooks
+            && (!$realActiveRequest || get_option('gigpress_calendar_identity_state') === array('version' => 1, 'complete' => true))
             && strpos($notices, $notice) === false;
     }
     $realPluginRuntime = array(

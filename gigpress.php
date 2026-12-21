@@ -3,7 +3,7 @@
 Plugin Name: GigPress
 Plugin URI: http://gigpress.com
 Description: GigPress is a live performance listing and management plugin built for musicians and performers.
-Version: 2.4.0
+Version: 2.4.3
 Update URI: https://github.com/DavidZenz/gigpress
 Author: Derek Hogue
 Author URI: http://amphibian.info
@@ -40,7 +40,7 @@ define('GIGPRESS_SHOWS', $wpdb->prefix . 'gigpress_shows');
 define('GIGPRESS_TOURS', $wpdb->prefix . 'gigpress_tours');
 define('GIGPRESS_ARTISTS', $wpdb->prefix . 'gigpress_artists');
 define('GIGPRESS_VENUES', $wpdb->prefix . 'gigpress_venues');
-define('GIGPRESS_VERSION', '2.4.0');
+define('GIGPRESS_VERSION', '2.4.3');
 define('GIGPRESS_DB_VERSION', '1.6');
 define('GIGPRESS_RSS', get_bloginfo('url') . '/?feed=gigpress');
 define('GIGPRESS_ICAL', get_bloginfo('url') . '/?feed=gigpress-ical');
@@ -48,7 +48,11 @@ define('GIGPRESS_WEBCAL', str_replace('http://', 'webcal://', GIGPRESS_ICAL));
 define('GIGPRESS_NOW', gmdate( 'Y-m-d', ( time() + ( -11 * HOUR_IN_SECONDS ) ) ) );
 define('GIGPRESS_DEBUG', '');
 
+require_once __DIR__ . '/lib/event-time.php';
+require_once __DIR__ . '/lib/calendar-state.php';
+require_once __DIR__ . '/admin/csv-preview.php';
 require('admin/db.php');
+require_once __DIR__ . '/lib/mutation-lock.php';
 
 $gigpress_bootstrap = gigpress_db_bootstrap();
 if ($gigpress_bootstrap['status'] !== 'ready') {
@@ -68,6 +72,7 @@ require('admin/settings.php');
 require('admin/csv-export.php');
 require('admin/csv.php');
 require('admin/import-export.php');
+require_once __DIR__ . '/admin/permanent-delete.php';
 
 require('output/gigpress_shows.php');
 require('output/gigpress_related.php');
@@ -129,6 +134,9 @@ function gigpress_admin_head()	{
 	wp_localize_script('gigpress-admin-js', 'gigpressAdmin', array(
 		'reorderNonce' => wp_create_nonce('gigpress-reorder-artists'),
 		'reorderError' => __('Artist order could not be updated. Reload and retry.', 'gigpress'),
+		'reorderPending' => __('Saving artist order…', 'gigpress'),
+		'reorderPosition' => __('%1$s is now position %2$d of %3$d.', 'gigpress'),
+		'entityMatches' => __('Matches: %d. Your current selection remains available.', 'gigpress'),
 		'exportPreview' => array(
 			'nonce' => wp_create_nonce('gigpress-export-preview'),
 			'template' => __('Artist: %1$s; Tour: %2$s; Date scope: %3$s; matching shows: %4$d.', 'gigpress'),
@@ -143,6 +151,15 @@ function gigpress_admin_head()	{
 	wp_enqueue_style('gigpress-admin-css', plugins_url('css/gigpress-admin.css', __FILE__), array(), filemtime(__DIR__ . '/css/gigpress-admin.css'));
 }
 
+
+function gigpress_enqueue_admin_assets($hook) {
+	$page = is_string($_GET['page'] ?? null) ? wp_unslash($_GET['page']) : '';
+	if (get_current_screen() && in_array($page, array(plugin_basename(__FILE__), 'gigpress/gigpress.php', 'gigpress-shows', 'gigpress-artists', 'gigpress-venues', 'gigpress-tours', 'gigpress-settings', 'gigpress-import-export', 'gigpress-debug'), true)
+		&& ($hook === 'toplevel_page_gigpress/gigpress' || strpos($hook, '_page_gigpress') !== false)) {
+		gigpress_admin_head();
+		add_filter('admin_footer_text', 'gigpress_admin_footer');
+	}
+}
 
 function gigpress_admin_footer() {
 	
@@ -259,7 +276,7 @@ function gigpress_prepare($show, $scope = 'public') {
 
 	// Shield these fields when we're calling this function from the venues admin screen
 	if($scope != 'venue') {
-		$timeparts = explode(':', $show->show_time);
+		$dates = gigpress_event_dates($show);
 		$showdata['admittance'] = (!empty($show->show_ages) && $show->show_ages != 'Not sure') ? gigpress_public_text_fragment($show->show_ages) : '';
 		$showdata['artist'] = (!empty($show->artist_url) && !empty($gpo['artist_link']) && $scope != 'admin') ? '<a href="' . esc_url($show->artist_url) . '"' . gigpress_target($show->artist_url) . '>' . gigpress_public_text_fragment($show->artist_name) . '</a>' : gigpress_public_text_fragment($show->artist_name);
 		$showdata['artist_plain'] = wptexturize($show->artist_name);
@@ -282,12 +299,8 @@ function gigpress_prepare($show, $scope = 'public') {
 			$showdata['calendar_location'] .= gigpress_calendar_plain_text($show->venue_city) . ", " . gigpress_calendar_plain_text($show->venue_country);
 		$show->venue_city . ", " . $show->venue_country;
 		$showdata['calendar_location_ical'] = str_replace(",", "\,", $showdata['calendar_location']);
-		$showdata['calendar_start'] = ($timeparts[2] == '01') ? str_replace('-', '', $show->show_date) : str_replace(array('-',':',' '), array('','','T'), get_gmt_from_date($show->show_date . ' ' . $show->show_time)) . 'Z';
-		if($timeparts[2] == '01') {
-			$showdata['calendar_end'] = ($show->show_expire == $show->show_date) ? $showdata['calendar_start'] : date('Ymd', strtotime($show->show_expire . '+1 day'));	
-		} else {
-			$showdata['calendar_end'] = ($show->show_expire == $show->show_date) ? $showdata['calendar_start'] : str_replace(array('-',':',' '), array('','','T'), get_gmt_from_date($show->show_expire . ' ' . $show->show_time)) . 'Z';		
-		}
+		$showdata['calendar_start'] = $dates['google_start'];
+		$showdata['calendar_end'] = $dates['google_end'];
 		$date_text = gigpress_public_text_fragment(mysql2date($gpo['date_format'], $show->show_date));
 		$showdata['date'] = ($show->show_related && !empty($gpo['relatedlink_date']) && $scope == 'public') ? '<a href="' . esc_url(gigpress_related_link($show->show_related, "url")) . '">' . $date_text . '</a>' : $date_text;
 		$showdata['date_long'] = mysql2date($gpo['date_format_long'], $show->show_date);		
@@ -299,8 +312,8 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['external_link'] = ($showdata['external_url'] !== '') ? '<a href="'.esc_url($showdata['external_url']).'"'.gigpress_target($showdata['external_url']).'>' . gigpress_public_text_fragment($gpo['external_link_label']) . '</a>' : '';
 		$showdata['ical'] = '<a href="' . esc_url(GIGPRESS_ICAL . '&show_id=' . (int) $show->show_id) . '">' . esc_html__("Download iCal", "gigpress") . '</a>';
 		$showdata['id'] = $show->show_id;
-		$showdata['iso_date'] = $show->show_date."T".$show->show_time;
-		$showdata['iso_end_date'] = $show->show_expire."T".$show->show_time;
+		$showdata['iso_date'] = $dates['iso_start'];
+		$showdata['iso_end_date'] = $dates['iso_end'];
 		$notes = wptexturize((string) ($show->show_notes ?? ''));
 		// Block tags already create visual breaks; keep source line breaks inside plain text only.
 		$notes = preg_replace('~(<(?:p|div|ul|ol|li|blockquote|pre|h[1-6]|br)\b[^>]*>)\h*\R+|(<\/(?:p|div|ul|ol|li|blockquote|pre|h[1-6])>)\h*\R+~i', '$1$2', $notes);
@@ -310,7 +323,8 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['related_url'] = (!empty($show->show_related)) ? esc_url_raw(gigpress_related_link($show->show_related, 'url')) : '';
 		$showdata['related_edit'] = (!empty($show->show_related)) ? gigpress_related_link($show->show_related, 'edit') : '';
 		$showdata['related_link'] = (!empty($show->show_related)) ? gigpress_related_link($show->show_related, 'view') : '';
-		$showdata['rss_date'] = (new DateTimeImmutable($show->show_date . ' ' . $show->show_time, wp_timezone()))->format('D, d M Y H:i:s O');
+		// RSS requires a timestamp; midnight is a date anchor, not an invented show time.
+		$showdata['rss_date'] = ($dates['local_start'] ?? new DateTimeImmutable($show->show_date . ' 00:00:00', wp_timezone()))->format('D, d M Y H:i:s O');
 		$showdata['status'] = $show->show_status;
 		switch($showdata['status']) {
 			case 'active': $showdata['ticket_link'] = ($show->show_tix_url && $show->show_expire >= GIGPRESS_NOW) ? '<a href="' . esc_url($show->show_tix_url)  . '"' . gigpress_target($show->show_tix_url) . ' class="gigpress-tickets-link">' . gigpress_public_text_fragment($gpo['buy_tickets_label']) . '</a>' : '';
@@ -322,7 +336,7 @@ function gigpress_prepare($show, $scope = 'public') {
 		}
 		$showdata['ticket_url'] = (!empty($show->show_tix_url)) ? esc_url($show->show_tix_url) : '';
 		$showdata['ticket_phone'] = gigpress_public_text_fragment($show->show_tix_phone);
-		$showdata['time'] = ($timeparts[2] == '01') ? '' : gigpress_public_text_fragment(date($gpo['time_format'], mktime($timeparts[0], $timeparts[1])));
+		$showdata['time'] = $dates['untimed'] ? '' : gigpress_public_text_fragment($dates['local_start']->format($gpo['time_format']));
 		$showdata['tour'] = gigpress_public_text_fragment($show->tour_name);
 		$showdata['tour_id'] = $show->tour_id;
 		if($showdata['related_url']) { $showdata['permalink'] = $showdata['related_url']; }
@@ -330,7 +344,7 @@ function gigpress_prepare($show, $scope = 'public') {
 			else { $showdata['permalink'] = get_bloginfo('url'); }
 		
 		// Google Calendar
-		$showdata['gcal'] = '<a href="http://www.google.com/calendar/event?action=TEMPLATE'
+		$showdata['gcal'] = '<a href="https://www.google.com/calendar/event?action=TEMPLATE'
 			. '&amp;text=' . urlencode($showdata['calendar_summary'])
 			. '&amp;dates=' . $showdata['calendar_start'] . '/' . $showdata['calendar_end']
 			. '&amp;sprop=website:' . urlencode(GIGPRESS_URL)
@@ -452,12 +466,18 @@ function add_gigpress_feeds() {
 	// Add the iCal export as a feed as well, even though it's not technically a feed
 	add_feed('gigpress-ical','gigpress_ical');
 	add_feed('gigpress-ical-all','gigpress_ical_all');
+	add_feed('gigpress-ical-stable','gigpress_ical_stable');
 
 }
 
 /** Return the canonical query-form URL for the public all-dates calendar. */
 function gigpress_ical_all_url() {
 	return add_query_arg('feed', 'gigpress-ical-all', home_url('/'));
+}
+
+/** Opt-in stable-ID feed; never redirect existing subscribers automatically. */
+function gigpress_ical_stable_url() {
+	return add_query_arg('feed', 'gigpress-ical-stable', home_url('/'));
 }
 
 /** Return the stored all-dates title or a site-title-based default. */
@@ -690,6 +710,27 @@ function gigpress_reorder_artists() {
 	wp_send_json_success($result);
 }
 
+/** Keyboard/no-script moves derive the full order on the server, then use the same guarded writer. */
+function gigpress_move_artist_rows() {
+	$id = $_POST['artist_id'] ?? null; $direction = $_POST['direction'] ?? null;
+	if (!is_string($id) || !preg_match('/\A[1-9][0-9]{0,17}\z/D', $id) || !in_array($direction, array('up', 'down'), true)) return new WP_Error('artist_move_invalid', __('Choose an artist and an available direction.', 'gigpress'));
+	$ids = array_map(function ($artist) { return (int) $artist->artist_id; }, (array) fetch_gigpress_artists());
+	$index = array_search((int) $id, $ids, true); $next = $index === false ? -1 : $index + ($direction === 'up' ? -1 : 1);
+	if ($index === false || !isset($ids[$next])) return new WP_Error('artist_move_boundary', __('This artist cannot move further in that direction.', 'gigpress'));
+	list($ids[$index], $ids[$next]) = array($ids[$next], $ids[$index]);
+	$previousPost = $_POST;
+	try { $_POST['artist'] = array_map('strval', $ids); return gigpress_reorder_artist_rows(); }
+	finally { $_POST = $previousPost; }
+}
+
+function gigpress_move_artist() {
+	$result = gigpress_move_artist_rows();
+	$args = array('page' => 'gigpress-artists', 'order_result' => is_wp_error($result) ? 'error' : 'updated');
+	if (!is_wp_error($result)) { $args['artist_focus'] = (int) $_POST['artist_id']; $args['order_direction'] = $_POST['direction']; }
+	wp_safe_redirect(add_query_arg($args, admin_url('admin.php')));
+	exit;
+}
+
 
 function gigpress_export() {
 	if (!gigpress_csv_export_authorized()) {
@@ -756,21 +797,26 @@ register_activation_hook(__FILE__,'gigpress_install');
 register_uninstall_hook(__FILE__, 'gigpress_uninstall');
 
 add_action('init','add_gigpress_feeds');
+add_action('init', 'gigpress_calendar_initialize', 20);
+foreach (array('admin_email', 'timezone_string', 'gmt_offset', 'home', 'siteurl') as $calendar_option) {
+	add_filter('pre_update_option_' . $calendar_option, 'gigpress_calendar_preserve_before_option_change', 10, 2);
+}
 add_action('init','gigpress_intl');
 add_action('admin_init', 'register_gigpress_settings'); 
 add_action('admin_menu', 'gigpress_admin_menu');
 add_action('delete_post', 'gigpress_remove_related');
-if(!empty($_SERVER['QUERY_STRING']) && strpos($_SERVER['QUERY_STRING'], 'gigpress') !== FALSE) {
-	add_action('admin_init','gigpress_admin_head');
-	add_action('admin_footer_text', 'gigpress_admin_footer');
-}
+add_action('admin_enqueue_scripts', 'gigpress_enqueue_admin_assets');
 if(!empty($gpo['category_exclude'])) {
 	add_action('pre_get_posts','gigpress_exclude_shows');
 }
 add_action('template_redirect', 'gigpress_js');
 add_action('wp_head', 'gigpress_head');
 add_action('admin_post_gigpress_export', 'gigpress_export');
+add_action('admin_post_gigpress_csv_template', 'gigpress_csv_template_download');
+add_action('gigpress_csv_expire_preview', 'gigpress_csv_expire_preview');
+add_action('gigpress_permanent_expire', 'gigpress_permanent_expire');
 add_action('admin_post_nopriv_gigpress_export', 'gigpress_export_nopriv');
+add_action('admin_post_gigpress_move_artist', 'gigpress_move_artist');
 add_action('wp_ajax_gigpress_reorder_artists', 'gigpress_reorder_artists');
 add_action('wp_ajax_gigpress_export_preview', 'gigpress_export_preview');
 

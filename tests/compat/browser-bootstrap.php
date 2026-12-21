@@ -2,8 +2,39 @@
 /* Container-only synthetic fixture and real HTTP client. Never loaded by the plugin. */
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
+// On PHP 8.6, a bare WordPress 7.0 bootstrap can itself emit deprecations.
+// Compare exact diagnostics with a separate control that never loads plugins.
+// Keep them visible in the report. Every unmatched diagnostic still fails.
+function browser_core_baseline(): array {
+    $control = <<<'PHP'
+error_reporting(E_ALL);
+$notices = array();
+set_error_handler(function ($severity, $message, $file, $line) use (&$notices) {
+    if ($severity !== E_DEPRECATED) throw new ErrorException($message, 0, $severity, $file, $line);
+    $notices[] = array($file, $line, $message);
+    return true;
+});
+require '/var/www/html/wp-includes/plugin.php';
+require '/var/www/html/wp-includes/pomo/streams.php';
+add_filter('compat_core_control', static function ($value) { return $value; });
+echo json_encode($notices, JSON_THROW_ON_ERROR);
+PHP;
+    $process = proc_open(array(PHP_BINARY, '-r', $control), array(1 => array('pipe', 'w')), $pipes);
+    if (!is_resource($process)) throw new RuntimeException('WordPress core control could not start');
+    $output = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    if (proc_close($process) !== 0) throw new RuntimeException('WordPress core control failed');
+    return json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+}
+$baseline = PHP_VERSION_ID >= 80600 ? browser_core_baseline() : array();
+$coreDeprecations = array();
 $errors = array();
-set_error_handler(function ($severity, $message, $file, $line) use (&$errors) {
+set_error_handler(function ($severity, $message, $file, $line) use (&$errors, &$coreDeprecations, $baseline) {
+    if ($severity === E_DEPRECATED && in_array(array($file, $line, $message), $baseline, true)) {
+        $key = $file . ':' . $line . ' ' . $message;
+        $coreDeprecations[$key] = ($coreDeprecations[$key] ?? 0) + 1;
+        return true;
+    }
     if ($severity & E_ALL) $errors[] = array('severity' => $severity, 'message' => $message, 'file' => basename($file), 'line' => $line);
     return true;
 });
@@ -105,12 +136,12 @@ function browser_csv() {
     $checks = array('authenticated_admin_login' => browser_login('browser-admin', 'admin'));
     $page = '/wp-admin/admin.php?page=gigpress-import-export';
     $form = browser_http($page);
-    $fields = browser_form($form['html'], '//form[.//input[@name="gpaction" and @value="import"]]');
-    $checks['rendered_import_nonce'] = $form['status'] === 200 && !empty($fields['_wpnonce']) && ($fields['gpaction'] ?? '') === 'import';
+    $fields = browser_form($form['html'], '//form[.//input[@name="gpaction" and @value="import-preview"]]');
+    $checks['rendered_import_nonce'] = $form['status'] === 200 && !empty($fields['_wpnonce']) && ($fields['gpaction'] ?? '') === 'import-preview';
     $xpath = browser_dom($form['html']);
     $sections = $xpath->query('//section[contains(concat(" ",normalize-space(@class)," ")," gp-csv-section ")]');
     $checks['stacked_import_export_route_ready'] = $sections->length === 2
-        && $xpath->query('//section[contains(@class,"gp-import-panel")]//button[normalize-space()="Import shows"]')->length === 1
+        && $xpath->query('//section[contains(@class,"gp-import-panel")]//button[normalize-space()="Validate and preview CSV"]')->length === 1
         && $xpath->query('//section[contains(@class,"gp-export-panel")]//button[normalize-space()="Download CSV"]')->length === 1
         && $xpath->query('//section[contains(@class,"gp-export-panel")]//select[@name="artist_id"]')->length === 1
         && $xpath->query('//section[contains(@class,"gp-export-panel")]//select[@name="tour_id"]')->length === 1
@@ -125,6 +156,8 @@ function browser_csv() {
     $before = browser_snapshot();
     $tempsBefore = glob(sys_get_temp_dir() . '/php*') ?: array();
     $upload = browser_multipart_upload($page, $fields, 'gp_import', $fixture, 'browser-multipart.csv');
+    $checks['preview_makes_no_show_writes'] = browser_snapshot() === $before && strpos($upload['html'], 'Review CSV import') !== false;
+    $upload = browser_confirm_import($page, $upload);
     $after = browser_snapshot();
     $row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_notes = %s ORDER BY show_id DESC LIMIT 1', 'Quoted, durable notes'), ARRAY_A);
     $checks['actual_multipart_reaches_uploaded_origin_and_persists'] = $upload['status'] === 200 && $upload['transport'] === 'multipart/form-data'
@@ -135,7 +168,7 @@ function browser_csv() {
 	$exportForm = browser_form(browser_http($page)['html'], '//form[contains(concat(" ",normalize-space(@class)," ")," gp-csv-download ")]');
 	$export = browser_http('/wp-admin/admin-post.php', $exportForm);
 	$checks['multipart_full_workflow_duplicate_is_classified_without_overwrite'] = $duplicate['status'] === 200
-		&& strpos($duplicate['html'], '1 duplicates') !== false && strpos($duplicate['html'], 'A matching show already exists') !== false;
+		&& strpos($duplicate['html'], 'Duplicate — skipped') !== false && strpos($duplicate['html'], 'A matching show already exists') !== false;
 	$checks['multipart_full_workflow_export_returns_imported_row'] = $export['status'] === 200
 		&& strpos($export['content_type'] ?? '', 'text/csv') !== false && strpos($export['html'] ?? '', 'The Compatibility Band') !== false;
     $beforeHostile = browser_snapshot();
@@ -166,7 +199,7 @@ function browser_csv() {
             && strpos($response['html'], '0 rejected') !== false && strpos($response['html'], '0 failed') !== false
             && $beforeFileError === $afterFileError;
     }
-    $limit = (int) wp_max_upload_size();
+    $limit = min((int) wp_max_upload_size(), GIGPRESS_CSV_MAX_BYTES);
     $tempBase = tempnam(sys_get_temp_dir(), 'gigpress-browser-owned-upload-');
     $largePath = $tempBase . '.csv'; rename($tempBase, $largePath);
     $large = fopen($largePath, 'wb'); $remaining = $limit + 1;
@@ -175,11 +208,19 @@ function browser_csv() {
     $beforeLarge = browser_snapshot();
     $oversize = browser_multipart_upload($page, $fields, 'gp_import', $largePath, 'oversize.csv');
     $afterLarge = browser_snapshot(); @unlink($largePath);
-    $checks['actual_upload_size_limit_matches_wordpress_effective_limit'] = strpos($oversize['html'], 'current upload limit is ' . size_format($limit)) !== false
+    $checks['actual_upload_size_limit_uses_lower_wordpress_or_gigpress_limit'] = preg_match('/current upload limit (?:is|of) ' . preg_quote(size_format($limit), '/') . '/', $oversize['html']) === 1
         && strpos($oversize['html'], 'no larger than ' . size_format($limit)) !== false && $beforeLarge === $afterLarge;
     $tempsAfter = glob(sys_get_temp_dir() . '/php*') ?: array();
     $checks['multipart_temporary_uploads_cleaned'] = array_values(array_diff($tempsAfter, $tempsBefore)) === array();
     return $checks;
+}
+
+function browser_confirm_import($page, $preview) {
+    $fields = browser_form($preview['html'], '//form[.//input[@name="review_token"]]');
+    $fields['gpaction'] = 'import-confirm';
+    $result = browser_http($page, $fields);
+    $result['transport'] = $preview['transport'];
+    return $result;
 }
 
 function browser_full_workflow() {
@@ -188,11 +229,22 @@ function browser_full_workflow() {
     if (is_file('/tmp/gigpress-browser-admin.cookies')) @unlink('/tmp/gigpress-browser-admin.cookies');
     $checks = array('compat_admin_authenticated' => browser_login('compat-admin', 'admin'));
     $form = browser_http($page);
-    $fields = browser_form($form['html'], '//form[.//input[@name="gpaction" and @value="import"]]');
-    $checks['actual_import_form_and_nonce'] = $form['status'] === 200 && !empty($fields['_wpnonce']) && ($fields['gpaction'] ?? '') === 'import';
+    $templateFields = browser_form($form['html'], '//form[.//input[@name="action" and @value="gigpress_csv_template"]]');
+    $template = browser_http('/wp-admin/admin-post.php', $templateFields);
+    $checks['blank_template_download_has_exact_headers_and_no_show_rows'] = $template['status'] === 200
+        && strpos($template['content_type'] ?? '', 'text/csv') !== false && $template['html'] === gigpress_csv_export_encode(array());
+    $templateFields['_wpnonce'] = 'invalid';
+    $templateDenied = browser_http('/wp-admin/admin-post.php', $templateFields);
+    $checks['template_download_rejects_bad_nonce'] = $templateDenied['status'] === 403 && strpos($templateDenied['content_type'] ?? '', 'text/csv') === false;
+    $templateGet = browser_http('/wp-admin/admin-post.php?action=gigpress_csv_template');
+    $checks['template_download_rejects_get'] = $templateGet['status'] === 403 && strpos($templateGet['content_type'] ?? '', 'text/csv') === false;
+    $fields = browser_form($form['html'], '//form[.//input[@name="gpaction" and @value="import-preview"]]');
+    $checks['actual_import_form_and_nonce'] = $form['status'] === 200 && !empty($fields['_wpnonce']) && ($fields['gpaction'] ?? '') === 'import-preview';
     $fixture = WP_PLUGIN_DIR . '/gigpress/tests/compat/fixtures/shows.csv';
     $before = browser_snapshot();
     $upload = browser_multipart_upload($page, $fields, 'gp_import', $fixture, 'full-workflow.csv');
+    $checks['preview_requires_review_before_writes'] = browser_snapshot() === $before && strpos($upload['html'], 'Review CSV import') !== false;
+    $upload = browser_confirm_import($page, $upload);
     $afterImport = browser_snapshot();
     $checks['authenticated_multipart_import_reaches_http_route'] = $upload['status'] === 200
         && $upload['transport'] === 'multipart/form-data' && strpos($upload['html'], '1 imported') !== false
@@ -201,9 +253,33 @@ function browser_full_workflow() {
     $duplicate = browser_multipart_upload($page, $fields, 'gp_import', $fixture, 'full-workflow-repeat.csv');
     $afterDuplicate = browser_snapshot();
     $checks['repeat_upload_is_classified_as_duplicate_without_writes'] = $duplicate['status'] === 200
-        && strpos($duplicate['html'], '1 duplicates') !== false
+        && strpos($duplicate['html'], 'Duplicate — skipped') !== false
         && strpos($duplicate['html'], 'A matching show already exists and was left unchanged.') !== false
         && $afterDuplicate === $afterImport;
+    $legacyFields = array_replace($fields, array('gpaction' => 'import'));
+    $legacy = browser_multipart_upload($page, $legacyFields, 'gp_import', $fixture, 'legacy-repeat.csv');
+    $checks['legacy_import_still_processes_an_in_limit_upload_directly'] = $legacy['status'] === 200
+        && strpos($legacy['html'], 'Import results') !== false && strpos($legacy['html'], 'A matching show already exists and was left unchanged.') !== false
+        && browser_snapshot() === $afterImport;
+    $tempBase = tempnam(sys_get_temp_dir(), 'gigpress-browser-owned-upload-');
+    $limitPath = $tempBase . '.csv';
+    rename($tempBase, $limitPath);
+    try {
+        $header = implode(',', gigpress_csv_columns()) . "\r\n";
+        $row = str_repeat(',', count(gigpress_csv_columns()) - 1) . "\r\n";
+        file_put_contents($limitPath, $header . str_repeat($row, GIGPRESS_CSV_MAX_ROWS + 1));
+        $overRows = browser_multipart_upload($page, $legacyFields, 'gp_import', $limitPath, 'legacy-rows.csv');
+        $checks['legacy_upload_row_limit_rejects_whole_file'] = $overRows['status'] === 200
+            && strpos($overRows['html'], gigpress_csv_row_limit_error()['error']) !== false && browser_snapshot() === $afterImport;
+        $limit = min((int) wp_max_upload_size(), GIGPRESS_CSV_MAX_BYTES);
+        file_put_contents($limitPath, str_repeat('X', $limit + 1));
+        $overBytes = browser_multipart_upload($page, $legacyFields, 'gp_import', $limitPath, 'legacy-size.csv');
+        $checks['legacy_upload_byte_limit_rejects_whole_file'] = $overBytes['status'] === 200
+            && preg_match('/current upload limit (?:is|of) ' . preg_quote(size_format($limit), '/') . '/', $overBytes['html']) === 1
+            && browser_snapshot() === $afterImport;
+    } finally {
+        unlink($limitPath);
+    }
     $downloadPage = browser_http($page);
     $downloadForm = browser_form($downloadPage['html'], '//form[contains(concat(" ",normalize-space(@class)," ")," gp-csv-download ")]');
     $download = browser_http('/wp-admin/admin-post.php', $downloadForm);
@@ -665,9 +741,10 @@ PHP;
 } elseif ($mode === 'full-workflow') {
     $checks = browser_full_workflow();
 } elseif ($mode === 'smoke') {
+    require_once WP_PLUGIN_DIR . '/gigpress/tests/compat/browser-permanent.php';
     $case = getenv('COMPAT_BROWSER_CASE') ?: 'entry';
     $required = $case === 'all' ? array('entry','settings','guards') : array($case);
-    if (array_diff($required,array('entry','settings','guards','csv'))) throw new RuntimeException('Unknown HTTP case');
+    if (array_diff($required,array('entry','settings','guards','csv','permanent'))) throw new RuntimeException('Unknown HTTP case');
     $cases = array(); $checks = array();
     foreach ($required as $name) {
         $started = microtime(true); $values = call_user_func('browser_' . $name);
@@ -683,5 +760,6 @@ $errorLog = in_array($mode, array('public-seed', 'public-pages', 'public-check')
 $httpErrors = is_file($errorLog) ? file($errorLog, FILE_IGNORE_NEW_LINES) : array();
 $ok = $checks && !in_array(false, $checks, true) && !$errors && !$httpErrors;
 echo json_encode(array('status' => $ok ? 'PASS' : 'FAIL', 'wordpress_version' => $wp_version, 'php_version' => PHP_VERSION,
-    'checks' => $checks, 'assertion_count' => count($checks), 'cases' => $cases ?? array(), 'errors' => $errors, 'http_errors' => $httpErrors, 'public_fixture' => $extra ?? null), JSON_UNESCAPED_SLASHES) . PHP_EOL;
+    'checks' => $checks, 'assertion_count' => count($checks), 'cases' => $cases ?? array(), 'errors' => $errors, 'http_errors' => $httpErrors,
+    'core_deprecations' => $coreDeprecations, 'public_fixture' => $extra ?? null), JSON_UNESCAPED_SLASHES) . PHP_EOL;
 exit($ok ? 0 : 1);

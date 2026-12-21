@@ -59,7 +59,7 @@ function gigpress_feed_description($showdata, $show) {
 	$calendarSummary = (string) ($showdata['calendar_summary'] ?? '');
 	$calendarLocation = (string) ($showdata['calendar_location'] ?? '');
 	$calendarDetails = (string) ($showdata['calendar_details'] ?? '');
-	$gcal = 'http://www.google.com/calendar/event?action=TEMPLATE&text=' . rawurlencode($calendarSummary)
+	$gcal = 'https://www.google.com/calendar/event?action=TEMPLATE&text=' . rawurlencode($calendarSummary)
 		. '&dates=' . rawurlencode($calendarStart . '/' . $calendarEnd)
 		. '&sprop=website:' . rawurlencode(GIGPRESS_URL)
 		. '&sprop=name:' . rawurlencode(gigpress_calendar_plain_text($plain['artist'] ?? ''))

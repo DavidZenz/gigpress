@@ -2,6 +2,28 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.4.3 =
+
+* Keep each site's pending CSV import reviews separate on WordPress Multisite. Cancelling a review or removing GigPress data on one site preserves reviews on other sites.
+* Enforce the 2 MB and 5,000-show import limits during file reading and parsing, including direct imports. Split larger files and keep the header in each part.
+
+= 2.4.2 =
+
+* Replace permanent-delete GET routes with POST-only, exact-count previews and explicit acknowledgment for emptying trash and deleting unused artists/venues.
+* Bind single-use reviews to the current user/site, reject expired or changed selections, and recheck active/trashed dependencies and pending conversion recovery.
+* Verify all deletes in an InnoDB transaction, roll back partial failures, and report uncertain commits without replay. Coordinate show entry, CSV, trash/Undo, conversion and uninstall to prevent new dependency races.
+
+= 2.4.1 =
+
+* Preserve exact show seconds and actual midnight across CSV, entry forms and public output. Only 00:00:01 means time unspecified.
+* Share timezone-aware calendar dates, reject nonexistent local clock times on new writes, use date-only structured data for unknown times and exclusive all-day Google ends.
+* Freeze current calendar UIDs, emit cancellation/revision metadata, and provide a separate opt-in stable-ID feed for reviewed migration. Existing legacy UIDs can still contain the historical administrator email.
+* Make mobile show filters/actions fit at 320px and 390px; add native keyboard artist ordering, focus/status feedback and readable cancelled text.
+* Group optional show details, add searchable artist/venue selectors and sticky Save actions, and move public ticket actions/status ahead of calendar utilities.
+* Add a blank CSV template and row-level import review with expiring, user/site-bound, single-use confirmation. Keep the direct import API for compatibility.
+* Batch artist counts and use count-only export previews. Remove deprecated screen icons and load admin assets through exact screen/page detection.
+* Preserve the database schema, daily archive cutoff, shortcodes, theme overrides and existing feed URLs. No subscriber migration or deployment is performed.
+
 = 2.4.0 =
 
 * Security: strict shortcode sort allowlists, safe date-menu IDs/destinations, escaped prepared artist headings, and WordPress post capability checks with contributor drafts.

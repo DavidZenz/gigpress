@@ -9,6 +9,33 @@
 .gigpress-entry .description {
 	max-width: 48em;
 }
+.gigpress-entry .gp-entry-savebar {
+	position: sticky;
+	top: 32px;
+	z-index: 10;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .75em;
+	padding: .8em 0;
+	background: #f0f0f1;
+	border-bottom: 1px solid #c3c4c7;
+}
+.gigpress-entry input[type="text"], .gigpress-entry input[type="search"], .gigpress-entry textarea { width: 30em; max-width: 100%; box-sizing: border-box; }
+#wpcontent .gigpress-entry select.can-add-new { width: 30em; max-width: 100%; }
+.gigpress-entry #gp_sec { width: 5em; }
+.gigpress-entry .gp-entity-search { margin-bottom: .5em; }
+.gigpress-entry .gp-entity-search label { display: block; }
+.gigpress-entry .gp-entry-details { margin: 1em 0; }
+.gigpress-entry .gp-entry-details > summary { font-size: 1.1em; font-weight: 600; cursor: pointer; }
+.gigpress .gp-table input[type="text"], .gigpress .gp-table textarea { max-width: 100%; }
+@media screen and (max-width: 782px) {
+	.gigpress-entry .gp-entry-savebar { top: 46px; }
+	.gigpress-entry .form-table { table-layout: fixed; width: 100%; }
+	.gigpress-entry .form-table td { overflow-wrap: anywhere; }
+	#wpcontent .gigpress-entry select.can-add-new { width: 100%; }
+	.gigpress-entry input[type="text"], .gigpress-entry input[type="search"], .gigpress-entry textarea { width: 100%; }
+}
 
 .gigpress-entry .gigpress-field-error {
 	color: #b32d2e;
@@ -47,7 +74,7 @@
 }
 
 tr.gigpress-cancelled td, tr.gigpress-cancelled .gigpress-time {
-	color: #999;
+	color: #595959;
 }
 
 strong.gigpress-cancelled, strong.gigpress-soldout {
@@ -105,6 +132,11 @@ img.gp-sort-handle {
 	display: none;
 	cursor: move;
 }
+.gp-artist-move { display: inline-flex; flex-wrap: wrap; gap: .3em; margin: 0 .5em .4em 0; }
+.gp-permanent-start { display: inline-block; margin: .4em 0; }
+.gp-permanent-review { max-width: 60em; overflow-wrap: anywhere; }
+.gp-permanent-review:focus, #gp-permanent-result:focus { outline: 2px solid #2271b1; outline-offset: 3px; }
+.gigpress-artist-sort tr:focus { outline: 2px solid #2271b1; outline-offset: -2px; }
 
 #artist-sort-update {
 	display: none;
@@ -302,6 +334,88 @@ legend {
 .gp-options .gp-settings-section h2:focus {
 	outline: 2px solid currentColor;
 	outline-offset: .3em;
+}
+
+/* Each filter keeps its visible label, independent of WordPress select floats. */
+.gp-admin-shows .gp-list-toolbar {
+	height: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: .75em 1em;
+	margin: 1em 0;
+}
+.gp-admin-shows .gp-list-filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: .65em;
+	max-width: 100%;
+	min-width: 0;
+}
+.gp-admin-shows .gp-filter-field {
+	display: flex;
+	flex-direction: column;
+	gap: .25em;
+	min-width: 5em;
+	max-width: 15em;
+}
+.gp-admin-shows .gp-list-filters select {
+	float: none;
+	margin: 0;
+	max-width: 100%;
+	width: 100%;
+}
+.gp-admin-shows .gp-mobile-label { display: none; }
+.gp-admin-shows .gp-shows-list td { overflow-wrap: anywhere; }
+.gp-show-status {
+	display: inline-block;
+	border: 1px solid currentColor;
+	padding: .1em .4em;
+	font-size: .85em;
+	font-weight: 600;
+}
+@media screen and (max-width: 782px) {
+	.gp-admin-shows .gp-list-filters {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		width: 100%;
+	}
+	.gp-admin-shows .gp-filter-field { min-width: 0; max-width: none; }
+	.gp-admin-shows .gp-shows-list { display: block; width: 100%; border: 0; }
+	.gp-admin-shows .gp-shows-list thead,
+	.gp-admin-shows .gp-shows-list tfoot {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+	.gp-admin-shows .gp-shows-list tbody { display: block; }
+	.gp-admin-shows .gp-show-row {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr);
+		background: #fff;
+		border: 1px solid #c3c4c7;
+		border-bottom: 0;
+		padding: .5em 0;
+	}
+	.gp-admin-shows .gp-show-row .check-column { grid-column: 1; grid-row: 1 / span 8; width: auto; padding: .5em; }
+	.gp-admin-shows .gp-show-row td {
+		grid-column: 2;
+		display: block;
+		min-width: 0;
+		padding: .3em .65em;
+		text-align: left;
+	}
+	.gp-admin-shows .gp-mobile-label { display: inline; font-weight: 600; }
+	.gp-admin-shows .gp-row-actions a,
+	.gp-admin-shows .gp-row-actions button { display: inline-block; padding: .4em .15em; }
+	.gp-admin-shows .gp-show-details { display: block; border: 1px solid #c3c4c7; border-top: 0; margin-bottom: 1em; }
+	.gp-admin-shows .gp-show-details td { display: block; min-width: 0; }
+	.gp-admin-shows .tablenav { height: auto; min-height: 2.5em; }
+	.gp-admin-shows .tablenav .alignleft { float: none; }
 }
 .gp-options .gp-settings-section .regular-text {
 	max-width: 100%;

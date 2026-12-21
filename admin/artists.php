@@ -22,9 +22,9 @@ function gigpress_artists() {
 		$result = gigpress_update_artist();
 	}
 	
-	if(isset($_GET['gpaction']) && $_GET['gpaction'] == "delete") {
-		require_once('handlers.php');
-		gigpress_delete_artist();		
+	if (($_REQUEST['gpaction'] ?? null) === 'permanent-delete' || ($_GET['gpaction'] ?? null) === 'delete') {
+		$deletion = gigpress_delete_artist();
+		if (($deletion['status'] ?? '') === 'preview') return $deletion;
 	}
 
 	if(isset($_GET['gpaction']) && $_GET['gpaction'] == "import-tours") {
@@ -37,8 +37,12 @@ function gigpress_artists() {
 
 	<div class="wrap gigpress gp-artists">
 
-	<?php screen_icon('gigpress'); ?>		
+
 	<h2><?php _e("Artists", "gigpress"); ?></h2>
+	<?php if (($_GET['order_result'] ?? '') === 'updated' || ($_GET['order_result'] ?? '') === 'error') {
+		$updatedOrder = $_GET['order_result'] === 'updated';
+		echo '<div class="notice ' . ($updatedOrder ? 'notice-success' : 'notice-error') . '" role="status" data-artist-focus="' . esc_attr(gigpress_list_positive_id($_GET['artist_focus'] ?? null) ?: 0) . '" data-order-direction="' . esc_attr(($_GET['order_direction'] ?? '') === 'down' ? 'down' : 'up') . '"><p>' . esc_html($updatedOrder ? __('Artist order updated.', 'gigpress') : __('Artist order could not be updated. Reload and retry.', 'gigpress')) . '</p></div>';
+	} ?>
 	<?php if ($conversionResult) gigpress_tour_conversion_render_result($conversionResult); ?>
 	<?php if ($conversionIntent) gigpress_tour_conversion_render_preview($conversionIntent); ?>
 	
@@ -112,6 +116,10 @@ function gigpress_artists() {
 		<div class="alignleft"><p><?php _e("Note that you cannot delete an artist while they have shows in the database.", "gigpress"); ?></p></div>
 	<?php
 		$artists = fetch_gigpress_artists();
+		// One request-scoped aggregate includes trash for deletion dependencies.
+		$artistCounts = array();
+		foreach ((array) $wpdb->get_results("SELECT show_artist_id, COUNT(*) AS dependencies, SUM(show_status != 'deleted') AS visible FROM " . GIGPRESS_SHOWS . ' GROUP BY show_artist_id') as $counts) $artistCounts[(int) $counts->show_artist_id] = $counts;
+		$artistCountsAvailable = $wpdb->last_error === '';
 /*		Removed pagination to allow for single-page AJAX reordering. Complaints might being it back?
 		if($artists) {
 			$pagination_args['page'] = 'gigpress-artists';
@@ -143,25 +151,32 @@ function gigpress_artists() {
 			$i = 0;
 			foreach($artists as $artist) {
 			
-				if($n = $wpdb->get_var($wpdb->prepare("SELECT count(*) FROM ". GIGPRESS_SHOWS ." WHERE show_artist_id = %d AND show_status != 'deleted'", $artist->artist_id))) {
+				if($n = (int) ($artistCounts[(int) $artist->artist_id]->visible ?? 0)) {
 					$count = '<a href="' . admin_url('admin.php?page=gigpress-shows&amp;artist_id=' . $artist->artist_id) . '">' . $n . '</a>';
 				} else {
 					$count = 0;
 				}
-				$can_delete = !gigpress_entity_has_show_dependencies('show_artist_id', $artist->artist_id);
+				$can_delete = $artistCountsAvailable && empty($artistCounts[(int) $artist->artist_id]->dependencies);
 
 				$i++;
 				$style = ($i % 2) ? '' : ' class="alternate"';
 				// Print out our rows.
 				?>
-				<tr<?php echo $style; ?> id="artist_<?php echo $artist->artist_id; ?>">
+				<tr<?php echo $style; ?> id="artist_<?php echo $artist->artist_id; ?>" tabindex="-1" data-artist-name="<?php echo esc_attr($artist->artist_name); ?>">
 					<td class="gp-tiny"><img src="<?php echo plugins_url('gigpress/images/sort.png'); ?>" alt="" class="gp-sort-handle" /></td>
 					<td class="gp-tiny"><?php echo $artist->artist_id; ?></td>
 					<td><?php if(!empty($artist->artist_url)) echo '<a href="'.esc_url($artist->artist_url).'">'; echo esc_html(wptexturize($artist->artist_name)); if(!empty($artist->artist_url)) echo '</a>';?></td>
 					<td class="gp-centre"><?php echo $count; ?></td>
 					<td class="gp-centre">
+						<form class="gp-artist-move" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+							<input type="hidden" name="action" value="gigpress_move_artist" />
+							<input type="hidden" name="artist_id" value="<?php echo esc_attr($artist->artist_id); ?>" />
+							<input type="hidden" name="_ajax_nonce" value="<?php echo esc_attr(wp_create_nonce('gigpress-reorder-artists')); ?>" />
+							<button type="submit" class="button button-small" name="direction" value="up" <?php disabled($i, 1); ?> aria-label="<?php echo esc_attr(sprintf(__('Move %s up', 'gigpress'), $artist->artist_name)); ?>"><?php esc_html_e('Up', 'gigpress'); ?></button>
+							<button type="submit" class="button button-small" name="direction" value="down" <?php disabled($i, count($artists)); ?> aria-label="<?php echo esc_attr(sprintf(__('Move %s down', 'gigpress'), $artist->artist_name)); ?>"><?php esc_html_e('Down', 'gigpress'); ?></button>
+						</form>
 						<a href="<?php echo admin_url('admin.php?page=gigpress-artists&amp;gpaction=edit&amp;artist_id='.$artist->artist_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a>
-						<?php if($can_delete) { ?> | <a href="<?php echo wp_nonce_url(admin_url('admin.php?page=gigpress-artists&amp;gpaction=delete&amp;artist_id='.$artist->artist_id . $url_args), 'gigpress-action'); ?>" class="delete"><?php _e("Delete", "gigpress"); ?></a><?php } ?>
+						<?php if ($can_delete) gigpress_permanent_preview_button('artist', (int) $artist->artist_id); ?>
 					</td>
 				</tr>
 				<?php }
@@ -189,7 +204,7 @@ function gigpress_artists() {
 	</div>
 <?php endif; ?>
 	
-	<div id="artist-sort-update"></div>	
+	<div id="artist-sort-update" role="status" aria-live="polite" aria-atomic="true"></div>
 	<h3><?php esc_html_e("Convert tours to artists", "gigpress"); ?></h3>
 	<p><?php esc_html_e("Review every selected tour and its active and trashed show references before confirming. Successfully converted tours are removed after all relationships are verified.", "gigpress"); ?></p>
 	<?php $conversionTours = $wpdb->get_results("SELECT tour_id, tour_name FROM " . GIGPRESS_TOURS . " WHERE tour_status = 'active' ORDER BY tour_name ASC"); ?>

@@ -1,6 +1,14 @@
 <?php
 /* Shared CSV schema, strict import pipeline, persistence, and outcomes. */
 
+const GIGPRESS_CSV_MAX_BYTES = 2 * 1024 * 1024;
+const GIGPRESS_CSV_MAX_ROWS = 5000;
+
+function gigpress_csv_row_limit_error(): array {
+	return array('error' => __('CSV import accepts up to 5,000 rows.', 'gigpress'),
+		'next_step' => __('Split the CSV into smaller files and try again.', 'gigpress'));
+}
+
 function gigpress_csv_columns() {
 	return array('Date', 'Time', 'End date', 'Artist', 'Artist URL', 'Venue', 'Address', 'City', 'State', 'Postal code', 'Country', 'Venue phone', 'Venue URL', 'Admittance', 'Price', 'Ticket URL', 'Ticket phone', 'External URL', 'Notes', 'Tour', 'Status', 'Related ID', 'Related URL');
 }
@@ -86,7 +94,7 @@ function gigpress_csv_validate_headers(array $headers) {
 }
 
 /* RFC 4180 style parsing with exact cell preservation, including quoted newlines. */
-function gigpress_csv_decode(string $contents) {
+function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
 	if ($contents === '') return array('error' => __('The CSV file is empty.', 'gigpress'), 'next_step' => __('Choose a nonempty UTF-8 CSV file.', 'gigpress'));
 	if (strncmp($contents, "\xFF\xFE", 2) === 0 || strncmp($contents, "\xFE\xFF", 2) === 0 || strpos($contents, "\0") !== false || preg_match('//u', $contents) !== 1) {
 		return array('error' => __('The CSV must use valid UTF-8 text.', 'gigpress'), 'next_step' => __('Re-export the file as UTF-8 CSV. Do not convert or normalize its values.', 'gigpress'));
@@ -95,8 +103,12 @@ function gigpress_csv_decode(string $contents) {
 	$firstBom = strncmp($contents, $bom, 3) === 0 ? 3 : 0;
 	if (strpos(substr($contents, $firstBom), $bom) !== false) return array('error' => __('A UTF-8 byte order mark is only allowed at the start of the header.', 'gigpress'), 'next_step' => __('Remove any later byte order marks and try again.', 'gigpress'));
 	if ($firstBom) $contents = substr($contents, 3);
+	// Keep at most one extra cell so over-wide records are still reported as invalid.
+	$cellLimit = count(gigpress_csv_columns()) + 1;
 	$rows = array(); $row = array(); $field = ''; $quoted = false; $closed = false; $length = strlen($contents);
 	for ($i = 0; $i < $length; $i++) {
+		// Completed rows include the header. Stop before collecting another show row.
+		if ($max_rows !== null && count($rows) > $max_rows) return gigpress_csv_row_limit_error();
 		$ch = $contents[$i];
 		if ($quoted) {
 			if ($ch === '"') {
@@ -108,16 +120,23 @@ function gigpress_csv_decode(string $contents) {
 		if ($closed && $ch !== ',' && $ch !== "\r" && $ch !== "\n") return array('error' => __('The CSV has malformed quoted fields.', 'gigpress'), 'next_step' => __('Correct the quoting and export the file as comma-delimited UTF-8 CSV.', 'gigpress'));
 		if ($ch === '"' && $field === '' && !$closed) { $quoted = true; continue; }
 		if ($ch === '"') return array('error' => __('The CSV has malformed quoted fields.', 'gigpress'), 'next_step' => __('Correct the quoting and export the file as comma-delimited UTF-8 CSV.', 'gigpress'));
-		if ($ch === ',') { $row[] = $field; $field = ''; $closed = false; continue; }
+		if ($ch === ',') {
+			if (count($row) < $cellLimit) $row[] = $field;
+			$field = ''; $closed = false; continue;
+		}
 		if ($ch === "\r" || $ch === "\n") {
-			$row[] = $field; $rows[] = $row; $row = array(); $field = ''; $closed = false;
+			if (count($row) < $cellLimit) $row[] = $field;
+			$rows[] = $row; $row = array(); $field = ''; $closed = false;
 			if ($ch === "\r" && $i + 1 < $length && $contents[$i + 1] === "\n") $i++;
 			continue;
 		}
 		$field .= $ch;
 	}
 	if ($quoted) return array('error' => __('The CSV contains an unfinished quoted field.', 'gigpress'), 'next_step' => __('Close the quoted field and try again.', 'gigpress'));
-	if ($field !== '' || $row || ($length > 0 && substr($contents, -1) !== "\n" && substr($contents, -1) !== "\r")) { $row[] = $field; $rows[] = $row; }
+	if ($field !== '' || $row || ($length > 0 && substr($contents, -1) !== "\n" && substr($contents, -1) !== "\r")) {
+		if (count($row) < $cellLimit) $row[] = $field;
+		$rows[] = $row;
+	}
 	if (!$rows || count($rows) < 2) return array('error' => __('The CSV must contain a header and at least one show.', 'gigpress'), 'next_step' => __('Add a show row beneath the GigPress header and try again.', 'gigpress'));
 	$headers = array_shift($rows);
 	$headerResult = gigpress_csv_validate_headers($headers);
@@ -137,9 +156,11 @@ function gigpress_csv_decode(string $contents) {
 
 function gigpress_csv_parse_upload(string $path) {
 	if ($path === '' || !is_file($path) || !is_readable($path)) return array('error' => __('The uploaded file could not be read.', 'gigpress'), 'next_step' => __('Choose a readable CSV file and try again.'));
-	$contents = file_get_contents($path);
+	$contents = file_get_contents($path, false, null, 0, GIGPRESS_CSV_MAX_BYTES + 1);
 	if (!is_string($contents)) return array('error' => __('The uploaded file could not be read.', 'gigpress'), 'next_step' => __('Choose a readable CSV file and try again.'));
-	return gigpress_csv_decode($contents);
+	if (strlen($contents) > GIGPRESS_CSV_MAX_BYTES) return array('error' => __('CSV import accepts files up to 2 MB.', 'gigpress'),
+		'next_step' => __('Split the CSV into smaller files and try again.', 'gigpress'));
+	return gigpress_csv_decode($contents, GIGPRESS_CSV_MAX_ROWS);
 }
 
 function gigpress_csv_validate_record(array $row, int $csv_row, bool $include_related) {
@@ -175,6 +196,10 @@ function gigpress_csv_validate_record(array $row, int $csv_row, bool $include_re
 	$end = $values['End date'] === '' ? $values['Date'] : $values['End date'];
 	$endOk = preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $end, $endDate) && checkdate((int) $endDate[2], (int) $endDate[3], (int) $endDate[1]) && $end >= $values['Date'];
 	if (!$endOk) return gigpress_csv_detail('rejected', $csv_row, $identity, 'End date', __('Use a valid date on or after Date.', 'gigpress'), __('Correct End date or leave it blank for a single-day show.', 'gigpress'));
+	if (!gigpress_time_is_unspecified($time)) {
+		try { gigpress_event_datetime($values['Date'], $time); gigpress_event_datetime($end, $time); }
+		catch (InvalidArgumentException $error) { return gigpress_csv_detail('rejected', $csv_row, $identity, 'Time', __('This clock time does not exist on the selected dates in the site timezone.', 'gigpress'), __('Choose a valid local time, or leave Time blank.', 'gigpress')); }
+	}
 	foreach (array('Artist', 'Venue', 'City', 'Country') as $required) if ($values[$required] === '') return gigpress_csv_detail('rejected', $csv_row, $identity, $required, __('This field is required.', 'gigpress'), __('Fill in this required show identity field.', 'gigpress'));
 	$status = $values['Status'] === '' ? 'active' : strtolower($values['Status']);
 	if (!in_array($status, gigpress_csv_statuses(), true)) {
@@ -218,7 +243,14 @@ function gigpress_csv_verified_insert($table, array $values, array $formats, $id
 	return array('ok' => true, 'id' => $id);
 }
 
-function gigpress_csv_persist_record(array $prepared) {
+function gigpress_csv_persist_record(array $prepared, bool $preview = false) {
+	if ($preview) return gigpress_csv_write_record($prepared, true);
+	return gigpress_with_data_lock(function () use ($prepared) { return gigpress_csv_write_record($prepared); }, function () use ($prepared) {
+		return gigpress_csv_detail('failed', $prepared['row'] ?? 0, $prepared['identity'] ?? '', '', __('Another GigPress data change is in progress.', 'gigpress'), __('Retry this import; completed records will be checked and reused.', 'gigpress'));
+	});
+}
+
+function gigpress_csv_write_record(array $prepared, bool $preview = false) {
 	global $wpdb;
 	if (($prepared['group'] ?? '') !== 'prepared' || !isset($prepared['values'])) return gigpress_csv_detail('failed', $prepared['row'] ?? 0, $prepared['identity'] ?? '', '', __('The row could not be prepared.', 'gigpress'), __('Correct the row and retry the import.', 'gigpress'));
 	$v = $prepared['values']; $row = (int) $prepared['row']; $identity = (string) ($prepared['identity'] ?? gigpress_csv_identity($v));
@@ -247,6 +279,7 @@ function gigpress_csv_persist_record(array $prepared) {
 		if (!$duplicateQ['ok']) return gigpress_csv_detail('failed', $row, $identity, '', __('The matching show could not be checked.', 'gigpress'), __('Retry the import after the database issue is resolved.', 'gigpress'));
 		if ((int) $duplicateQ['value'] > 0) return array_merge(gigpress_csv_detail('duplicate', $row, $identity, '', __('A matching show already exists and was left unchanged.', 'gigpress'), __('Review the existing show or change its date, time, artist, or venue before retrying.', 'gigpress')), array('show_id' => (int) $duplicateQ['value']));
 	}
+	if ($preview) return gigpress_csv_detail('ready', $row, $identity, '', __('Ready to import. Missing related records will be created.', 'gigpress'), __('Confirm the reviewed rows to import them.', 'gigpress'));
 	if (!$artistId) {
 		$alpha = preg_replace('/^the /i', '', strtolower($v['Artist']));
 		$created = gigpress_csv_verified_insert(GIGPRESS_ARTISTS, array('artist_name' => $v['Artist'], 'artist_alpha' => $alpha, 'artist_url' => $v['Artist URL']), array('%s', '%s', '%s'), 'artist_id', array('artist_name' => $v['Artist'], 'artist_alpha' => $alpha, 'artist_url' => $v['Artist URL']), __('Artist could not be saved.', 'gigpress'), $row, $identity);
@@ -302,7 +335,7 @@ function gigpress_csv_validate_upload(array $file, array $request) {
 	foreach (array('name', 'tmp_name', 'error', 'size') as $key) if (!isset($file[$key]) || !is_scalar($file[$key])) return array('valid' => false, 'reason' => __('The uploaded file details are incomplete.', 'gigpress'), 'next_step' => __('Choose the CSV file again and retry.', 'gigpress'));
 	$name = (string) $file['name']; $path = (string) $file['tmp_name']; $error = (int) $file['error'];
 	$owned = $path !== '' && is_uploaded_file($path);
-	$limit = (int) wp_max_upload_size();
+	$limit = min((int) wp_max_upload_size(), GIGPRESS_CSV_MAX_BYTES);
 	if ($error !== UPLOAD_ERR_OK) return array('valid' => false, 'owned' => $owned, 'path' => $owned ? $path : '',
 		'reason' => sprintf(__('The file upload did not complete. The current upload limit is %s.', 'gigpress'), size_format($limit)),
 		'next_step' => sprintf(__('Choose the CSV file again with a size no larger than %s.', 'gigpress'), size_format($limit)), 'limit' => $limit);
@@ -317,7 +350,7 @@ function gigpress_csv_validate_upload(array $file, array $request) {
 }
 
 function gigpress_csv_import_request() {
-	if (!gigpress_csv_user_can_manage() || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !isset($_POST['gpaction']) || !is_string($_POST['gpaction']) || wp_unslash($_POST['gpaction']) !== 'import') {
+	if (!gigpress_csv_user_can_manage() || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !isset($_POST['gpaction']) || !is_string($_POST['gpaction']) || !in_array(wp_unslash($_POST['gpaction']), array('import', 'import-preview'), true)) {
 		echo '<div class="error"><p>' . esc_html(__('You are not authorized to import shows.', 'gigpress')) . '</p></div>';
 		return false;
 	}
@@ -325,7 +358,9 @@ function gigpress_csv_import_request() {
 	if (!$nonce || !wp_verify_nonce($nonce, 'gigpress-action')) { echo '<div class="error"><p>' . esc_html(__('The import request expired. Reload the page and try again.', 'gigpress')) . '</p></div>'; return false; }
 	if (!gigpress_require_database_ready()) return false;
 	$file = $_FILES['gp_import'] ?? array();
-	$upload = gigpress_csv_validate_upload((array) $file, array('method' => $_SERVER['REQUEST_METHOD'] ?? '', 'action' => wp_unslash($_POST['gpaction'])));
+	$preview = wp_unslash($_POST['gpaction']) === 'import-preview';
+	if ($preview) gigpress_csv_discard_preview(get_current_user_id());
+	$upload = gigpress_csv_validate_upload((array) $file, array('method' => $_SERVER['REQUEST_METHOD'] ?? '', 'action' => 'import'));
 	$result = null; $cleanupFailed = false;
 	try {
 		if (!$upload['valid']) $result = gigpress_csv_import_result(array(), array('reason' => $upload['reason'], 'next_step' => $upload['next_step'], 'name' => isset($file['name']) && is_scalar($file['name']) ? (string) $file['name'] : ''));
@@ -334,13 +369,14 @@ function gigpress_csv_import_request() {
 			if (!empty($parsed['error'])) $result = gigpress_csv_import_result(array(), array('reason' => $parsed['error'], 'next_step' => $parsed['next_step'] ?? '', 'name' => $upload['name']));
 			else {
 				$includeRelated = isset($_POST['include_related']) && is_scalar($_POST['include_related']) && wp_unslash((string) $_POST['include_related']) === 'y';
-				$result = gigpress_csv_import_records($parsed['records'], $includeRelated);
+				$result = $preview ? gigpress_csv_create_preview($parsed['records'], $includeRelated) : gigpress_csv_import_records($parsed['records'], $includeRelated);
 			}
 		}
 	} finally {
 		if (!empty($upload['owned']) && !empty($upload['path']) && is_file($upload['path']) && !@unlink($upload['path'])) $cleanupFailed = true;
 	}
 	if ($cleanupFailed) { $result['file_error'] = array('reason' => __('The temporary upload could not be removed after processing.', 'gigpress'), 'next_step' => __('Ask the site administrator to remove the temporary upload safely.', 'gigpress')); }
+	if ($preview) return $result;
 	$labels = array('imported' => __('imported', 'gigpress'), 'duplicate' => __('duplicates', 'gigpress'), 'conflict' => __('conflicts', 'gigpress'), 'rejected' => __('rejected', 'gigpress'), 'failed' => __('failed', 'gigpress'), 'skipped' => __('skipped', 'gigpress'));
 	echo '<section class="gigpress-csv-results"><h4>' . esc_html(__('Import results', 'gigpress')) . '</h4><ul>';
 	foreach ($result['counts'] as $group => $count) echo '<li>' . esc_html((string) $count . ' ' . $labels[$group]) . '</li>';
