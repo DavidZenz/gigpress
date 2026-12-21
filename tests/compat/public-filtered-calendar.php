@@ -83,6 +83,18 @@ function gigpress_public_filtered_calendar_checks(array $seed): array {
 		update_option('gigpress_settings', array_replace($options, array('ical_all_past_limit' => 2)));
 		$checks['filtered_history_limit_is_per_intersection'] = $read($all)['ids'] === array(31002, 31003, 31008, 31009, 31010);
 		$checks['filtered_history_limit_is_per_artist'] = $read($artist)['ids'] === array(31005, 31006, 31008, 31009, 31010);
+		$checks += gigpress_public_filtered_revisions($read, $artist, $tour, $venue);
+
+		// Cap inside a tied group. More than one page must survive the cap.
+		for ($id = 31101; $id <= 31210; $id++) {
+			$insert(GIGPRESS_SHOWS, 'show_id', array_replace($show, array('show_id' => $id,
+				'show_date' => $date(-20), 'show_expire' => $date(-20))));
+		}
+		$original = array(31001, 31002, 31003, 31008, 31009, 31010);
+		update_option('gigpress_settings', array_replace($options, array('ical_all_past_limit' => 105)));
+		$checks['filtered_cap_spans_pages_with_tied_dates'] = $read($all)['ids'] === array_merge(range(31109, 31210), $original);
+		update_option('gigpress_settings', array_replace($options, array('ical_all_past_limit' => 0)));
+		$checks['filtered_zero_cap_pages_all_matches_once'] = $read($all)['ids'] === array_merge(range(31101, 31210), $original);
 	} finally {
 		update_option('gigpress_settings', $settings);
 		foreach (array_reverse($created, true) as $table => $keys) {
@@ -91,5 +103,33 @@ function gigpress_public_filtered_calendar_checks(array $seed): array {
 			}
 		}
 	}
+	return $checks;
+}
+
+function gigpress_public_filtered_revisions(callable $read, string $artist, string $tour, string $venue): array {
+	global $wpdb;
+	$checks = array();
+	$all = $artist . $tour . $venue;
+	$event = fn($query) => gigpress_public_feeds_ical_event_by_id($read($query), 31009);
+	$site = gigpress_public_feeds_http(array('http://127.0.0.1/?feed=gigpress-ical-all'))[0];
+	$baseline = gigpress_public_feeds_ical_event_by_id(gigpress_public_feeds_parse_ical($site['body']), 31009);
+	$uid = $baseline['UID']['decoded'] ?? '';
+	$checks['filtered_overlapping_calendars_share_complete_event'] = $uid !== '' && $event($artist) === $baseline
+		&& $event($tour) === $baseline && $event($venue) === $baseline && $event($all) === $baseline;
+	$where = array('show_id' => 31009);
+	$wpdb->update(GIGPRESS_SHOWS, array('show_time' => '20:45:00'), $where);
+	$edited = $event($all);
+	$checks['filtered_reschedule_keeps_uid_and_advances_revision'] = ($edited['UID']['decoded'] ?? '') === $uid
+		&& (int) $edited['SEQUENCE']['value'] > (int) $baseline['SEQUENCE']['value'];
+	foreach (array('cancelled' => 'CANCELLED', 'active' => 'CONFIRMED', 'soldout' => 'CONFIRMED') as $status => $expected) {
+		$wpdb->update(GIGPRESS_SHOWS, array('show_status' => $status), $where);
+		$current = $event($all);
+		$checks['filtered_status_' . $status] = ($current['UID']['decoded'] ?? '') === $uid
+			&& ($current['STATUS']['value'] ?? '') === $expected && $current['LOCATION'] === $edited['LOCATION'];
+	}
+	$wpdb->update(GIGPRESS_SHOWS, array('show_venue_id' => 1891), $where);
+	$checks['filtered_venue_transfer_changes_membership_only'] = $event($all) === null
+		&& ($event($artist . '&venue=1891')['UID']['decoded'] ?? '') === $uid;
+	$wpdb->update(GIGPRESS_SHOWS, array('show_venue_id' => 21002, 'show_status' => 'active'), $where);
 	return $checks;
 }

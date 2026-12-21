@@ -21,7 +21,14 @@ function gigpress_hardening_feeds() {
 	$gpo = array_replace($settings, array('ical_all_past_limit' => '', 'rss_limit' => 10000)); update_option('gigpress_settings', $gpo);
 	$directory = WP_CONTENT_DIR . '/mu-plugins'; wp_mkdir_p($directory);
 	$path = $directory . '/gigpress-hardening-feed-fault.php'; $token = wp_generate_password(32, false, false);
-	$source = '<?php if (($_GET["compat_feed_fault"] ?? "") === ' . var_export($token, true) . ') { add_filter("query", function ($sql) { if (strpos($sql, "SELECT * FROM ") === 0 && strpos($sql, " AS s LEFT JOIN ") !== false && (strpos($sql, "(s.show_date, s.show_expire, s.show_time, s.show_id) >") !== false || ($_GET["compat_first_page"] ?? "") === "1")) return "SELECT * FROM gigpress_intentionally_missing_feed_table"; return $sql; }); }';
+	$source = '<?php if (($_GET["compat_feed_fault"] ?? $_SERVER["HTTP_X_COMPAT_FEED_FAULT"] ?? "") === ' . var_export($token, true) . ') {
+		add_filter("query", function ($sql) {
+			$lookup = isset($_SERVER["HTTP_X_COMPAT_FAIL_LOOKUP"]) && str_starts_with($sql, "SELECT artist_name AS name FROM ");
+			$page = str_starts_with($sql, "SELECT * FROM ") && str_contains($sql, " AS s LEFT JOIN ")
+				&& (str_contains($sql, "(s.show_date, s.show_expire, s.show_time, s.show_id) >") || ($_GET["compat_first_page"] ?? "") === "1");
+			return $lookup || $page ? "SELECT * FROM gigpress_intentionally_missing_feed_table" : $sql;
+		});
+	}';
 	file_put_contents($path, $source);
 	$checks = array();
 	try {
@@ -32,6 +39,29 @@ function gigpress_hardening_feeds() {
 		$checks['weak_conditional_request_304_without_body'] = $repeat['status'] === 304 && $repeat['body'] === '';
 		$head = gigpress_hardening_feed_http('gigpress-ical-all', array(), 'HEAD');
 		$checks['head_complete_metadata_without_body'] = $head['status'] === 200 && $head['body'] === '' && ($head['headers']['etag'] ?? '') === $etag;
+		$selection = '&artist=' . $fixture['artist'];
+		$filtered = gigpress_hardening_feed_http('gigpress-ical-filtered', array(), 'GET', $selection);
+		$tag = $filtered['headers']['etag'] ?? '';
+		$filteredHead = gigpress_hardening_feed_http('gigpress-ical-filtered', array(), 'HEAD', $selection);
+		$checks['filtered_head_matches_get'] = $filtered['status'] === 200 && $tag !== '' && $tag !== $etag
+			&& $filteredHead['status'] === 200 && $filteredHead['body'] === '' && ($filteredHead['headers']['etag'] ?? '') === $tag;
+		$conditional = gigpress_hardening_feed_http('gigpress-ical-filtered', array('If-None-Match: ' . $tag), 'GET', $selection);
+		$checks['filtered_conditional_read'] = $conditional['status'] === 304 && $conditional['body'] === '';
+		$badHead = gigpress_hardening_feed_http('gigpress-ical-filtered', array('If-None-Match: ' . $tag), 'HEAD', '&artist=0');
+		$checks['filtered_invalid_head_has_no_calendar'] = $badHead['status'] === 400 && $badHead['body'] === '' && !isset($badHead['headers']['etag']);
+		foreach (array('lookup', 'second_page') as $stage) {
+			$headers = array('X-Compat-Feed-Fault: ' . $token, 'If-None-Match: ' . $tag);
+			if ($stage === 'lookup') $headers[] = 'X-Compat-Fail-Lookup: 1';
+			$failure = gigpress_hardening_feed_http('gigpress-ical-filtered', $headers, 'GET', $selection);
+			$checks['filtered_' . $stage . '_failure_is_atomic'] = $failure['status'] === 503 && !str_contains($failure['body'], 'BEGIN:VCALENDAR')
+				&& str_contains($failure['headers']['cache-control'] ?? '', 'no-store') && !isset($failure['headers']['etag']);
+		}
+		$permalinks = get_option('permalink_structure');
+		try {
+			update_option('permalink_structure', '/%postname%/');
+			$pretty = gigpress_hardening_feed_http('gigpress-ical-filtered', array(), 'GET', $selection);
+			$checks['filtered_query_url_also_works_with_pretty_permalinks'] = $pretty['status'] === 200 && $pretty['body'] === $filtered['body'];
+		} finally { update_option('permalink_structure', $permalinks); }
 		$dated = gigpress_hardening_feed_http('gigpress-ical-all', array('If-Modified-Since: Wed, 01 Jan 2042 00:00:00 GMT'));
 		$checks['wordpress_post_date_cannot_short_circuit_plugin_feed'] = $dated['status'] === 200 && substr_count($dated['body'], 'BEGIN:VEVENT') === 209 && !isset($dated['headers']['last-modified']);
 		foreach (array('show', 'venue', 'settings') as $kind) {
