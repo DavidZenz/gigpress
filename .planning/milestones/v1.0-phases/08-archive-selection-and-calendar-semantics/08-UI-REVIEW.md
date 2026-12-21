@@ -46,33 +46,33 @@ All three priority findings were resolved on a disposable WordPress 7.1.5 / PHP 
 
 ### Pillar 1: Copywriting (3/4)
 
-- **WARNING:** The new control uses the locked, specific label `Past shows to include` and the required explanatory copy in [admin/settings.php](../../../admin/settings.php#L46). The DOM contract also verifies the exact strings in [administration-settings.php](../../../tests/compat/administration-settings.php#L130).
-- **WARNING:** Invalid submissions use `str_replace('_', ' ', $key)` in [gigpress.php](../../../gigpress.php#L619), producing an error such as “The value for ical all past limit could not be saved.” This leaks a storage-oriented name rather than the visible label. Map editable settings keys to their display labels before constructing the error.
+- **WARNING:** The new control uses the locked, specific label `Past shows to include` and the required explanatory copy in [admin/settings.php](../../../../admin/settings.php#L46). The DOM contract also verifies the exact strings in [administration-settings.php](../../../../tests/compat/administration-settings.php#L130).
+- **WARNING:** Invalid submissions use `str_replace('_', ' ', $key)` in [gigpress.php](../../../../gigpress.php#L619), producing an error such as “The value for ical all past limit could not be saved.” This leaks a storage-oriented name rather than the visible label. Map editable settings keys to their display labels before constructing the error.
 
 ### Pillar 2: Visuals (2/4)
 
-- **WARNING:** The Feeds section has a clear semantic hierarchy: section heading, labeled native number input, and linked description in [admin/settings.php](../../../admin/settings.php#L72) and [admin/settings.php](../../../admin/settings.php#L120). The cap is correctly placed after the title and URL rows in [admin/settings.php](../../../admin/settings.php#L133).
+- **WARNING:** The Feeds section has a clear semantic hierarchy: section heading, labeled native number input, and linked description in [admin/settings.php](../../../../admin/settings.php#L72) and [admin/settings.php](../../../../admin/settings.php#L120). The cap is correctly placed after the title and URL rows in [admin/settings.php](../../../../admin/settings.php#L133).
 - **WARNING:** No screenshot could be captured because no compatible local server was running. The source cannot prove that the title, long helper copy, URL, and cap row remain scannable together at the required viewports. Capture the actual WordPress admin screen before release.
 
 ### Pillar 3: Color (2/4)
 
-- **WARNING:** The Phase 08 control introduces no hard-coded colors or custom accent classes; it inherits WordPress-admin and existing plugin styling through `regular-text`, `description`, and `button` in [admin/settings.php](../../../admin/settings.php#L120) and [admin/settings.php](../../../admin/settings.php#L139).
-- **WARNING:** There is no Phase 08 color token, error-color, focus-color, or contrast assertion. The only relevant focus styling is inherited/current-color based in [gigpress-admin.css](../../../css/gigpress-admin.css#L302). With no rendered capture, contrast, status visibility, and any 60/30/10 distribution cannot be verified.
+- **WARNING:** The Phase 08 control introduces no hard-coded colors or custom accent classes; it inherits WordPress-admin and existing plugin styling through `regular-text`, `description`, and `button` in [admin/settings.php](../../../../admin/settings.php#L120) and [admin/settings.php](../../../../admin/settings.php#L139).
+- **WARNING:** There is no Phase 08 color token, error-color, focus-color, or contrast assertion. The only relevant focus styling is inherited/current-color based in [gigpress-admin.css](../../../../css/gigpress-admin.css#L302). With no rendered capture, contrast, status visibility, and any 60/30/10 distribution cannot be verified.
 
 ### Pillar 4: Typography (3/4)
 
-- **WARNING:** The new row follows the existing `form-table` and `regular-text` conventions in [admin/settings.php](../../../admin/settings.php#L74) and [admin/settings.php](../../../admin/settings.php#L120), avoiding arbitrary font sizes or weights in the Phase 08 implementation.
+- **WARNING:** The new row follows the existing `form-table` and `regular-text` conventions in [admin/settings.php](../../../../admin/settings.php#L74) and [admin/settings.php](../../../../admin/settings.php#L120), avoiding arbitrary font sizes or weights in the Phase 08 implementation.
 - **WARNING:** The helper sentence is long enough to wrap, and no live narrow-width capture exists to confirm that its line length, relation to the input, and localized variants remain readable. Validate this in a rendered admin viewport rather than relying on the source structure.
 
 ### Pillar 5: Spacing (3/4)
 
-- **WARNING:** The current settings system uses a small, repeatable scale: jump links use `.5em`/`1.5em`, sections use `2em`, and focused headings use a `.3em` offset in [gigpress-admin.css](../../../css/gigpress-admin.css#L290). The cap row reuses this layout rather than adding arbitrary spacing.
+- **WARNING:** The current settings system uses a small, repeatable scale: jump links use `.5em`/`1.5em`, sections use `2em`, and focused headings use a `.3em` offset in [gigpress-admin.css](../../../../css/gigpress-admin.css#L290). The cap row reuses this layout rather than adding arbitrary spacing.
 - **WARNING:** Phase 08 added a third consecutive all-dates row but no visual regression capture for the Feeds table. Check its row rhythm and whether the readonly URL control, copy button, and long cap description create crowding at narrow widths.
 
 ### Pillar 6: Experience Design (3/4)
 
-- **WARNING:** The cap has a native numeric control with `min="0"`, `step="1"`, a programmatic label, and linked help in [admin/settings.php](../../../admin/settings.php#L120). Invalid values retain the previous setting and add a Settings API error in [gigpress.php](../../../gigpress.php#L615); the behavior is covered for malformed values in [administration-settings.php](../../../tests/compat/administration-settings.php#L185).
-- **WARNING:** The Copy URL flow has a clipboard fallback and polite live region in [gigpress-admin.js](../../../scripts/gigpress-admin.js#L94), but the button remains enabled while `writeText()` is unresolved. Disable it for the promise lifetime to avoid repeated requests and overwritten status announcements.
+- **WARNING:** The cap has a native numeric control with `min="0"`, `step="1"`, a programmatic label, and linked help in [admin/settings.php](../../../../admin/settings.php#L120). Invalid values retain the previous setting and add a Settings API error in [gigpress.php](../../../../gigpress.php#L615); the behavior is covered for malformed values in [administration-settings.php](../../../../tests/compat/administration-settings.php#L185).
+- **WARNING:** The Copy URL flow has a clipboard fallback and polite live region in [gigpress-admin.js](../../../../scripts/gigpress-admin.js#L94), but the button remains enabled while `writeText()` is unresolved. Disable it for the promise lifetime to avoid repeated requests and overwritten status announcements.
 - **WARNING:** Interaction capture was disabled by configuration, so focus visibility, screen-reader announcement timing, validation-error placement, and the copy fallback are source-derived findings only.
 
 ---

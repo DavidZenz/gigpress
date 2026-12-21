@@ -4,21 +4,21 @@ verified: 2026-12-21T10:48:33Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-01-PLAN.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-01-SUMMARY.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-02-PLAN.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-02-SUMMARY.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-03-PLAN.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-03-SUMMARY.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.json
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-UAT.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-UI-REVIEW.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/08-VALIDATION.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/COVERAGE.md
-  - .planning/phases/08-archive-selection-and-calendar-semantics/feeds-1440-default.png
-  - .planning/phases/08-archive-selection-and-calendar-semantics/feeds-375-default.png
-  - .planning/phases/08-archive-selection-and-calendar-semantics/feeds-375-long.png
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-01-PLAN.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-01-SUMMARY.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-02-PLAN.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-02-SUMMARY.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-03-PLAN.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-03-SUMMARY.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.json
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-QUERY-EVIDENCE.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-UAT.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-UI-REVIEW.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-VALIDATION.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/COVERAGE.md
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/feeds-1440-default.png
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/feeds-375-default.png
+  - .planning/milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/feeds-375-long.png
   - admin/db.php
   - admin/settings.php
   - css/gigpress-admin.css
@@ -32,7 +32,7 @@ covered_files:
   - tests/compat/public-feeds.php
   - tests/compat/public-publishing.php
   - tests/compat/run.sh
-covered_digest: "v2:sha256:c5467c353642367842260b1040a15723e5e1fa1dd097659f497c1b5da5096ca2"
+covered_digest: "v2:sha256:3f0f7a2f370fa841c422f4c6396de5b18ce802ec4471346f438faccc5bff0f6a"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -109,7 +109,7 @@ The table below records the original October checks. [December regression result
 
 ### GigPress 2.4.4 regression checks
 
-The [2.4.4 release validation](../../../docs/audits/2.4.4-validation.json) records the first failure and the corrected run. Concurrent subscriptions could deadlock while creating IDs for newly added shows. The insert now uses the same site lock as the initial snapshot. In 30 rounds of five synchronized requests, all 150 responses contained the expected 221 events and the database reported zero deadlocks.
+The [2.4.4 release validation](../../../../docs/audits/2.4.4-validation.json) records the first failure and the corrected run. Concurrent subscriptions could deadlock while creating IDs for newly added shows. The insert now uses the same site lock as the initial snapshot. In 30 rounds of five synchronized requests, all 150 responses contained the expected 221 events and the database reported zero deadlocks.
 
 All eight combinations of WordPress 7.0.9 and 7.1.5 with PHP 8.3 through 8.6 passed 277 settings checks, 38 all-dates checks and 19 legacy calendar checks each. The 272 hardening checks include three new tests for existing IDs, a busy lock and concurrent retries. The ZIP upgrade preserved the existing calendar data.
 

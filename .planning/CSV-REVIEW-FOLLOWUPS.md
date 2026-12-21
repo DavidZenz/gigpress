@@ -1,6 +1,12 @@
 # Required Phase 05 review follow-ups
 
-Origin: Phase 03 source review, 03-REVIEW.md and 03-REVIEW-DISPOSITION.md. These inherited defects remain unresolved. Phase 05 planning and milestone completion must account for all three; this ledger is not an accepted risk or a completed fix.
+The Phase 03 review deferred the three items below to Phase 05. On December 21, 2026 they were reconciled against [Phase 05 verification](milestones/archived-20261013-phases/05-csv-import-export/05-VERIFICATION.md) and fresh CSV workflow results. All three are closed.
+
+- **CR-04** passed escaped outcome, literal storage, upload and field error checks.
+- **CR-05** passed the conversion preview and retry cases, including injected failures, retained relationships and duplicate prevention.
+- **CR-07** passed the migrated row and export checks. Existing status `0` is preserved on export and rejected on new import for explicit manual correction, as recorded in [decision D-13](milestones/archived-20261013-phases/05-csv-import-export/05-01-SUMMARY.md).
+
+## Original acceptance criteria
 
 | Finding | Required work | Required evidence |
 |---|---|---|

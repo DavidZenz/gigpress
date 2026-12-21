@@ -1,0 +1,29 @@
+# Project retrospective
+
+## v1.0 Security Follow-up
+
+Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The plans recorded 80 minutes of execution time. That figure excludes later verification and release work.
+
+### What worked
+
+- Checking an imported artist by the returned ID established that the exact source characters reached the database and that the table displayed them as text.
+- Comparing the same subscription before and after the history cap changed tested selection, ordering and stable identity together. The original upcoming feed provided an independent comparison.
+- Comparing downloads from two installations verified the complete Calc round trip. Inspecting the workbooks also established how Calc interpreted formula-like text.
+
+### What slowed us down
+
+- Fetching a new page after CSV confirmation hid an obsolete count and filter list. Inspecting the confirmation response itself caught the problem.
+- The active roadmap still included an older delivery. This confused milestone discovery. The archive tool also counted 10 tasks, while plan entries and execution records agreed on 13.
+
+### Lessons for future work
+
+1. Test the first response after a write as well as a fresh read. Keep the confirmation assertion in the HTTP suite.
+2. Keep earlier phase lists in their own roadmap archives. Compare plans, summaries and requirement evidence before archiving, then check links and verification fingerprints in their final locations.
+3. Record client versions and import settings alongside observations. The spreadsheet and calendar tests establish behavior for the tested workflows only.
+
+## Cross-milestone trends
+
+| Delivery | Phases | Plans | Verification approach |
+| --- | --- | --- | --- |
+| Compatibility and workflows | 01–05 | 23 | Upgrade fixtures, browser acceptance and publishing checks |
+| Security Follow-up | 06–08 | 7 | Runtime matrix, real browser and spreadsheet exercises, and subscription checks across phases |

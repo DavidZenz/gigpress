@@ -8,15 +8,13 @@ GigPress is a WordPress plugin for managing artists, venues, tours, and shows, t
 
 Site owners can manage show information and reliably publish it on their WordPress sites.
 
-## Current Milestone: v1.0 Security Follow-up
+## Current State
 
-**Goal:** Site owners can import show data safely and offer a separate iCalendar feed containing GigPress's complete show history and upcoming schedule.
+GigPress 2.4.4 is the latest published plugin release. The [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) planning milestone closed on December 21, 2026 with all five requirements verified. The working code also includes a post-release CSV correction in `7ea36c5`. The confirmation page now reflects the imported shows and filter choices immediately.
 
-**Target features:**
-- Render imported artist names as text in the Artists administration table while preserving the stored value.
-- Reject invalid optional CSV URLs before saving a show and identify the affected column.
-- Preserve accepted absolute HTTP(S) URL values and existing CSV behavior.
-- Add a separate all-dates iCalendar subscription feed while leaving the existing upcoming feed unchanged; it is unlimited by default and can limit past history separately while retaining every ongoing and future show.
+## Next Milestone Goals
+
+No new scope has been approved. The [deferred ideas](milestones/v1.0-REQUIREMENTS.md#v2-requirements) remain available for future planning.
 
 ## Requirements
 
@@ -40,11 +38,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 - ✓ Provide clear import/export tasks, live export counts, actionable row outcomes, and recoverable tour conversion — Phase 5, accepted browser checks
 - ✓ **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged — Phase 7
 - ✓ **CAL-02** — The all-dates feed defaults to full history. Its independent cap retains the latest N past shows and every ongoing and future show — Phase 8.
-- ✓ **CAL-03** — Stable event IDs survive edits. Sold-out shows stay visible, cancelled shows carry cancellation status, and deleted shows leave the feed. [Apple Calendar 16.0 passed the subscription test](phases/08-archive-selection-and-calendar-semantics/08-UAT.md) — Phase 8.
+- ✓ **CAL-03** — Stable event IDs survive edits. Sold-out shows stay visible, cancelled shows carry cancellation status, and deleted shows leave the feed. [Apple Calendar 16.0 passed the subscription test](milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-UAT.md) — Phase 8.
 
 ### Active
 
-All five requirements for the current milestone have passed.
+None. All five v1.0 requirements are recorded above.
 
 ### Out of Scope
 
@@ -62,9 +60,9 @@ All five requirements for the current milestone have passed.
 - Phase 2 verifies populated reconstructed database versions 1.0–1.6 and post-upgrade CRUD across the supported matrix. No live backup was tested; public/CSV workflow cells use fresh databases, with migrated-fixture publishing and CSV integration assigned to Phases 4 and 5.
 
 - Phase 3 has 6384 passing administration assertions across six pinned supported cells, 54 authenticated HTTP checks and 39 PHP syntax checks. Eight user-reported passing UAT checkpoints close manual acceptance; the earlier browser record retains its actual observation limits.
-- Three inherited CSV/conversion review defects remain required Phase 5 fixes in `.planning/CSV-REVIEW-FOLLOWUPS.md`; Phase 3 acceptance does not establish plugin-wide safety.
+- All three [CSV and conversion review follow-ups](CSV-REVIEW-FOLLOWUPS.md) are closed. The [ledger](WINDOWS.md) records 12 fixed entries with no open items or waivers.
 - Phase 4 is complete: all 22 UAT checks pass, and canonical verification is passed. The final-source public matrix covers six WordPress/PHP cells, nine cases each and 852 assertions; browser, keyboard and Apple Calendar acceptance remain separate recorded evidence. The user accepted the static privacy assessment on 2026-10-11. The UI review's 17/24 advisory findings remain documented in `04-UI-REVIEW.md`.
-- Phase 5 is complete: the CSV matrix covers 54 passing records across six runtime cells, and the user accepted its browser checks with D-01 explicitly waived and untested. The optional spreadsheet-client workflow remains unobserved.
+- The Phase 5 CSV matrix covered 54 records across six runtime combinations. The [December follow-up](milestones/archived-20261013-phases/05-csv-import-export/05-CSV-ACCEPTANCE.md) completed D-01 with JavaScript disabled and verified a Calc text-import round trip on two sites.
 - Phase 01 review findings CR-01 (artist-name output escaping) and WR-01 (optional CSV URL validation) were fixed in commit `47285be`. The review disposition records both as fixed, with a hostile artist-name rendering regression and URL rejection/value-preservation checks in `tests/compat/csv-import.php`; Phase 6 revalidated these checks.
 - Phases 7 and 8 added a separate all-dates subscription with an optional history cap and 100-row keyset pagination. The existing upcoming feed continues to use the shared RSS/iCalendar limit.
 
@@ -81,7 +79,7 @@ All five requirements for the current milestone have passed.
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; exact storage, inert rendering, URL validation, and blank-value behavior revalidated in Phase 6. |
-| Add a separate all-dates iCalendar feed without changing existing upcoming subscriptions; default to unlimited past history with an independent optional cap that retains all ongoing and future shows. | A label site needs one subscription URL for both historical and future shows, including archives larger than the shared 100-show limit. | Phase 7 completed the separate route, admin URL/title, discovery metadata, and owner-placed shortcode. Phase 8 covers the history cap, bounded retrieval, stable event identity, and cancellation status. |
+| Add a separate all-dates iCalendar feed without changing existing upcoming subscriptions; default to unlimited past history with an independent optional cap that retains all ongoing and future shows. | A label site needs one subscription URL for both historical and future shows, including archives larger than the shared 100-show limit. | Phase 7 completed the separate route, admin URL/title, discovery metadata, and owner-placed shortcode. Phase 8 verified the history cap, bounded retrieval, stable event identity and cancellation status. |
 | Set the minimum PHP version to 8.3. | User selected PHP 8.3+ as the support baseline. | Implemented and verified in Phase 1; PHP 8.2 remains diagnostic-only. |
 | Set the minimum WordPress version to 7.0. | User selected WordPress 7.0+ and 7.1+. | Implemented and verified in Phase 1 on WordPress 7.0.6 and 7.1.2. |
 | Treat the WordPress 7.1.2 / PHP 8.2 warning as an investigation clue, not a PHP 8.2 support commitment. | User clarified that PHP 8.2 is not a target. | Exact warning reproduced in a controlled fixture; the live callback identity is unproven. |
@@ -97,14 +95,17 @@ All five requirements for the current milestone have passed.
 | Keep compatible HTML fragments while preparing separate plain values for JSON-LD, RSS and iCalendar. | Each output format needs its own encoding boundary while existing template variables remain usable. | Implemented and verified in Phase 4. |
 | Require browser and calendar-client acceptance against the verified final source. | Automated parser checks cannot establish visual readability or actual client behavior. | Explicitly accepted and completed in Phase 4. |
 | Accept the static privacy assessment for the public publishing paths. | Inspection finds no new server-side outbound HTTP request or provider; existing Calendar and Maps URLs remain visitor-followed links. | User replied `pass` to Phase 4 UAT test 22 on 2026-10-11; no network-level test claimed. |
-| Preserve exact CSV values, including formula-like and leading-plus values, and provide Excel text-import guidance. | Silent value rewriting would break GigPress round trips; spreadsheet-client safety must not be overstated. | Phase 5 preserves the values and the user passed D-17; D-01 remains waived and no spreadsheet-client behavior is claimed. |
+| Preserve exact CSV values, including formula-like and leading-plus values, and provide Excel text-import guidance. | Silent value rewriting would break GigPress round trips; spreadsheet-client safety must not be overstated. | D-17 and D-01 passed. LibreOfficeDev Calc preserved all fields when imported as text. Excel and direct opening were outside this test. |
 | Keep exported Status `0` unchanged and call out its need for manual attention. | Import/export must preserve source values while making exceptional records understandable. | Implemented and verified in Phase 5. |
 | Use one normalized selection for export counts and downloaded rows. | The visible count must describe the exact file a site owner receives. | Implemented and accepted in Phase 5. |
 | Require a read-only, owner-bound preview and explicit confirmation for tour conversion. | Destructive conversion needs clear intent, duplicate-safe retry, and preservation of intervening relationship changes. | Implemented and verified with recovery and conflict checks in Phase 5. |
+| Process import confirmation before querying export counts and choices. | A confirmed row may introduce an artist or tour and change the export count. | A regression test checks all three on the same response. |
+| Derive the all-dates URL and default title at read time. | A domain or site title change must flow through without a settings migration. | Phase 7 verified the selectable URL, optional title override, clipboard fallback and discovery behavior. |
+| Keep event identity and cancellation handling specific to the all-dates renderer. | Existing upcoming subscribers rely on their current event format. | Phase 8 verified both routes and measured bounded queries without adding an index. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated: 2026-12-21 after Phase 8.*
+*Last updated: 2026-12-21 after the v1.0 milestone audit.*

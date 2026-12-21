@@ -1,33 +1,8 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v1.0 — Security Follow-up",
+  "milestone": "v1.0",
   "phases": [
-    {
-      "number": "1",
-      "name": "Compatibility Baseline and Menu Diagnosis",
-      "status": "complete"
-    },
-    {
-      "number": "2",
-      "name": "Data and Upgrade Preservation",
-      "status": "complete"
-    },
-    {
-      "number": "3",
-      "name": "Administration Workflows",
-      "status": "complete"
-    },
-    {
-      "number": "4",
-      "name": "Public Publishing",
-      "status": "complete"
-    },
-    {
-      "number": "5",
-      "name": "CSV Import/Export",
-      "status": "complete"
-    },
     {
       "number": "6",
       "name": "CSV Import Security Revalidation",
@@ -47,7 +22,7 @@
   "next": {
     "command": "/gsd:new-milestone",
     "label": "Start a new milestone",
-    "reason": "All phases complete — start a new milestone"
+    "reason": "All three v1.0 phases were verified and archived."
   },
-  "updated_at": "2026-12-21T10:02:22.597Z"
+  "updated_at": "2026-12-21T12:39:49Z"
 }

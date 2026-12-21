@@ -84,3 +84,7 @@ All phase behaviors have automated verification. No manual-only verification is 
 - Targeted `import-rows` matrix passed on WordPress 7.1.3/PHP 8.3.35 with both Phase 06 named assertions true and zero warnings, fatals, or plugin errors.
 - Full `csv-workflows --case all` matrix passed on WordPress 7.0.7 and 7.1.3 across PHP 8.3.35, 8.4.26, and 8.5.11: 6 runtime cells, 126 assertions per cell, zero warnings, fatals, or plugin errors.
 - Owned CSV browser smoke passed on WordPress 7.1.3/PHP 8.3.35: all 16 multipart HTTP checks passed, including invalid nonce/subscriber denials without writes and fixture cleanup.
+
+## December 21 milestone verification
+
+All nine runtime combinations passed 131 CSV checks each. The 23 row-import assertions now exercise strict readback of a decomposed Unicode artist name. The 18-check real multipart fixture covered confirmation and the refreshed export controls. See the [milestone results](../../../../docs/audits/v1.0-milestone-validation.json).

@@ -3,14 +3,16 @@ status: complete
 phase: 05-csv-import-export
 source: 05-01-SUMMARY.md, 05-02-SUMMARY.md, 05-03-SUMMARY.md, 05-04-SUMMARY.md, 05-05-SUMMARY.md
 started: 2026-10-12T13:42:53Z
-updated: 2026-10-12T13:50:26Z
+updated: 2026-12-21T12:27:47Z
 ---
 
 ## Current Test
 
-[testing complete — accepted with temporary waiver]
+[testing complete — the temporary waiver was closed by the December 21 acceptance run](05-CSV-ACCEPTANCE.md)
 
 ## Tests
+
+Tests 1–7 record October decisions. Test 8 closes the remaining waiver.
 
 ### 1. Compatibility and evidence matrix
 expected: The final Phase 05 matrix covers nine CSV cases across six WordPress/PHP runtime cells; corruption checks reject all 12 invalid evidence classes; refreshed Phase 02 and Phase 04 reports validate.
@@ -47,10 +49,16 @@ expected: When JavaScript-off inspection is unavailable, the current acceptance 
 result: pass
 evidence: The user explicitly asked to record the unavailable observation and accept the checks for now. `05-BROWSER.md` records D-01 as “Waived for now (not tested).” This verifies the waiver record, not the JavaScript-disabled product behavior.
 
+### 8. December browser and spreadsheet acceptance
+
+expected: Import precedes Export with JavaScript off. Both help disclosures, server-side filters and file downloads work. Importing all columns as text, saving and re-importing preserves the exact values.
+result: pass
+evidence: [Chrome and Calc acceptance](05-CSV-ACCEPTANCE.md) records the keyboard checks, parsed values, workbook cell types and file hashes on two disposable sites.
+
 ## Summary
 
-total: 7
-passed: 7
+total: 8
+passed: 8
 issues: 0
 pending: 0
 skipped: 0
@@ -58,4 +66,4 @@ blocked: 0
 
 ## Gaps
 
-None reported. The JavaScript-disabled behavior remains untested and waived for this acceptance; test 7 passes only because the user-approved waiver is recorded accurately. The optional spreadsheet-client workflow was not part of this acceptance and remains unobserved.
+The original acceptance recorded a waiver for D-01. The [December follow-up](05-CSV-ACCEPTANCE.md) subsequently passed D-01 and the optional spreadsheet workflow. No checks remain open.

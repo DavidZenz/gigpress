@@ -1,13 +1,27 @@
 ---
 phase: 06-csv-import-security-revalidation
-verified: 2026-10-14T07:07:50Z
+verified: 2026-12-21T12:31:58Z
 status: passed
 score: "4/4 must-haves verified"
 covered_files:
-  - .planning/phases/06-csv-import-security-revalidation/06-01-PLAN.md
-  - .planning/phases/06-csv-import-security-revalidation/06-01-SUMMARY.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-CSV-ACCEPTANCE.md
+  - .planning/milestones/v1.0-phases/06-csv-import-security-revalidation/06-01-PLAN.md
+  - .planning/milestones/v1.0-phases/06-csv-import-security-revalidation/06-01-SUMMARY.md
+  - .planning/milestones/v1.0-phases/06-csv-import-security-revalidation/06-REVIEW-DISPOSITION.md
+  - .planning/milestones/v1.0-phases/06-csv-import-security-revalidation/06-UAT.md
+  - .planning/milestones/v1.0-phases/06-csv-import-security-revalidation/06-VALIDATION.md
+  - admin/artists.php
+  - admin/csv-export.php
+  - admin/csv-preview.php
+  - admin/csv.php
+  - admin/handlers.php
+  - admin/import-export.php
+  - docs/audits/v1.0-milestone-validation.json
+  - tests/compat/browser-bootstrap.php
   - tests/compat/csv-import.php
-covered_digest: "v2:sha256:b62ddf2a501e01bfb57172e426a665d1ec80dbf7021ac6965c5793da19cfd492"
+  - tests/compat/csv-workflows.php
+  - tests/compat/run.sh
+covered_digest: "v2:sha256:0782cea1313337e67a4759d8e933300bc67276316de2b1ae1300370ef91038ec"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -19,11 +33,34 @@ decision_coverage:
 # Phase 6: CSV Import Security Revalidation Verification Report
 
 **Phase Goal:** Site owners can import CSV data safely while retaining literal artist names and accepted URL values.
-**Verified:** 2026-10-14T07:07:50Z
+**Verified:** 2026-12-21T12:31:58Z
 **Status:** passed
-**Re-verification:** No — initial verification
+**Re-verification** completed against the milestone checkout based on GigPress 2.4.4.
 
-## Goal Achievement
+## Verification on the milestone branch
+
+All four acceptance criteria passed. The [validation results](../../../../docs/audits/v1.0-milestone-validation.json) identify the source, changed files and exact test matrix. The October checks below are historical.
+
+| Requirement | Check | Result |
+| --- | --- | --- |
+| SEC-01 | Follow a CSV row from validation through persistence to the Artists table | The row's artist ID resolved to the exact submitted text in storage. The administration table escaped the markup. |
+| SEC-01 | Check authorized preview, confirmation and rejected submissions | Preview left the database unchanged. An authorized confirmation saved the row. Invalid nonce and subscriber requests produced no writes. |
+| SEC-02 | Reject invalid nonempty URLs with field guidance before writing | The Artist, Venue, Ticket and External URL cases identified the affected column. Rejected-row database snapshots matched. |
+| SEC-02 | Preserve blanks and valid absolute HTTP(S) values | All four blank fields remained blank. Accepted values retained their literal spelling on readback. |
+
+`admin/csv.php` validates the four fields in `gigpress_csv_validate_record()` before `gigpress_csv_persist_record()`. The Artists table in `admin/artists.php` escapes the displayed name. Preview confirmation in `admin/csv-preview.php` rechecks the user, site, nonce and row. The Import/Export page now finishes that operation before querying counts and choices.
+
+The nine CSV workflow runs each passed 131 assertions, including 23 in `import-rows`. The real multipart fixture passed all 18 checks, including the new confirmation response check. The [CSV acceptance record](../../archived-20261013-phases/05-csv-import-export/05-CSV-ACCEPTANCE.md) covers a separate browser and Calc round trip.
+
+### Reproduce
+
+Run `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario csv-workflows --case all` and `rtk proxy bash tests/compat/run.sh csv-fixture --action smoke --wp 7.1.2 --php 8.3 --case all`. The release-line matrix also exercised WordPress 7.0.9 and 7.1.5 with PHP 8.3 through 8.6. No new manual waiver was needed.
+
+## October 2026 verification record
+
+The original source locations, counts and advisory below describe the October checkout.
+
+### Goal Achievement
 
 ### Observable Truths
 
@@ -94,7 +131,7 @@ No blocker or warning anti-pattern was found in the phase-modified implementatio
 
 ### Review Advisory
 
-WR-01 remains an advisory test-coverage observation: its hostile input is ASCII, so that particular regression would not detect a Unicode-normalizing database path. It does not invalidate SEC-01 here. The Phase 06 contract requires exact preservation of the submitted hostile row, which the focused runtime test proves with strict equality; source tracing contains no normalization or sanitization step between decoded scalar input and the verified insert/readback. A future regression may broaden the hostile fixture with a normalization-sensitive UTF-8 sequence.
+The October review identified an ASCII-only fixture. The December test uses a decomposed e plus U+0301 in the same artist name. The database readback retained its exact byte sequence. [WR-01 is closed](06-REVIEW-DISPOSITION.md).
 
 ### Decision Coverage
 
@@ -106,5 +143,5 @@ No gaps found. All roadmap success criteria and both Phase 06 requirements are s
 
 ---
 
-_Verified: 2026-10-14T07:07:50Z_
-_Verifier: the agent (gsd-verifier)_
+_Verified: 2026-12-21T12:31:58Z_
+_Rechecked by Codex using the repository fixtures._

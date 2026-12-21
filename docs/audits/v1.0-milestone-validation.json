@@ -1,0 +1,323 @@
+{
+  "base": "72716b2842675e57ae05ec8bd85821f995704f5f",
+  "source_changes": {
+    "admin/import-export.php": "1d70188983061171973837306af7e172db000ac4f84b4773c03686351aae7395",
+    "tests/compat/browser-bootstrap.php": "6ca219ea6ffcbc139742db42c050e66b27d9c552f5803db874d6edc1fb6153c6",
+    "tests/compat/csv-import.php": "9a1fa1e5e7f63a446fe27585a7d3ef041be3d5f0b0475d1a9be3ec7b66dcf5a9"
+  },
+  "source_fingerprint": "1c615f29d829e3cc707235eb6f627ff58fb664827c32654db3d60ac8a2e74347",
+  "fingerprint_method": "SHA-256 of sorted Python json.dumps of repository paths to SHA-256 for git ls-files admin gigpress.php scripts lib output templates tests/compat css",
+  "jobs": 36,
+  "status": "passed",
+  "runner": "tests/compat/run.sh with cached official archives, local Docker images, isolated result directories and disposable MariaDB 11.4.5 instances. PHP transitions ran through the repository runner. The nine CSV cases by runtime and four lint jobs were repeated with the decomposed artist name.",
+  "php_images": {
+    "8.3": "sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4",
+    "8.4": "sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e",
+    "8.5": "sha256:d010d86f6888f30257e8dc9c296b3337e82f674fd9073ec771f6378514a9bdc6",
+    "8.6": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410"
+  },
+  "matrix": {
+    "7.0.9 / 8.3.38": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.0.9 / 8.4.29": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.0.9 / 8.5.14": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.0.9 / 8.6.1": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.1.5 / 8.3.38": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.1.5 / 8.4.29": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.1.5 / 8.5.14": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.1.5 / 8.6.1": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    },
+    "7.1.3 / 8.3.38": {
+      "csv-workflows": 131,
+      "administration-workflows": 1171,
+      "public-publishing": 185
+    }
+  },
+  "cases": {
+    "csv-workflows": {
+      "tracer-1.4": 14,
+      "migrated-contracts": 9,
+      "import-rows": 23,
+      "import-retry": 6,
+      "upload-guards": 2,
+      "export-filters": 16,
+      "export-literals": 13,
+      "conversion-confirm": 15,
+      "conversion-retry": 33
+    },
+    "administration-workflows": {
+      "entry-create": 9,
+      "entry-recovery": 283,
+      "entry-controls": 78,
+      "settings-save": 64,
+      "settings-sections": 277,
+      "list-single": 30,
+      "list-navigation": 266,
+      "list-bulk": 164
+    },
+    "public-publishing": {
+      "tracer-1.4": 19,
+      "migrated-contracts": 11,
+      "layout-main": 14,
+      "layout-compact": 8,
+      "override-priority": 11,
+      "html-json": 42,
+      "rss-contract": 17,
+      "ical-contract": 19,
+      "ical-all-contract": 38,
+      "empty-contracts": 6
+    }
+  },
+  "additional": {
+    "upgrade-preservation": {
+      "wp": "7.1.3",
+      "php": "8.3.38",
+      "cases": [
+        "tracer-1.4",
+        "safety-1.4",
+        "metadata-classification",
+        "versions-1.0-1.2",
+        "versions-1.3-1.5",
+        "current-1.6",
+        "settings-repeat",
+        "show-lifecycle",
+        "optional-request-fields",
+        "entity-guards",
+        "tour-undo"
+      ]
+    },
+    "floor-plugin": {
+      "7.0.9": [
+        "8.3.38",
+        "8.2.37",
+        "8.3.38"
+      ],
+      "7.1.5": [
+        "8.3.38",
+        "8.2.37",
+        "8.3.38"
+      ]
+    },
+    "browser-all": {
+      "wp": "7.1.2",
+      "php": "8.3.38",
+      "checks": [
+        "entry.authenticated_admin_login",
+        "entry.real_rendered_nonce",
+        "entry.native_date_control",
+        "entry.post_success_and_one_row",
+        "entry.independent_date_time_expiration",
+        "entry.relationships_and_other_records_preserved",
+        "entry.issued_saved_edit_identity",
+        "entry.followed_edit_with_saved_identity",
+        "entry.fresh_add_and_view_list",
+        "settings.authenticated_admin_login",
+        "settings.real_settings_fields",
+        "settings.explicit_unchecked_flags",
+        "settings.actual_options_post_saved",
+        "settings.reload_editable_choice",
+        "settings.unchanged_unknown_choice_country_view",
+        "settings.unchanged_unknown_choice_related_position",
+        "settings.unchanged_unknown_choice_output_schema_json",
+        "settings.unchanged_unknown_choice_related_category",
+        "settings.protected_unknown_falsey_exact",
+        "settings.no_other_write_shows",
+        "settings.no_other_write_artists",
+        "settings.no_other_write_venues",
+        "settings.no_other_write_tours",
+        "settings.no_other_write_posts",
+        "settings.invalid_nonce_denied_no_snapshot_change",
+        "settings.real_subscriber_login",
+        "settings.unauthorized_post_denied_no_snapshot_change",
+        "settings.actual_unchecked_save_preserves_other_values",
+        "guards.authenticated_admin_login",
+        "guards.explicit_rendered_selection_available",
+        "guards.single_preview_no_write_and_exact_clicked_id",
+        "guards.issued_intent_and_nonces",
+        "guards.single_cancel_no_write_and_text",
+        "guards.cancel_consumes_intent",
+        "guards.direct_bypass_no_write",
+        "guards.invalid_confirm_nonce_no_write",
+        "guards.tampered_selection_no_write",
+        "guards.get_confirm_no_write",
+        "guards.subscriber_login",
+        "guards.unauthorized_confirm_no_write",
+        "guards.single_confirm_status_only_exact_snapshot",
+        "guards.single_replay_no_write",
+        "guards.bulk_preview_exact_count_ids_no_write",
+        "guards.bulk_cancel_no_write",
+        "guards.bulk_confirm_selected_only_status_snapshot",
+        "guards.invalid_show_nonce_no_write",
+        "guards.unauthorized_show_no_write",
+        "guards.entity_pages_render_dependency_guard",
+        "guards.artist_order_rendered_action_nonce",
+        "guards.artist_order_http_subscriber_no_write",
+        "guards.artist_order_http_invalid_nonce_no_write",
+        "guards.artist_order_http_get_no_write",
+        "guards.artist_order_http_json_exact_subset_snapshot",
+        "required_http_case_set"
+      ],
+      "cleanup": true
+    },
+    "browser-csv": {
+      "wp": "7.1.2",
+      "php": "8.3.38",
+      "checks": [
+        "csv.authenticated_admin_login",
+        "csv.rendered_import_nonce",
+        "csv.stacked_import_export_route_ready",
+        "csv.scoped_text_import_guidance_route_ready",
+        "csv.conversion_preview_route_ready",
+        "csv.preview_makes_no_show_writes",
+        "csv.actual_multipart_reaches_uploaded_origin_and_persists",
+        "csv.confirmation_refreshes_export_count_and_choices",
+        "csv.multipart_full_workflow_duplicate_is_classified_without_overwrite",
+        "csv.multipart_full_workflow_export_returns_imported_row",
+        "csv.hostile_filename_is_text_and_extension_rejected_without_writes",
+        "csv.actual_multipart_invalid_nonce_rejected_before_mutation",
+        "csv.actual_multipart_subscriber_cannot_mutate",
+        "csv.empty_multipart_file_error_has_zero_rows_and_no_writes",
+        "csv.header_only_multipart_file_error_has_zero_rows_and_no_writes",
+        "csv.actual_upload_size_limit_uses_lower_wordpress_or_gigpress_limit",
+        "csv.multipart_temporary_uploads_cleaned",
+        "required_http_case_set"
+      ],
+      "cleanup": true
+    },
+    "hardening": {
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 272
+    }
+  },
+  "php_lint": {
+    "lint-8.3": 96,
+    "lint-8.4": 96,
+    "lint-8.5": 96,
+    "lint-8.6": 96
+  },
+  "chrome": "159.0.8154.113",
+  "clipboard": {
+    "resolve": {
+      "visible": true,
+      "message": "All-dates URL copied.",
+      "selected": true,
+      "callCount": 1
+    },
+    "reject": {
+      "visible": true,
+      "message": "Copy was not confirmed. The URL remains selected; copy it manually.",
+      "selected": true,
+      "callCount": 2
+    }
+  },
+  "csv_no_javascript": {
+    "wp": "7.1.2",
+    "php": "8.3",
+    "browser": "159.0.8154.113",
+    "javascript": "disabled",
+    "panels": {
+      "importEnd": 542.109375,
+      "exportTop": 568.109375,
+      "applyVisible": true
+    },
+    "nativeDisclosures": "PASS",
+    "initial": "Artist: All artists; Tour: All tours; Date scope: All dates; matching shows: 26.",
+    "counts": "2 imported · 0 duplicates · 0 conflicts · 0 rejected · 0 failed · 0 skipped",
+    "previewRows": [
+      "Row 2 · Ready",
+      "Row 3 · Ready"
+    ],
+    "after": "Artist: All artists; Tour: All tours; Date scope: All dates; matching shows: 28.",
+    "filtered": "Artist: Closeout Band; Tour: Closeout Tour; Date scope: All dates; matching shows: 2.",
+    "status": "PASS"
+  },
+  "spreadsheet": {
+    "client": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+    "import_options": "44,34,76,1,1/2/2/2/3/2/4/2/5/2/6/2/7/2/8/2/9/2/10/2/11/2/12/2/13/2/14/2/15/2/16/2/17/2/18/2/19/2/20/2/21/2/22/2/23/2,1033,false,false,true,false,false,0,false,false,false",
+    "download_sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132",
+    "saved_sha256": "a35b0cc03a88d624f72882db097f78103f21c22b060d06abf945b03caad2ddc4",
+    "fields_per_row": 23,
+    "records": 2,
+    "formula_cells": 0,
+    "all_nonempty_cells_text": true
+  },
+  "reexport_sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132",
+  "cross_phase": {
+    "wp": "7.1.2",
+    "chrome": "159.0.8154.113",
+    "imported": 4,
+    "allDates": [
+      {
+        "date": "20220501",
+        "status": "CONFIRMED",
+        "uid": "show-29@127.0.0.1"
+      },
+      {
+        "date": "20230501",
+        "status": "CONFIRMED",
+        "uid": "show-30@127.0.0.1"
+      },
+      {
+        "date": "20320506",
+        "status": "CONFIRMED",
+        "uid": "show-27@127.0.0.1"
+      },
+      {
+        "date": "20320507",
+        "status": "CANCELLED",
+        "uid": "show-28@127.0.0.1"
+      }
+    ],
+    "historyCap": 1,
+    "afterCap": [
+      {
+        "date": "20230501",
+        "status": "CONFIRMED",
+        "uid": "show-30@127.0.0.1"
+      },
+      {
+        "date": "20320506",
+        "status": "CONFIRMED",
+        "uid": "show-27@127.0.0.1"
+      },
+      {
+        "date": "20320507",
+        "status": "CANCELLED",
+        "uid": "show-28@127.0.0.1"
+      }
+    ],
+    "upcomingUnchanged": true,
+    "status": "PASS"
+  }
+}

@@ -1,26 +1,31 @@
 ---
 phase: 05-csv-import-export
-verified: 2026-10-13T08:32:36Z
+verified: 2026-12-21T12:40:24Z
 status: passed
-score: 24/25 must-haves verified
+score: 25/25 cumulative including the December D-01 observation
 covered_files:
-  - .planning/phases/05-csv-import-export/05-01-PLAN.md
-  - .planning/phases/05-csv-import-export/05-01-SUMMARY.md
-  - .planning/phases/05-csv-import-export/05-02-PLAN.md
-  - .planning/phases/05-csv-import-export/05-02-SUMMARY.md
-  - .planning/phases/05-csv-import-export/05-03-PLAN.md
-  - .planning/phases/05-csv-import-export/05-03-SUMMARY.md
-  - .planning/phases/05-csv-import-export/05-04-PLAN.md
-  - .planning/phases/05-csv-import-export/05-04-SUMMARY.md
-  - .planning/phases/05-csv-import-export/05-05-PLAN.md
-  - .planning/phases/05-csv-import-export/05-05-SUMMARY.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-01-PLAN.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-01-SUMMARY.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-02-PLAN.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-02-SUMMARY.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-03-PLAN.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-03-SUMMARY.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-04-PLAN.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-04-SUMMARY.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-05-PLAN.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-05-SUMMARY.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-BROWSER.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-CSV-ACCEPTANCE.md
+  - .planning/milestones/archived-20261013-phases/05-csv-import-export/05-UAT.md
   - admin/artists.php
   - admin/csv-export.php
+  - admin/csv-preview.php
   - admin/csv.php
   - admin/handlers.php
   - admin/import-export.php
   - admin/tour-conversion.php
   - css/gigpress-admin.css
+  - docs/audits/v1.0-milestone-validation.json
   - gigpress.php
   - tests/compat/CSV-BROWSER.md
   - tests/compat/browser-bootstrap.php
@@ -37,22 +42,20 @@ covered_files:
   - tests/compat/fixtures/csv/import-records.php
   - tests/compat/probe.php
   - tests/compat/run.sh
-
-covered_digest: "v2:sha256:eb88f7de9410a1ebce442626fd3df87a18b64ac08644c2ce5ae39de8130bfc8c"
-behavior_unverified: 1
+covered_digest: "v2:sha256:a50a0021fc1628fe78ff1f30dfde12b7c3f56edd376f9c92bbc26e67d7b93eb8"
+behavior_unverified: 0
 overrides_applied: 0
-behavior_unverified_items:
-  - truth: "With JavaScript disabled, the Import-first stacked page and its disclosures remain usable."
-    test: "Open the owned CSV fixture in a browser that can disable JavaScript, then inspect the Import/Export page and operate the native disclosure by keyboard."
-    expected: "Import remains first, Export remains visible, and the disclosure is usable without JavaScript."
-    why_human: "The current source renders the progressive fallback and automated source/runtime checks pass, but no browser capable of disabling JavaScript observed it. The user temporarily waived this observation; the waiver is not a passing behavior result."
-human_verification:
-  - test: "Open the owned CSV fixture in a browser that can disable JavaScript, then inspect the Import/Export page and operate the native disclosure by keyboard."
-    expected: "Import remains first, Export remains visible, and the disclosure is usable without JavaScript."
-    why_human: "D-01 is explicitly recorded as waived and untested in 05-BROWSER.md. The user accepted the temporary waiver, but it does not establish the behavior."
+behavior_unverified_items: []
+human_verification: []
 ---
 
 # Phase 5: CSV Import/Export Verification Report
+
+**December 21 follow-up.** [The D-01 and spreadsheet checks passed](05-CSV-ACCEPTANCE.md). The original 24 checks stand. The December run adds the missing browser observation, bringing the cumulative score to 25/25. The optional spreadsheet exercise is separate. The October record below preserves the original score and waiver.
+
+The [final matrix](../../../../docs/audits/v1.0-milestone-validation.json) includes nine successful CSV workflow runs with the updated Unicode artist fixture, 131 assertions per runtime and all 18 multipart checks on the browser site.
+
+## Original October verification
 
 **Phase Goal:** As a site owner, I want to understand import/export tasks and their results, so that CSV exchanges retain established behavior and unsafe mutations are rejected.
 

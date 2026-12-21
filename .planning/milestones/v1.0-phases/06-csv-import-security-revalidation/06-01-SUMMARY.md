@@ -8,6 +8,7 @@ requires:
 provides:
   - strict same-row hostile artist storage evidence
   - explicit four-column blank optional URL acceptance evidence
+requirements-completed: [SEC-01, SEC-02]
 affects:
   - SEC-01
   - SEC-02

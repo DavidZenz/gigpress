@@ -87,3 +87,7 @@ created: "2026-10-14"
 | Gaps found | 0 |
 | Resolved | 0 |
 | Escalated | 0 |
+
+## December 21 milestone verification
+
+All nine runtime combinations passed 185 publishing and 1,171 administration assertions each. The settings case contributed 277, all-dates 38 and the legacy calendar 19. Browser checks covered Copy success, rejection, selection and repeat activation. See the [milestone results](../../../../docs/audits/v1.0-milestone-validation.json).

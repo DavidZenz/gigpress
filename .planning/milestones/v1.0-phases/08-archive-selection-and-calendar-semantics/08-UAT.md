@@ -32,7 +32,7 @@ The accessibility description changed to “Abgebrochen” and the event in week
 
 ### Repeat the check
 
-1. Start a [disposable WordPress site](../../../tests/compat/ADMIN-BROWSER.md). Add a future show with a distinctive artist, venue, time and published related post. Leave the show active.
+1. Start a [disposable WordPress site](../../../../tests/compat/ADMIN-BROWSER.md). Add a future show with a distinctive artist, venue, time and published related post. Leave the show active.
 2. In **GigPress → Settings → Feeds**, copy the all-dates URL ending in `/?feed=gigpress-ical-all`. Use the current fixture’s host and port.
 3. In Calendar choose **File → New Calendar Subscription**. Subscribe on this Mac, ignore alerts and open the event. Record its details and the feed UID and sequence.
 4. Cancel the show on the test site. Refresh the existing subscription, reopen the event and compare the cancellation indicator and details. Record the client version and outcome.

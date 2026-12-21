@@ -1,42 +1,60 @@
 ---
 phase: 07-all-dates-subscription-contract
-verified: 2026-10-14T09:55:09Z
+verified: 2026-12-21T12:31:58Z
 status: passed
 score: 10/10 must-haves verified
 covered_files:
-  - .planning/phases/07-all-dates-subscription-contract/07-01-PLAN.md
-  - .planning/phases/07-all-dates-subscription-contract/07-01-SUMMARY.md
-  - .planning/phases/07-all-dates-subscription-contract/07-02-PLAN.md
-  - .planning/phases/07-all-dates-subscription-contract/07-02-SUMMARY.md
-  - .planning/phases/07-all-dates-subscription-contract/07-03-PLAN.md
-  - .planning/phases/07-all-dates-subscription-contract/07-03-SUMMARY.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-01-PLAN.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-01-SUMMARY.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-02-PLAN.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-02-SUMMARY.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-03-PLAN.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-03-SUMMARY.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-UAT.md
+  - .planning/milestones/v1.0-phases/07-all-dates-subscription-contract/07-VALIDATION.md
   - admin/db.php
   - admin/settings.php
+  - docs/audits/v1.0-milestone-validation.json
   - gigpress.php
+  - lib/calendar-state.php
   - output/ical.php
   - scripts/gigpress-admin.js
+  - templates/shows-list-footer.php
   - tests/compat/administration-settings.php
+  - tests/compat/hardening-calendar-identities.php
   - tests/compat/public-feeds.php
   - tests/compat/public-publishing.php
   - tests/compat/run.sh
-
-covered_digest: "v2:sha256:12738e27c26cbfdce92c0d3e2572cd60d380b23ceb0d3a9e2f4ec53509e2316e"
+covered_digest: "v2:sha256:beb986d5937ef0dac633194f812761c786865a6f1b5d1c683057e2f9984e928a"
 behavior_unverified: 0
 overrides_applied: 0
-human_verification:
-  - test: "In a browser that permits simulating or denying clipboard permission, activate Copy for the all-dates URL after clipboard.writeText() rejects or is unavailable."
-    expected: "The URL field retains focus and selection, and the visible status explains that copying was not confirmed and manual copy remains available."
-    why_human: "The source and compatibility test prove the fallback branches are wired, and successful keyboard Copy was observed, but a real rejected Clipboard API response was not observed."
+human_verification: []
 ---
 
 # Phase 07: All-Dates Subscription Contract Verification Report
 
 **Phase Goal:** Site owners can publish and share a distinct all-dates iCalendar subscription while current upcoming subscriptions keep their established behavior.
-**Verified:** 2026-10-14T09:55:09Z
-**Status:** human_needed
-**Re-verification:** No — initial verification
+**Verified:** 2026-12-21T12:31:58Z
+**Status:** passed
+**Re-verification** completed against the milestone checkout based on GigPress 2.4.4.
 
-## Goal Achievement
+## Verification on the milestone branch
+
+All ten acceptance checks for CAL-01 passed. The [validation results](../../../../docs/audits/v1.0-milestone-validation.json) identify the tested inputs. Each of nine runtime combinations passed 185 publishing checks and 1,171 administration checks. Those totals include 38 all-dates checks, 19 legacy iCalendar checks and 277 settings checks.
+
+- The `gigpress-ical-all` route registered in `gigpress.php` reaches `gigpress_ical_all_selection()` in `output/ical.php`. With the independent cap unset, every non-deleted show is eligible. A positive history cap follows Phase 08. Legacy selectors and the shared limit continue to apply to the existing upcoming route.
+- The settings field, discovery metadata and owner-placed shortcode use the canonical URL. Tests covered all four combinations of discovery and public link visibility, default and custom titles, and both footer visibility states.
+- [Clipboard acceptance](07-UAT.md) passed. In a new Chrome 159.0.8154.113 run, Enter activated Copy. A repeated click while the simulated clipboard operation was pending made no extra call. Resolution produced a visible success message. Rejection with the legacy copy fallback returning false kept the URL focused and fully selected and showed manual instructions.
+
+### Reproduce
+
+Run `rtk proxy bash tests/compat/run.sh cell --wp 7.1.3 --php 8.3 --scenario public-publishing --case all` and repeat with `--scenario administration-workflows`. The same two scenarios ran on WordPress 7.0.9 and 7.1.5 with PHP 8.3 through 8.6. The clipboard exercise used the rendered settings page in a disposable WordPress 7.1.2 fixture with PHP 8.3.38.
+
+## October 2026 verification record
+
+The source locations and focused test counts below describe the original checkout. The later clipboard result above closes the outstanding manual test.
+
+### Goal Achievement
 
 ### Observable Truths
 
@@ -131,21 +149,11 @@ All 8 trackable `CONTEXT.md` decisions are honored by shipped artifacts. The dec
 
 The plan keeps `CAL-01-unclassified-edge` visible without inventing semantics. The concrete open concerns it names — history cap, bounded retrieval, stable IDs, and cancellation state — are explicitly contracted to Phase 8. This is not a failed Phase 07 truth.
 
-### Human Verification Required
+### Browser acceptance and gaps
 
-### 1. Clipboard rejection fallback
-
-**Test:** In a local browser, deny clipboard access or simulate a rejected `navigator.clipboard.writeText()` call, then activate Copy.
-
-**Expected:** The URL stays focused and selected. The status explains that automatic copying was not confirmed and manual copy remains available.
-
-**Why human:** The real success path and keyboard activation were observed. The fallback is implemented and source-checked, but this browser’s rejection path was not observed.
-
-## Gaps Summary
-
-No implementation gaps were found. The phase remains `human_needed` only for the unobserved browser clipboard-rejection fallback.
+The [acceptance record](07-UAT.md) confirms the fallback. The December rerun above independently reproduced it on the rendered page. All ten checks passed and no gaps remain.
 
 ---
 
-_Verified: 2026-10-14T09:55:09Z_
-_Verifier: the agent (gsd-verifier)_
+_Verified: 2026-12-21T12:31:58Z_
+_Rechecked by Codex using the repository fixtures._

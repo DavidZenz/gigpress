@@ -1,22 +1,24 @@
 ---
 phase: 05-csv-import-export
-status: accepted-with-waiver
+status: complete
 browser: Codex app integrated browser
 browser_version: not exposed
 operating_system: macOS
-spreadsheet_client: pending
-spreadsheet_client_version: pending
-fixture_url: http://127.0.0.1:32768
-fixture_session: /var/folders/1l/t8mktk5j58g75tthg0q79qhw0000gn/T//gigpress-browser-iZKiGu/session.json
+spreadsheet_client: LibreOfficeDev Calc
+spreadsheet_client_version: "26.8.0.0.alpha0"
 ---
 
 # Phase 05 CSV Browser Acceptance
 
-Browser observations below were recorded in the Codex app integrated browser on macOS; its browser version is not exposed. The evidence column identifies user reports or direct browser inspection. Automated container/HTTP evidence does not fill human-observation rows. On 2026-10-12, the user explicitly accepted the Phase 05 checks for now with a temporary waiver for D-01 because JavaScript-off inspection is unavailable in this browser. D-01 remains untested; this waiver is not evidence that the no-JavaScript behavior passed. D-17 retains exact CSV values and accepts direct-open formula risk. The UI's text-import steps are explicitly Excel-specific; no spreadsheet-client workflow has been observed, so no client-specific outcome is claimed.
+**December 21 follow-up.** [The JavaScript-disabled and spreadsheet tests passed](05-CSV-ACCEPTANCE.md). The historical waiver is closed.
+
+## October observations and December follow-up
+
+The original observations were recorded in the Codex app integrated browser on macOS; its browser version is not exposed. The evidence column identifies user reports or direct browser inspection. Automated container/HTTP evidence does not fill human-observation rows. On 2026-10-12, the user explicitly accepted the Phase 05 checks for now with a temporary waiver for D-01 because JavaScript-off inspection is unavailable in this browser. That waiver covered the October session only. D-17 retains exact CSV values and accepts direct-open formula risk. The UI's text-import steps are explicitly Excel-specific; the December test used Calc and makes no claim about Excel.
 
 | Decision | Required observation | Browser/client identity | Result/evidence | Status |
 |---|---|---|---|---|
-| D-01 | With JavaScript disabled, Import is first and Export remains visible below it. | Codex app integrated browser on macOS; version not exposed | The user confirmed JavaScript-off inspection is unavailable in the embedded browser. Source inspection confirms Import precedes Export and that the disclosure and Apply filters fallback are server-rendered; CSS hides Apply filters only after JavaScript adds `gp-js-ready`. This is source evidence, not an actual JavaScript-disabled browser observation. The user explicitly waived this check for the current acceptance on 2026-10-12. | Waived for now (not tested) |
+| D-01 | With JavaScript disabled, Import comes first and Export is visible below it. | Chrome 159.0.8154.113 on macOS 26.6.2 | [December acceptance](05-CSV-ACCEPTANCE.md) confirmed panel order, keyboard disclosures, Apply filters and downloads. The October waiver was temporary. | Pass |
 | D-02 | Essential CSV requirements are visible; the column reference disclosure opens and lists formats/examples accessibly. | Codex app integrated browser on macOS; version not exposed | User confirmed the disclosure opens and is readable, with all 23 ordered rows and Format/Example columns. Automated `export-literals` check confirms the canonical column order and representative date/time/status/phone/CSV-quoting guidance. | Pass |
 | D-03 | Related-post checkbox is visible and unchecked; destination-site exact post ID explanation is clear. | User-provided page text; Codex app integrated browser on macOS; version not exposed | User pasted the page showing the checkbox option and the explanation “Related post IDs must identify exact posts on this destination site.” | Pass |
 | D-04 | Action labels are exactly “Import shows” and “Download CSV.” | User-provided page text; Codex app integrated browser on macOS; version not exposed | User pasted the page with the exact Import shows and Download CSV labels. | Pass |
@@ -33,7 +35,7 @@ Browser observations below were recorded in the Codex app integrated browser on 
 | D-15 | Exact-one target is reused; no-match creates one target; ambiguity leaves the tour unchanged; retry does not duplicate. | Codex app integrated browser and automated matrix; version not exposed | User confirmed the Browser Tour no-match conversion created one artist, removed the source tour, and retained all 26 show references. Automated `conversion-confirm` and `conversion-retry` pass across the supported matrix, covering exact-one reuse, ambiguity, retry, and duplicate avoidance. | Pass |
 | D-16 | Independent tours continue; failures and readback are visible; retained relationships retry safely without overwriting reassignment. | Codex app integrated browser and automated matrix; version not exposed | User confirmed the converted artist retained all 26 show references after the source tour was removed. Automated `conversion-retry` passes across the supported matrix, including independent progress, readback, retained failures, and ownership-safe retry. | Pass |
 | D-17 | Exported formula-like and leading-plus values remain exact. Any spreadsheet observation names client/version and records text-import, save and re-import only; direct-open safety remains unclaimed. | Codex app integrated browser on macOS; version not exposed | User pasted the downloaded all-dates CSV. Postal code `00100`, venue phone `+00012`, ticket phone `+43-1-555-0100`, and formula-like Notes `=2+2` are present exactly. Values were inspected as raw CSV text; no spreadsheet client was used. | Pass |
-| Optional spreadsheet client | Record client/version, OS, downloaded-file hash, exact text-import settings, saved-file hash and re-imported values. | Pending | Pending | Pending |
+| Optional spreadsheet client | Record client/version, OS, downloaded-file hash, exact text-import settings, saved-file hash and re-imported values. | LibreOfficeDev Calc 26.8.0.0.alpha0 on macOS 26.6.2 | [Text import, save and re-import](05-CSV-ACCEPTANCE.md) | Pass on December 21 |
 
 ## Required observation steps
 
