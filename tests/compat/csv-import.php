@@ -139,7 +139,12 @@ function gigpress_csv_import_case($case) {
 			&& ($storedVenue['venue_url'] ?? null) === $literalRow['Venue URL']
 			&& ($storedShow['show_tix_url'] ?? null) === $literalRow['Ticket URL']
 			&& ($storedShow['show_external_url'] ?? null) === $literalRow['External URL'];
-		$hostileRow = $fixture['base']; $hostileRow['Artist'] = '<img src=x onerror=alert(1)>'; $hostileRow['Artist URL'] = 'https://artist.example.test/hostile'; $hostileRow['Date'] = '2032-05-07'; $hostileRow['Venue'] = 'Hostile Artist Test Hall';
+		// Decomposed é makes a Unicode normalization change visible to the strict readback.
+		$hostileRow = $fixture['base'];
+		$hostileRow['Artist'] = "Cafe\u{0301} " . '<img src=x onerror=alert(1)>';
+		$hostileRow['Artist URL'] = 'https://artist.example.test/hostile';
+		$hostileRow['Date'] = '2032-05-07';
+		$hostileRow['Venue'] = 'Hostile Artist Test Hall';
 		$hostileImport = gigpress_csv_import_records(array($hostileRow));
 		$hostileOutcome = $hostileImport['records']['imported'][0] ?? array();
 		$storedHostileArtist = empty($hostileOutcome['artist_id']) ? null : $wpdb->get_var($wpdb->prepare('SELECT artist_name FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d', (int) $hostileOutcome['artist_id']));

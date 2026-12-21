@@ -52,6 +52,16 @@ function gigpress_csv_render_import_result(array $result): string {
 }
 
 function gigpress_import_export() {
+	// A confirmed import can change the export count and both filter lists on this response.
+	$importResult = null;
+	$handlerOutput = '';
+	if (isset($_POST['gpaction']) && is_scalar($_POST['gpaction']) && in_array(wp_unslash((string) $_POST['gpaction']), array('import', 'import-preview', 'import-confirm', 'import-cancel'), true)) {
+		require_once __DIR__ . '/handlers.php';
+		ob_start();
+		$importResult = in_array($_POST['gpaction'], array('import-confirm', 'import-cancel'), true) ? gigpress_csv_confirm_preview() : gigpress_import();
+		$handlerOutput = ob_get_clean();
+	}
+
 	$state = gigpress_csv_export_state($_GET);
 	$selection = gigpress_csv_export_selection($state, false);
 	$artists = fetch_gigpress_artists();
@@ -84,12 +94,9 @@ function gigpress_import_export() {
 				<button type="submit" class="button button-primary"><?php esc_html_e('Validate and preview CSV', 'gigpress'); ?></button>
 			</form>
 			<?php
-			if (isset($_POST['gpaction']) && is_scalar($_POST['gpaction']) && in_array(wp_unslash((string) $_POST['gpaction']), array('import', 'import-preview', 'import-confirm', 'import-cancel'), true)) {
-				require_once __DIR__ . '/handlers.php';
-				ob_start(); $importResult = in_array($_POST['gpaction'], array('import-confirm', 'import-cancel'), true) ? gigpress_csv_confirm_preview() : gigpress_import(); $handlerOutput = ob_get_clean();
-				if (!empty($importResult['preview'])) echo gigpress_csv_render_preview($importResult);
-				elseif (is_array($importResult)) echo gigpress_csv_render_import_result($importResult); else echo $handlerOutput;
-			}
+			if (!empty($importResult['preview'])) echo gigpress_csv_render_preview($importResult);
+			elseif (is_array($importResult)) echo gigpress_csv_render_import_result($importResult);
+			else echo $handlerOutput;
 			?>
 			<details class="gp-csv-help"><summary><?php esc_html_e('CSV column reference', 'gigpress'); ?></summary>
 				<p><?php esc_html_e('Keep these 23 columns in this exact order. Values are imported as text; leave optional fields blank when unused.', 'gigpress'); ?></p>

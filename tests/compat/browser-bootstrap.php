@@ -164,6 +164,12 @@ function browser_csv() {
         && strpos($upload['content_type'], 'text/html') !== false && strpos($upload['html'], 'Show imported and verified.') !== false
         && count($after['shows']) === count($before['shows']) + 1 && $row && $row['show_notes'] === 'Quoted, durable notes'
         && $row['show_tix_phone'] === '+1-555-0101';
+    $confirmed = browser_dom($upload['html']);
+    $summary = $confirmed->query('//*[@id="gp-export-summary"]')->item(0);
+    $checks['confirmation_refreshes_export_count_and_choices'] = $summary
+        && str_contains($summary->textContent, 'matching shows: ' . count($after['shows']) . '.')
+        && $confirmed->query('//select[@id="gp-export-artist"]/option[normalize-space()="The Compatibility Band"]')->length === 1
+        && $confirmed->query('//select[@id="gp-export-tour"]/option[normalize-space()="Compatibility Tour"]')->length === 1;
 	$duplicate = browser_multipart_upload($page, $fields, 'gp_import', $fixture, 'browser-multipart-repeat.csv');
 	$exportForm = browser_form(browser_http($page)['html'], '//form[contains(concat(" ",normalize-space(@class)," ")," gp-csv-download ")]');
 	$export = browser_http('/wp-admin/admin-post.php', $exportForm);
