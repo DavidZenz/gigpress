@@ -4,17 +4,17 @@ milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
 current_phase: 09
 current_phase_name: Filtered All-Dates Subscriptions
-status: ready_to_execute
-stopped_at: Phase 09 planned and approved for implementation
-last_updated: "2026-12-21T19:10:46.886Z"
+status: executing
+stopped_at: Phase 09 feed verified and ready for shortcode integration
+last_updated: "2026-12-21T19:16:03.329Z"
 last_activity: 2026-12-21
-last_activity_desc: Recorded all four decisions and verified both Phase 09 plans.
+last_activity_desc: Completed the public feed and its HTTP checks.
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 2
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 50
 ---
 
 # Project State
@@ -29,12 +29,12 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 09 (Filtered All-Dates Subscriptions) — READY TO EXECUTE
-Plan: 1 of 2
-Status: Ready to execute
-Last activity: 2026-12-21 — Recorded all four decisions and verified both Phase 09 plans.
+Phase: 09 (Filtered All-Dates Subscriptions) — IN PROGRESS
+Plan: 2 of 2
+Status: Executing plan 02
+Last activity: 2026-12-21 — Completed the public feed and its HTTP checks.
 
-The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. No filtered all-dates features have been implemented yet.
+The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The filtered feed passed 69 all-dates and 26 HTTP checks.
 
 ## Performance Metrics
 
@@ -69,6 +69,7 @@ These metrics cover the archived deliveries.
 | Phase 08 P01 | 9 min | 2 tasks | 4 files |
 | Phase 08 P02 | 9 min | 2 tasks | 2 files |
 | Phase 08 P03 | 22min | 2 tasks | 8 files |
+| Phase 09 P01 | 4 min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -91,9 +92,9 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 ## Session Continuity
 
 Last session: 2026-12-21T16:29:17.291Z
-Stopped at: Phase 09 planned and approved for implementation
+Stopped at: Phase 09 feed verified and ready for shortcode integration
 Resume file: None
 
 ## Operator Next Steps
 
-Execute 09-01 before 09-02 and verify the filtered subscription contract.
+Execute 09-02 and verify the combined calendar behavior.

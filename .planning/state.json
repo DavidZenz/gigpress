@@ -26,8 +26,8 @@
   ],
   "next": {
     "command": "/gsd:execute-phase 09",
-    "label": "Execute Phase 09",
-    "reason": "The maintainer approved the four decisions and both plans are ready."
+    "label": "Execute Phase 09 plan 02",
+    "reason": "The feed is ready for shortcode integration."
   },
-  "updated_at": "2026-12-21T19:10:46.900Z"
+  "updated_at": "2026-12-21T19:15:57.273Z"
 }
