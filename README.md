@@ -35,6 +35,7 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 | Past and upcoming shows with a month picker | `[gigpress_shows scope="all" show_menu="monthly"]` |
 | Shows linked to the current post | `[gigpress_related_shows]` |
 | A link to the all-dates calendar | `[gigpress_ical_all text="Subscribe to all shows"]` |
+| A calendar for artist 12 at venue 7 | `[gigpress_ical_all artist="12" venue="7"]` |
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
 
@@ -47,9 +48,18 @@ Go to **GigPress → Settings → Feeds**. Choose **Copy URL** beside **All-date
 | `/?feed=gigpress` | RSS for upcoming shows |
 | `/?feed=gigpress-ical` | The existing upcoming iCalendar feed |
 | `/?feed=gigpress-ical-all` | Past, ongoing and future shows |
+| `/?feed=gigpress-ical-filtered&artist=12&venue=7` | All dates for artist 12 at venue 7 |
 | `/?feed=gigpress-ical-stable` | The same all-dates selection with separate UUIDs for a planned subscription migration |
 
-**Past shows to include** controls both all-dates feeds. Leave it blank or enter `0` for the whole archive. Enter `20` to keep the 20 most recently ended shows plus every ongoing and future show. The upcoming feeds have a separate limit.
+**Past shows to include** applies separately to each all-dates calendar. Leave it blank or enter `0` for the full matching archive. Enter `20` to include the 20 most recently ended shows that match the selection plus every matching ongoing and future show. The upcoming feeds have a separate limit.
+
+### Publish a filtered calendar
+
+Place `[gigpress_ical_all tour="9" text="Subscribe to the tour"]` in a page or post. For a direct subscription, append `/?feed=gigpress-ical-filtered&tour=9` to your site address. Replace the example numbers with GigPress IDs. Use one positive ID per filter and combine `artist`, `tour` and `venue` to require every condition. The original `gigpress-ical-all` URL stays site-wide.
+
+The link and calendar use the current names, so renaming a venue leaves its subscription URL intact. A custom all-dates title appears before the selection. The shortcode's optional `text` changes the link label only. A show keeps its site-wide all-dates ID in every filtered calendar.
+
+A valid selection with no shows returns an empty calendar. A malformed filter returns HTTP 400, a removed or unknown selection returns 404, and a temporary failure returns 503. The shortcode omits the link if it cannot resolve the selection.
 
 Mark a show **cancelled** to publish a cancellation with the same event ID. Sold-out shows stay in the feed. Deleted shows drop out. Each calendar app controls when it refreshes and how it displays changes.
 
