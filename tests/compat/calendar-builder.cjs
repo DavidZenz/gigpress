@@ -217,7 +217,10 @@ async function run(browser) {
     assert.equal(await native.inputValue(url), filteredURL + '&artist=' + a + '&venue=' + v);
     assert.equal(await native.inputValue(shortcode), '[gigpress_ical_all artist="' + a + '" venue="' + v + '"]');
     assert.ok(await native.isHidden('#gigpress-ical-all-copy'));
-    await native.check(scope('upcoming'));
+    const upcoming = native.locator(scope('upcoming'));
+    await upcoming.evaluate(control => control.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await upcoming.check();
+    assert.ok(await upcoming.isChecked());
     await Promise.all([native.waitForNavigation(), native.click('#gp-calendar-update')]);
     assert.equal(await native.inputValue(url), upcomingURL + '&artist=' + a + '&venue=' + v);
     assert.ok(await native.isHidden(shortcode));

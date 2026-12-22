@@ -216,7 +216,14 @@ run_lint() {
 wait_for_wordpress() {
   local attempt
   for attempt in $(seq 1 45); do
-    if compose_env exec -T wordpress test -f /var/www/html/wp-load.php >/dev/null 2>&1; then return 0; fi
+    # wp-load.php appears while the image entrypoint is still populating the volume.
+    # Wait until Apache has taken over before replacing core with the pinned archive.
+    if compose_env exec -T wordpress php -r '
+      if (!is_file("/var/www/html/wp-load.php") || !is_file("/var/www/html/wp-config.php")) exit(1);
+      $server = @fsockopen("127.0.0.1", 80, $errno, $error, 1);
+      if (!$server) exit(1);
+      fclose($server);
+    ' >/dev/null 2>&1; then return 0; fi
     sleep 2
   done
   compose_env logs --no-color >&2 || true
