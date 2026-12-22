@@ -1,0 +1,280 @@
+"""One inventory for both execution and review of a GigPress release."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess as sp
+import sys
+import tempfile
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+BASELINE = json.loads((ROOT / 'docs/audits/2.4.5-validation.json').read_text())
+PHP = ('8.3', '8.4', '8.5', '8.6')
+FLOOR = {'7.0': '7.0.9', '7.1': '7.1.5'}
+UPGRADES = [('7.1.5', '8.3'), ('7.0.9', '8.6')]
+RUN = ['bash', 'tests/compat/run.sh']
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(path):
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def command(args, **kwargs):
+    return sp.check_output(args, cwd=ROOT, text=True, **kwargs).strip()
+
+
+def inventory():
+    """The first 101 names match the 2.4.5 inventory, including old CI pins."""
+    jobs = {}
+
+    def add(name, *args):
+        require(name not in jobs, 'duplicate ' + name)
+        jobs[name] = args
+
+    def cell(wp, branch, scenario, case='', position=''):
+        suffix = '-' + case if case and case != 'all' else ''
+        add(f'{wp}-{branch}-{scenario}' + suffix + ('-' + position if position else ''),
+            'cell', wp, branch, scenario, case, position)
+
+    for branch in PHP:
+        add('lint-' + branch, 'lint', branch)
+    cell('7.1.3', '8.3', 'hardening', 'archive-bench')
+    cell('7.1.5', '8.3', 'public-publishing', 'ical-query-evidence')
+    for scenario in ('hardening', 'full-workflows', 'csv-workflows', 'administration-workflows',
+                     'public-publishing', 'upgrade-preservation', 'admin-menu', 'activation-menu', 'csv-roundtrip'):
+        case = '' if scenario in ('full-workflows', 'admin-menu', 'activation-menu', 'csv-roundtrip') else 'all'
+        for wp in FLOOR.values():
+            for branch in PHP:
+                cell(wp, branch, scenario, case)
+        if scenario in ('hardening', 'full-workflows'):
+            for wp in ('7.1.3', '7.0.7'):
+                for branch in PHP[:-1]:
+                    cell(wp, branch, scenario, case)
+        elif case:
+            cell('7.1.3', '8.3', scenario, case)
+    for position in ('before', 'after'):
+        cell('7.1.5', '8.3', 'admin-menu', position=position)
+    for target, path in [('plugin', 'gigpress/gigpress.php'), ('fixture', 'tests/compat/fixtures/php-floor-plugin.php')]:
+        add('floor-' + target, *RUN, 'runtime-floor', '--' + target, path, '--wp-lines', '7.0,7.1',
+            '--supported-php', '8.3', '--diagnostic-php', '8.2')
+    for case in ('permanent', 'csv', 'all'):
+        add('browser-' + case, 'smoke', case)
+    require(len(jobs) == BASELINE['local_jobs'] == 101, 'incomplete 2.4.5 baseline')
+    for wp in ('7.0.7', '7.1.3'):
+        cell(wp, '8.6', 'hardening', 'all')
+        cell(wp, '8.6', 'full-workflows')
+    for script in ('gigpress-admin.js', 'gigpress.js'):
+        add(script, 'node', '--check', 'scripts/' + script)
+    for check in ('self-test', 'browser-contract-test', 'browser-cleanup-contract-test',
+                  'public-contract-test', 'administration-contract-test'):
+        add(check, *RUN, check)
+    add('metadata', *RUN, 'metadata', '--expect-wp-min', '7.0', '--expect-php-min', '8.3',
+        '--allow-tested-up-to-from', 'readme.txt')
+    add('menu-contract', *RUN, 'menu-contract', '--wp', '7.1.2', '--php', '8.3', '--cases',
+        'preferred,index-zero,missing,duplicate,empty,single,order-conflict,no-global-mutation')
+    add('diagnostics', 'diagnostics')
+    for wp, branch in UPGRADES:
+        cell(wp, branch, 'public-publishing', 'ical-all-contract')
+        add('upgrade-' + wp, 'upgrade', wp, branch)
+    for branch in PHP:
+        add('updater-' + branch, 'updater', branch)
+    add('calendar-builder', 'calendar')
+    return jobs
+
+
+def resolve(work, cached):
+    pins = {}
+    tags = {p: f'wordpress:php{p}-apache' for p in ('8.2',) + PHP}
+    tags.update(db='mariadb:11.4.5', menu='wordpress:7.1.2-php8.3-apache')
+    for key, tag in tags.items():
+        if not cached:
+            sp.run(['docker', 'pull', tag], check=True)
+        image = command(['docker', 'image', 'inspect', '--format', '{{.Id}}', tag])
+        require(re.fullmatch('sha256:[a-f0-9]{64}', image), 'bad image ' + tag)
+        pins[key] = dict(tag=tag, image=image)
+        if key != 'db':
+            version = command(['docker', 'run', '--rm', '--network', 'none', image, 'php', '-r', 'echo PHP_VERSION;'])
+            require(version.startswith(('8.3' if key == 'menu' else key) + '.'), tag)
+            pins[key]['php'] = version
+    for name, checksum in BASELINE['wordpress_archives_sha256'].items():
+        if cached:
+            shutil.copyfile(cached / name, work / name)
+        else:
+            sp.run(['curl', '-fsSL', '--retry', '3', 'https://wordpress.org/' + name,
+                    '-o', work / name], check=True)
+        require(digest(work / name) == checksum, 'WordPress checksum ' + name)
+    return pins
+
+
+def check_runtime(data, wp, pin, commit):
+    require(data['status'] == 'PASS' and data['source_revision'] == commit and
+            data['image_id'] == pin['image'] and data['php_version'] == pin['php'] and
+            data['wordpress_version'] == wp and not data.get('plugin_errors') and
+            not data.get('fatal') and not data.get('menu_warnings'), 'runtime mismatch')
+
+
+def execute(args, env, pins, commit, log):
+    def run(*cmd):
+        return command(cmd, env=env, stderr=log)
+
+    kind, *params = args
+    if kind == 'cell':
+        wp, branch, scenario, case, position = params
+        pin = pins[branch]
+        cmd = RUN + ['cell', '--wp', wp, '--php', branch, '--image-id', pin['image'], '--scenario', scenario]
+        if case:
+            cmd += ['--case', case]
+        if position:
+            cmd += ['--conflict-fixture', 'tests/compat/fixtures/menu-conflict-plugin.php',
+                    '--conflict-mode', 'order-only', '--conflict-position', position]
+        data = json.loads(run(*cmd))
+        check_runtime(data, wp, pin, commit)
+        if scenario == 'public-publishing' and case in ('all', 'ical-all-contract'):
+            result = data['public_publishing']
+            if case == 'all':
+                result = next(c for c in result['cases'] if c['case'] == 'ical-all-contract')
+            require(result['checks']['filtered_selection_does_not_change_show_or_settings'] is True,
+                    'missing filtered subscriptions')
+            if case != 'all':
+                proof = result['evidence']
+                require(len(proof['expected_ids']) == 217 and proof['read_ids'] == [proof['expected_ids']] * 5,
+                        'first reads disagree')
+        if scenario == 'administration-workflows':
+            require(any(c['checks'].get('calendar_get_preserves_filter_selection') is True
+                        for c in data['administration_workflows']['cases']),
+                    'missing calendar builder')
+        return dict(wordpress=wp, php=pin['php'])
+    if kind == 'smoke':
+        rows = run(*RUN, 'browser-fixture', '--action', 'smoke', '--wp', '7.1.2',
+                   '--php', '8.3', '--case', *params).splitlines()
+        data = json.loads(rows[0])
+        check_runtime(data, '7.1.2', pins['8.3'], commit)
+        require(json.loads(rows[-1])['cleanup'] == 'PASS', 'cleanup failed')
+        return dict(assertions=data['assertion_count'])
+    if kind in ('lint', 'updater'):
+        pin = pins[params[0]]
+        docker = ['docker', 'run', '--rm', '--network', 'none', '-v', str(ROOT) + ':/workspace:ro',
+                  '-w', '/workspace', pin['image']]
+        if kind == 'lint':
+            files = command(['git', 'ls-files', '-z', '*.php']).strip('\0').split('\0')
+            output = run(*docker, 'sh', '-ec', 'for f do php -l "$f"; done', 'lint', *files)
+            require(output.count('No syntax errors detected') == len(files) and
+                    'Warning:' not in output and 'Deprecated:' not in output, 'lint failed')
+            return dict(files=len(files))
+        result = json.loads(run(*docker, 'php', 'tests/compat/updates/contracts.php'))
+        require(result['status'] == 'PASS' and result['php'] == pin['php'] and result['count'] > 0, 'updater')
+        return dict(assertions=result['count'])
+    if kind == 'diagnostics':
+        run(sys.executable, 'tools/release/diagnostics.py', env['COMPAT_CORE_DIR'], pins['8.6']['image'])
+    elif kind == 'calendar':
+        start = run(*RUN, 'browser-fixture', '--action', 'start', '--wp', '7.1.5', '--php', '8.3')
+        session = json.loads(start)['session']
+        try:
+            result = run('node', 'tests/compat/calendar-builder.cjs', session)
+            require('PASS: calendar builder' in result, 'calendar builder')
+        finally:
+            run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session)
+    elif kind == 'upgrade':
+        wp, branch = params
+        env['UPDATES_IMAGE'] = pins[branch]['image']
+        rows = [json.loads(line) for line in run('bash', 'tests/compat/updates/run.sh', wp, branch, 'both').splitlines()]
+        return dict(sites=rows)
+    else:
+        run(*args)
+    return {}
+
+
+def validate(report, commit, checksum):
+    expected = inventory()
+    require(report['commit'] == commit and report['sha256'] == checksum and report['status'] == 'PASS',
+            'unapproved candidate or failed matrix')
+    require(report['expected'] == list(expected) and report['archives'] == BASELINE['wordpress_archives_sha256'],
+            'unexpected inventory or core archive')
+    require(not report['missing'] and not report['failed'], 'incomplete results')
+    rows = report['results']
+    require(sorted(r['name'] for r in rows) == sorted(expected), 'missing, extra or duplicate jobs')
+    for row in rows:
+        require(row['status'] == 'PASS' and row['commit'] == commit, 'failed or stale ' + row['name'])
+        kind, *params = expected[row['name']]
+        if kind in ('cell', 'upgrade'):
+            wp, branch = params[:2]
+            php = report['pins'][branch]['php']
+            require(php.startswith(branch + '.'), 'wrong PHP')
+            if kind == 'cell':
+                require(row['wordpress'] == wp and row['php'] == php, 'wrong runtime')
+            else:
+                require([s['mode'] for s in row['sites']] == ['single', 'network'], 'missing site')
+                for site in row['sites']:
+                    require(site['status'] == 'PASS' and site['wordpress'] == wp and site['php'] == php
+                            and site['sha256'] == checksum and site['preserved'] is True
+                            and site['manual'] == '2.4.5 -> 2.5.0' and site['calendarIDs'] == 52,
+                            'missing ZIP upgrade evidence')
+
+
+def run_matrix(output, commit, checksum, cached, workers):
+    jobs = inventory()
+    report = dict(commit=commit, sha256=checksum, expected=list(jobs), results=[],
+                  archives=BASELINE['wordpress_archives_sha256'], missing=list(jobs), failed=[], status='FAIL')
+    path = output / 'compatibility.json'
+
+    def save():
+        rows = report['results']
+        report['missing'] = sorted(set(jobs) - {r['name'] for r in rows})
+        report['failed'] = [r['name'] for r in rows if r['status'] != 'PASS']
+        path.write_text(json.dumps(report, indent=2) + '\n')
+
+    save()
+    with tempfile.TemporaryDirectory(prefix='gigpress-matrix-') as tmp:
+        work = Path(tmp)
+        pins = report['pins'] = resolve(work, cached)
+        save()
+
+        def run_one(name):
+            start = time.monotonic()
+            env = dict(os.environ, COMPAT_RESULT_DIR=str(work / name), COMPAT_CORE_DIR=tmp,
+                       COMPAT_BASE_IMAGE=pins['8.3']['image'], COMPAT_DIAGNOSTIC_IMAGE=pins['8.2']['image'],
+                       COMPAT_DB_IMAGE=pins['db']['image'], COMPAT_MENU_IMAGE=pins['menu']['image'],
+                       COMPAT_FLOOR_VERSIONS=json.dumps(FLOOR), GIGPRESS_CANDIDATE_DIR=str(output))
+            row = dict(name=name, commit=commit, status='FAIL')
+            with (work / (name + '.log')).open('wb') as log:
+                try:
+                    row.update(execute(jobs[name], env, pins, commit, log))
+                    row['status'] = 'PASS'
+                except sp.CalledProcessError as error:
+                    row['error'] = 'command exit ' + str(error.returncode)
+                except (KeyError, ValueError, TypeError, IndexError, StopIteration, OSError) as error:
+                    row['error'] = str(error)[:160]
+            row['seconds'] = round(time.monotonic() - start, 1)
+            print(row['status'], name, row.get('error', ''), flush=True)
+            return row
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for row in pool.map(run_one, jobs):
+                report['results'].append(row)
+                save()
+    try:
+        report['status'] = 'PASS'
+        validate(report, commit, checksum)
+    except Exception:
+        report['status'] = 'FAIL'
+        raise
+    finally:
+        save()
+    return report
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--list', action='store_true', required=True)
+    parser.parse_args()
+    print('\n'.join(inventory()))

@@ -9,7 +9,14 @@ fi
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 COMPAT_DIR="$ROOT/tests/compat"
-RESULT_DIR="$COMPAT_DIR/.results"
+RESULT_DIR="${COMPAT_RESULT_DIR:-$COMPAT_DIR/.results}"
+runtime_image() {
+  case "$1" in
+    8.2) echo "${COMPAT_DIAGNOSTIC_IMAGE:-wordpress:php8.2-apache}" ;;
+    8.3) echo "${COMPAT_BASE_IMAGE:-wordpress:php8.3-apache}" ;;
+    *) echo "wordpress:php$1-apache" ;;
+  esac
+}
 mkdir -p "$RESULT_DIR"
 fail() { printf 'compat runner: %s\n' "$*" >&2; exit 2; }
 require_value() { [[ -n "${2:-}" ]] || fail "missing value for $1"; }
@@ -227,11 +234,16 @@ wait_for_database() {
 }
 
 install_archived_wordpress_core() {
+  if [[ -n "${COMPAT_CORE_DIR:-}" ]]; then
+    compose_env exec -T wordpress sh -ec 'cat > "$1"' sh "/tmp/wordpress-$WP_VERSION.tar.gz" < "$COMPAT_CORE_DIR/wordpress-$WP_VERSION.tar.gz"
+  fi
   compose_env exec -T -e COMPAT_EXPECTED_WP_VERSION="$WP_VERSION" wordpress sh -ec '
     current=$(awk "/wp_version = / { print; exit }" /var/www/html/wp-includes/version.php | tr -cd "0-9.\\n")
-    [ "$current" = "$COMPAT_EXPECTED_WP_VERSION" ] && exit 0
     archive="/tmp/wordpress-${COMPAT_EXPECTED_WP_VERSION}.tar.gz"
-    curl -fsSL "https://wordpress.org/wordpress-${COMPAT_EXPECTED_WP_VERSION}.tar.gz" -o "$archive"
+    if [ ! -s "$archive" ]; then
+      [ "$current" = "$COMPAT_EXPECTED_WP_VERSION" ] && exit 0
+      curl -fsSL "https://wordpress.org/wordpress-${COMPAT_EXPECTED_WP_VERSION}.tar.gz" -o "$archive"
+    fi
     find /var/www/html -mindepth 1 -maxdepth 1 ! -name wp-content ! -name wp-config.php -exec rm -rf {} +
     tar -xzf "$archive" --strip-components=1 --exclude="wordpress/wp-content" -C /var/www/html
   '
@@ -371,7 +383,8 @@ run_menu_contract() {
   [[ "$wp" == '7.1.2' && "$php" == '8.3' ]] || fail "menu-contract requires WordPress 7.1.2 and PHP 8.3"
   cases=$(normalise_menu_cases "$cases") || fail "menu-contract requires one or more nonempty --cases entries"
   local image="wordpress:${wp}-php${php}-apache" output status
-  docker pull "$image" >/dev/null || fail "could not resolve official image $image"
+  if [[ -n "${COMPAT_MENU_IMAGE:-}" ]]; then image=$COMPAT_MENU_IMAGE
+  else docker pull "$image" >/dev/null || fail "could not resolve official image $image"; fi
   set +e
   output=$(docker run --rm -i --network none --volume "$ROOT:/workspace:ro" --workdir /workspace -e COMPAT_CASES="$cases" "$image" php <<'PHP'
 <?php
@@ -1147,6 +1160,10 @@ run_csv_evidence() {
 }
 
 runtime_wp_version() {
+  if [[ -n "${COMPAT_FLOOR_VERSIONS:-}" ]]; then
+    jq -er --arg line "$1" '.[$line]' <<< "$COMPAT_FLOOR_VERSIONS"
+    return
+  fi
   case "$1" in
     7.0|7.1) resolve_latest_wordpress_patch "$1" '8.3' ;;
     *) fail "unsupported WordPress line $1" ;;
@@ -1219,10 +1236,11 @@ run_runtime_floor() {
       compose_env down --volumes --remove-orphans >/dev/null 2>&1 || true
     }
     compose_env() {
-      env -u COMPOSE_FILE -u COMPOSE_PROJECT_NAME -u WORDPRESS_DB_HOST -u MYSQL_HOST -u DB_HOST -u DATABASE_URL REPO_ROOT="$ROOT" WP_VERSION="$WP_VERSION" WORDPRESS_IMAGE="wordpress:php${PHP_VERSION}-apache" PHP_VERSION="$PHP_VERSION" COMPAT_DB_PASSWORD="$DB_PASSWORD" COMPAT_DB_ROOT_PASSWORD="$DB_ROOT_PASSWORD" "${COMPOSE[@]}" "$@"
+      env -u COMPOSE_FILE -u COMPOSE_PROJECT_NAME -u WORDPRESS_DB_HOST -u MYSQL_HOST -u DB_HOST -u DATABASE_URL REPO_ROOT="$ROOT" WP_VERSION="$WP_VERSION" WORDPRESS_IMAGE="$(runtime_image "$PHP_VERSION")" PHP_VERSION="$PHP_VERSION" COMPAT_DB_PASSWORD="$DB_PASSWORD" COMPAT_DB_ROOT_PASSWORD="$DB_ROOT_PASSWORD" "${COMPOSE[@]}" "$@"
     }
     trap cleanup_floor EXIT INT TERM
-    if ! compose_env pull --quiet wordpress db >/dev/null || ! compose_env up -d db >/dev/null; then cleanup_floor; fail "could not start isolated fixture database $line/PHP $supported_php"; fi
+    if [[ -z "${COMPAT_DB_IMAGE:-}" ]]; then compose_env pull --quiet wordpress db >/dev/null; fi
+    if ! compose_env up -d db >/dev/null; then cleanup_floor; fail "could not start isolated fixture database $line/PHP $supported_php"; fi
     wait_for_database
     if ! compose_env up -d wordpress >/dev/null; then cleanup_floor; fail "could not start isolated fixture WordPress $line/PHP $supported_php"; fi
     wait_for_wordpress
@@ -1374,7 +1392,7 @@ run_browser_fixture() {
   COMPOSE=(docker compose --project-name "$PROJECT" --file "$COMPAT_DIR/compose.yaml" --file "$COMPAT_DIR/compose.browser.yaml")
   compose_env() {
     env -u COMPOSE_FILE -u COMPOSE_PROJECT_NAME -u WORDPRESS_DB_HOST -u MYSQL_HOST -u DB_HOST -u DATABASE_URL \
-      REPO_ROOT="$ROOT" WORDPRESS_IMAGE="wordpress:php${PHP_VERSION}-apache" COMPAT_TABLE_PREFIX=wp_ \
+      REPO_ROOT="$ROOT" WORDPRESS_IMAGE="$(runtime_image "$PHP_VERSION")" COMPAT_TABLE_PREFIX=wp_ \
       COMPAT_DB_PASSWORD="$DB_PASSWORD" COMPAT_DB_ROOT_PASSWORD="$DB_ROOT_PASSWORD" COMPAT_BROWSER_OWNER="$BROWSER_OWNER" "${COMPOSE[@]}" "$@"
   }
   browser_cleanup() {
@@ -1420,7 +1438,7 @@ run_browser_fixture() {
   [[ "$action" == check ]] || trap browser_cleanup EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM
-  compose_env pull wordpress db >"$BROWSER_DIR/setup.log" 2>&1
+  if [[ -z "${COMPAT_DB_IMAGE:-}" ]]; then compose_env pull wordpress db >"$BROWSER_DIR/setup.log" 2>&1; fi
   compose_env up -d db wordpress >>"$BROWSER_DIR/setup.log" 2>&1
   wait_for_database; wait_for_wordpress; install_archived_wordpress_core
   port=$(compose_env port wordpress 80)
@@ -1439,7 +1457,7 @@ run_browser_fixture() {
   fi
   output=$(browser_php seed) || { printf '%s\n' "$output" >&2; fail "browser bootstrap failed"; }
   printf '%s\n' "$output" | jq -e '.status == "PASS" and .assertion_count > 0 and (.checks|length) == .assertion_count and ([.checks[]]|all)' >/dev/null || fail "browser seed assertions failed"
-  image_id=$(docker image inspect --format '{{.Id}}' "wordpress:php${PHP_VERSION}-apache")
+  image_id=$(docker image inspect --format '{{.Id}}' "$(runtime_image "$PHP_VERSION")")
   jq -n --arg root "$ROOT" --argjson uid "$(id -u)" --arg project "$PROJECT" --arg owner "$BROWSER_OWNER" \
     --arg wp "$WP_VERSION" --arg php "$PHP_VERSION" --arg url "$BROWSER_URL" --arg password "$BROWSER_PASSWORD" \
     --arg db_password "$DB_PASSWORD" --arg db_root_password "$DB_ROOT_PASSWORD" --arg image_id "$image_id" \
@@ -1791,7 +1809,9 @@ compose_env() {
 }
 
 CLEANUP_NEEDED=true
-if [[ -n "$PINNED_IMAGE" ]]; then compose_env pull db; else compose_env pull wordpress db; fi
+if [[ -z "${COMPAT_DB_IMAGE:-}" ]]; then
+  if [[ -n "$PINNED_IMAGE" ]]; then compose_env pull db; else compose_env pull wordpress db; fi
+fi
 compose_env up -d db wordpress
 for attempt in $(seq 1 45); do
   if compose_env exec -T db mariadb-admin ping -h localhost -uroot -p"$DB_ROOT_PASSWORD" --silent >/dev/null 2>&1; then break; fi
