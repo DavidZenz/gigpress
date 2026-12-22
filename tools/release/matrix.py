@@ -241,8 +241,26 @@ def validate(report, commit, checksum):
                             'missing ZIP upgrade evidence')
 
 
-def run_matrix(output, commit, value, checksum, cached, workers):
+def failure_detail(log, error):
+    """Keep useful cause and source lines without exposing private fixture data."""
+    log.flush()
+    messages = []
+    for line in Path(log.name).read_text(errors='replace').splitlines():
+        line = line.strip()
+        if not re.search(r'error|failed|denied|timed? out|timeout|assertion|not found|unbound|'
+                         r'no such|compat runner:|not ready|invalid|\.cjs:\d+|\.sh: line|'
+                         r'cannot|mismatch|not an owned|unable to|recreate|exited', line, re.I):
+            continue
+        if re.search(r'password|token|secret|cookie|authorization|session\.json|[{}]|https?://', line, re.I):
+            continue
+        messages.append(re.sub(r'[0-9a-f]{32,}', '[redacted]', line[:220]))
+    return 'command exit ' + str(error.returncode) + ' · ' + ' | '.join(messages[-6:])
+
+
+def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_only=False):
     jobs = inventory()
+    if fixtures_only:
+        jobs = {k: jobs[k] for k in ('floor-fixture', 'floor-plugin', 'calendar-builder', 'spreadsheet-roundtrip')}
     report = dict(commit=commit, version=value, builds=2, sha256=checksum, expected=list(jobs), results=[],
                   archives=BASELINE['wordpress_archives_sha256'], missing=list(jobs), failed=[], status='FAIL')
     path = output / 'compatibility.json'
@@ -271,7 +289,7 @@ def run_matrix(output, commit, value, checksum, cached, workers):
                     row.update(execute(jobs[name], env, pins, commit, log))
                     row['status'] = 'PASS'
                 except sp.CalledProcessError as error:
-                    row['error'] = 'command exit ' + str(error.returncode)
+                    row['error'] = failure_detail(log, error)
                 except (KeyError, ValueError, TypeError, IndexError, StopIteration, OSError) as error:
                     row['error'] = str(error)[:160]
             row['seconds'] = round(time.monotonic() - start, 1)
@@ -288,6 +306,10 @@ def run_matrix(output, commit, value, checksum, cached, workers):
             report['results'].append(run_one(name))
             save()
     report['results'].sort(key=lambda row: row['name'])
+    if fixtures_only:
+        # A diagnostic run never produces a passing release report or an artifact.
+        require(not report['failed'] and not report['missing'], 'fixture checks failed')
+        return
     try:
         report['status'] = 'PASS'
         validate(report, commit, checksum)
@@ -302,6 +324,12 @@ def run_matrix(output, commit, value, checksum, cached, workers):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--list', action='store_true', required=True)
-    parser.parse_args()
-    print('\n'.join(inventory()))
+    modes = parser.add_mutually_exclusive_group(required=True)
+    modes.add_argument('--list', action='store_true')
+    modes.add_argument('--fixtures', action='store_true', help='Run floor and browser fixtures without packaging')
+    args = parser.parse_args()
+    if args.fixtures:
+        with tempfile.TemporaryDirectory() as output:
+            run_matrix(Path(output), command(['git', 'rev-parse', 'HEAD']), None, None, None, 2, fixtures_only=True)
+    else:
+        print('\n'.join(inventory()))
