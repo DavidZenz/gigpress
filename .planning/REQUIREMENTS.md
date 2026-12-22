@@ -23,11 +23,11 @@ Defined December 21, 2026 against [GigPress 2.4.5](../docs/audits/2.4.5-validati
 
 ### GitHub Updates in WordPress
 
-- [ ] **UPD-01**: Administrators see a WordPress plugin update notice for an eligible newer stable GigPress release from DavidZenz/gigpress. Versions already installed, older versions, drafts and prereleases do not trigger it.
-- [ ] **UPD-02**: Authorized administrators can install the published GigPress ZIP from the WordPress Plugins screen using the normal update action.
-- [ ] **UPD-03**: An update stops before replacement when the repository, release, ZIP identity, version or checksum cannot be verified. The administrator receives a useful error and can retry.
-- [ ] **UPD-04**: Updating preserves plugin activation, settings, show records, relationships, pending CSV reviews and existing subscription identities.
-- [ ] **UPD-05**: Site owners can follow documented steps for the first manual ZIP upgrade from 2.4.5 and for recovery when the update service is unavailable.
+- [x] **UPD-01**: Administrators see a WordPress plugin update notice for an eligible newer stable GigPress release from DavidZenz/gigpress. Versions already installed, older versions, drafts and prereleases do not trigger it.
+- [x] **UPD-02**: Authorized administrators can install the published GigPress ZIP from the WordPress Plugins screen using the normal update action.
+- [x] **UPD-03**: An update stops before replacement when the repository, release, ZIP identity, version or checksum cannot be verified. The administrator receives a useful error and can retry.
+- [x] **UPD-04**: Updating preserves plugin activation, settings, show records, relationships, pending CSV reviews and existing subscription identities.
+- [x] **UPD-05**: Site owners can follow documented steps for the first manual ZIP upgrade from 2.4.5 and for recovery when the update service is unavailable.
 
 ### Release Automation and Compatibility Testing
 
@@ -66,11 +66,11 @@ The [previous requirements](milestones/v1.0-REQUIREMENTS.md#v2-requirements) ass
 | FEED-02 | Phase 10 | Complete |
 | FEED-03 | Phase 10 | Complete |
 | FEED-04 | Phase 10 | Complete |
-| UPD-01 | Phase 11 | Pending |
-| UPD-02 | Phase 11 | Pending |
-| UPD-03 | Phase 11 | Pending |
-| UPD-04 | Phase 11 | Pending |
-| UPD-05 | Phase 11 | Pending |
+| UPD-01 | Phase 11 | Complete |
+| UPD-02 | Phase 11 | Complete |
+| UPD-03 | Phase 11 | Complete |
+| UPD-04 | Phase 11 | Complete |
+| UPD-05 | Phase 11 | Complete |
 | REL-01 | Phase 12 | Pending |
 | REL-02 | Phase 12 | Pending |
 | REL-03 | Phase 12 | Pending |

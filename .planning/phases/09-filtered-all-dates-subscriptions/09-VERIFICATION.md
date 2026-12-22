@@ -1,6 +1,6 @@
 ---
 phase: 09-filtered-all-dates-subscriptions
-verified: 2026-12-22T08:33:46Z
+verified: 2026-12-22T10:02:31Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -18,16 +18,19 @@ covered_files:
   - .planning/phases/09-filtered-all-dates-subscriptions/09-REVIEW.md
   - .planning/phases/09-filtered-all-dates-subscriptions/09-VALIDATION.md
   - .planning/phases/10-calendar-subscription-management/10-RESULTS.json
+  - .planning/phases/11-github-updates-in-wordpress/11-RESULTS.json
   - README.md
   - gigpress.php
   - lib/calendar-selection.php
   - lib/feed-response.php
+  - lib/update-package.php
+  - lib/updates.php
   - output/ical.php
   - readme.txt
   - tests/compat/hardening-feeds.php
   - tests/compat/public-feeds.php
   - tests/compat/public-filtered-calendar.php
-covered_digest: "v2:sha256:17e3e782030b9bd5a5ecff502c553539aed2c4ddc67591334b48b95bb9180b4b"
+covered_digest: "v2:sha256:f6af493122019d8de62ed40b751941737e062c6e426352d141047f4874d62dad"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -39,7 +42,7 @@ human_verification: []
 
 # Phase 09 verification
 
-**Passed** · 5/5 success criteria · 4/4 decisions · Reverified on `786c639`
+**Passed** · 5/5 success criteria · 4/4 decisions · Reverified on `1826a80`
 
 The [original results](09-RESULTS.json) cover 12 WordPress jobs and 2,632 passing assertions on `adea183`. Phase 10 introduced shared limit readers and updated both readmes and plugin registration. The [December 22 rerun](../10-calendar-subscription-management/10-RESULTS.json) repeated the public matrix, archive, hardening and settings checks against `786c639`. No plugin errors, fatal errors or menu warnings were recorded.
 
@@ -62,3 +65,7 @@ The [original results](09-RESULTS.json) cover 12 WordPress jobs and 2,632 passin
 ## Scope
 
 This verifies the plugin and its public output. Native calendar refresh, client-side deduplication and the full release compatibility suite were outside this phase. The [Phase 10 browser report](../10-calendar-subscription-management/10-UI-REVIEW.md) covers the link generator and preview.
+
+## Phase 11 recheck
+
+The [updater revision](../11-github-updates-in-wordpress/11-RESULTS.json) changed the shared bootstrap and documentation. The administration and public matrices passed on all eight WordPress and PHP combinations, including calendar counts, subscriptions and shortcode links. The archive, hardening, settings save and calendar builder browser checks also passed. The [upgrade tests](../11-github-updates-in-wordpress/11-BROWSER.md) preserved both existing event identity sets through manual and native updates.

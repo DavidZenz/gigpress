@@ -1,6 +1,6 @@
 ---
 phase: 10-calendar-subscription-management
-verified: 2026-12-22T08:34:17Z
+verified: 2026-12-22T10:02:31Z
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -21,11 +21,14 @@ covered_files:
   - .planning/phases/10-calendar-subscription-management/10-desktop.png
   - .planning/phases/10-calendar-subscription-management/10-mobile.png
   - .planning/phases/10-calendar-subscription-management/10-narrow.png
+  - .planning/phases/11-github-updates-in-wordpress/11-RESULTS.json
   - README.md
   - admin/calendar-builder.php
   - admin/settings.php
   - css/gigpress-admin.css
   - gigpress.php
+  - lib/update-package.php
+  - lib/updates.php
   - output/ical.php
   - readme.txt
   - scripts/gigpress-admin.js
@@ -33,7 +36,7 @@ covered_files:
   - tests/compat/administration-calendar.php
   - tests/compat/administration-settings.php
   - tests/compat/calendar-builder.cjs
-covered_digest: "v2:sha256:baaf16e29c703ac8f7048809abea587392db29b749b2abfcf6022b9704ec5e83"
+covered_digest: "v2:sha256:8ab40352ed6c7a02f75b785d42dee1d6d69a097d115e8db6183982de9cc47685"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -45,7 +48,7 @@ human_verification: []
 
 # Phase 10 verification
 
-**Passed** · 4/4 criteria · 4/4 decisions · Source `786c639`
+**Passed** · 4/4 criteria · 4/4 decisions · Reverified on `1826a80`
 
 Administrators can generate a public calendar link in **GigPress → Settings → Feeds**. Previewing a selection leaves settings unchanged. The all-dates shortcode points to the same calendar.
 
@@ -61,3 +64,7 @@ Administrators can generate a public calendar link in **GigPress → Settings �
 The [results](10-RESULTS.json) record 12,455 assertions in 20 passing jobs, counting repetitions across WordPress 7.0.9 and 7.1.5 and PHP 8.3–8.6. Administration and public publishing covered all eight combinations each. Two hardening jobs, one archive job and one settings save with independent read-back also passed. The archive traversed all 5,783 eligible rows once.
 
 The [browser test](../../../tests/compat/calendar-builder.cjs) used synthetic data and simulated clipboard responses in Chromium. The phase did not include native calendar refresh or a release rehearsal. See [validation](10-VALIDATION.md), [code review](10-REVIEW.md), [plan 01](10-01-SUMMARY.md) and [plan 02](10-02-SUMMARY.md).
+
+## Phase 11 recheck
+
+The [updater revision](../11-github-updates-in-wordpress/11-RESULTS.json) changed the shared bootstrap and documentation. The administration and public matrices passed on all eight WordPress and PHP combinations, including calendar counts, subscriptions and shortcode links. The archive, hardening, settings save and calendar builder browser checks also passed. The [upgrade tests](../11-github-updates-in-wordpress/11-BROWSER.md) preserved both existing event identity sets through manual and native updates.
