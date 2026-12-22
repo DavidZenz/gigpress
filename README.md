@@ -102,6 +102,8 @@ Uninstalling GigPress keeps your shows, artists, venues, tours and settings by d
 
 [Pull requests](https://github.com/DavidZenz/gigpress/pulls) are welcome. Describe the affected workflow, the WordPress and PHP versions you tested and how to reproduce the change. Use synthetic data for examples. The [compatibility workflow](.github/workflows/) shows the test matrix, and the [administration browser guide](tests/compat/ADMIN-BROWSER.md) explains how to start a disposable WordPress site.
 
+Maintainers can follow the [release guide](docs/releasing.md) to reproduce an installation ZIP, run the full compatibility suite and review a candidate before publishing it.
+
 Thanks to original author Derek Hogue (`mrherbivore`), fork maintainer [David Zenz](https://github.com/DavidZenz), and the [contributors](https://github.com/DavidZenz/gigpress/graphs/contributors) who have worked on GigPress.
 
 Licensed under the [GNU General Public License, version 2 or later](https://www.gnu.org/licenses/gpl-2.0.html).
