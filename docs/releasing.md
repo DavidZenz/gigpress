@@ -50,4 +50,6 @@ python3 -B tools/release/candidate.py --output dist/review-2.5.0 --jobs 3
 
 Choose a new output directory for each run. The default fetches official core archives and resolves Docker tags once. For local reuse, `--cache DIRECTORY` expects the five exact WordPress tarballs and locally available images. Archive hashes are checked in both modes. Keep the audited 2.4.5 ZIP under `dist/` or let the test download it from the published release. No local command above writes to GitHub.
 
+To investigate a platform-specific failure, manually dispatch **GigPress compatibility**. Its extra Ubuntu job runs the two PHP floor transitions, calendar builder and spreadsheet test. The local equivalent is `python3 -B tools/release/matrix.py --fixtures`. These checks produce no release candidate. Always run **GigPress release** on a fresh commit after correcting a failure.
+
 The [inventory](../tools/release/matrix.py) preserves the 101 jobs from 2.4.5, adds four PHP 8.6 jobs on the older CI pins and runs twenty supplementary jobs. These cover runner and diagnostic contracts, JavaScript, two fresh first subscriptions, the calendar builder, updater contracts, ZIP upgrades and the two-site Calc round trip. PHP 8.2 is used only for the runtime floor transition. Browser cases run after the parallel cells to avoid competing with the archive benchmark.

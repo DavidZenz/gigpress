@@ -3,6 +3,7 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -88,6 +89,28 @@ def passing_report(commit, checksum):
     return dict(commit=commit, version='2.5.0', builds=2, sha256=checksum, status='PASS',
                 archives=matrix.BASELINE['wordpress_archives_sha256'],
                 expected=list(jobs), failed=[], missing=[], pins=pins, results=rows)
+
+
+class FixtureTest(unittest.TestCase):
+    def test_partial_run_cannot_produce_a_release_report(self):
+        pins = {k: {'image': 'unused'} for k in ('8.2', '8.3', 'db', 'menu')}
+        with tempfile.TemporaryDirectory() as output, patch.object(matrix, 'resolve', return_value=pins), \
+                patch.object(matrix, 'execute', return_value={}) as run:
+            matrix.run_matrix(Path(output), 'test', None, None, None, 2, fixtures_only=True)
+            self.assertEqual(run.call_count, 4)
+            report = json.loads((Path(output) / 'compatibility.json').read_text())
+            self.assertEqual(report['status'], 'FAIL')
+            self.assertTrue(all(r['status'] == 'PASS' for r in report['results']))
+            with self.assertRaises(ValueError):
+                matrix.validate(report, 'test', None)
+
+    def test_fixture_failure_omits_private_data(self):
+        with tempfile.NamedTemporaryFile() as log:
+            log.write(b'error: token=private\nerror: /private/session.json\nwarning: unexpected\n')
+            log.write(b'failed to start fixture\n')
+            detail = matrix.failure_detail(log, subprocess.CalledProcessError(1, ['bash']))
+            self.assertIn('failed to start fixture', detail)
+            self.assertNotIn('private', detail)
 
 
 class ReleaseTest(unittest.TestCase):
