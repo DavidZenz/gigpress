@@ -31,11 +31,11 @@ Defined December 21, 2026 against [GigPress 2.4.5](../docs/audits/2.4.5-validati
 
 ### Release Automation and Compatibility Testing
 
-- [ ] **REL-01**: Maintainers can run the complete compatibility matrix for a specific commit and see the expected jobs, resolved runtime versions, failures and missing results.
-- [ ] **REL-02**: Maintainers can reproduce the installation ZIP from the same commit and verify its contents, manifest and SHA-256 checksum.
-- [ ] **REL-03**: Maintainers can verify the candidate ZIP through a WordPress upgrade from the previous release, including a check that saved data and calendars survive.
-- [ ] **REL-04**: Maintainers can review generated release notes, compatibility results, upgrade evidence and the exact ZIP checksum before approving publication.
-- [ ] **REL-05**: Only an approved candidate with passing checks can be published by automation. The release tag must identify the tested commit and the downloaded installation ZIP must match the approved package.
+- [x] **REL-01**: Maintainers can run the complete compatibility matrix for a specific commit and see the expected jobs, resolved runtime versions, failures and missing results.
+- [x] **REL-02**: Maintainers can reproduce the installation ZIP from the same commit and verify its contents, manifest and SHA-256 checksum.
+- [x] **REL-03**: Maintainers can verify the candidate ZIP through a WordPress upgrade from the previous release, including a check that saved data and calendars survive.
+- [x] **REL-04**: Maintainers can review generated release notes, compatibility results, upgrade evidence and the exact ZIP checksum before approving publication.
+- [x] **REL-05**: Only an approved candidate with passing checks can be published by automation. The release tag must identify the tested commit and the downloaded installation ZIP must match the approved package.
 
 ## Future Requirements
 
@@ -71,10 +71,10 @@ The [previous requirements](milestones/v1.0-REQUIREMENTS.md#v2-requirements) ass
 | UPD-03 | Phase 11 | Complete |
 | UPD-04 | Phase 11 | Complete |
 | UPD-05 | Phase 11 | Complete |
-| REL-01 | Phase 12 | Pending |
-| REL-02 | Phase 12 | Pending |
-| REL-03 | Phase 12 | Pending |
-| REL-04 | Phase 12 | Pending |
-| REL-05 | Phase 12 | Pending |
+| REL-01 | Phase 12 | Complete |
+| REL-02 | Phase 12 | Complete |
+| REL-03 | Phase 12 | Complete |
+| REL-04 | Phase 12 | Complete |
+| REL-05 | Phase 12 | Complete |
 
 All 19 requirements map to one phase each. Verification must cover the selected behavior before a requirement can be marked complete.

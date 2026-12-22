@@ -1,6 +1,6 @@
 ---
 phase: 09-filtered-all-dates-subscriptions
-verified: 2026-12-22T10:02:31Z
+verified: 2026-12-22T12:26:46Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -19,6 +19,7 @@ covered_files:
   - .planning/phases/09-filtered-all-dates-subscriptions/09-VALIDATION.md
   - .planning/phases/10-calendar-subscription-management/10-RESULTS.json
   - .planning/phases/11-github-updates-in-wordpress/11-RESULTS.json
+  - .planning/phases/12-release-automation-and-compatibility-testing/12-RESULTS.json
   - README.md
   - gigpress.php
   - lib/calendar-selection.php
@@ -30,7 +31,8 @@ covered_files:
   - tests/compat/hardening-feeds.php
   - tests/compat/public-feeds.php
   - tests/compat/public-filtered-calendar.php
-covered_digest: "v2:sha256:f6af493122019d8de62ed40b751941737e062c6e426352d141047f4874d62dad"
+  - tools/release/matrix.py
+covered_digest: "v2:sha256:c5e6f427b070bf023c3afc6ed709fe014bab8358b7af47516acdc5dcd8b89841"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -42,7 +44,7 @@ human_verification: []
 
 # Phase 09 verification
 
-**Passed** · 5/5 success criteria · 4/4 decisions · Reverified on `1826a80`
+**Passed** · 5/5 success criteria · 4/4 decisions · Reverified on `3c95baf`
 
 The [original results](09-RESULTS.json) cover 12 WordPress jobs and 2,632 passing assertions on `adea183`. Phase 10 introduced shared limit readers and updated both readmes and plugin registration. The [December 22 rerun](../10-calendar-subscription-management/10-RESULTS.json) repeated the public matrix, archive, hardening and settings checks against `786c639`. No plugin errors, fatal errors or menu warnings were recorded.
 
@@ -69,3 +71,7 @@ This verifies the plugin and its public output. Native calendar refresh, client-
 ## Phase 11 recheck
 
 The [updater revision](../11-github-updates-in-wordpress/11-RESULTS.json) changed the shared bootstrap and documentation. The administration and public matrices passed on all eight WordPress and PHP combinations, including calendar counts, subscriptions and shortcode links. The archive, hardening, settings save and calendar builder browser checks also passed. The [upgrade tests](../11-github-updates-in-wordpress/11-BROWSER.md) preserved both existing event identity sets through manual and native updates.
+
+## Phase 12 recheck
+
+The [release suite](../12-release-automation-and-compatibility-testing/12-RESULTS.json) passed all 125 jobs on the 2.5.0 candidate, including nine public and nine administration jobs, the two independent first subscriptions, the calendar builder browser test, 61 updater assertions on each supported PHP branch and four actual ZIP upgrades. Both sets of 26 calendar UIDs and all installed file hashes matched. The later 2.5.1 update remained synthetic.

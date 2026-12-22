@@ -1,6 +1,6 @@
 ---
 phase: 11-github-updates-in-wordpress
-verified: 2026-12-22T10:02:42Z
+verified: 2026-12-22T12:26:46Z
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -20,6 +20,7 @@ covered_files:
   - .planning/phases/11-github-updates-in-wordpress/11-REVIEW.md
   - .planning/phases/11-github-updates-in-wordpress/11-UI-SPEC.md
   - .planning/phases/11-github-updates-in-wordpress/11-VALIDATION.md
+  - .planning/phases/12-release-automation-and-compatibility-testing/12-RESULTS.json
   - README.md
   - gigpress.php
   - lib/update-package.php
@@ -34,7 +35,8 @@ covered_files:
   - tests/compat/updates/site.php
   - tests/compat/updates/transport.php
   - tools/package-release.py
-covered_digest: "v2:sha256:48cc77f7919fb79d9e612c55367c2a558eec77007c2a9112297f5e4770e49d62"
+  - tools/release/matrix.py
+covered_digest: "v2:sha256:ae3bfdec4dba66b229a4cf2391e16c891fb684bf4a16d84991387675b8afa5d5"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -46,7 +48,7 @@ human_verification: []
 
 # Phase 11 verification
 
-**Passed** · 4/4 roadmap criteria · 5/5 requirements · 4/4 decisions · Source `1826a80`
+**Passed** · 4/4 roadmap criteria · 5/5 requirements · 4/4 decisions · Reverified on `3c95baf`
 
 | Criterion | Requirements | Verified outcome |
 | --- | --- | --- |
@@ -64,3 +66,7 @@ human_verification: []
 ## Boundaries
 
 The upgrade tests used controlled GitHub HTTP responses. The network test used the primary site of a subdirectory network. WordPress 7.0.9 emitted two known core deprecations under PHP 8.6.1. No GigPress errors were recorded. Independent publisher signatures are outside scope. Phase 12 covers the actual candidate, complete release suite, repository settings and approved publication.
+
+## Phase 12 recheck
+
+The [release suite](../12-release-automation-and-compatibility-testing/12-RESULTS.json) passed all 125 jobs on the 2.5.0 candidate, including nine public and nine administration jobs, the two independent first subscriptions, the calendar builder browser test, 61 updater assertions on each supported PHP branch and four actual ZIP upgrades. Both sets of 26 calendar UIDs and all installed file hashes matched. The later 2.5.1 update remained synthetic.

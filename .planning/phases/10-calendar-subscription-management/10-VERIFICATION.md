@@ -1,6 +1,6 @@
 ---
 phase: 10-calendar-subscription-management
-verified: 2026-12-22T10:02:31Z
+verified: 2026-12-22T12:26:46Z
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -22,6 +22,7 @@ covered_files:
   - .planning/phases/10-calendar-subscription-management/10-mobile.png
   - .planning/phases/10-calendar-subscription-management/10-narrow.png
   - .planning/phases/11-github-updates-in-wordpress/11-RESULTS.json
+  - .planning/phases/12-release-automation-and-compatibility-testing/12-RESULTS.json
   - README.md
   - admin/calendar-builder.php
   - admin/settings.php
@@ -36,7 +37,8 @@ covered_files:
   - tests/compat/administration-calendar.php
   - tests/compat/administration-settings.php
   - tests/compat/calendar-builder.cjs
-covered_digest: "v2:sha256:8ab40352ed6c7a02f75b785d42dee1d6d69a097d115e8db6183982de9cc47685"
+  - tools/release/matrix.py
+covered_digest: "v2:sha256:9d36d9f51102ef8e6da9952d48c3b2e106d64c92d4589c4da92238a7fbcfa4ea"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -48,7 +50,7 @@ human_verification: []
 
 # Phase 10 verification
 
-**Passed** · 4/4 criteria · 4/4 decisions · Reverified on `1826a80`
+**Passed** · 4/4 criteria · 4/4 decisions · Reverified on `3c95baf`
 
 Administrators can generate a public calendar link in **GigPress → Settings → Feeds**. Previewing a selection leaves settings unchanged. The all-dates shortcode points to the same calendar.
 
@@ -68,3 +70,7 @@ The [browser test](../../../tests/compat/calendar-builder.cjs) used synthetic da
 ## Phase 11 recheck
 
 The [updater revision](../11-github-updates-in-wordpress/11-RESULTS.json) changed the shared bootstrap and documentation. The administration and public matrices passed on all eight WordPress and PHP combinations, including calendar counts, subscriptions and shortcode links. The archive, hardening, settings save and calendar builder browser checks also passed. The [upgrade tests](../11-github-updates-in-wordpress/11-BROWSER.md) preserved both existing event identity sets through manual and native updates.
+
+## Phase 12 recheck
+
+The [release suite](../12-release-automation-and-compatibility-testing/12-RESULTS.json) passed all 125 jobs on the 2.5.0 candidate, including nine public and nine administration jobs, the two independent first subscriptions, the calendar builder browser test, 61 updater assertions on each supported PHP branch and four actual ZIP upgrades. Both sets of 26 calendar UIDs and all installed file hashes matched. The later 2.5.1 update remained synthetic.
