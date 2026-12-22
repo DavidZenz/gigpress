@@ -278,16 +278,22 @@ def run_matrix(output, commit, value, checksum, cached, workers):
             print(row['status'], name, row.get('error', ''), flush=True)
             return row
 
+        # Keep browser automation off the heavily loaded parallel WordPress workers.
+        browsers = [name for name, args in jobs.items() if args[0] in ('upgrade', 'calendar', 'spreadsheet')]
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for future in as_completed([pool.submit(run_one, name) for name in jobs]):
+            for future in as_completed([pool.submit(run_one, name) for name in jobs if name not in browsers]):
                 report['results'].append(future.result())
                 save()
+        for name in browsers:
+            report['results'].append(run_one(name))
+            save()
     report['results'].sort(key=lambda row: row['name'])
     try:
         report['status'] = 'PASS'
         validate(report, commit, checksum)
-    except Exception:
+    except Exception as error:
         report['status'] = 'FAIL'
+        report['validation_error'] = str(error)[:160]
         raise
     finally:
         save()

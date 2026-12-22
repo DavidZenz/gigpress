@@ -13,12 +13,13 @@ const site = task => execFileSync('docker', ['compose', 'exec', '-T', '-e', 'COM
 const snapshot = () => JSON.parse(site('snapshot'));
 async function login(browser, username) {
     const page = await browser.newPage();
-    page.setDefaultTimeout(15000);
+    page.setDefaultTimeout(45000);
     await page.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
     await page.goto(base + '/wp-login.php');
     await page.fill('#user_login', username);
     await page.fill('#user_pass', process.env.COMPAT_BROWSER_PASSWORD);
-    await Promise.all([page.waitForURL(/wp-admin/), page.click('#wp-submit')]);
+    await page.click('#wp-submit');
+    await page.waitForURL(/\/wp-admin\//, { waitUntil: 'domcontentloaded' });
     return page;
 }
 async function calendar(page, name) {
