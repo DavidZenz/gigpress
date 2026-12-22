@@ -144,9 +144,13 @@ function gigpress_admin_head()	{
 			'updating' => __('updating…', 'gigpress'),
 			'error' => __('count unavailable; try reloading the page', 'gigpress'),
 		),
-		'icalAllCopy' => array(
-			'success' => __('All-dates URL copied.', 'gigpress'),
-			'manual' => __('Copy was not confirmed. The URL remains selected; copy it manually.', 'gigpress'),
+		'calendarPreview' => array(
+			'nonce' => wp_create_nonce('gigpress-calendar-preview'),
+			'updating' => __('Updating calendar preview…', 'gigpress'),
+			'error' => __('Could not update the calendar. Try again.', 'gigpress'),
+			'urlCopied' => __('Calendar URL copied.', 'gigpress'),
+			'shortcodeCopied' => __('Shortcode copied.', 'gigpress'),
+			'manual' => __('Copy was not confirmed. The text is selected for manual copying.', 'gigpress'),
 		),
 	));
 	wp_enqueue_style('gigpress-admin-css', plugins_url('css/gigpress-admin.css', __FILE__), array(), filemtime(__DIR__ . '/css/gigpress-admin.css'));

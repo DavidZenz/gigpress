@@ -66,53 +66,113 @@ $gp(document).ready(function()
 			exportDownload.addEventListener('submit', syncExportDownload);
 		}
 
-		var allDatesUrl = document.getElementById('gigpress-ical-all-url');
-		var allDatesCopyButton = document.getElementById('gigpress-ical-all-copy');
-		var allDatesCopyStatus = document.getElementById('gigpress-ical-all-copy-status');
-		var allDatesCopyMessages = (window.gigpressAdmin || {}).icalAllCopy || {};
-		if (allDatesUrl && allDatesCopyButton && allDatesCopyStatus) {
-			var selectAllDatesUrl = function() {
-				allDatesUrl.focus();
-				allDatesUrl.select();
-			};
-			var setAllDatesCopyStatus = function(message, fallback) {
-				allDatesCopyStatus.textContent = typeof message === 'string' && message !== '' ? message : fallback;
-			};
-			var fallbackAllDatesCopy = function() {
-				selectAllDatesUrl();
-				var copied = false;
-				try {
-					copied = typeof document.execCommand === 'function' && document.execCommand('copy') === true;
-				} catch (error) {}
-				if (copied) {
-					setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
-				} else {
-					selectAllDatesUrl();
-					setAllDatesCopyStatus(allDatesCopyMessages.manual, 'Copy was not confirmed. The URL remains selected; copy it manually.');
-				}
-			};
-			allDatesCopyButton.addEventListener('click', async function() {
-				if (allDatesCopyButton.disabled) return;
-				selectAllDatesUrl();
-				var copied = false;
-				allDatesCopyButton.disabled = true;
-				try {
-					var clipboard = window.navigator && window.navigator.clipboard;
-					if (clipboard && typeof clipboard.writeText === 'function') {
-						await clipboard.writeText(allDatesUrl.value);
-						copied = true;
+		var builder = document.getElementById('gp-calendar-builder');
+		var calendarForm = document.getElementById('gp-calendar-form');
+		var calendar = (window.gigpressAdmin || {}).calendarPreview;
+		if (builder && calendarForm && calendar) {
+			var url = document.getElementById('gigpress-ical-all-url');
+			var shortcode = document.getElementById('gp-calendar-shortcode');
+			var outputs = document.getElementById('gp-calendar-outputs');
+			var update = document.getElementById('gp-calendar-update');
+			var title = document.getElementById('gp-calendar-title');
+			var summary = document.getElementById('gp-calendar-summary');
+			var note = document.getElementById('gp-calendar-note');
+			var revision = 0;
+			var request = null;
+
+			var enableCopy = function(field, buttonId, statusId, message) {
+				var button = document.getElementById(buttonId);
+				var status = document.getElementById(statusId);
+				button.hidden = false;
+				status.textContent = '';
+				button.addEventListener('click', async function() {
+					if (button.disabled || !field.value) return;
+					var started = revision;
+					var copied = false;
+					status.textContent = '';
+					button.disabled = true;
+					try {
+						var clipboard = window.navigator.clipboard;
+						if (clipboard && typeof clipboard.writeText === 'function') {
+							await clipboard.writeText(field.value);
+							copied = true;
+						}
+					} catch (error) {
+						// Try a user-selectable fallback if clipboard permission was denied.
 					}
-				} catch (error) {
-					// Permission denial and synchronous errors use the same fallback.
-				} finally {
-					allDatesCopyButton.disabled = false;
-				}
-				if (copied) {
-					setAllDatesCopyStatus(allDatesCopyMessages.success, 'All-dates URL copied.');
-				} else {
-					fallbackAllDatesCopy();
-				}
-			});
+					if (revision !== started) return;
+					button.disabled = false;
+					if (!copied) {
+						field.focus();
+						field.select();
+						try {
+							copied = typeof document.execCommand === 'function' && document.execCommand('copy') === true;
+						} catch (error) {}
+					}
+					status.textContent = copied ? message : calendar.manual;
+				});
+			};
+			enableCopy(url, 'gigpress-ical-all-copy', 'gigpress-ical-all-copy-status', calendar.urlCopied);
+			enableCopy(shortcode, 'gp-calendar-shortcode-copy', 'gp-calendar-shortcode-copy-status', calendar.shortcodeCopied);
+
+			if (window.ajaxurl && calendar.nonce) {
+				var showError = function(message) {
+					summary.textContent = message || calendar.error;
+					update.hidden = false;
+				};
+				var refreshCalendar = function() {
+					var current = ++revision;
+					if (request) request.abort();
+					title.textContent = note.textContent = '';
+					summary.textContent = calendar.updating;
+					outputs.hidden = true;
+					url.value = shortcode.value = '';
+					outputs.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
+					outputs.querySelectorAll('[role="status"]').forEach(function(status) { status.textContent = ''; });
+					var data = $gp(calendarForm).serializeArray();
+					data.push({name: 'action', value: 'gigpress_calendar_preview'}, {name: '_ajax_nonce', value: calendar.nonce});
+					request = $gp.ajax({url: window.ajaxurl, type: 'POST', dataType: 'json', data: data, timeout: 15000})
+						.done(function(response) {
+							if (revision !== current) return;
+							var result = response && response.success && response.data;
+							if (!result || !result.url || !result.summary || !Number.isInteger(result.total)) {
+								showError();
+								return;
+							}
+							title.textContent = result.title;
+							summary.textContent = result.summary;
+							note.textContent = result.note;
+							url.value = result.url;
+							shortcode.value = result.shortcode;
+							shortcode.closest('.gp-calendar-output').hidden = !result.shortcode;
+							outputs.querySelectorAll('button').forEach(function(button) { button.disabled = false; });
+							outputs.hidden = false;
+							update.hidden = true;
+						})
+						.fail(function(xhr, state) {
+							if (revision !== current || state === 'abort') return;
+							var response = xhr.responseJSON;
+							showError(response && response.data && response.data.message);
+						});
+				};
+				update.hidden = !outputs.hidden;
+				builder.addEventListener('change', function(event) {
+					if (event.target.matches('select, input[type="radio"]')) refreshCalendar();
+				});
+				calendarForm.addEventListener('submit', function(event) {
+					event.preventDefault();
+					refreshCalendar();
+				});
+				document.getElementById('gp-calendar-reset').addEventListener('click', function(event) {
+					event.preventDefault();
+					builder.querySelectorAll('select').forEach(function(select) { select.value = ''; });
+					builder.querySelectorAll('input[type="search"]').forEach(function(input) {
+						input.value = '';
+						input.dispatchEvent(new Event('input'));
+					});
+					refreshCalendar();
+				});
+			}
 		}
 
 		// The server renders every correction field for requests without JavaScript.
@@ -139,28 +199,28 @@ $gp(document).ready(function()
 			control.on('change', reveal);
 			reveal();
 		});
-		if ($gp('.gigpress-entry').length) {
-			$gp('.gp-entity-search').each(function() {
-				var wrapper = this;
-				var select = document.getElementById(wrapper.dataset.select);
-				if (!select || select.options.length <= 8) return;
-				var choices = Array.from(select.options);
-				var input = wrapper.querySelector('input');
-				var status = wrapper.querySelector('[role="status"]');
-				wrapper.hidden = false;
-				input.addEventListener('input', function() {
-					var query = input.value.trim().toLocaleLowerCase();
-					var value = select.value;
-					var matches = 0;
-					var visible = choices.filter(function(option) {
-						var matching = option.value && option.value !== 'new' && option.text.toLocaleLowerCase().includes(query);
-						if (matching) matches++;
-						return !option.value || option.value === 'new' || option.value === value || matching;
-					});
-					$gp(select).empty().append(visible).val(value);
-					status.textContent = ((window.gigpressAdmin || {}).entityMatches || '%d matching entries.').replace('%d', matches);
+		$gp('.gigpress-entry .gp-entity-search, #gp-calendar-builder .gp-entity-search').each(function() {
+			var wrapper = this;
+			var select = document.getElementById(wrapper.dataset.select);
+			if (!select || select.options.length <= 8) return;
+			var choices = Array.from(select.options);
+			var input = wrapper.querySelector('input');
+			var status = wrapper.querySelector('[role="status"]');
+			wrapper.hidden = false;
+			input.addEventListener('input', function() {
+				var query = input.value.trim().toLocaleLowerCase();
+				var value = select.value;
+				var matches = 0;
+				var visible = choices.filter(function(option) {
+					var matching = option.value && option.value !== 'new' && option.text.toLocaleLowerCase().includes(query);
+					if (matching) matches++;
+					return !option.value || option.value === 'new' || option.value === value || matching;
 				});
+				$gp(select).empty().append(visible).val(value);
+				status.textContent = ((window.gigpressAdmin || {}).entityMatches || '%d matching entries.').replace('%d', matches);
 			});
+		});
+		if ($gp('.gigpress-entry').length) {
 			$gp('#gigpress-errors a[href^="#"]').on('click', function(event) {
 				var target = document.getElementById(this.hash.slice(1));
 				if (target) {

@@ -335,18 +335,74 @@ legend {
 	outline: 2px solid currentColor;
 	outline-offset: .3em;
 }
-.gp-options #gigpress-ical-all-url {
-	width: min(100%, 55em);
+#gp-calendar-builder {
+	box-sizing: border-box;
+	max-width: 760px;
+	padding: 16px;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+	overflow-wrap: anywhere;
+	scroll-margin-top: 4em;
 }
-.gp-options #gigpress-ical-all-copy {
+#gp-calendar-builder [hidden] { display: none; }
+#gp-calendar-builder .gp-calendar-scope,
+#gp-calendar-builder .gp-calendar-actions,
+#gp-calendar-builder .gp-calendar-copy {
+	display: flex;
+	align-items: center;
+	gap: 8px 16px;
+	flex-wrap: wrap;
+}
+#gp-calendar-builder .gp-calendar-scope label { margin: 0; }
+#gp-calendar-builder .gp-calendar-filters {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+	gap: 12px;
+	align-items: end;
+	margin: 16px 0 8px;
+}
+#gp-calendar-builder .gp-calendar-filters > div { min-width: 0; }
+#gp-calendar-builder .gp-calendar-filters label,
+#gp-calendar-builder .gp-calendar-output label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+#wpcontent #gp-calendar-builder select,
+#gp-calendar-builder input:not([type="radio"]) {
+	box-sizing: border-box;
+	float: none;
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+}
+#gp-calendar-builder .gp-entity-search { margin-bottom: 4px; }
+#gp-calendar-builder .gp-calendar-preview {
+	display: grid;
+	gap: 4px;
+	padding: 12px 16px;
+	border-inline-start: 4px solid var(--wp-admin-theme-color, #2271b1);
+	background: #f6f7f7;
+	margin-top: 16px;
+}
+#gp-calendar-builder .gp-calendar-preview :empty,
+#gp-calendar-builder .gp-calendar-copy-status:empty { display: none; }
+#gp-calendar-builder .gp-calendar-output { margin-top: 16px; }
+#gp-calendar-builder .gp-calendar-copy { gap: 8px; }
+#gp-calendar-builder .gp-calendar-copy .button { min-width: min(100%, 10em); }
+#gp-calendar-builder .gp-calendar-copy input {
+	flex: 1 1 20em;
+	min-width: 0;
+}
+#gp-calendar-builder .button {
 	max-width: 100%;
 	white-space: normal;
 	overflow-wrap: anywhere;
 	height: auto;
 	line-height: 1.5;
-	padding-block: .5em;
-	margin-top: .5em;
+	padding-block: .35em;
 }
+#gp-calendar-builder .gp-calendar-copy-status { color: #1d2327; }
 @media screen and (max-width: 782px) {
 	.gp-options [aria-labelledby="gp-settings-feeds"] .form-table {
 		table-layout: fixed;

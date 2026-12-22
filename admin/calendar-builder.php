@@ -153,7 +153,7 @@ function gigpress_calendar_builder(): void {
 function gigpress_calendar_copy_field(string $id, string $label, string $action, string $help, string $value): void {
 	$field = $id === 'gigpress-ical-all' ? 'gigpress-ical-all-url' : $id;
 	?>
-	<div class="gp-calendar-output" <?php if ($value === '') echo 'hidden'; ?>>
+	<div class="gp-calendar-output" <?php if ($id === 'gp-calendar-shortcode' && $value === '') echo 'hidden'; ?>>
 		<label for="<?php echo esc_attr($field); ?>"><?php echo esc_html($label); ?></label>
 		<div class="gp-calendar-copy">
 			<input type="text" class="regular-text code" form="gp-calendar-form" id="<?php echo esc_attr($field); ?>" value="<?php echo esc_attr($value); ?>"
