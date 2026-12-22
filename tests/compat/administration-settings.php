@@ -389,7 +389,9 @@ function gigpress_administration_settings_sections($baseline) {
     $xpath = gigpress_administration_settings_dom($html);
     $checks['six_visible_sections'] = $xpath->query('//section[contains(@class,"gp-settings-section")]')->length === 6;
     $checks['one_options_form'] = $xpath->query('//form[@action="options.php"]')->length === 1;
-    $checks['one_save_action'] = $xpath->query('//form//input[@type="submit"] | //form//button[@type="submit"]')->length === 1;
+    $checks['one_save_action'] = $xpath->query('//form[@action="options.php"]//*[@type="submit" and not(@form)]')->length === 1;
+    $checks['builder_uses_separate_get_form'] = $xpath->query('//form[@id="gp-calendar-form" and @method="get" and not(ancestor::form)]')->length === 1
+        && $xpath->query('//*[@id="gp-calendar-builder"]//*[@name or @type="submit"][not(@form="gp-calendar-form")]')->length === 0;
     $checks['jump_navigation_label'] = strpos($html, 'Jump to section') !== false;
     foreach ($groups as $slug => $group) {
         $id = 'gp-settings-' . $slug;

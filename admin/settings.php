@@ -67,6 +67,10 @@ function gigpress_settings() {
             <?php } ?>
             </ul>
         </nav>
+        <!-- Builder inputs use this form owner even though they appear inside the Feeds table. -->
+        <form id="gp-calendar-form" method="get" action="<?php echo esc_url(admin_url('admin.php#gp-calendar-builder')); ?>">
+            <input type="hidden" name="page" value="gigpress-settings" />
+        </form>
         <form method="post" action="options.php">
             <?php settings_fields('gigpress'); ?>
             <?php foreach ($sections as $slug => $section) { ?>
@@ -133,13 +137,8 @@ function gigpress_settings() {
                         </tr>
                     <?php if ($slug === 'feeds' && $key === 'ical_all_title') { ?>
                         <tr id="gp-setting-row-ical_all_url">
-                            <th scope="row"><label for="gigpress-ical-all-url"><?php esc_html_e('All-dates iCalendar URL', 'gigpress'); ?></label></th>
-                            <td>
-                                <input type="text" class="regular-text code" id="gigpress-ical-all-url" value="<?php echo esc_url(gigpress_ical_all_url()); ?>" readonly="readonly" aria-describedby="gigpress-ical-all-url-help gigpress-ical-all-copy-status" />
-                                <p class="description" id="gigpress-ical-all-url-help"><?php esc_html_e('Use this public URL in integrations that need every show date. It remains available here when public subscription links are hidden.', 'gigpress'); ?></p>
-                                <button type="button" class="button" id="gigpress-ical-all-copy" aria-describedby="gigpress-ical-all-url-help gigpress-ical-all-copy-status"><?php esc_html_e('Copy URL', 'gigpress'); ?></button>
-                                <p class="description" id="gigpress-ical-all-copy-status" role="status" aria-live="polite"><?php esc_html_e('If Copy is unavailable, select the URL and use your browser’s copy command.', 'gigpress'); ?></p>
-                            </td>
+                            <th scope="row" id="gp-calendar-heading"><?php esc_html_e('Calendar subscription builder', 'gigpress'); ?></th>
+                            <td><?php gigpress_calendar_builder(); ?></td>
                         </tr>
                     <?php } ?>
                     <?php } ?>

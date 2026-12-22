@@ -79,3 +79,89 @@ function gigpress_calendar_preview(): void {
 	}
 	wp_send_json_success($preview);
 }
+
+/** Keep the builder out of the surrounding options.php submission. */
+function gigpress_calendar_builder(): void {
+	$input = wp_unslash($_GET['gp_calendar'] ?? array('scope' => 'all'));
+	$result = gigpress_calendar_preview_data($input);
+	$error = is_wp_error($result) ? $result->get_error_message() : '';
+	$preview = $error ? array() : $result;
+	$scope = ($input['scope'] ?? '') === 'upcoming' ? 'upcoming' : 'all';
+	$reset = add_query_arg(array('page' => 'gigpress-settings', 'gp_calendar' => array('scope' => $scope)), admin_url('admin.php'));
+	$selectors = array(
+		'artist' => array(__('Artist', 'gigpress'), __('All artists', 'gigpress'), __('Search artists', 'gigpress'), fetch_gigpress_artists()),
+		'tour' => array(__('Tour', 'gigpress'), __('All tours', 'gigpress'), __('Search tours', 'gigpress'), fetch_gigpress_tours()),
+		'venue' => array(__('Venue', 'gigpress'), __('All venues', 'gigpress'), __('Search venues', 'gigpress'), fetch_gigpress_venues()),
+	);
+	?>
+	<div id="gp-calendar-builder" role="group" aria-labelledby="gp-calendar-heading" tabindex="-1">
+		<fieldset class="gp-calendar-scope">
+			<legend class="screen-reader-text"><?php esc_html_e('Calendar scope', 'gigpress'); ?></legend>
+			<?php foreach (array('all' => __('All dates', 'gigpress'), 'upcoming' => __('Upcoming shows', 'gigpress')) as $value => $label) { ?>
+				<label><input type="radio" form="gp-calendar-form" name="gp_calendar[scope]" value="<?php echo esc_attr($value); ?>" <?php checked($scope, $value); ?> /> <?php echo esc_html($label); ?></label>
+			<?php } ?>
+		</fieldset>
+		<p class="description"><?php esc_html_e('Preview uses saved feed settings. Choosing filters here does not change them.', 'gigpress'); ?></p>
+
+		<div class="gp-calendar-filters">
+			<?php foreach ($selectors as $key => [$label, $all, $search, $items]) {
+				$id = 'gp-calendar-' . $key;
+				$selected = is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
+				?>
+				<div>
+					<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
+					<div class="gp-entity-search" hidden data-select="<?php echo esc_attr($id); ?>">
+						<input type="search" form="gp-calendar-form" aria-label="<?php echo esc_attr($search); ?>" placeholder="<?php echo esc_attr($search); ?>"
+							aria-controls="<?php echo esc_attr($id); ?>" aria-describedby="<?php echo esc_attr($id . '-matches'); ?>" autocomplete="off" />
+						<span class="screen-reader-text" id="<?php echo esc_attr($id . '-matches'); ?>" role="status" aria-live="polite"></span>
+					</div>
+					<select form="gp-calendar-form" id="<?php echo esc_attr($id); ?>" name="gp_calendar[<?php echo esc_attr($key); ?>]">
+						<option value=""><?php echo esc_html($all); ?></option>
+						<?php foreach ($items ?: array() as $item) {
+							$item_id = (int) $item->{$key . '_id'};
+							$name = $item->{$key . '_name'};
+							if ($key === 'venue' && $item->venue_city !== '') $name .= ' — ' . $item->venue_city;
+							?>
+							<option value="<?php echo $item_id; ?>" <?php selected($selected, $item_id); ?>><?php echo esc_html($name); ?></option>
+						<?php } ?>
+					</select>
+				</div>
+			<?php } ?>
+		</div>
+		<div class="gp-calendar-actions">
+			<button form="gp-calendar-form" type="submit" class="button" id="gp-calendar-update"><?php esc_html_e('Update preview', 'gigpress'); ?></button>
+			<a href="<?php echo esc_url($reset . '#gp-calendar-builder'); ?>" id="gp-calendar-reset"><?php esc_html_e('Reset filters', 'gigpress'); ?></a>
+		</div>
+
+		<div class="gp-calendar-preview" role="status" aria-live="polite" aria-atomic="true">
+			<strong id="gp-calendar-title"><?php echo esc_html($preview['title'] ?? ''); ?></strong>
+			<span id="gp-calendar-summary"><?php echo esc_html($preview['summary'] ?? $error); ?></span>
+			<span id="gp-calendar-note" class="description"><?php echo esc_html($preview['note'] ?? ''); ?></span>
+		</div>
+		<div id="gp-calendar-outputs" <?php if ($error) echo 'hidden'; ?>>
+			<?php
+			gigpress_calendar_copy_field('gigpress-ical-all', __('Public calendar URL', 'gigpress'), __('Copy URL', 'gigpress'),
+				__('Anyone with this URL can subscribe, even when subscription links are hidden.', 'gigpress'), $preview['url'] ?? '');
+			gigpress_calendar_copy_field('gp-calendar-shortcode', __('WordPress shortcode', 'gigpress'), __('Copy shortcode', 'gigpress'),
+				__('Paste this into a post or page to display a subscription link.', 'gigpress'), $preview['shortcode'] ?? '');
+			?>
+		</div>
+	</div>
+	<?php
+}
+
+function gigpress_calendar_copy_field(string $id, string $label, string $action, string $help, string $value): void {
+	$field = $id === 'gigpress-ical-all' ? 'gigpress-ical-all-url' : $id;
+	?>
+	<div class="gp-calendar-output" <?php if ($value === '') echo 'hidden'; ?>>
+		<label for="<?php echo esc_attr($field); ?>"><?php echo esc_html($label); ?></label>
+		<div class="gp-calendar-copy">
+			<input type="text" class="regular-text code" form="gp-calendar-form" id="<?php echo esc_attr($field); ?>" value="<?php echo esc_attr($value); ?>"
+				readonly aria-describedby="<?php echo esc_attr($field . '-help ' . $id . '-copy-status'); ?>" />
+			<button type="button" hidden class="button" id="<?php echo esc_attr($id . '-copy'); ?>" aria-describedby="<?php echo esc_attr($id . '-copy-status'); ?>"><?php echo esc_html($action); ?></button>
+		</div>
+		<p class="description" id="<?php echo esc_attr($field . '-help'); ?>"><?php echo esc_html($help); ?></p>
+		<p class="description gp-calendar-copy-status" id="<?php echo esc_attr($id . '-copy-status'); ?>" role="status" aria-live="polite"><?php esc_html_e('Select the text to copy it manually.', 'gigpress'); ?></p>
+	</div>
+	<?php
+}

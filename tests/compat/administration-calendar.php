@@ -6,6 +6,7 @@ function gigpress_administration_calendar_checks(): array {
 	$checks = array();
 	$original = get_option('gigpress_settings');
 	$old_options = $gpo;
+	$old_get = $_GET;
 	$created = array();
 	$insert = function ($table, $key, $fields) use ($wpdb, &$created) {
 		if (!$wpdb->insert($table, $fields)) throw new RuntimeException('Calendar preview fixture failed.');
@@ -80,7 +81,24 @@ function gigpress_administration_calendar_checks(): array {
 			'array' => ['artist' => [$artist]], 'invalid' => ['venue' => '0'], 'scope' => ['scope' => 'stable']) as $reason => $bad) {
 			$checks['calendar_refuses_' . $reason] = is_wp_error(gigpress_calendar_preview_data($bad + array('scope' => 'all')));
 		}
+		$before = get_option('gigpress_settings');
+		$render = function ($input) use ($gpo) {
+			$_GET = array('gp_calendar' => $input);
+			return gigpress_administration_settings_dom(gigpress_administration_settings_render($gpo));
+		};
+		$dom = $render(array('scope' => 'all') + $filters);
+		$checks['calendar_get_preserves_filter_selection'] = $dom->query('//*[@id="gp-calendar-builder"]//select/option[@selected]')->length === 3
+			&& $dom->query('//*[@id="gp-calendar-title"]')->item(0)->textContent === $full['title'];
+		$checks['calendar_get_outputs_match_preview'] = $dom->query('//*[@id="gigpress-ical-all-url"]')->item(0)->getAttribute('value') === $full['url']
+			&& $dom->query('//input[@id="gp-calendar-shortcode" and @readonly]')->item(0)->getAttribute('value') === $full['shortcode'];
+		$dom = $render(array('scope' => 'upcoming') + $filters);
+		$checks['calendar_get_upcoming_only'] = $dom->query('//*[@id="gigpress-ical-all-url"]')->item(0)->getAttribute('value') === $next['url']
+			&& $dom->query('//*[@id="gp-calendar-shortcode" and @value="" and ancestor::*[@hidden]]')->length === 1;
+		$dom = $render(array('scope' => 'all', 'tour' => $deleted));
+		$checks['calendar_get_unavailable_never_widens'] = $dom->query('//*[@id="gp-calendar-outputs" and @hidden]//input[@value=""]')->length === 2;
+		$checks['calendar_get_is_read_only'] = $before === get_option('gigpress_settings');
 	} finally {
+		$_GET = $old_get;
 		$gpo = $old_options;
 		update_option('gigpress_settings', $original);
 		foreach (array_reverse($created) as [$table, $key, $id]) $wpdb->delete($table, array($key => $id));
