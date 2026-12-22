@@ -144,11 +144,13 @@ function details($prior, $action, $args) {
 /** Core may skip plugin discovery for a minute, even on an explicit refresh. */
 function check_again(): void {
 	if (empty($_GET['force-check']) || !current_user_can('update_plugins')) return;
-	delete_site_transient(CACHE);
 	$headers = get_plugin_data(WP_PLUGIN_DIR . '/' . PLUGIN, false, false);
 	if ($headers['UpdateURI'] !== URI) return;
+	delete_site_transient(CACHE);
 	$result = cached($headers['Version']);
 	$updates = get_site_transient('update_plugins');
+	// A cold cache and an unreachable WordPress.org must not discard an explicit check.
+	if (!is_object($updates) && is_array($result)) $updates = new \stdClass();
 	if (is_object($updates)) {
 		unset($updates->response[PLUGIN], $updates->no_update[PLUGIN]);
 		if (is_array($result)) $updates->response[PLUGIN] = (object) $result;

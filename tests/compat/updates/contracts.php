@@ -97,6 +97,9 @@ $allowed = true;
 U\check_again();
 expect(count($calls) === 4 && $cache['update_plugins']->response['other'] === $other
 	&& $cache['update_plugins']->response[U\PLUGIN]->new_version === '2.5.1', 'selective forced refresh');
+delete_site_transient('update_plugins');
+U\check_again();
+expect($cache['update_plugins']->response[U\PLUGIN]->new_version === '2.5.1', 'forced refresh without an existing core transient');
 foreach (array('2.5.1', '2.5.2') as $installed) expect(U\discover($installed) === false, 'no upgrade ' . $installed);
 foreach (array('draft'=>true, 'prerelease'=>true, 'tag_name'=>'2.5.1-rc1', 'html_url'=>'https://github.com/other/gigpress/releases/tag/2.5.1', 'assets'=>null) as $k=>$v) {
 	fixture(array($k=>$v));
