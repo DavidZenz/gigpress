@@ -5,8 +5,8 @@ milestone_name: Calendar Subscriptions, Updates and Releases
 current_phase: 10
 current_phase_name: Calendar Subscription Management
 status: planning
-stopped_at: Phase 09 complete, ready to plan Phase 10
-last_updated: "2026-12-21T19:23:28.521Z"
+stopped_at: Phase 10 decisions approved, including the shortcode generator
+last_updated: "2026-12-22T08:14:48.201Z"
 last_activity: 2026-12-21
 last_activity_desc: Phase 09 complete, transitioned to Phase 10
 progress:
@@ -25,7 +25,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Phase 09 is verified. Phase 10 is next on the [roadmap](ROADMAP.md). The [milestone research](research/SUMMARY.md) covers all 18 [requirements](REQUIREMENTS.md) and their integration points.
+**Current focus** — Phase 09 is verified. Phase 10 includes the [approved shortcode generator](phases/10-calendar-subscription-management/10-CONTEXT.md). The [roadmap](ROADMAP.md) covers 19 [requirements](REQUIREMENTS.md).
 
 ## Current Position
 
@@ -93,10 +93,10 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 
 ## Session Continuity
 
-Last session: 2026-12-21T19:23:28.521Z
-Stopped at: Phase 09 complete, ready to plan Phase 10
+Last session: 2026-12-22T08:14:48.175Z
+Stopped at: Phase 10 decisions approved, including the shortcode generator
 Resume file: None
 
 ## Operator Next Steps
 
-Discuss the [Phase 10 settings workflow](phases/10-calendar-subscription-management/10-HANDOFF.md) before planning the preview and copy controls.
+Plan and implement the four approved subscription builder decisions.

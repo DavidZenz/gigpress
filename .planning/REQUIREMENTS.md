@@ -19,6 +19,7 @@ Defined December 21, 2026 against [GigPress 2.4.5](../docs/audits/2.4.5-validati
 - [ ] **FEED-01**: Administrators can distinguish upcoming and all-dates subscriptions and generate a public URL for their chosen artist, tour or venue without changing saved settings.
 - [ ] **FEED-02**: Administrators can preview the number of events the selected URL will return, including zero and the applicable history or upcoming limit.
 - [ ] **FEED-03**: Administrators can copy the generated URL by keyboard or pointer, receive accessible feedback and select the URL manually if clipboard access fails.
+- [ ] **FEED-04**: Administrators can generate, select and copy an all-dates shortcode that opens the same subscription as the URL. Upcoming shows offers only a URL.
 
 ### GitHub Updates in WordPress
 
@@ -64,6 +65,7 @@ The [previous requirements](milestones/v1.0-REQUIREMENTS.md#v2-requirements) ass
 | FEED-01 | Phase 10 | Pending |
 | FEED-02 | Phase 10 | Pending |
 | FEED-03 | Phase 10 | Pending |
+| FEED-04 | Phase 10 | Pending |
 | UPD-01 | Phase 11 | Pending |
 | UPD-02 | Phase 11 | Pending |
 | UPD-03 | Phase 11 | Pending |
@@ -75,4 +77,4 @@ The [previous requirements](milestones/v1.0-REQUIREMENTS.md#v2-requirements) ass
 | REL-04 | Phase 12 | Pending |
 | REL-05 | Phase 12 | Pending |
 
-All 18 requirements map to one phase each. Verification must cover the selected behavior before a requirement can be marked complete.
+All 19 requirements map to one phase each. Verification must cover the selected behavior before a requirement can be marked complete.

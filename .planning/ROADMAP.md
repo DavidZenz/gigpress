@@ -50,11 +50,12 @@ Both plans preserve existing calendar routes and opt-in event identities.
 
 **Goal**: Administrators can generate, check and copy a calendar subscription link in GigPress settings.
 **Depends on**: Phase 9
-**Requirements**: FEED-01, FEED-02, FEED-03
+**Requirements**: FEED-01, FEED-02, FEED-03, FEED-04
 **Success Criteria** (what must be TRUE):
-  1. In Feeds settings, an administrator can distinguish upcoming and all-dates calendars and choose an artist, tour or venue for a public subscription URL.
+  1. In Feeds settings, an administrator can distinguish upcoming and all-dates calendars and combine optional artist, tour and venue selections, search longer lists and reset filters. All dates is the default.
   2. The displayed count matches an anonymous download of that URL on unchanged data, including an empty result and a capped archive. Previewing a selection leaves stored settings unchanged.
   3. The final URL can be copied by keyboard or pointer. If copying fails, the URL remains selectable with visible, accessible feedback. Verify narrow screens, long names and rapid selection changes.
+  4. All dates offers a selectable shortcode with the same filters as the URL. Rendering it produces the same target. Upcoming shows offers only the URL.
 
 **Canonical refs**: `admin/settings.php`, `scripts/gigpress-admin.js`, `tests/compat/administration-settings.php`, `.planning/research/FEATURES.md`
 **UI hint**: yes

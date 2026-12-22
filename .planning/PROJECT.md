@@ -45,7 +45,7 @@ The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing
 
 ### Active
 
-- [ ] Phase 10 — Let administrators preview counts, generate URLs and copy subscription links with clear scope labels.
+- [ ] Phase 10 — Let administrators preview counts, generate URLs and copy subscription links or all-dates shortcodes.
 - [ ] Phase 11 — Show eligible GitHub updates in WordPress and verify the installation ZIP before replacing the plugin.
 - [ ] Phase 12 — Automate compatibility checks, reproducible packaging, checksums and release notes. Keep publication subject to approval.
 
