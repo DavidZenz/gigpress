@@ -107,7 +107,12 @@ The [verification report](phases/11-github-updates-in-wordpress/11-VERIFICATION.
   5. An approved run verifies the tag target, publishes the tested asset and downloads it to compare bytes. Demonstrate the release flow in a controlled rehearsal before a live release.
 
 **Canonical refs**: `.github/workflows/compatibility.yml`, `tests/compat/run.sh`, `tools/package-release.py`, `docs/audits/2.4.5-validation.json`, `.planning/research/PITFALLS.md`
-**Plans**: TBD
+**Plans**: 4 plans
+
+- [ ] 12-01-PLAN.md — Run the full inventory against pinned runtimes
+- [ ] 12-02-PLAN.md — Build twice and upgrade from the previous release
+- [ ] 12-03-PLAN.md — Require a human review of the tested commit
+- [ ] 12-04-PLAN.md — Publish only the approved pair and rehearse failures
 
 ## Progress
 
@@ -116,4 +121,4 @@ The [verification report](phases/11-github-updates-in-wordpress/11-VERIFICATION.
 | 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
 | 10. Calendar Subscription Management | 2/2 | Complete | 2026-12-22 |
 | 11. GitHub Updates in WordPress | 3/3 | Complete | 2026-12-22 |
-| 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |
+| 12. Release Automation and Compatibility Testing | 0/4 | In progress | — |
