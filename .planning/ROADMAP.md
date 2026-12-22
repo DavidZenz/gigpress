@@ -81,13 +81,13 @@ The [verification report](phases/10-calendar-subscription-management/10-VERIFICA
   4. On isolated sites, the documented manual upgrade from 2.4.5 works and the resulting plugin can detect and install a controlled newer fixture. Manual ZIP installation remains available when GitHub is unreachable.
 
 **Canonical refs**: `gigpress.php`, `README.md`, `docs/audits/2.4.5-package-manifest.json`, `.planning/research/ARCHITECTURE.md`
-**Plans**: 1/3 plans executed
+**Plans**: 2/3 plans executed
 
 **Wave 1**
 - [x] 11-01-PLAN.md — Discover compatible stable releases
 
 **Wave 2**
-- [ ] 11-02-PLAN.md — Verify the installation and present release details
+- [x] 11-02-PLAN.md — Verify the installation and present release details
 
 **Wave 3**
 - [ ] 11-03-PLAN.md — Prove the manual and native upgrade paths
@@ -113,5 +113,5 @@ The [verification report](phases/10-calendar-subscription-management/10-VERIFICA
 | --- | --- | --- | --- |
 | 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
 | 10. Calendar Subscription Management | 2/2 | Complete | 2026-12-22 |
-| 11. GitHub Updates in WordPress | 1/3 | In Progress|  |
+| 11. GitHub Updates in WordPress | 2/3 | In Progress|  |
 | 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |
