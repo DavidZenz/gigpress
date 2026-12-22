@@ -8,7 +8,7 @@
 
 ## v2.5.0 Calendar Subscriptions, Updates and Releases
 
-GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phases 09 and 10 are complete. Phase 11 is next.
+GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phases 09 and 10 are complete. Phase 11 is in progress.
 
 [Requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Previous milestones](MILESTONES.md)
 
@@ -81,7 +81,16 @@ The [verification report](phases/10-calendar-subscription-management/10-VERIFICA
   4. On isolated sites, the documented manual upgrade from 2.4.5 works and the resulting plugin can detect and install a controlled newer fixture. Manual ZIP installation remains available when GitHub is unreachable.
 
 **Canonical refs**: `gigpress.php`, `README.md`, `docs/audits/2.4.5-package-manifest.json`, `.planning/research/ARCHITECTURE.md`
-**Plans**: TBD
+**Plans**: 0/3 plans executed
+
+**Wave 1**
+- [ ] 11-01-PLAN.md — Discover compatible stable releases
+
+**Wave 2**
+- [ ] 11-02-PLAN.md — Verify the installation and present release details
+
+**Wave 3**
+- [ ] 11-03-PLAN.md — Prove the manual and native upgrade paths
 
 ### Phase 12: Release Automation and Compatibility Testing
 
@@ -104,5 +113,5 @@ The [verification report](phases/10-calendar-subscription-management/10-VERIFICA
 | --- | --- | --- | --- |
 | 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
 | 10. Calendar Subscription Management | 2/2 | Complete | 2026-12-22 |
-| 11. GitHub Updates in WordPress | 0/TBD | Not started | — |
+| 11. GitHub Updates in WordPress | 0/3 | In Progress | — |
 | 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |

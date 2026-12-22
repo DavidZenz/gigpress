@@ -4,15 +4,15 @@ milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
 current_phase: 11
 current_phase_name: GitHub Updates in WordPress
-status: planning
-stopped_at: Phase 10 complete, ready to plan Phase 11
-last_updated: "2026-12-22T08:34:49Z"
+status: executing
+stopped_at: Phase 11 decisions approved and three plans prepared
+last_updated: "2026-12-22T09:44:36Z"
 last_activity: 2026-12-22
-last_activity_desc: Phase 10 complete, transitioned to Phase 11
+last_activity_desc: Planned stable GitHub updates in WordPress
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 4
+  total_plans: 7
   completed_plans: 4
   percent: 50
 ---
@@ -30,9 +30,9 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 11 — GitHub Updates in WordPress
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-22 — Phase 10 complete, transitioned to Phase 11
+Plan: 1 of 3
+Status: Implementing the updater
+Last activity: 2026-12-22 — Planned stable GitHub updates in WordPress
 
 The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 10 results](phases/10-calendar-subscription-management/10-RESULTS.json) cover 20 passing jobs, including the Phase 09 regression checks.
 
@@ -97,9 +97,9 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 ## Session Continuity
 
 Last session: 2026-12-22T08:34:49Z
-Stopped at: Phase 10 complete, ready to plan Phase 11
+Stopped at: Phase 11 decisions approved and three plans prepared
 Resume file: None
 
 ## Operator Next Steps
 
-Discuss Phase 11 before planning GitHub updates in WordPress.
+Implement and verify the three updater plans.

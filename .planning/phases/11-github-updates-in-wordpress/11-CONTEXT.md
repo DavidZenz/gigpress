@@ -11,10 +11,10 @@ Active installations can check stable GitHub releases and install a verified ZIP
 <decisions>
 ## Implementation Decisions
 
-- **D-01** · Use the native update notice, View details with release notes and requirements, and Update now. Keep the site's automatic-update preferences unchanged.
-- **D-02** · Only offer a newer compatible stable release from DavidZenz/gigpress. Cache successful checks for 12 hours. Honor Check again. Use public requests without GitHub credentials or GigPress data.
-- **D-03** · Require the matching release manifest and SHA-256 verification before replacement. Verify repository, release, version, runtime compatibility, archive name, plugin directory and header. Stop with a useful error if any check fails.
-- **D-04** · Keep manual ZIP installation available. Document the first manual upgrade from 2.4.5 to 2.5.0. Test a controlled later update on single-site and multisite, including preservation of activation, settings, show relationships, pending CSV reviews and existing event identities.
+- **D-01 — Interface** Use the native update notice, View details with release notes and requirements, and Update now. Keep the site's automatic-update preferences unchanged.
+- **D-02 — Discovery** Only offer a newer compatible stable release from DavidZenz/gigpress. Cache successful checks for 12 hours. Honor Check again. Use public requests without GitHub credentials or GigPress data.
+- **D-03 — Verification** Require the matching release manifest and SHA-256 verification before replacement. Verify repository, release, version, runtime compatibility, archive name, plugin directory and header. Stop with a useful error if any check fails.
+- **D-04 — Recovery** Keep manual ZIP installation available. Document the first manual upgrade from 2.4.5 to 2.5.0. Test a controlled later update on single-site and multisite, including preservation of activation, settings, show relationships, pending CSV reviews and existing event identities.
 </decisions>
 
 <canonical_refs>

@@ -16,7 +16,7 @@
     {
       "number": "11",
       "name": "GitHub Updates in WordPress",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "12",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 11",
-    "label": "Discuss GitHub updates in WordPress",
-    "reason": "The calendar phases are verified. Phase 11 needs decisions before planning."
+    "command": "/gsd:execute-phase 11",
+    "label": "Implement the WordPress updater",
+    "reason": "All four decisions were approved."
   },
-  "updated_at": "2026-12-22T08:34:49Z"
+  "updated_at": "2026-12-22T09:44:36Z"
 }
