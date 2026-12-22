@@ -104,6 +104,8 @@ async function run(browser) {
     execFileSync('docker', ['compose','exec','-T','wordpress','test','!','-s','/tmp/gigpress-browser-errors.log']);
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: '2.4.5 -> 2.5.0', native: '2.5.0 -> 2.5.1', preserved: true,
+        sha256: require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(
+            path.join(process.env.UPDATES_WORK, 'gigpress-2.5.0.zip'))).digest('hex'),
         subscriber: 'no update action', unavailable: true, retry: true, inactive: true, calendarIDs: original.length + stable.length }));
 }
 (async () => {

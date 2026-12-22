@@ -1,6 +1,6 @@
 services:
   db:
-    image: mariadb:11.4.5
+    image: ${COMPAT_DB_IMAGE:-mariadb:11.4.5}
     environment:
       MARIADB_DATABASE: wordpress
       MARIADB_USER: wordpress

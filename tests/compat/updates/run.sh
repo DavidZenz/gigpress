@@ -7,7 +7,7 @@ php=${2:-8.3}
 mode=${3:-both}
 [[ "$wp" =~ ^7\.[0-9]+\.[0-9]+$ && "$php" =~ ^8\.[3-9]$ && "$mode" =~ ^(single|network|both)$ ]]
 node -e 'require("playwright")'
-export UPDATES_IMAGE="wordpress:php${php}-apache"
+export UPDATES_IMAGE="${UPDATES_IMAGE:-wordpress:php${php}-apache}"
 export UPDATES_DB_PASSWORD="$(openssl rand -hex 32)" COMPAT_BROWSER_PASSWORD="$(openssl rand -hex 24)"
 UPDATES_WORK=$(mktemp -d "${TMPDIR:-/tmp}/gigpress-updates-XXXXXX")
 export UPDATES_WORK
@@ -34,12 +34,15 @@ for kind in single network; do
     port=$(docker compose port wordpress 80)
     [[ "$port" =~ ^127\.0\.0\.1:[0-9]+$ ]]
     export COMPAT_BROWSER_URL="http://$port"
+    if [[ -n "${COMPAT_CORE_DIR:-}" ]]; then
+        docker compose exec -T wordpress sh -ec 'cat > /tmp/core.tar.gz' < "$COMPAT_CORE_DIR/wordpress-$wp.tar.gz"
+    fi
     docker compose exec -T -e COMPAT_EXPECTED_WP_VERSION wordpress sh -ec '
         for n in $(seq 1 60); do [ -f wp-config.php ] && break; sleep 1; done
         test -f wp-config.php
         current=$(php -r "require \"wp-includes/version.php\"; echo \$wp_version;")
-        if [ "$current" != "$COMPAT_EXPECTED_WP_VERSION" ]; then
-            curl -fsSL "https://wordpress.org/wordpress-$COMPAT_EXPECTED_WP_VERSION.tar.gz" -o /tmp/core.tar.gz
+        if [ -s /tmp/core.tar.gz ] || [ "$current" != "$COMPAT_EXPECTED_WP_VERSION" ]; then
+            test -s /tmp/core.tar.gz || curl -fsSL "https://wordpress.org/wordpress-$COMPAT_EXPECTED_WP_VERSION.tar.gz" -o /tmp/core.tar.gz
             rm -rf wp-admin wp-includes
             tar -xzf /tmp/core.tar.gz --strip-components=1 --exclude="wordpress/wp-content" -C /var/www/html
         fi

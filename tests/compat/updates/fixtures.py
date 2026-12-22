@@ -1,6 +1,7 @@
 """Build synthetic, unpublished versions outside the checkout with the production builder."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -30,6 +31,14 @@ with tempfile.TemporaryDirectory() as work:
         (source / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(root / name, source / name)
     for version in ('2.5.0', '2.5.1'):
+        if version == '2.5.0' and os.environ.get('GIGPRESS_CANDIDATE_DIR'):
+            candidate = Path(os.environ['GIGPRESS_CANDIDATE_DIR'])
+            for suffix in ('zip', 'manifest.json'):
+                shutil.copyfile(candidate / f'gigpress-{version}.{suffix}', output / f'gigpress-{version}.{suffix}')
+            manifest = json.loads((output / 'gigpress-2.5.0.manifest.json').read_text())
+            if manifest['version'] != version or manifest['sha256'] != hashlib.sha256((output / 'gigpress-2.5.0.zip').read_bytes()).hexdigest():
+                raise ValueError('candidate digest mismatch')
+            continue
         plugin = (root / 'gigpress.php').read_text()
         plugin = re.sub(r'^Version: [0-9.]+$', 'Version: ' + version, plugin, flags=re.M)
         plugin = re.sub(r"define\('GIGPRESS_VERSION', '[0-9.]+'\)", f"define('GIGPRESS_VERSION', '{version}')", plugin)
