@@ -11,8 +11,11 @@ const MAX_ZIP = 16777216;
 const MAX_MANIFEST = 524288;
 
 function register(): void {
+	require_once __DIR__ . '/update-package.php';
 	add_filter('update_plugins_github.com', __NAMESPACE__ . '\offer', 10, 3);
 	add_action('load-update-core.php', __NAMESPACE__ . '\check_again', 5);
+	add_filter('plugins_api', __NAMESPACE__ . '\details', 10, 3);
+	add_filter('upgrader_pre_download', __NAMESPACE__ . '\verified_download', PHP_INT_MAX, 4);
 }
 
 function unavailable(): \WP_Error {
@@ -116,6 +119,26 @@ function offer($prior, $headers, $file) {
 	if ($file !== PLUGIN || ($headers['UpdateURI'] ?? '') !== URI || empty($headers['Version'])) return $prior;
 	$result = cached($headers['Version']);
 	return is_wp_error($result) ? false : $result;
+}
+
+/** Limit the dialog to an existing offer from this fork. */
+function details($prior, $action, $args) {
+	if ($action !== 'plugin_information' || ($args->slug ?? '') !== 'gigpress') return $prior;
+	$offer = get_site_transient('update_plugins')->response[PLUGIN] ?? null;
+	if (($offer->id ?? null) !== URI || ($offer->plugin ?? null) !== PLUGIN
+		|| !str_starts_with($offer->package ?? '', 'gigpress-update:')) return $prior;
+	$notes = nl2br(esc_html($offer->notes ?? ''));
+	return (object) array(
+		'name' => 'GigPress', 'slug' => 'gigpress', 'version' => $offer->new_version,
+		'homepage' => URI, 'external' => true, 'author' => 'Derek Hogue and David Zenz',
+		'requires' => $offer->requires, 'requires_php' => $offer->requires_php,
+		'download_link' => $offer->package,
+		'sections' => array(
+			'description' => esc_html__('Manage and publish live performance listings with GigPress.', 'gigpress'),
+			'changelog' => '<p>' . $notes . '</p><p><a href="' . esc_url($offer->url) . '">'
+				. esc_html__('View release on GitHub', 'gigpress') . '</a></p>',
+		),
+	);
 }
 
 /** Core may skip plugin discovery for a minute, even on an explicit refresh. */
