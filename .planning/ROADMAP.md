@@ -59,10 +59,10 @@ Both plans preserve existing calendar routes and opt-in event identities.
 
 **Canonical refs**: `admin/settings.php`, `scripts/gigpress-admin.js`, `tests/compat/administration-settings.php`, `.planning/research/FEATURES.md`
 **UI hint**: yes
-**Plans**: 2 plans
+**Plans**: 1/2 plans executed
 
 **Wave 1**
-- [ ] 10-01-PLAN.md — Build the read-only subscription preview and native settings controls
+- [x] 10-01-PLAN.md — Build the read-only subscription preview and native settings controls
 
 **Wave 2** *(depends on Wave 1)*
 - [ ] 10-02-PLAN.md — Add live previews, search, sharing and browser acceptance
@@ -103,6 +103,6 @@ Both plans preserve saved settings and public calendar behavior.
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
-| 10. Calendar Subscription Management | 0/2 | In progress | — |
+| 10. Calendar Subscription Management | 1/2 | In Progress|  |
 | 11. GitHub Updates in WordPress | 0/TBD | Not started | — |
 | 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |

@@ -26,8 +26,8 @@
   ],
   "next": {
     "command": "/gsd:execute-phase 10",
-    "label": "Implement the subscription builder",
-    "reason": "The four approved decisions are covered by two plans."
+    "label": "Finish the calendar builder",
+    "reason": "The preview is ready for browser integration."
   },
-  "updated_at": "2026-12-22T08:16:03.004Z"
+  "updated_at": "2026-12-22T08:21:11.127Z"
 }
