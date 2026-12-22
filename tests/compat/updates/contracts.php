@@ -51,6 +51,12 @@ function expect($ok, $what) {
 	$GLOBALS['checks'][] = $what;
 }
 require dirname(__DIR__, 3) . '/lib/updates.php';
+require dirname(__DIR__, 3) . '/lib/update-package.php';
+function esc_html($s) { return htmlspecialchars($s); }
+function esc_html__($s, $domain) { return esc_html($s); }
+function esc_url($s) { return esc_html($s); }
+function wp_tempnam($name) { return tempnam(sys_get_temp_dir(), 'gp-test'); }
+function wp_delete_file($file) { if (file_exists($file)) unlink($file); }
 function fixture(array $release = array(), array $manifest = array(), string $zip = 'test ZIP') {
 	global $responses, $zipURL, $jsonURL;
 	$prefix = U\URI . '/releases/download/2.5.1/';
@@ -122,4 +128,45 @@ foreach (array('offline'=>new WP_Error('timeout'), 'rate limit'=>array('code'=>4
 	$responses[U\LATEST] = $response;
 	expect(U\offer(false, $headers, U\PLUGIN) === false && $ttl[U\CACHE] === 900, $k);
 }
+$args = (object) array('slug'=>'gigpress');
+$info = U\details(false, 'plugin_information', $args);
+expect($info->requires === '7.0' && $info->requires_php === '8.3' && $info->version === '2.5.1', 'details metadata');
+expect(str_contains($info->sections['changelog'], '&lt;strong&gt;notes') && !str_contains($info->sections['changelog'], '<strong>'), 'escaped notes');
+expect(U\details(false, 'query_plugins', $args) === false
+	&& U\details(false, 'plugin_information', (object) array('slug'=>'other')) === false, 'unrelated details');
+function package_fixture(string $change = '', string $directory = 'gigpress') {
+	$main = "<?php\n/*\nPlugin Name: GigPress\nVersion: 2.5.1\nUpdate URI: " . U\URI . "\nRequires PHP: 8.3\nRequires at least: 7.0\n*/";
+	if ($change) $main = str_replace($change, 'wrong', $main);
+	$file = wp_tempnam('zip');
+	$archive = new ZipArchive();
+	if ($archive->open($file, ZipArchive::OVERWRITE) !== true) throw new RuntimeException('fixture zip');
+	$archive->addFromString($directory . '/gigpress.php', $main);
+	$archive->close();
+	fixture(array(), array('contents'=>array('gigpress.php'=>hash('sha256', $main))), file_get_contents($file));
+	wp_delete_file($file);
+	return U\discover('2.5.0')['package'];
+}
+$package = package_fixture();
+$target = array('plugin'=>U\PLUGIN);
+foreach (array(array(), array('plugin'=>'other/other.php'), array('action'=>'install')+$target, array('type'=>'theme')+$target) as $i=>$extra) {
+	expect(U\verified_download('unrelated', $package, null, $extra) === 'unrelated', 'preserve operation ' . $i);
+}
+$previous = new WP_Error('prior');
+expect(U\verified_download($previous, $package, null, $target) === $previous, 'respect prior error');
+expect(is_wp_error(U\verified_download('/tmp/other', $package, null, $target)), 'reject alternate download');
+expect(is_wp_error(U\verified_download(false, 'old', null, $target)), 'stale offer');
+foreach (array($target, $target + array('type'=>'plugin', 'action'=>'update')) as $i=>$extra) {
+	$path = U\verified_download(false, $package, null, $extra);
+	expect(is_string($path) && is_file($path) && file_get_contents($path) === $responses[$zipURL]['body'], 'verified download ' . $i);
+	wp_delete_file($path);
+}
+$responses[$zipURL]['body'][0] = 'X';
+expect(is_wp_error(U\verified_download(false, $package, null, $target)), 'ZIP mismatch');
+$responses[$zipURL] = new WP_Error('offline');
+expect(is_wp_error(U\verified_download(false, $package, null, $target)), 'ZIP offline');
+foreach (array('GigPress','2.5.1',U\URI,'8.3','7.0') as $field) {
+	expect(is_wp_error(U\verified_download(false, package_fixture($field), null, $target)), 'wrong header ' . $field);
+}
+expect(is_wp_error(U\verified_download(false, package_fixture('', 'wrong'), null, $target)), 'wrong root');
+expect(!glob(sys_get_temp_dir() . '/gp-test*'), 'cleaned temporary files');
 echo json_encode(array('status'=>'PASS', 'php'=>PHP_VERSION, 'count'=>count($checks))) . "\n";
