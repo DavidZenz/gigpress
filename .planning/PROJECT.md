@@ -16,7 +16,7 @@ The [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) planning miles
 
 **Goal** — Let site owners publish calendars for a particular artist, tour or venue and install verified GigPress releases directly in WordPress.
 
-The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing subscribers keep their URLs, event identities and calendar behavior. [Phase 09](ROADMAP.md#phase-9-filtered-all-dates-subscriptions) adds a separate subscription URL for filtered calendars. [Phase 10](ROADMAP.md#phase-10-calendar-subscription-management) lets administrators build and preview subscriptions in Feeds settings. [Phase 11](ROADMAP.md#phase-11-github-updates-in-wordpress) integrates verified GitHub releases into WordPress updates.
+The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing subscribers keep their URLs, event identities and calendar behavior. [Phase 09](ROADMAP.md#phase-9-filtered-all-dates-subscriptions) adds a separate subscription URL for filtered calendars. [Phase 10](ROADMAP.md#phase-10-calendar-subscription-management) lets administrators build and preview subscriptions in Feeds settings. [Phase 11](ROADMAP.md#phase-11-github-updates-in-wordpress) integrates verified GitHub releases into WordPress updates. [Phase 12](phases/12-release-automation-and-compatibility-testing/12-VERIFICATION.md) tested the release workflow locally. The milestone audit and the first hosted dispatch remain pending.
 
 ## Requirements
 
@@ -44,10 +44,11 @@ The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing
 - ✓ **ICAL-01, ICAL-03, ICAL-04, ICAL-05, ICAL-06** — Publish filtered all-dates calendars and shortcode links with matching history and shared event IDs. [Phase 09 passed all five criteria](phases/09-filtered-all-dates-subscriptions/09-VERIFICATION.md).
 - ✓ **FEED-01 through FEED-04** — Preview event counts and copy subscription URLs or all-dates shortcodes without saving settings. [Phase 10 passed all four criteria](phases/10-calendar-subscription-management/10-VERIFICATION.md).
 - ✓ **UPD-01 through UPD-05** — Discover compatible stable releases, verify the ZIP before replacement and preserve manual upgrades and site data. [Phase 11 passed all four criteria](phases/11-github-updates-in-wordpress/11-VERIFICATION.md).
+- ✓ **REL-01 through REL-05** — Validate a specific commit, build the ZIP twice, verify upgrades and require approval before publishing the reviewed assets. [Phase 12 passed all five criteria](phases/12-release-automation-and-compatibility-testing/12-VERIFICATION.md).
 
 ### Active
 
-- [ ] Phase 12 — Automate compatibility checks, reproducible packaging, checksums and release notes. Keep publication subject to approval.
+All 19 requirements have verification evidence. Audit v2.5.0 before archiving the milestone.
 
 ### Out of Scope
 
@@ -109,11 +110,12 @@ The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing
 | Keep event identity and cancellation handling specific to the all-dates renderer. | Existing upcoming subscribers rely on their current event format. | Phase 8 verified both routes and measured bounded queries without adding an index. |
 | Offer combined calendar filters on a separate public feed. | Existing site-wide links ignore older selector parameters. | Phase 09 verified all seven selections, matching history, shared UIDs and automatic names. |
 | Keep previews separate from settings saves. | Administrators can share a calendar without changing its saved title or limits. | Phase 10 verified generated URLs, counts and all-dates shortcodes against public feeds. |
-| Use the WordPress updater with matching GitHub ZIP and manifest uploads. | Administrators retain the standard interface, update preferences and manual fallback. | Phase 11 verified installation and recovery with controlled releases. Phase 12 owns publication. |
+| Use the WordPress updater with matching GitHub ZIP and manifest uploads. | Administrators retain the standard interface, update preferences and manual fallback. | Phase 11 verified installation and recovery with controlled releases. Phase 12 verified the release contract. |
+| Require manual approval for the tested artifacts and enable immutable releases. | The maintainer can inspect both files, notes and results before publication. | Phase 12 confirmed the repository settings and rehearsed approval, publication and recovery locally. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-22 after Phase 11 verification.*
+*Last updated on 2026-12-22 after Phase 12 verification.*

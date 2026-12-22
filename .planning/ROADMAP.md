@@ -8,7 +8,7 @@
 
 ## v2.5.0 Calendar Subscriptions, Updates and Releases
 
-GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phases 09–11 are complete. Phase 12 is next.
+GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. The release workflow verifies the installation ZIP before publication. Phases 09–12 are complete. The milestone audit is next.
 
 [Requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Previous milestones](MILESTONES.md)
 
@@ -17,7 +17,7 @@ GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in s
 - [x] **Phase 9: Filtered All-Dates Subscriptions** - Site owners can publish all-dates calendars for a particular artist, tour or venue while existing subscriptions continue to work. (completed 2026-12-21)
 - [x] **Phase 10: Calendar Subscription Management** - Administrators can generate, check and copy a calendar subscription link in GigPress settings. (completed 2026-12-22)
 - [x] **Phase 11: GitHub Updates in WordPress** - Administrators can discover and install verified GitHub release ZIPs from WordPress. (completed 2026-12-22)
-- [ ] **Phase 12: Release Automation and Compatibility Testing** - Maintainers can validate a candidate, approve it and publish the exact ZIP that passed the checks.
+- [x] **Phase 12: Release Automation and Compatibility Testing** - Maintainers can validate a candidate, approve it and publish the exact ZIP that passed the checks. (completed 2026-12-22)
 
 ## Phase Details
 
@@ -106,13 +106,15 @@ The [verification report](phases/11-github-updates-in-wordpress/11-VERIFICATION.
   4. The maintainer can inspect generated notes, version, commit, test results and ZIP checksum. A withheld approval or changed candidate leaves the release unpublished.
   5. An approved run verifies the tag target, publishes the tested asset and downloads it to compare bytes. Demonstrate the release flow in a controlled rehearsal before a live release.
 
-**Canonical refs**: `.github/workflows/compatibility.yml`, `tests/compat/run.sh`, `tools/package-release.py`, `docs/audits/2.4.5-validation.json`, `.planning/research/PITFALLS.md`
-**Plans**: 4 plans
+The [Phase 12 verification](phases/12-release-automation-and-compatibility-testing/12-VERIFICATION.md) covers 125 passing jobs and the controlled publication rehearsal. [Release instructions](../docs/releasing.md) cover the separate hosted workflow.
 
-- [ ] 12-01-PLAN.md — Run the full inventory against pinned runtimes
-- [ ] 12-02-PLAN.md — Build twice and upgrade from the previous release
-- [ ] 12-03-PLAN.md — Require a human review of the tested commit
-- [ ] 12-04-PLAN.md — Publish only the approved pair and rehearse failures
+**Canonical refs**: `.github/workflows/compatibility.yml`, `tests/compat/run.sh`, `tools/package-release.py`, `docs/audits/2.4.5-validation.json`, `.planning/research/PITFALLS.md`
+**Plans**: 4/4 plans complete
+
+- [x] 12-01-PLAN.md — Run the full inventory against pinned runtimes
+- [x] 12-02-PLAN.md — Build twice and upgrade from the previous release
+- [x] 12-03-PLAN.md — Require a human review of the tested commit
+- [x] 12-04-PLAN.md — Publish only the approved pair and rehearse failures
 
 ## Progress
 
@@ -121,4 +123,4 @@ The [verification report](phases/11-github-updates-in-wordpress/11-VERIFICATION.
 | 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
 | 10. Calendar Subscription Management | 2/2 | Complete | 2026-12-22 |
 | 11. GitHub Updates in WordPress | 3/3 | Complete | 2026-12-22 |
-| 12. Release Automation and Compatibility Testing | 0/4 | In progress | — |
+| 12. Release Automation and Compatibility Testing | 4/4 | Complete | 2026-12-22 |

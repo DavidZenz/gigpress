@@ -4,17 +4,17 @@ milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
 current_phase: 12
 current_phase_name: Release Automation and Compatibility Testing
-status: planning
-stopped_at: Phase 11 complete, ready to plan Phase 12
-last_updated: "2026-12-22T10:03:16Z"
+status: completed
+stopped_at: Phase 12 complete — all phases complete
+last_updated: "2026-12-22T12:27:34Z"
 last_activity: 2026-12-22
-last_activity_desc: Phase 11 complete, transitioned to Phase 12
+last_activity_desc: Phase 12 complete
 progress:
   total_phases: 4
-  completed_phases: 3
-  total_plans: 7
-  completed_plans: 7
-  percent: 75
+  completed_phases: 4
+  total_plans: 11
+  completed_plans: 11
+  percent: 100
 ---
 
 # Project State
@@ -25,25 +25,25 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Phases 09–11 are verified. Next is [release automation and compatibility testing](phases/12-release-automation-and-compatibility-testing/12-HANDOFF.md). Fourteen of 19 [requirements](REQUIREMENTS.md) are complete.
+**Current focus** — Audit v2.5.0. All four phases and all 19 [requirements](REQUIREMENTS.md) are verified. No live release was created.
 
 ## Current Position
 
 Phase: 12 — Release Automation and Compatibility Testing
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-22 — Phase 11 complete, transitioned to Phase 12
+Plan: 4 of 4 complete
+Status: All phases complete
+Last activity: 2026-12-22 — Phase 12 complete
 
-The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 11 results](phases/11-github-updates-in-wordpress/11-RESULTS.json) cover the updater, 20 regression jobs, two preservation jobs and four browser upgrades.
+The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 11 results](phases/11-github-updates-in-wordpress/11-RESULTS.json) cover the updater, 20 regression jobs, two preservation jobs and four browser upgrades. The [Phase 12 results](phases/12-release-automation-and-compatibility-testing/12-RESULTS.json) cover 125 checks at `3c95baf`. The [release guide](../docs/releasing.md) explains how to start a fresh run and review the approved assets.
 
 ## Performance Metrics
 
-Duration totals cover Phases 06–11, where per-plan timings are available.
+Duration totals cover Phases 06–12, where per-plan timings are available.
 
 **Velocity:**
-- Total plans completed: 37 (23 from the previous delivery, 7 from v1.0 and 7 from v2.5.0)
-- Average duration: 8.7 minutes
-- Total execution time: 122 minutes across 14 plans
+- Total plans completed: 41 (23 from the previous delivery, 7 from v1.0 and 7 from v2.5.0)
+- Average duration: 8.8 minutes
+- Total execution time: 158 minutes across 18 plans
 
 **By Phase:**
 
@@ -56,10 +56,12 @@ Duration totals cover Phases 06–11, where per-plan timings are available.
 | 09 | 2 | 9 min | 4.5 min |
 | 10 | 2 | 16 min | 8 min |
 | 11 | 3 | 17 min | 5.7 min |
+| 12 | 4 | 36 min | 9 min |
+| 12 | 4 | - | - |
 
 **Recent Trend:**
-- Last 5 plans: 4, 12, 3, 2 and 12 minutes.
-- Phase 11 completed three plans and passed all four acceptance criteria.
+- Last 5 plans: 12, 15, 10, 3 and 8 minutes.
+- Phase 12 completed four plans and passed all five acceptance criteria.
 
 **Per-Plan Metrics:**
 
@@ -79,6 +81,10 @@ Duration totals cover Phases 06–11, where per-plan timings are available.
 | Phase 11 P01 | 3 min | 2 tasks | 4 files |
 | Phase 11 P02 | 2 min | 2 tasks | 3 files |
 | Phase 11 P03 | 12 min | 2 tasks | 11 files |
+| Phase 12 P01 | 15 min | 2 tasks | 8 files |
+| Phase 12 P02 | 10 min | 2 tasks | 9 files |
+| Phase 12 P03 | 3 min | 2 tasks | 3 files |
+| Phase 12 P04 | 8 min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -100,10 +106,10 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 
 ## Session Continuity
 
-Last session: 2026-12-22T10:03:16Z
-Stopped at: Phase 11 complete, ready to plan Phase 12
+Last session: 2026-12-22T12:27:34Z
+Stopped at: Phase 12 complete — all phases complete
 Resume file: None
 
 ## Operator Next Steps
 
-Discuss Phase 12 before planning the release workflow and compatibility inventory.
+Audit v2.5.0 before milestone closeout. After pushing the reviewed commits, use a fresh manual GitHub Actions dispatch for release validation and obtain explicit approval before publication.
