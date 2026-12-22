@@ -9,8 +9,10 @@ mode=${3:-both}
 node -e 'require("playwright")'
 export UPDATES_IMAGE="${UPDATES_IMAGE:-wordpress:php${php}-apache}"
 export UPDATES_DB_PASSWORD="$(openssl rand -hex 32)" COMPAT_BROWSER_PASSWORD="$(openssl rand -hex 24)"
-UPDATES_WORK=$(mktemp -d "${TMPDIR:-/tmp}/gigpress-updates-XXXXXX")
-export UPDATES_WORK
+private=$(mktemp -d "${TMPDIR:-/tmp}/gigpress-updates-XXXXXX")
+# Apache must be able to read the mount on Linux. Keep its parent private on the host.
+export UPDATES_WORK="$private/releases"
+mkdir -m 755 "$UPDATES_WORK"
 export COMPOSE_FILE="$PWD/compose.yaml"
 project="gigpress_updates_${RANDOM}_$$_$(date +%s)"
 export COMPOSE_PROJECT_NAME="$project"
@@ -20,13 +22,14 @@ cleanup() {
     docker compose down -v --remove-orphans >&2 || rc=1
     [[ -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$project")" ]] || rc=1
     [[ -z "$(docker ps -aq --filter "label=com.docker.compose.project=$project")" ]] || rc=1
-    rm -rf -- "$UPDATES_WORK"
+    rm -rf -- "$private"
     exit "$rc"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 python3 fixtures.py "$UPDATES_WORK"
+chmod 644 "$UPDATES_WORK"/*.zip "$UPDATES_WORK"/*.json
 export COMPAT_EXPECTED_WP_VERSION="$wp"
 for kind in single network; do
     [[ "$mode" == both || "$mode" == "$kind" ]] || continue

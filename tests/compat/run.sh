@@ -1346,6 +1346,11 @@ run_diagnose_menu() {
   fi
 }
 
+owner_mode() {
+  if [[ "$(uname -s)" == Darwin ]]; then stat -f '%u:%Lp' "$1"
+  else stat -c '%u:%a' "$1"; fi
+}
+
 run_browser_fixture() {
   local action='' session='' browser_case='entry' output result port container_id image_id started=$SECONDS
   WP_VERSION=''; PHP_VERSION=''; TABLE_PREFIX='wp_'
@@ -1364,7 +1369,7 @@ run_browser_fixture() {
   if [[ "$action" == status || "$action" == check || "$action" == stop ]]; then
     # No eval/source: reconstruct only allowlisted fields after strict private-file checks.
     [[ -n "$session" && -f "$session" && ! -L "$session" && ! -L "$(dirname "$session")" ]] || fail "not an owned private browser session"
-    [[ "$(stat -f '%u:%Lp' "$session")" == "$(id -u):600" && "$(stat -f '%u:%Lp' "$(dirname "$session")")" == "$(id -u):700" ]] || fail "not an owned private browser session"
+    [[ "$(owner_mode "$session")" == "$(id -u):600" && "$(owner_mode "$(dirname "$session")")" == "$(id -u):700" ]] || fail "not an owned private browser session"
     jq -e --arg root "$ROOT" --argjson uid "$(id -u)" '
       .schema == "gigpress-browser-session/v1" and .root == $root and .uid == $uid
       and (.project | test("^gigpress_browser_[0-9]+_[0-9]+_[0-9]+$"))
