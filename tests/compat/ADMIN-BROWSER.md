@@ -22,9 +22,19 @@ List procedure: Tab/Space select explicit rows, Enter request single and bulk tr
 
 Settings procedure: reach and activate all six jump links by keyboard; Advanced is visible immediately; inspect labels/help and save one editable value using the single Save Changes button. Reload and independently read storage. Always stop the owned session afterwards, and record cleanup results without secrets.
 
+### Calendar builder acceptance
+
+Start a fresh browser fixture with WordPress 7.1.5 and PHP 8.3 using the start command above with the updated version. Use its private session path. With Playwright and its Chromium browser available to Node, run
+
+```
+rtk proxy node tests/compat/calendar-builder.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/calendar-screenshots
+```
+
+The optional second argument saves cropped views at 1440, 375 and 320 pixels. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. The test adds synthetic artists to the loopback fixture, compares the preview with an anonymous download, and checks keyboard navigation, search, reset, delayed and failed responses, a removed selection, unsaved settings and JavaScript-disabled forms. It simulates clipboard outcomes to avoid changing the system clipboard. Run the separate settings smoke case for an actual save and database read-back. Stop the browser fixture after the test, even on failure.
+
 ### Feeds regression checks
 
-- At 1440px and 375px, activate the Feeds link with Enter. Check the focus outline on the heading and tab through the URL, Copy URL button and Past shows to include field. Try a longer button label such as “Öffentliche Kalenderadresse in die Zwischenablage kopieren”. The button should wrap without widening the page.
+- At 1440px and 375px, activate the Feeds link with Enter. Check the focus outline on the heading and tab through the scope, filters, URL, shortcode, copy buttons and Past shows to include field. Try a longer button label such as “Öffentliche Kalenderadresse in die Zwischenablage kopieren”. The button should wrap without widening the page.
 - In an isolated test browser, use a pending promise for `navigator.clipboard.writeText`. Activate Copy URL twice. Expect one write of the entire URL, a disabled button and no early success message. Resolve the promise and check that the button is enabled and the status announces success.
 - Reject a second write and simulate an unsuccessful legacy copy. Expect the full URL to remain selected, manual copy instructions and an enabled button. Repeat with the Clipboard API absent and a successful legacy copy.
 - Check server validation by submitting a negative history limit to `options.php` in the fixture, bypassing native number validation for this check. The error should name **Past shows to include** and the saved value should remain unchanged.

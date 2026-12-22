@@ -41,7 +41,14 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 ## Share a calendar or RSS feed
 
-Go to **GigPress → Settings → Feeds**. Choose **Copy URL** beside **All-dates iCalendar URL** and paste it into your calendar app’s subscription dialog. A subscription can pick up rescheduled or cancelled shows. Importing an ICS file once gives you a snapshot.
+Open **GigPress → Settings → Feeds** and find the **Calendar subscription builder**.
+
+1. Keep **All dates** to include past shows, or choose **Upcoming shows** for ongoing and future dates.
+2. Optionally select an artist, tour or venue. Shows must match every selection. Search longer lists by name. **Reset filters** clears all three choices and keeps the calendar scope.
+3. Check the event count and limit. The preview updates as you choose filters and uses your saved feed settings. With JavaScript off, choose **Update preview**. You can build a link without saving changes.
+4. Choose **Copy URL** and paste it into your calendar app’s subscription dialog. For **All dates**, you can also choose **Copy shortcode** and paste it into a WordPress post or page to publish the same link. If copying is unavailable, select the text and copy it manually.
+
+A subscription can pick up rescheduled or cancelled shows. Importing an ICS file once gives you a snapshot.
 
 | Feed path on your site | What it contains |
 | --- | --- |

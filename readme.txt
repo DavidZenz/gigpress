@@ -114,7 +114,7 @@ The form submits `gigpress_date=2032-10` (or `2032` for yearly menus). Existing 
 
 = Can I subscribe to past and upcoming shows together? =
 
-Yes. In **GigPress → Settings → Feeds**, choose **Copy URL** beside **All-dates iCalendar URL**. Subscribe to this URL in your calendar app. The public `/?feed=gigpress-ical-all` feed can include more than 100 shows. Anyone with the URL can read it.
+Yes. Open **GigPress → Settings → Feeds** and leave the **Calendar subscription builder** on **All dates**. Choose **Copy URL** and subscribe in your calendar app. The public `/?feed=gigpress-ical-all` feed can include more than 100 shows. Anyone with the URL can read it.
 
 The all-dates calendar defaults to the current site title followed by “All dates”. “Past shows to include” limits the most recently ended shows in each selection. Blank or 0 includes all matching history. Future and ongoing shows are always included. RSS and the existing `/?feed=gigpress-ical` retain their upcoming-only limits and optional artist, tour, venue and single-show filters. The original `/?feed=gigpress-ical-all` stays site-wide.
 
@@ -123,6 +123,10 @@ No all-dates link is added to the default public footer. `[gigpress_ical_all]` o
 All-dates events use stable IDs and mark cancelled shows with STATUS:CANCELLED. Calendar clients choose their own refresh and cancellation handling; a one-time import does not create an automatically refreshing subscription.
 
 = Can I subscribe to one artist, tour or venue? =
+
+In the builder, choose **All dates** or **Upcoming shows** and select any combination of artist, tour and venue. You can search longer lists. The event count reflects your saved feed limits. With JavaScript off, choose **Update preview**. **Reset filters** clears the selections and preserves the scope. Previewing a calendar does not save settings.
+
+Use **Copy URL** for either scope. For **All dates**, use **Copy shortcode** to publish the same subscription link on a page or post. Both fields support manual copying.
 
 Use `[gigpress_ical_all artist="12" venue="7"]` to publish a link for artist 12 at venue 7. The public subscription path is `/?feed=gigpress-ical-filtered&artist=12&venue=7`. Replace the numbers with GigPress IDs. Supply one positive ID per filter. Any combination of `artist`, `tour` and `venue` works, and every selected filter must match. For a tour with a custom link label, use `[gigpress_ical_all tour="9" text="Subscribe to the tour"]`.
 
