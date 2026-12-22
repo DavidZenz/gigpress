@@ -2,20 +2,19 @@
 gsd_state_version: "1.0"
 milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
-current_phase: 11
-current_phase_name: GitHub Updates in WordPress
-status: executing
-stopped_at: Phase 11 decisions approved and three plans prepared
-last_updated: "2026-12-22T10:02:26.243Z"
+current_phase: 12
+current_phase_name: Release Automation and Compatibility Testing
+status: planning
+stopped_at: Phase 11 complete, ready to plan Phase 12
+last_updated: "2026-12-22T10:03:16Z"
 last_activity: 2026-12-22
-last_activity_desc: Planned stable GitHub updates in WordPress
-state_head: 1826a800b88f13bbd5b5080e64bd39e895a32ecb
+last_activity_desc: Phase 11 complete, transitioned to Phase 12
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
   completed_plans: 7
-  percent: 50
+  percent: 75
 ---
 
 # Project State
@@ -26,25 +25,25 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 09](phases/09-filtered-all-dates-subscriptions/09-VERIFICATION.md) and [Phase 10](phases/10-calendar-subscription-management/10-VERIFICATION.md) are verified. Next is [Phase 11](phases/11-github-updates-in-wordpress/11-HANDOFF.md). Nine of 19 [requirements](REQUIREMENTS.md) are complete.
+**Current focus** — Phases 09–11 are verified. Next is [release automation and compatibility testing](phases/12-release-automation-and-compatibility-testing/12-HANDOFF.md). Fourteen of 19 [requirements](REQUIREMENTS.md) are complete.
 
 ## Current Position
 
-Phase: 11 — GitHub Updates in WordPress
-Plan: 1 of 3
-Status: Implementing the updater
-Last activity: 2026-12-22 — Planned stable GitHub updates in WordPress
+Phase: 12 — Release Automation and Compatibility Testing
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-22 — Phase 11 complete, transitioned to Phase 12
 
-The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 10 results](phases/10-calendar-subscription-management/10-RESULTS.json) cover 20 passing jobs, including the Phase 09 regression checks.
+The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 11 results](phases/11-github-updates-in-wordpress/11-RESULTS.json) cover the updater, 20 regression jobs, two preservation jobs and four browser upgrades.
 
 ## Performance Metrics
 
-Duration totals cover Phases 06–10, where per-plan timings are available.
+Duration totals cover Phases 06–11, where per-plan timings are available.
 
 **Velocity:**
-- Total plans completed: 34 (23 from the previous delivery, 7 from v1.0 and 4 from v2.5.0)
-- Average duration: 9.5 minutes
-- Total execution time: 105 minutes across 11 plans
+- Total plans completed: 37 (23 from the previous delivery, 7 from v1.0 and 7 from v2.5.0)
+- Average duration: 8.7 minutes
+- Total execution time: 122 minutes across 14 plans
 
 **By Phase:**
 
@@ -56,10 +55,11 @@ Duration totals cover Phases 06–10, where per-plan timings are available.
 | 08 | 3 | 40 min | 13.3 min |
 | 09 | 2 | 9 min | 4.5 min |
 | 10 | 2 | 16 min | 8 min |
+| 11 | 3 | 17 min | 5.7 min |
 
 **Recent Trend:**
-- Last 5 plans: 22, 4, 5, 4 and 12 minutes.
-- Phase 10 completed both plans and passed all four acceptance criteria.
+- Last 5 plans: 4, 12, 3, 2 and 12 minutes.
+- Phase 11 completed three plans and passed all four acceptance criteria.
 
 **Per-Plan Metrics:**
 
@@ -100,10 +100,10 @@ The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior,
 
 ## Session Continuity
 
-Last session: 2026-12-22T08:34:49Z
-Stopped at: Phase 11 decisions approved and three plans prepared
+Last session: 2026-12-22T10:03:16Z
+Stopped at: Phase 11 complete, ready to plan Phase 12
 Resume file: None
 
 ## Operator Next Steps
 
-Implement and verify the three updater plans.
+Discuss Phase 12 before planning the release workflow and compatibility inventory.

@@ -8,7 +8,7 @@
 
 ## v2.5.0 Calendar Subscriptions, Updates and Releases
 
-GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phases 09 and 10 are complete. Phase 11 is in progress.
+GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phases 09–11 are complete. Phase 12 is next.
 
 [Requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Previous milestones](MILESTONES.md)
 
@@ -16,7 +16,7 @@ GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in s
 
 - [x] **Phase 9: Filtered All-Dates Subscriptions** - Site owners can publish all-dates calendars for a particular artist, tour or venue while existing subscriptions continue to work. (completed 2026-12-21)
 - [x] **Phase 10: Calendar Subscription Management** - Administrators can generate, check and copy a calendar subscription link in GigPress settings. (completed 2026-12-22)
-- [ ] **Phase 11: GitHub Updates in WordPress** - Administrators can discover and install verified GitHub release ZIPs from WordPress.
+- [x] **Phase 11: GitHub Updates in WordPress** - Administrators can discover and install verified GitHub release ZIPs from WordPress. (completed 2026-12-22)
 - [ ] **Phase 12: Release Automation and Compatibility Testing** - Maintainers can validate a candidate, approve it and publish the exact ZIP that passed the checks.
 
 ## Phase Details
@@ -80,8 +80,10 @@ The [verification report](phases/10-calendar-subscription-management/10-VERIFICA
   3. A successful update preserves activation, data, settings, relationships, pending CSV reviews and existing event IDs.
   4. On isolated sites, the documented manual upgrade from 2.4.5 works and the resulting plugin can detect and install a controlled newer fixture. Manual ZIP installation remains available when GitHub is unreachable.
 
-**Canonical refs**: `gigpress.php`, `README.md`, `docs/audits/2.4.5-package-manifest.json`, `.planning/research/ARCHITECTURE.md`
-**Plans**: 3/3 plans executed
+The [verification report](phases/11-github-updates-in-wordpress/11-VERIFICATION.md) covers all five requirements. The [browser checks](phases/11-github-updates-in-wordpress/11-BROWSER.md) exercised both installation paths on single-site and multisite.
+
+**Canonical refs**: `gigpress.php`, `lib/updates.php`, `lib/update-package.php`, `tools/package-release.py`, `README.md`, `docs/audits/2.4.5-package-manifest.json`, `.planning/research/ARCHITECTURE.md`
+**Plans**: 3/3 plans complete
 
 **Wave 1**
 - [x] 11-01-PLAN.md — Discover compatible stable releases
@@ -113,5 +115,5 @@ The [verification report](phases/10-calendar-subscription-management/10-VERIFICA
 | --- | --- | --- | --- |
 | 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
 | 10. Calendar Subscription Management | 2/2 | Complete | 2026-12-22 |
-| 11. GitHub Updates in WordPress | 3/3 | In Progress|  |
+| 11. GitHub Updates in WordPress | 3/3 | Complete | 2026-12-22 |
 | 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |
