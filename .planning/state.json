@@ -11,7 +11,7 @@
     {
       "number": "10",
       "name": "Calendar Subscription Management",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "11",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 10",
-    "label": "Finish the calendar builder",
-    "reason": "The preview is ready for browser integration."
+    "command": "/gsd:discuss-phase 11",
+    "label": "Discuss GitHub updates in WordPress",
+    "reason": "The calendar phases are verified. Phase 11 needs decisions before planning."
   },
-  "updated_at": "2026-12-22T08:21:11.127Z"
+  "updated_at": "2026-12-22T08:34:49Z"
 }

@@ -1,0 +1,63 @@
+---
+phase: 10-calendar-subscription-management
+verified: 2026-12-22T08:34:17Z
+status: passed
+score: 4/4 must-haves verified
+covered_files:
+  - .planning/phases/10-calendar-subscription-management/10-01-PLAN.md
+  - .planning/phases/10-calendar-subscription-management/10-01-SUMMARY.md
+  - .planning/phases/10-calendar-subscription-management/10-02-PLAN.md
+  - .planning/phases/10-calendar-subscription-management/10-02-SUMMARY.md
+  - .planning/phases/10-calendar-subscription-management/10-CONTEXT.md
+  - .planning/phases/10-calendar-subscription-management/10-DISCUSSION-LOG.md
+  - .planning/phases/10-calendar-subscription-management/10-HANDOFF.md
+  - .planning/phases/10-calendar-subscription-management/10-PATTERNS.md
+  - .planning/phases/10-calendar-subscription-management/10-RESEARCH.md
+  - .planning/phases/10-calendar-subscription-management/10-RESULTS.json
+  - .planning/phases/10-calendar-subscription-management/10-REVIEW.md
+  - .planning/phases/10-calendar-subscription-management/10-UI-REVIEW.md
+  - .planning/phases/10-calendar-subscription-management/10-UI-SPEC.md
+  - .planning/phases/10-calendar-subscription-management/10-VALIDATION.md
+  - .planning/phases/10-calendar-subscription-management/10-desktop.png
+  - .planning/phases/10-calendar-subscription-management/10-mobile.png
+  - .planning/phases/10-calendar-subscription-management/10-narrow.png
+  - README.md
+  - admin/calendar-builder.php
+  - admin/settings.php
+  - css/gigpress-admin.css
+  - gigpress.php
+  - output/ical.php
+  - readme.txt
+  - scripts/gigpress-admin.js
+  - tests/compat/ADMIN-BROWSER.md
+  - tests/compat/administration-calendar.php
+  - tests/compat/administration-settings.php
+  - tests/compat/calendar-builder.cjs
+covered_digest: "v2:sha256:baaf16e29c703ac8f7048809abea587392db29b749b2abfcf6022b9704ec5e83"
+behavior_unverified: 0
+overrides_applied: 0
+decision_coverage:
+  honored: 4
+  total: 4
+  not_honored: []
+human_verification: []
+---
+
+# Phase 10 verification
+
+**Passed** · 4/4 criteria · 4/4 decisions · Source `786c639`
+
+Administrators can generate a public calendar link in **GigPress → Settings → Feeds**. Previewing a selection leaves settings unchanged. The all-dates shortcode points to the same calendar.
+
+| Requirement | Evidence |
+| --- | --- |
+| FEED-01 · Choose a calendar | All dates is the default. Upcoming shows uses its own limit. The [browser run](10-UI-REVIEW.md) combined artist, tour and venue, searched a longer list and reset it without losing scope. The native GET form also worked with scripts disabled. The UUID route remains separate. |
+| FEED-02 · Preview events | Each of eight administration jobs compared 36 previews to anonymous downloads, covering two scopes, two limit configurations and nine selections. The [fixture](../../../tests/compat/administration-calendar.php) includes multiday shows, sold-out dates, cancellations, deleted rows and an empty calendar. Checks cover counts, saved limits and unchanged settings. |
+| FEED-03 · Copy the URL | Chromium exercised keyboard and pointer input, delayed and denied writes, manual selection, retry, reset after a missing artist and rapid changes. The [desktop](10-desktop.png), [phone](10-mobile.png) and [long-name](10-narrow.png) views fit their available widths. |
+| FEED-04 · Generate the shortcode | Every administration job rendered 18 all-dates shortcodes and compared each target to its URL. Only selected IDs appear, in artist, tour and venue order. The browser test checked copy success and denial for the shortcode. Upcoming shows offered only a URL. |
+
+## Checks and boundaries
+
+The [results](10-RESULTS.json) record 12,455 assertions in 20 passing jobs, counting repetitions across WordPress 7.0.9 and 7.1.5 and PHP 8.3–8.6. Administration and public publishing covered all eight combinations each. Two hardening jobs, one archive job and one settings save with independent read-back also passed. The archive traversed all 5,783 eligible rows once.
+
+The [browser test](../../../tests/compat/calendar-builder.cjs) used synthetic data and simulated clipboard responses in Chromium. The phase did not include native calendar refresh or a release rehearsal. See [validation](10-VALIDATION.md), [code review](10-REVIEW.md), [plan 01](10-01-SUMMARY.md) and [plan 02](10-02-SUMMARY.md).

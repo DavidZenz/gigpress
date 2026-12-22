@@ -8,14 +8,14 @@
 
 ## v2.5.0 Calendar Subscriptions, Updates and Releases
 
-GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phase 09 is complete. Phase 10 is in progress.
+GigPress 2.5.0 adds selective calendar subscriptions, a way to preview them in settings and a WordPress update path for this fork. Release automation will verify the same installation ZIP that administrators receive. Phases 09 and 10 are complete. Phase 11 is next.
 
 [Requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Previous milestones](MILESTONES.md)
 
 ## Phases
 
 - [x] **Phase 9: Filtered All-Dates Subscriptions** - Site owners can publish all-dates calendars for a particular artist, tour or venue while existing subscriptions continue to work. (completed 2026-12-21)
-- [ ] **Phase 10: Calendar Subscription Management** - Administrators can generate, check and copy a calendar subscription link in GigPress settings.
+- [x] **Phase 10: Calendar Subscription Management** - Administrators can generate, check and copy a calendar subscription link in GigPress settings. (completed 2026-12-22)
 - [ ] **Phase 11: GitHub Updates in WordPress** - Administrators can discover and install verified GitHub release ZIPs from WordPress.
 - [ ] **Phase 12: Release Automation and Compatibility Testing** - Maintainers can validate a candidate, approve it and publish the exact ZIP that passed the checks.
 
@@ -57,9 +57,9 @@ Both plans preserve existing calendar routes and opt-in event identities.
   3. The final URL can be copied by keyboard or pointer. If copying fails, the URL remains selectable with visible, accessible feedback. Verify narrow screens, long names and rapid selection changes.
   4. All dates offers a selectable shortcode with the same filters as the URL. Rendering it produces the same target. Upcoming shows offers only the URL.
 
-**Canonical refs**: `admin/settings.php`, `scripts/gigpress-admin.js`, `tests/compat/administration-settings.php`, `.planning/research/FEATURES.md`
+**Canonical refs**: `admin/settings.php`, `admin/calendar-builder.php`, `scripts/gigpress-admin.js`, `tests/compat/administration-calendar.php`, `tests/compat/calendar-builder.cjs`, `.planning/research/FEATURES.md`
 **UI hint**: yes
-**Plans**: 2/2 plans executed
+**Plans**: 2/2 plans complete
 
 **Wave 1**
 - [x] 10-01-PLAN.md — Build the read-only subscription preview and native settings controls
@@ -67,7 +67,7 @@ Both plans preserve existing calendar routes and opt-in event identities.
 **Wave 2** *(depends on Wave 1)*
 - [x] 10-02-PLAN.md — Add live previews, search, sharing and browser acceptance
 
-Both plans preserve saved settings and public calendar behavior.
+The [verification report](phases/10-calendar-subscription-management/10-VERIFICATION.md) covers all four criteria. The [browser report](phases/10-calendar-subscription-management/10-UI-REVIEW.md) includes desktop and mobile screenshots.
 
 ### Phase 11: GitHub Updates in WordPress
 
@@ -103,6 +103,6 @@ Both plans preserve saved settings and public calendar behavior.
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 9. Filtered All-Dates Subscriptions | 2/2 | Complete | 2026-12-21 |
-| 10. Calendar Subscription Management | 2/2 | In Progress|  |
+| 10. Calendar Subscription Management | 2/2 | Complete | 2026-12-22 |
 | 11. GitHub Updates in WordPress | 0/TBD | Not started | — |
 | 12. Release Automation and Compatibility Testing | 0/TBD | Not started | — |
