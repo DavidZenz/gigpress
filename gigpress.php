@@ -69,6 +69,7 @@ require('admin/artists.php');
 require('admin/venues.php');
 require('admin/tours.php');
 require('admin/settings.php');
+require_once __DIR__ . '/admin/calendar-builder.php';
 require('admin/csv-export.php');
 require('admin/csv.php');
 require('admin/import-export.php');
@@ -844,6 +845,7 @@ add_action('admin_post_nopriv_gigpress_export', 'gigpress_export_nopriv');
 add_action('admin_post_gigpress_move_artist', 'gigpress_move_artist');
 add_action('wp_ajax_gigpress_reorder_artists', 'gigpress_reorder_artists');
 add_action('wp_ajax_gigpress_export_preview', 'gigpress_export_preview');
+add_action('wp_ajax_gigpress_calendar_preview', 'gigpress_calendar_preview');
 
 add_filter('custom_menu_order', '__return_true');
 add_filter('menu_order', 'custom_menu_order');

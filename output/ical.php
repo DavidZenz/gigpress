@@ -79,6 +79,11 @@ function gigpress_ical_exclusive_date($date) {
 	catch (InvalidArgumentException $error) { return ''; }
 }
 
+function gigpress_ical_upcoming_limit(): int {
+	global $gpo;
+	return !empty($gpo['rss_limit']) ? (int) $gpo['rss_limit'] : 100;
+}
+
 function gigpress_ical() {
 	global $wpdb, $gpo;
 	try {
@@ -87,7 +92,7 @@ function gigpress_ical() {
 	if (isset($_GET['artist'])) $further_where .= $wpdb->prepare(' AND s.show_artist_id = %d', absint($_GET['artist']));
 	if (isset($_GET['tour'])) $further_where .= $wpdb->prepare(' AND s.show_tour_id = %d', absint($_GET['tour']));
 	if (isset($_GET['venue'])) $further_where .= $wpdb->prepare(' AND s.show_venue_id = %d', absint($_GET['venue']));
-	$limit = (!empty($gpo['rss_limit'])) ? $gpo['rss_limit'] : 100;
+	$limit = gigpress_ical_upcoming_limit();
 	$shows = gigpress_feed_rows(
 		$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id" . $further_where . " AND s.show_expire >= '" . GIGPRESS_NOW . "' ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC LIMIT %d", $limit)
 	);
@@ -141,16 +146,15 @@ function gigpress_ical_filtered(): void {
 	}
 }
 
-function gigpress_ical_all_selection(bool $stable_ids, array $filters = array(), string $label = ''): void {
+function gigpress_ical_past_limit(): int {
 	global $gpo;
 	$rawCap = $gpo['ical_all_past_limit'] ?? '';
-	$cap = 0;
-	if (is_int($rawCap) && $rawCap > 0) {
-		$cap = $rawCap;
-	} elseif (is_string($rawCap) && preg_match('/\A[0-9]+\z/D', $rawCap) === 1) {
-		$cap = (int) $rawCap;
-	}
-	$shows = gigpress_ical_all_rows($cap, $filters);
+	if (is_int($rawCap)) return max(0, $rawCap);
+	return is_string($rawCap) && preg_match('/\A[0-9]+\z/D', $rawCap) ? (int) $rawCap : 0;
+}
+
+function gigpress_ical_all_selection(bool $stable_ids, array $filters = array(), string $label = ''): void {
+	$shows = gigpress_ical_all_rows(gigpress_ical_past_limit(), $filters);
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
 	if ($filters) $filename .= '-' . implode('-', array_keys($filters)) . '-' . implode('-', $filters);
 	gigpress_ical_render($shows, gigpress_ical_all_title($label), $filename, true, true, $stable_ids === true);
