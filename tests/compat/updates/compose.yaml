@@ -1,0 +1,40 @@
+services:
+  db:
+    image: mariadb:11.4.5
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${UPDATES_DB_PASSWORD:?}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 45
+    volumes:
+      - database:/var/lib/mysql
+  wordpress:
+    image: ${UPDATES_IMAGE:?}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1::80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_PASSWORD: ${UPDATES_DB_PASSWORD:?}
+      WORDPRESS_DEBUG: "1"
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISABLE_WP_CRON', true);
+        define('WP_DEBUG_DISPLAY', false);
+        define('FS_METHOD', 'direct');
+        if (file_exists('/tmp/gigpress-network.php')) require '/tmp/gigpress-network.php';
+    volumes:
+      - site:/var/www/html
+      - ${UPDATES_WORK:?}:/releases:ro
+      - ../:/compat:ro
+volumes:
+  database:
+  site:
