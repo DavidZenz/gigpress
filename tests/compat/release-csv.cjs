@@ -52,8 +52,13 @@ async function transfer(browser, session, input, output) {
     await page.locator('#gp-export-tour').selectOption({ label: 'Closeout Tour' });
     await clickControl(page.locator('.gp-csv-export-apply'));
     assert.match(await summary.innerText(), /Closeout Band.*Closeout Tour.*matching shows: 2\./);
-    const [download] = await Promise.all([page.waitForEvent('download'),
-        clickControl(exports.getByRole('button', { name: 'Download CSV', exact: true }))]);
+    const submit = exports.getByRole('button', { name: 'Download CSV', exact: true });
+    await submit.waitFor({ state: 'visible' });
+    assert.ok(await submit.isEnabled());
+    // Trigger the native POST with a keyboard gesture and require a real download.
+    await submit.focus();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]);
+    assert.equal(await download.failure(), null);
     await download.saveAs(output);
 }
 

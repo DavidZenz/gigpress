@@ -217,11 +217,13 @@ async function run(browser) {
     assert.equal(await native.inputValue(url), filteredURL + '&artist=' + a + '&venue=' + v);
     assert.equal(await native.inputValue(shortcode), '[gigpress_ical_all artist="' + a + '" venue="' + v + '"]');
     assert.ok(await native.isHidden('#gigpress-ical-all-copy'));
-    const upcoming = native.locator(scope('upcoming'));
-    await upcoming.evaluate(control => control.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await upcoming.check();
-    assert.ok(await upcoming.isChecked());
-    await Promise.all([native.waitForNavigation(), native.click('#gp-calendar-update')]);
+    // Exercise native radio navigation after the fragment jump. The fixed admin
+    // toolbar can cover a pointer target at the top of the reloaded document.
+    const allDates = native.locator(scope('all'));
+    assert.ok(await allDates.isChecked());
+    await allDates.press('ArrowRight');
+    assert.ok(await native.isChecked(scope('upcoming')));
+    await Promise.all([native.waitForNavigation(), native.locator('#gp-calendar-update').press('Enter')]);
     assert.equal(await native.inputValue(url), upcomingURL + '&artist=' + a + '&venue=' + v);
     assert.ok(await native.isHidden(shortcode));
     console.log('PASS: calendar builder previews, copying, recovery, responsive layout and native forms in Chromium ' + browser.version());
