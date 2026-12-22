@@ -1,5 +1,18 @@
 # GigPress milestones
 
+## v2.5.0 Calendar Subscriptions, Updates and Releases (2026-12-22)
+
+**Verified and archived** · 4 phases · 11 plans · 22 tasks · 19 of 19 requirements satisfied
+
+- Added all-dates subscriptions by artist, tour and venue, keeping existing calendar identities and URLs.
+- Added counts, a preview and keyboard-accessible URL and shortcode copying in Feeds settings.
+- Connected WordPress updates to verified GitHub assets with manual installation and recovery paths.
+- Automated 125 candidate checks, two clean builds and four real ZIP upgrades. Rehearsed release approval and publication using a simulated GitHub transport.
+
+The verified implementation spans 49 commits from `eaf52dd` through `3d09911` on December 21–22, 2026. Outside planning, 41 files changed, with 3,134 insertions and 131 deletions. The audit found no gaps or verification overrides. At closeout the public plugin was 2.4.5. Publication of 2.5.0 is a separate manual workflow.
+
+[Audit](milestones/v2.5.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.5.0-ROADMAP.md) · [Requirements](milestones/v2.5.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.5.0-phases/) · [Research](milestones/v2.5.0-research/SUMMARY.md) · [Results](milestones/v2.5.0-phases/12-release-automation-and-compatibility-testing/12-RESULTS.json)
+
 ## v1.0 Security Follow-up (2026-12-21)
 
 **Verified and archived** · 3 phases · 7 plans · 13 tasks · 5 of 5 requirements satisfied

@@ -1,5 +1,19 @@
 # Project retrospective
 
+## v2.5.0 Calendar Subscriptions, Updates and Releases
+
+Four phases, eleven plans and 22 tasks delivered filtered calendars, a subscription builder, GitHub updates and the release workflow. The [audit](milestones/v2.5.0-MILESTONE-AUDIT.md) recorded five passing end-to-end flows.
+
+### What worked
+
+- Comparing previews with anonymous downloads verified that displayed counts match public output.
+- Checking the installed files and both sets of UIDs in disposable sites provided upgrade evidence for the actual candidate.
+- One named inventory accounts for 101 historical jobs and 24 additional checks, including the spreadsheet round trip.
+
+### Lessons
+
+Run browser tests after parallel WordPress jobs. During development two login timeouts affected the 7.1.5 fixture. Keep client settings, core diagnostics and the precise tested revision in evidence. Compare generated archive counts with plan task lists before closeout.
+
 ## v1.0 Security Follow-up
 
 Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The plans recorded 80 minutes of execution time. That figure excludes later verification and release work.
@@ -27,3 +41,4 @@ Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The 
 | --- | --- | --- | --- |
 | Compatibility and workflows | 01–05 | 23 | Upgrade fixtures, browser acceptance and publishing checks |
 | Security Follow-up | 06–08 | 7 | Runtime matrix, real browser and spreadsheet exercises, and subscription checks across phases |
+| Calendar subscriptions, updates and releases | 09–12 | 11 | Calendar parity, installed-file checks, a 125-job inventory and controlled publication |

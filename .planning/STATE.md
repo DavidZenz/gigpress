@@ -2,13 +2,11 @@
 gsd_state_version: "1.0"
 milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
-current_phase: 12
-current_phase_name: Release Automation and Compatibility Testing
-status: completed
-stopped_at: Phase 12 complete — all phases complete
-last_updated: "2026-12-22T12:27:34Z"
+status: Awaiting next milestone
+stopped_at: v2.5.0 verified and archived
+last_updated: "2026-12-22T12:52:16Z"
 last_activity: 2026-12-22
-last_activity_desc: Phase 12 complete
+last_activity_desc: Milestone v2.5.0 completed and archived
 progress:
   total_phases: 4
   completed_phases: 4
@@ -25,16 +23,14 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Audit v2.5.0. All four phases and all 19 [requirements](REQUIREMENTS.md) are verified. No live release was created.
+**Current focus** — The [v2.5.0 audit](milestones/v2.5.0-MILESTONE-AUDIT.md) passed for all four phases and all 19 requirements. The [release workflow](../docs/releasing.md) handles publication separately.
 
 ## Current Position
 
-Phase: 12 — Release Automation and Compatibility Testing
-Plan: 4 of 4 complete
-Status: All phases complete
-Last activity: 2026-12-22 — Phase 12 complete
-
-The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 11 results](phases/11-github-updates-in-wordpress/11-RESULTS.json) cover the updater, 20 regression jobs, two preservation jobs and four browser upgrades. The [Phase 12 results](phases/12-release-automation-and-compatibility-testing/12-RESULTS.json) cover 125 checks at `3c95baf`. The [release guide](../docs/releasing.md) explains how to start a fresh run and review the approved assets.
+Phase: Milestone v2.5.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-12-22 — Milestone v2.5.0 completed and archived
 
 ## Performance Metrics
 
@@ -102,14 +98,14 @@ None. All 12 [ledger entries](WINDOWS.md) are resolved.
 
 ## Deferred Items
 
-The [deferred ideas](REQUIREMENTS.md#future-requirements) cover client behavior, event operations and CSV mapping.
+The [deferred ideas](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) cover client behavior, event operations and CSV mapping.
 
 ## Session Continuity
 
-Last session: 2026-12-22T12:27:34Z
-Stopped at: Phase 12 complete — all phases complete
+Last session: 2026-12-22T12:52:16Z
+Stopped at: v2.5.0 verified and archived
 Resume file: None
 
 ## Operator Next Steps
 
-Audit v2.5.0 before milestone closeout. After pushing the reviewed commits, use a fresh manual GitHub Actions dispatch for release validation and obtain explicit approval before publication.
+Review the hosted 2.5.0 candidate before approving publication. Begin the next milestone with a fresh requirements register when scope is chosen.

@@ -10,13 +10,20 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-The [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) planning milestone closed on December 21, 2026 with all five requirements verified. [GigPress 2.4.5](../docs/audits/2.4.5-validation.json) includes the CSV correction in `7ea36c5`. The confirmation page now reflects the imported shows and filter choices immediately.
+The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 22, 2026. All 19 requirements passed. Site owners can publish filtered calendars, preview subscriptions, generate a shortcode and use the WordPress updater for eligible GitHub releases. The [release workflow](../docs/releasing.md) validates the same installation ZIP that an approved run publishes. At closeout, 2.4.5 remained the last published plugin.
 
-## Current Milestone: v2.5.0 Calendar Subscriptions, Updates and Releases
+## Next Milestone Goals
 
-**Goal** — Let site owners publish calendars for a particular artist, tour or venue and install verified GigPress releases directly in WordPress.
+The next scope is open. Review [deferred ideas](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) and feedback from the first hosted publication before choosing goals. Preserve existing subscriber identities and the WordPress upgrade path.
 
-The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing subscribers keep their URLs, event identities and calendar behavior. [Phase 09](ROADMAP.md#phase-9-filtered-all-dates-subscriptions) adds a separate subscription URL for filtered calendars. [Phase 10](ROADMAP.md#phase-10-calendar-subscription-management) lets administrators build and preview subscriptions in Feeds settings. [Phase 11](ROADMAP.md#phase-11-github-updates-in-wordpress) integrates verified GitHub releases into WordPress updates. [Phase 12](phases/12-release-automation-and-compatibility-testing/12-VERIFICATION.md) tested the release workflow locally. The milestone audit and the first hosted dispatch remain pending.
+<details>
+<summary>Previous milestones</summary>
+
+- [v2.5.0](milestones/v2.5.0-ROADMAP.md) covered filtered calendars, management, updates and releases in Phases 09–12.
+- [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) closed with five verified requirements. GigPress 2.4.5 included the [CSV confirmation fix](../docs/audits/2.4.5-validation.json).
+- [Compatibility and workflows](milestones/archived-20261013-ROADMAP.md) established the supported runtimes and preservation tests.
+
+</details>
 
 ## Requirements
 
@@ -41,14 +48,14 @@ The baseline is [GigPress 2.4.5](../docs/audits/2.4.5-validation.json). Existing
 - ✓ **CAL-01**: Site owners can publish a separate site-wide iCalendar feed and subscription link containing historical and future non-deleted shows while the existing upcoming feed remains unchanged — Phase 7
 - ✓ **CAL-02** — The all-dates feed defaults to full history. Its independent cap retains the latest N past shows and every ongoing and future show — Phase 8.
 - ✓ **CAL-03** — Stable event IDs survive edits. Sold-out shows stay visible, cancelled shows carry cancellation status, and deleted shows leave the feed. [Apple Calendar 16.0 passed the subscription test](milestones/v1.0-phases/08-archive-selection-and-calendar-semantics/08-UAT.md) — Phase 8.
-- ✓ **ICAL-01, ICAL-03, ICAL-04, ICAL-05, ICAL-06** — Publish filtered all-dates calendars and shortcode links with matching history and shared event IDs. [Phase 09 passed all five criteria](phases/09-filtered-all-dates-subscriptions/09-VERIFICATION.md).
-- ✓ **FEED-01 through FEED-04** — Preview event counts and copy subscription URLs or all-dates shortcodes without saving settings. [Phase 10 passed all four criteria](phases/10-calendar-subscription-management/10-VERIFICATION.md).
-- ✓ **UPD-01 through UPD-05** — Discover compatible stable releases, verify the ZIP before replacement and preserve manual upgrades and site data. [Phase 11 passed all four criteria](phases/11-github-updates-in-wordpress/11-VERIFICATION.md).
-- ✓ **REL-01 through REL-05** — Validate a specific commit, build the ZIP twice, verify upgrades and require approval before publishing the reviewed assets. [Phase 12 passed all five criteria](phases/12-release-automation-and-compatibility-testing/12-VERIFICATION.md).
+- ✓ **ICAL-01, ICAL-03, ICAL-04, ICAL-05, ICAL-06** — Publish filtered all-dates calendars and shortcode links with matching history and shared event IDs. [Phase 09 passed all five criteria](milestones/v2.5.0-phases/09-filtered-all-dates-subscriptions/09-VERIFICATION.md).
+- ✓ **FEED-01 through FEED-04** — Preview event counts and copy subscription URLs or all-dates shortcodes without saving settings. [Phase 10 passed all four criteria](milestones/v2.5.0-phases/10-calendar-subscription-management/10-VERIFICATION.md).
+- ✓ **UPD-01 through UPD-05** — Discover compatible stable releases, verify the ZIP before replacement and preserve manual upgrades and site data. [Phase 11 passed all four criteria](milestones/v2.5.0-phases/11-github-updates-in-wordpress/11-VERIFICATION.md).
+- ✓ **REL-01 through REL-05** — Validate a specific commit, build the ZIP twice, verify upgrades and require approval before publishing the reviewed assets. [Phase 12 passed all five criteria](milestones/v2.5.0-phases/12-release-automation-and-compatibility-testing/12-VERIFICATION.md).
 
 ### Active
 
-All 19 requirements have verification evidence. Audit v2.5.0 before archiving the milestone.
+No active requirements. Define the next milestone before starting new implementation work.
 
 ### Out of Scope
 
@@ -118,4 +125,4 @@ All 19 requirements have verification evidence. Audit v2.5.0 before archiving th
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-22 after Phase 12 verification.*
+*Last updated on 2026-12-22 after the v2.5.0 milestone audit.*
