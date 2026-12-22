@@ -1,6 +1,6 @@
 ---
 phase: 09-filtered-all-dates-subscriptions
-verified: 2026-12-21T19:23:22Z
+verified: 2026-12-22T08:33:46Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -17,6 +17,7 @@ covered_files:
   - .planning/phases/09-filtered-all-dates-subscriptions/09-RESULTS.json
   - .planning/phases/09-filtered-all-dates-subscriptions/09-REVIEW.md
   - .planning/phases/09-filtered-all-dates-subscriptions/09-VALIDATION.md
+  - .planning/phases/10-calendar-subscription-management/10-RESULTS.json
   - README.md
   - gigpress.php
   - lib/calendar-selection.php
@@ -26,7 +27,7 @@ covered_files:
   - tests/compat/hardening-feeds.php
   - tests/compat/public-feeds.php
   - tests/compat/public-filtered-calendar.php
-covered_digest: "v2:sha256:ce3f85b992399f1b7eb2f77160b394844786ed593d28ee580bc6f9ced5b9224e"
+covered_digest: "v2:sha256:17e3e782030b9bd5a5ecff502c553539aed2c4ddc67591334b48b95bb9180b4b"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -38,9 +39,9 @@ human_verification: []
 
 # Phase 09 verification
 
-**Passed** · 5/5 success criteria · 4/4 decisions · Source `adea183`
+**Passed** · 5/5 success criteria · 4/4 decisions · Reverified on `786c639`
 
-The [recorded results](09-RESULTS.json) cover 12 disposable WordPress jobs and 2,632 passing assertions, including repeated checks across runtimes. Source files are unchanged since the tested commit. No plugin errors, fatal errors or menu warnings were recorded.
+The [original results](09-RESULTS.json) cover 12 WordPress jobs and 2,632 passing assertions on `adea183`. Phase 10 introduced shared limit readers and updated both readmes and plugin registration. The [December 22 rerun](../10-calendar-subscription-management/10-RESULTS.json) repeated the public matrix, archive, hardening and settings checks against `786c639`. No plugin errors, fatal errors or menu warnings were recorded.
 
 ## Goal achievement
 
@@ -55,9 +56,9 @@ The [recorded results](09-RESULTS.json) cover 12 disposable WordPress jobs and 2
 ## Evidence
 
 - [Public calendar checks](../../../tests/compat/public-filtered-calendar.php) extend the [existing all-dates case](../../../tests/compat/public-feeds.php). Each of the eight public jobs ran ten cases and 224 checks.
-- [Feed response checks](../../../tests/compat/hardening-feeds.php) ran inside both 278-check hardening jobs. [Settings tests](../../../tests/compat/administration-settings.php) passed all 277 checks. The separate archive run passed seven checks.
+- [Feed response checks](../../../tests/compat/hardening-feeds.php) ran inside both 278-check hardening jobs. [Settings tests](../../../tests/compat/administration-settings.php) passed all 366 checks on each of eight runtimes, including the original settings coverage. The separate archive run passed seven checks.
 - [Plan 01](09-01-SUMMARY.md), [plan 02](09-02-SUMMARY.md), [validation instructions](09-VALIDATION.md) and [code review](09-REVIEW.md) document the sequence.
 
 ## Scope
 
-This verifies the plugin and its public output. Native calendar refresh, client-side deduplication and the full release compatibility suite were outside this phase. The settings link generator and preview remain in Phase 10.
+This verifies the plugin and its public output. Native calendar refresh, client-side deduplication and the full release compatibility suite were outside this phase. The [Phase 10 browser report](../10-calendar-subscription-management/10-UI-REVIEW.md) covers the link generator and preview.

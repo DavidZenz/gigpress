@@ -1,0 +1,327 @@
+{
+  "date": "2026-12-22",
+  "source_revision": "786c6390396ebcfd6bc7bc00a5eb6bb084e2dc9a",
+  "status": "PASS",
+  "php_images": {
+    "8.3.38": "sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4",
+    "8.6.1": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410",
+    "8.4.29": "sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e",
+    "8.5.14": "sha256:d010d86f6888f30257e8dc9c296b3337e82f674fd9073ec771f6378514a9bdc6"
+  },
+  "plugin_errors": 0,
+  "menu_warnings": 0,
+  "assertions": 12455,
+  "jobs": [
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "administration-workflows",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "assertions": 1260,
+      "status": "PASS"
+    },
+    {
+      "scenario": "browser-fixture",
+      "case": "settings",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 20,
+      "status": "PASS"
+    },
+    {
+      "scenario": "hardening",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "assertions": 278,
+      "status": "PASS"
+    },
+    {
+      "scenario": "hardening",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 278,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "all",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "assertions": 224,
+      "status": "PASS"
+    },
+    {
+      "scenario": "public-publishing",
+      "case": "ical-query-evidence",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 7,
+      "status": "PASS"
+    }
+  ],
+  "builder_checks": [
+    "builder_uses_separate_get_form",
+    "calendar_canonical_title_and_shortcode_limited",
+    "calendar_canonical_title_and_shortcode_unlimited",
+    "calendar_count_limited_all_artist",
+    "calendar_count_limited_all_artist_tour",
+    "calendar_count_limited_all_artist_tour_venue",
+    "calendar_count_limited_all_artist_venue",
+    "calendar_count_limited_all_empty",
+    "calendar_count_limited_all_site",
+    "calendar_count_limited_all_tour",
+    "calendar_count_limited_all_tour_venue",
+    "calendar_count_limited_all_venue",
+    "calendar_count_limited_upcoming_artist",
+    "calendar_count_limited_upcoming_artist_tour",
+    "calendar_count_limited_upcoming_artist_tour_venue",
+    "calendar_count_limited_upcoming_artist_venue",
+    "calendar_count_limited_upcoming_empty",
+    "calendar_count_limited_upcoming_site",
+    "calendar_count_limited_upcoming_tour",
+    "calendar_count_limited_upcoming_tour_venue",
+    "calendar_count_limited_upcoming_venue",
+    "calendar_count_unlimited_all_artist",
+    "calendar_count_unlimited_all_artist_tour",
+    "calendar_count_unlimited_all_artist_tour_venue",
+    "calendar_count_unlimited_all_artist_venue",
+    "calendar_count_unlimited_all_empty",
+    "calendar_count_unlimited_all_site",
+    "calendar_count_unlimited_all_tour",
+    "calendar_count_unlimited_all_tour_venue",
+    "calendar_count_unlimited_all_venue",
+    "calendar_count_unlimited_upcoming_artist",
+    "calendar_count_unlimited_upcoming_artist_tour",
+    "calendar_count_unlimited_upcoming_artist_tour_venue",
+    "calendar_count_unlimited_upcoming_artist_venue",
+    "calendar_count_unlimited_upcoming_empty",
+    "calendar_count_unlimited_upcoming_site",
+    "calendar_count_unlimited_upcoming_tour",
+    "calendar_count_unlimited_upcoming_tour_venue",
+    "calendar_count_unlimited_upcoming_venue",
+    "calendar_counts_and_limits_limited",
+    "calendar_counts_and_limits_unlimited",
+    "calendar_get_is_read_only",
+    "calendar_get_outputs_match_preview",
+    "calendar_get_preserves_filter_selection",
+    "calendar_get_unavailable_never_widens",
+    "calendar_get_upcoming_only",
+    "calendar_preview_read_only_limited",
+    "calendar_preview_read_only_unlimited",
+    "calendar_refuses_array",
+    "calendar_refuses_deleted",
+    "calendar_refuses_invalid",
+    "calendar_refuses_scope",
+    "calendar_refuses_unknown",
+    "shortcode_limited_all_artist",
+    "shortcode_limited_all_artist_tour",
+    "shortcode_limited_all_artist_tour_venue",
+    "shortcode_limited_all_artist_venue",
+    "shortcode_limited_all_empty",
+    "shortcode_limited_all_site",
+    "shortcode_limited_all_tour",
+    "shortcode_limited_all_tour_venue",
+    "shortcode_limited_all_venue",
+    "shortcode_unlimited_all_artist",
+    "shortcode_unlimited_all_artist_tour",
+    "shortcode_unlimited_all_artist_tour_venue",
+    "shortcode_unlimited_all_artist_venue",
+    "shortcode_unlimited_all_empty",
+    "shortcode_unlimited_all_site",
+    "shortcode_unlimited_all_tour",
+    "shortcode_unlimited_all_tour_venue",
+    "shortcode_unlimited_all_venue",
+    "url_only_limited_upcoming_artist",
+    "url_only_limited_upcoming_artist_tour",
+    "url_only_limited_upcoming_artist_tour_venue",
+    "url_only_limited_upcoming_artist_venue",
+    "url_only_limited_upcoming_empty",
+    "url_only_limited_upcoming_site",
+    "url_only_limited_upcoming_tour",
+    "url_only_limited_upcoming_tour_venue",
+    "url_only_limited_upcoming_venue",
+    "url_only_unlimited_upcoming_artist",
+    "url_only_unlimited_upcoming_artist_tour",
+    "url_only_unlimited_upcoming_artist_tour_venue",
+    "url_only_unlimited_upcoming_artist_venue",
+    "url_only_unlimited_upcoming_empty",
+    "url_only_unlimited_upcoming_site",
+    "url_only_unlimited_upcoming_tour",
+    "url_only_unlimited_upcoming_tour_venue",
+    "url_only_unlimited_upcoming_venue"
+  ],
+  "archive": {
+    "fixture_rows": 6100,
+    "eligible_rows": 5783,
+    "max_rows_per_page": 100,
+    "page_count": 58,
+    "page_boundaries": 57,
+    "traversed_rows": 5783,
+    "duplicate_rows": 0
+  },
+  "browser": {
+    "status": "PASS",
+    "test": "tests/compat/calendar-builder.cjs",
+    "chromium": "149.0.7827.55",
+    "wordpress": "7.1.5",
+    "php": "8.3.38",
+    "viewport_widths": [
+      1440,
+      375,
+      320
+    ],
+    "clipboard": "simulated",
+    "cleanup": "PASS",
+    "included_in_assertion_count": false
+  },
+  "php_lint": {
+    "files": [
+      "admin/calendar-builder.php",
+      "admin/settings.php",
+      "gigpress.php",
+      "output/ical.php",
+      "tests/compat/administration-calendar.php",
+      "tests/compat/administration-settings.php"
+    ],
+    "results": [
+      {
+        "php": "8.3",
+        "count": 6,
+        "succeeded": true
+      },
+      {
+        "php": "8.4",
+        "count": 6,
+        "succeeded": true
+      },
+      {
+        "php": "8.5",
+        "count": 6,
+        "succeeded": true
+      },
+      {
+        "php": "8.6",
+        "count": 6,
+        "succeeded": true
+      }
+    ]
+  },
+  "node_syntax": [
+    "scripts/gigpress-admin.js",
+    "tests/compat/calendar-builder.cjs"
+  ]
+}

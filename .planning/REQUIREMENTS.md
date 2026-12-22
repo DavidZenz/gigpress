@@ -16,10 +16,10 @@ Defined December 21, 2026 against [GigPress 2.4.5](../docs/audits/2.4.5-validati
 
 ### Calendar Subscription Management
 
-- [ ] **FEED-01**: Administrators can distinguish upcoming and all-dates subscriptions and generate a public URL for their chosen artist, tour or venue without changing saved settings.
-- [ ] **FEED-02**: Administrators can preview the number of events the selected URL will return, including zero and the applicable history or upcoming limit.
-- [ ] **FEED-03**: Administrators can copy the generated URL by keyboard or pointer, receive accessible feedback and select the URL manually if clipboard access fails.
-- [ ] **FEED-04**: Administrators can generate, select and copy an all-dates shortcode that opens the same subscription as the URL. Upcoming shows offers only a URL.
+- [x] **FEED-01**: Administrators can distinguish upcoming and all-dates subscriptions and generate a public URL for their chosen artist, tour or venue without changing saved settings.
+- [x] **FEED-02**: Administrators can preview the number of events the selected URL will return, including zero and the applicable history or upcoming limit.
+- [x] **FEED-03**: Administrators can copy the generated URL by keyboard or pointer, receive accessible feedback and select the URL manually if clipboard access fails.
+- [x] **FEED-04**: Administrators can generate, select and copy an all-dates shortcode that opens the same subscription as the URL. Upcoming shows offers only a URL.
 
 ### GitHub Updates in WordPress
 
@@ -62,10 +62,10 @@ The [previous requirements](milestones/v1.0-REQUIREMENTS.md#v2-requirements) ass
 | ICAL-04 | Phase 9 | Complete |
 | ICAL-05 | Phase 9 | Complete |
 | ICAL-06 | Phase 9 | Complete |
-| FEED-01 | Phase 10 | Pending |
-| FEED-02 | Phase 10 | Pending |
-| FEED-03 | Phase 10 | Pending |
-| FEED-04 | Phase 10 | Pending |
+| FEED-01 | Phase 10 | Complete |
+| FEED-02 | Phase 10 | Complete |
+| FEED-03 | Phase 10 | Complete |
+| FEED-04 | Phase 10 | Complete |
 | UPD-01 | Phase 11 | Pending |
 | UPD-02 | Phase 11 | Pending |
 | UPD-03 | Phase 11 | Pending |
