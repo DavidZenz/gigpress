@@ -48,6 +48,11 @@ define('GIGPRESS_WEBCAL', str_replace('http://', 'webcal://', GIGPRESS_ICAL));
 define('GIGPRESS_NOW', gmdate( 'Y-m-d', ( time() + ( -11 * HOUR_IN_SECONDS ) ) ) );
 define('GIGPRESS_DEBUG', '');
 
+require_once __DIR__ . '/lib/updates.php';
+if (plugin_basename(__FILE__) === 'gigpress/gigpress.php') {
+    GigPress\Updates\register();
+}
+
 require_once __DIR__ . '/lib/event-time.php';
 require_once __DIR__ . '/lib/calendar-state.php';
 require_once __DIR__ . '/admin/csv-preview.php';
