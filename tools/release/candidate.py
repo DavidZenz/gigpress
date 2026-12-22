@@ -147,7 +147,7 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     checksum = build(output, commit, value)
-    report = run_matrix(output, commit, checksum, args.cache, args.jobs)
+    report = run_matrix(output, commit, value, checksum, args.cache, args.jobs)
     require(revision() == commit and verify_package(output, value) == checksum, 'candidate changed')
     finish(output, commit, value, report)
 

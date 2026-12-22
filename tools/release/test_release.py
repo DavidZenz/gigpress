@@ -67,11 +67,14 @@ class Rehearsal:
 
 
 def passing_report(commit, checksum):
-    pins = {p: dict(php=p + '.1') for p in matrix.PHP}
+    pins = {p: dict(php=p + '.1', image='sha256:' + 'a' * 64) for p in ('db', 'menu', '8.2') + matrix.PHP}
     jobs = matrix.inventory()
     rows = []
     for name, (kind, *params) in jobs.items():
         row = dict(commit=commit, name=name, status='PASS')
+        if kind == 'spreadsheet':
+            row['csv'] = dict(sites=2, fields=23, formulas=0,
+                              sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'])
         if kind in ('cell', 'upgrade'):
             wp, branch = params[:2]
             php = pins[branch]['php']
@@ -79,10 +82,11 @@ def passing_report(commit, checksum):
                 row.update(wordpress=wp, php=php)
             else:
                 row['sites'] = [dict(mode=mode, wordpress=wp, php=php, status='PASS', sha256=checksum,
-                                     preserved=True, calendarIDs=52, manual='2.4.5 -> 2.5.0',
+                                     preserved=True, calendarIDs=52, manual='2.4.5 -> 2.5.0', retry=True,
                                      native='2.5.0 -> 2.5.1') for mode in ('single', 'network')]
         rows.append(row)
-    return dict(commit=commit, sha256=checksum, status='PASS', archives=matrix.BASELINE['wordpress_archives_sha256'],
+    return dict(commit=commit, version='2.5.0', builds=2, sha256=checksum, status='PASS',
+                archives=matrix.BASELINE['wordpress_archives_sha256'],
                 expected=list(jobs), failed=[], missing=[], pins=pins, results=rows)
 
 
@@ -113,7 +117,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_inventory(self):
         jobs = matrix.inventory()
-        self.assertEqual(len(jobs), 124)
+        self.assertEqual(len(jobs), 125)
         self.assertEqual(sum(row[0] == 'cell' for row in jobs.values()), 98)
         for wp in ('7.0.7', '7.1.3', '7.0.9', '7.1.5'):
             for branch in matrix.PHP:

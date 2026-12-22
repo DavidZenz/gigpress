@@ -1,6 +1,6 @@
 """One inventory for both execution and review of a GigPress release."""
 import argparse
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from hashlib import sha256
 import json
 import os
@@ -89,6 +89,7 @@ def inventory():
     for branch in PHP:
         add('updater-' + branch, 'updater', branch)
     add('calendar-builder', 'calendar')
+    add('spreadsheet-roundtrip', 'spreadsheet')
     return jobs
 
 
@@ -153,7 +154,13 @@ def execute(args, env, pins, commit, log):
             require(any(c['checks'].get('calendar_get_preserves_filter_selection') is True
                         for c in data['administration_workflows']['cases']),
                     'missing calendar builder')
-        return dict(wordpress=wp, php=pin['php'])
+        row = dict(wordpress=wp, php=pin['php'])
+        core = (data.get('http_csv_workflow') or {}).get('core_deprecations')
+        if core:
+            row['core_deprecations'] = core
+        if scenario == 'public-publishing' and case in ('all', 'ical-all-contract'):
+            row['calendar_assertions'] = result['assertion_count']
+        return row
     if kind == 'smoke':
         rows = run(*RUN, 'browser-fixture', '--action', 'smoke', '--wp', '7.1.2',
                    '--php', '8.3', '--case', *params).splitlines()
@@ -184,6 +191,8 @@ def execute(args, env, pins, commit, log):
             require('PASS: calendar builder' in result, 'calendar builder')
         finally:
             run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session)
+    elif kind == 'spreadsheet':
+        return dict(csv=json.loads(run(sys.executable, '-B', 'tools/release/spreadsheet.py')))
     elif kind == 'upgrade':
         wp, branch = params
         env['UPDATES_IMAGE'] = pins[branch]['image']
@@ -196,6 +205,7 @@ def execute(args, env, pins, commit, log):
 
 def validate(report, commit, checksum):
     expected = inventory()
+    require(report['version'] == '2.5.0' and report['builds'] == 2, 'unexpected release metadata')
     require(report['commit'] == commit and report['sha256'] == checksum and report['status'] == 'PASS',
             'unapproved candidate or failed matrix')
     require(report['expected'] == list(expected) and report['archives'] == BASELINE['wordpress_archives_sha256'],
@@ -203,9 +213,18 @@ def validate(report, commit, checksum):
     require(not report['missing'] and not report['failed'], 'incomplete results')
     rows = report['results']
     require(sorted(r['name'] for r in rows) == sorted(expected), 'missing, extra or duplicate jobs')
+    pins = report['pins']
+    require(set(pins) == {'menu', 'db', '8.2', *PHP} and
+            all(re.fullmatch('sha256:[a-f0-9]{64}', pin['image']) for pin in pins.values()),
+            'missing runtime pins')
     for row in rows:
         require(row['status'] == 'PASS' and row['commit'] == commit, 'failed or stale ' + row['name'])
         kind, *params = expected[row['name']]
+        if kind == 'spreadsheet':
+            csv = row['csv']
+            require(csv['sites'] == 2 and csv['fields'] == 23 and csv['formulas'] == 0
+                    and csv['sha256'] == BASELINE['csv_confirmation']['reexport_sha256'],
+                    'spreadsheet evidence mismatch')
         if kind in ('cell', 'upgrade'):
             wp, branch = params[:2]
             php = report['pins'][branch]['php']
@@ -217,13 +236,14 @@ def validate(report, commit, checksum):
                 for site in row['sites']:
                     require(site['status'] == 'PASS' and site['wordpress'] == wp and site['php'] == php
                             and site['sha256'] == checksum and site['preserved'] is True
-                            and site['manual'] == '2.4.5 -> 2.5.0' and site['calendarIDs'] == 52,
+                            and site['manual'] == '2.4.5 -> 2.5.0' and site['calendarIDs'] == 52
+                            and site['native'] == '2.5.0 -> 2.5.1' and site['retry'] is True,
                             'missing ZIP upgrade evidence')
 
 
-def run_matrix(output, commit, checksum, cached, workers):
+def run_matrix(output, commit, value, checksum, cached, workers):
     jobs = inventory()
-    report = dict(commit=commit, sha256=checksum, expected=list(jobs), results=[],
+    report = dict(commit=commit, version=value, builds=2, sha256=checksum, expected=list(jobs), results=[],
                   archives=BASELINE['wordpress_archives_sha256'], missing=list(jobs), failed=[], status='FAIL')
     path = output / 'compatibility.json'
 
@@ -259,9 +279,10 @@ def run_matrix(output, commit, checksum, cached, workers):
             return row
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
-            for row in pool.map(run_one, jobs):
-                report['results'].append(row)
+            for future in as_completed([pool.submit(run_one, name) for name in jobs]):
+                report['results'].append(future.result())
                 save()
+    report['results'].sort(key=lambda row: row['name'])
     try:
         report['status'] = 'PASS'
         validate(report, commit, checksum)

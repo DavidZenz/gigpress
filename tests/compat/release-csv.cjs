@@ -1,0 +1,58 @@
+'use strict';
+// A fresh disposable site for each leg of the spreadsheet round trip.
+const { chromium } = require('playwright');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+
+async function transfer(browser, session, input, output) {
+    const data = JSON.parse(fs.readFileSync(session, 'utf8'));
+    assert.match(data.url, /^http:\/\/127\.0\.0\.1:\d+$/);
+    const context = await browser.newContext({ javaScriptEnabled: false, acceptDownloads: true });
+    await context.route('**/*', route =>
+        new URL(route.request().url()).origin === data.url ? route.continue() : route.abort());
+    const page = await context.newPage();
+    await page.goto(data.url + '/wp-login.php');
+    await page.locator('#user_login').fill(data.admin_user);
+    await page.locator('#user_pass').fill(data.password);
+    await page.locator('#wp-submit').click();
+    await page.waitForURL(/wp-admin\//);
+    await page.goto(data.url + '/wp-admin/admin.php?page=gigpress-import-export');
+    const imports = page.locator('.gp-import-panel');
+    const exports = page.locator('.gp-export-panel');
+    const a = await imports.boundingBox();
+    const b = await exports.boundingBox();
+    assert(b.y >= a.y + a.height - 1);
+    for (const section of [imports, exports]) {
+        const heading = section.locator('details.gp-csv-help > summary');
+        const body = section.locator('details.gp-csv-help > :nth-child(2)');
+        assert(!await body.isVisible());
+        await heading.press('Enter');
+        await body.waitFor({ state: 'visible' });
+        await heading.press('Space');
+        await body.waitFor({ state: 'hidden' });
+    }
+    const summary = page.locator('#gp-export-summary');
+    assert.match(await summary.innerText(), /matching shows: 26\./);
+    await page.locator('#gp-import-file').setInputFiles(input);
+    await page.getByRole('button', { name: 'Validate and preview CSV' }).click();
+    const rows = await page.locator('#gp-import-review li strong').allTextContents();
+    assert.equal(rows.length, 2);
+    assert(rows.every(row => row.includes('Ready')));
+    assert.match(await summary.innerText(), /matching shows: 26\./);
+    await page.locator('button[value="import-confirm"]').click();
+    assert.match(await page.locator('.gp-csv-result-counts').innerText(), /^2 imported/);
+    assert.match(await summary.innerText(), /matching shows: 28\./);
+    await page.locator('#gp-export-artist').selectOption({ label: 'Closeout Band' });
+    await page.locator('#gp-export-tour').selectOption({ label: 'Closeout Tour' });
+    await page.locator('.gp-csv-export-apply').click();
+    assert.match(await summary.innerText(), /Closeout Band.*Closeout Tour.*matching shows: 2\./);
+    const [download] = await Promise.all([page.waitForEvent('download'),
+        exports.getByRole('button', { name: 'Download CSV', exact: true }).click()]);
+    await download.saveAs(output);
+}
+
+(async () => {
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+    try { await transfer(browser, ...process.argv.slice(2)); }
+    finally { await browser.close(); }
+})().catch(error => { console.error(error.message); process.exitCode = 1; });
