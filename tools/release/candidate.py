@@ -80,27 +80,7 @@ def revision():
 
 def notes(value):
     log = (ROOT / 'changelog.txt').read_text()
-    heading, changes = re.split(r'^= ([0-9.]+) =
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--cache', type=Path, help='Use verified local core archives and cached Docker images')
-    parser.add_argument('--jobs', type=int, default=3, choices=range(1, 9))
-    args = parser.parse_args()
-    commit = revision()
-    require(os.environ.get('GITHUB_SHA', commit) == commit, 'wrong checkout')
-    value = version()
-    require(value == '2.5.0', 'update the upgrade fixture and baseline for the next version')
-    output = args.output.resolve()
-    output.mkdir(parents=True, exist_ok=False)
-    checksum = build(output, commit, value)
-    report = run_matrix(output, commit, checksum, args.cache, args.jobs)
-    require(revision() == commit and verify_package(output, value) == checksum, 'candidate changed')
-    finish(output, commit, value, report)
-
-
-if __name__ == '__main__':
-    main()
- , log, flags=re.M)[1:3]
+    heading, changes = re.split(r'^= ([0-9.]+) =$', log, flags=re.M)[1:3]
     require(value == heading and changes.strip(), 'missing current release notes')
     return changes.strip() + '\n'
 
@@ -169,7 +149,7 @@ def main():
     checksum = build(output, commit, value)
     report = run_matrix(output, commit, checksum, args.cache, args.jobs)
     require(revision() == commit and verify_package(output, value) == checksum, 'candidate changed')
-    print(commit, value, len(report['results']), checksum)
+    finish(output, commit, value, report)
 
 
 if __name__ == '__main__':

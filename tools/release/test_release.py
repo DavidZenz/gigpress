@@ -1,0 +1,219 @@
+"""Exercise the actual build, validation and publication code without contacting GitHub."""
+from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import candidate
+import matrix
+import publish
+
+
+class Rehearsal:
+    def __init__(self, commit):
+        self.master = commit
+        self.approvals = [dict(state='approved', user=dict(id=25434431, login='DavidZenz'),
+                               environments=[dict(name='release')])]
+        self.refs = []
+        self.release = None
+        self.uploads = {}
+        self.writes = []
+        self.bad_digest = self.bad_download = self.interrupt = self.move_tag = False
+
+    def api(self, endpoint, method='GET', payload=None, paginate=False):
+        if method != 'GET':
+            self.writes.append((method, endpoint))
+        if endpoint == 'actions/runs/42/approvals':
+            return self.approvals
+        if endpoint == 'git/ref/heads/master':
+            return dict(object=dict(sha=self.master))
+        if endpoint.startswith('git/matching-refs/tags/'):
+            return self.refs
+        if endpoint == 'git/refs' and method == 'POST':
+            self.refs = [dict(ref=payload['ref'], object=dict(type='commit', sha=payload['sha']))]
+            return self.refs[0]
+        if endpoint == 'releases?per_page=100' and paginate:
+            return [self.release] if self.release else []
+        if endpoint == 'releases' and method == 'POST':
+            self.release = dict(payload, id=1, assets=[], immutable=False)
+            return deepcopy(self.release)
+        if endpoint == 'releases/1':
+            if method == 'PATCH':
+                if not self.release['draft'] or len(self.uploads) != 2 or payload['draft'] is not False:
+                    raise AssertionError('unsafe publication')
+                self.release.update(payload, immutable=True)
+            return deepcopy(self.release)
+        raise AssertionError(endpoint)
+
+    def upload(self, tag, path):
+        if self.interrupt and self.uploads:
+            raise ConnectionError('second upload interrupted')
+        if not self.release['draft'] or tag != self.release['tag_name']:
+            raise AssertionError('wrong upload destination')
+        self.writes.append(('upload', path.name))
+        key = len(self.uploads) + 1
+        data = self.uploads[key] = path.read_bytes()
+        checksum = sha256(data).hexdigest() if not self.bad_digest else '0' * 64
+        self.release['assets'].append(dict(id=key, name=path.name, digest='sha256:' + checksum,
+                                           state='uploaded', size=len(data)))
+        if self.move_tag:
+            self.refs[0]['object']['sha'] = 'f' * 40
+
+    def download(self, asset_id):
+        return self.uploads[asset_id] + (b'changed' if self.bad_download else b'')
+
+
+def passing_report(commit, checksum):
+    pins = {p: dict(php=p + '.1') for p in matrix.PHP}
+    jobs = matrix.inventory()
+    rows = []
+    for name, (kind, *params) in jobs.items():
+        row = dict(commit=commit, name=name, status='PASS')
+        if kind in ('cell', 'upgrade'):
+            wp, branch = params[:2]
+            php = pins[branch]['php']
+            if kind == 'cell':
+                row.update(wordpress=wp, php=php)
+            else:
+                row['sites'] = [dict(mode=mode, wordpress=wp, php=php, status='PASS', sha256=checksum,
+                                     preserved=True, calendarIDs=52, manual='2.4.5 -> 2.5.0',
+                                     native='2.5.0 -> 2.5.1') for mode in ('single', 'network')]
+        rows.append(row)
+    return dict(commit=commit, sha256=checksum, status='PASS', archives=matrix.BASELINE['wordpress_archives_sha256'],
+                expected=list(jobs), failed=[], missing=[], pins=pins, results=rows)
+
+
+class ReleaseTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.folder = Path(temp.name)
+        cls.commit = matrix.command(['git', 'rev-parse', 'HEAD'])
+        cls.tag = candidate.version()
+        cls.checksum = candidate.build(cls.folder, cls.commit, cls.tag)
+        cls.report = passing_report(cls.commit, cls.checksum)
+        (cls.folder / 'compatibility.json').write_text(json.dumps(cls.report))
+        for name, contents in candidate.review_files(cls.folder, cls.tag, cls.commit, cls.report).items():
+            (cls.folder / name).write_text(contents)
+        cls.fingerprint = candidate.bundle_digest(cls.folder, cls.commit, cls.tag)
+
+    def setUp(self):
+        self.api = Rehearsal(self.commit)
+        self.env = dict(GITHUB_REPOSITORY=candidate.REPO, GITHUB_REF='refs/heads/master',
+                        GITHUB_EVENT_NAME='workflow_dispatch', GITHUB_SHA=self.commit, GITHUB_RUN_ATTEMPT='1',
+                        REQUEST_PUBLISH='true', GITHUB_RUN_ID='42', APPROVED_DIGEST=self.fingerprint)
+
+    def send(self):
+        with patch.object(publish, 'revision', return_value=self.commit):
+            return publish.publish(self.api, self.folder, self.env)
+
+    def test_inventory(self):
+        jobs = matrix.inventory()
+        self.assertEqual(len(jobs), 124)
+        self.assertEqual(sum(row[0] == 'cell' for row in jobs.values()), 98)
+        for wp in ('7.0.7', '7.1.3', '7.0.9', '7.1.5'):
+            for branch in matrix.PHP:
+                for scenario in ('hardening', 'full-workflows'):
+                    self.assertIn(f'{wp}-{branch}-{scenario}', jobs)
+
+    def test_missing_duplicate_failed_and_stale(self):
+        for change in ('omit', 'duplicate', 'failed', 'stale', 'upgrade', 'checksum', 'runtime'):
+            data = deepcopy(self.report)
+            rows = data['results']
+            if change == 'omit':
+                rows.pop()
+            elif change == 'duplicate':
+                rows[-1] = rows[0]
+            elif change == 'failed':
+                rows[1]['status'] = 'FAIL'
+            elif change == 'stale':
+                rows[1]['commit'] = 'old'
+            elif change == 'upgrade':
+                next(r for r in rows if 'sites' in r)['sites'].pop()
+            elif change == 'checksum':
+                next(r for r in rows if 'sites' in r)['sites'][0]['sha256'] = 'old'
+            else:
+                rows[4]['php'] = '8.2.0'
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                matrix.validate(data, self.commit, self.checksum)
+
+    def test_approval_is_specific_to_reviewer_environment_and_run(self):
+        for attr, value in [('state', 'rejected'), ('user', dict(id=0, login='someone')),
+                            ('environments', [dict(name='test')])]:
+            self.api = Rehearsal(self.commit)
+            self.api.approvals[0][attr] = value
+            with self.assertRaises(ValueError):
+                self.send()
+            self.assertFalse(self.api.writes)
+        self.api.approvals = []
+        with self.assertRaises(ValueError):
+            self.send()
+        self.assertFalse(self.api.writes)
+
+    def test_dispatch_guards(self):
+        for key in ('REQUEST_PUBLISH', 'GITHUB_SHA', 'GITHUB_REF', 'GITHUB_RUN_ATTEMPT',
+                    'GITHUB_REPOSITORY', 'GITHUB_EVENT_NAME', 'APPROVED_DIGEST'):
+            with patch.dict(self.env, {key: '0' * 64}), self.subTest(key=key), self.assertRaises(ValueError):
+                self.send()
+            self.assertFalse(self.api.writes)
+
+    def test_changed_artifacts_never_create_a_tag(self):
+        for file in self.folder.iterdir():
+            original = file.read_bytes()
+            try:
+                file.write_bytes(original + b' ')
+                with self.subTest(file=file.name), self.assertRaises(ValueError):
+                    self.send()
+                self.assertFalse(self.api.writes)
+            finally:
+                file.write_bytes(original)
+
+    def test_changed_master_and_wrong_tag(self):
+        self.api.master = 'old'
+        with self.assertRaises(ValueError):
+            self.send()
+        self.api.master = self.commit
+        self.api.refs = [dict(ref='refs/tags/' + self.tag, object=dict(type='commit', sha='old'))]
+        with self.assertRaises(ValueError):
+            self.send()
+        self.assertFalse(self.api.writes)
+
+    def test_moved_tag_during_upload(self):
+        self.api.move_tag = True
+        with self.assertRaisesRegex(ValueError, 'tag targets'):
+            self.send()
+        self.assertTrue(self.api.release['draft'])
+
+    def test_digest_mismatch_and_conflicting_draft(self):
+        self.api.bad_digest = True
+        with self.assertRaisesRegex(ValueError, 'asset mismatch'):
+            self.send()
+        self.assertTrue(self.api.release['draft'])
+        self.api.release['body'] = 'unrelated notes'
+        with self.assertRaisesRegex(ValueError, 'metadata'):
+            self.send()
+        self.assertTrue(self.api.release['draft'])
+
+    def test_resume_and_verify_without_overwrite(self):
+        self.api.interrupt = True
+        with self.assertRaises(ConnectionError):
+            self.send()
+        self.assertTrue(self.api.release['draft'])
+        self.api.interrupt = False
+        url = self.send()
+        self.assertTrue(url.endswith('/' + self.tag))
+        self.assertTrue(self.api.release['immutable'])
+        self.assertEqual(self.send(), url)
+        self.assertEqual([x[0] for x in self.api.writes], ['POST', 'POST', 'upload', 'upload', 'PATCH'])
+        self.assertEqual(list(self.api.uploads.values()),
+                         [(self.folder / name).read_bytes() for name in candidate.assets(self.tag)])
+
+    def test_bad_redownload_is_reported_after_publication(self):
+        self.api.bad_download = True
+        with self.assertRaisesRegex(ValueError, 'download mismatch'):
+            self.send()
+        self.assertTrue(self.api.release['immutable'])
