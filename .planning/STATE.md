@@ -4,15 +4,15 @@ milestone: v2.5.0
 milestone_name: Calendar Subscriptions, Updates and Releases
 current_phase: 10
 current_phase_name: Calendar Subscription Management
-status: planning
+status: executing
 stopped_at: Phase 10 decisions approved, including the shortcode generator
-last_updated: "2026-12-22T08:14:48.201Z"
-last_activity: 2026-12-21
-last_activity_desc: Phase 09 complete, transitioned to Phase 10
+last_updated: "2026-12-22T08:16:02.990Z"
+last_activity: 2026-12-22
+last_activity_desc: Both subscription builder plans verified.
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 2
+  total_plans: 4
   completed_plans: 2
   percent: 25
 ---
@@ -29,10 +29,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 10 — Calendar Subscription Management
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-12-21 — Phase 09 complete, transitioned to Phase 10
+Phase: 10 (Calendar Subscription Management) — READY TO EXECUTE
+Plan: 1 of 2
+Status: Ready to execute
+Last activity: 2026-12-22 — Both subscription builder plans verified.
 
 The [Phase 09 baseline](phases/09-filtered-all-dates-subscriptions/09-BASELINE.md) records 64 passing assertions across three cases on 2.4.5. The [Phase 09 results](phases/09-filtered-all-dates-subscriptions/09-RESULTS.json) cover 12 passing compatibility jobs.
 
