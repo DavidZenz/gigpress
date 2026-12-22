@@ -88,6 +88,14 @@ See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/chang
 
 == Frequently Asked Questions ==
 
+= How do I update from GitHub? =
+
+From 2.4.5, upload the 2.5.0 release ZIP once using the installation steps above. Preserve the gigpress directory. Starting with 2.5.0, keep GigPress active to see compatible stable releases in Plugins. Use View details and Update now, or Network Admin → Plugins for network-active installations. Existing automatic-update preferences are preserved.
+
+GigPress checks public release metadata and the matching manifest from DavidZenz/gigpress. Successful checks are cached for 12 hours and failures for 15 minutes. Use Dashboard → Updates → Check again for a fresh check. No GitHub login is needed. GitHub receives the server IP and a generic user agent. GigPress sends no show or customer data.
+
+If the ZIP, checksum, plugin identity or requirements cannot be verified, the updater stops before replacement. Retry later or upload a previously verified ZIP manually. Manual installation also works when GigPress is inactive. Keep backups of both the plugin and the database for recovery.
+
 = What versions of WordPress and PHP does GigPress require? =
 
 GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.

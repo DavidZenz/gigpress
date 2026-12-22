@@ -22,6 +22,23 @@ List procedure: Tab/Space select explicit rows, Enter request single and bulk tr
 
 Settings procedure: reach and activate all six jump links by keyboard; Advanced is visible immediately; inspect labels/help and save one editable value using the single Save Changes button. Reload and independently read storage. Always stop the owned session afterwards, and record cleanup results without secrets.
 
+### GitHub update acceptance
+
+Use Docker Compose, Python 3, Node with Playwright and Chromium, curl, jq and openssl. Run from the repository root with an optional WordPress patch, PHP branch and mode (`single`, `network` or `both`). Set `CHROMIUM_PATH` when using a local Chromium executable.
+
+```
+rtk proxy bash tests/compat/updates/run.sh 7.1.5 8.3 both
+rtk proxy bash tests/compat/updates/run.sh 7.0.9 8.6 both
+```
+
+The script verifies the local 2.4.5 installation ZIP against its audit, downloading that published asset if absent. It builds synthetic 2.5.0 and 2.5.1 packages in temporary storage, seeds a loopback-only site and replaces WordPress's outbound HTTP responses with controlled fixtures. The browser uploads the first ZIP, opens release details, checks failure without replacement, then successfully retries Update now. Compare the database and both calendar identity sets at each step. The network run uses the primary site of a subdirectory network. A fresh project and writable plugin volume isolate each replacement from the checkout. The script tears down owned containers and volumes, including on failure.
+
+The separate offline checks run inside a repository-supported WordPress PHP image with no network. Replace the tag with a pinned image ID for release evidence.
+
+```
+rtk proxy docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD:/workspace:ro" -w /workspace wordpress:php8.3-apache php tests/compat/updates/contracts.php
+```
+
 ### Calendar builder acceptance
 
 Start a fresh browser fixture with WordPress 7.1.5 and PHP 8.3 using the start command above with the updated version. Use its private session path. With Playwright and its Chromium browser available to Node, run

@@ -21,6 +21,16 @@ Get updates from [this repository’s releases](https://github.com/DavidZenz/gig
 
 On a site with an existing archive, check a past show, an upcoming show and any custom templates after updating. Keep the calendar identity options in your database backup. The [calendar migration guide](docs/calendar-identity-migration.md) explains how large archives initialize and how existing subscriptions keep their event IDs.
 
+### Updates from GitHub
+
+**Coming from 2.4.5?** Install 2.5.0 once using the ZIP steps above. Keep the `gigpress/gigpress.php` path. Version 2.4.5 cannot discover this upgrade itself.
+
+Starting with 2.5.0, active installations can show newer compatible stable releases in **Plugins → Installed Plugins**. Select **View details** for the release notes and requirements, then **Update now**. For a network-active installation, use **Network Admin → Plugins**. GigPress leaves your automatic-update preferences unchanged. If GigPress is inactive or its updater is unavailable, you can still upload the ZIP.
+
+During WordPress update checks, GigPress requests public release information from [DavidZenz/gigpress](https://github.com/DavidZenz/gigpress/releases). It uses no GitHub account or token and sends no show or customer data. GitHub receives the server's IP address and a generic updater user agent. Successful checks are cached for 12 hours and failures for 15 minutes. **Dashboard → Updates → Check again** requests fresh data.
+
+Before installation, GigPress checks the release, manifest, ZIP size and SHA-256, plugin path, version and minimum requirements. These checks rely on GitHub and the release publisher. If verification fails, the current files remain in place. Retry after checking connectivity. If GitHub remains unreachable, use a previously verified installation ZIP. If a completed upgrade causes problems, restore the matching plugin files and database backup together.
+
 ## Publish your first show
 
 Open **GigPress → Add a show**. Select or create an artist and venue, choose a future date and save. You can also add a tour, ticket link, price, admission details, notes or a related WordPress post.
