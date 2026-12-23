@@ -48,3 +48,11 @@ Use a fresh disposable site for each run. After starting it as above, run `rtk p
 The test uses a tab-separated schedule with repeated artist columns, quoted multiline notes, 26 rows and blank times. Check collision recovery, pagination, keyboard operation and cancellation. Use a comma-separated schedule to verify that a review with no ready rows offers no import button and that correcting the date format restores one ready row. With scripts disabled, test a semicolon schedule, wrong separator and recovery, ambiguous dates, return to mapping, invalid dates, a duplicate, a short row, midnight and literal values. The exported shows must match the native fixture.
 
 Run `rtk proxy python3 -B tools/release/spreadsheet.py` to exercise three separate sites with automatic cleanup. The first two round-trip a native export through Calc. The third uses custom mapping. All three exports must match byte for byte. Run `rtk proxy docker run --rm --network none -v "$PWD:/workspace:ro" -w /workspace wordpress:php8.3-apache php tests/compat/csv-mapping.php` for parser checks alone.
+
+## Import profiles, selection and correction reports
+
+The custom browser run also checks the live selected count, preservation across pages, a profile saved without scripts, exact reuse, changed-layout repair, update, rename and deletion. It downloads the private correction report before and after confirmation, compares the two, checks the conflicting postal codes and imports a corrected row alongside an existing show. The baseline export is collected before that retry.
+
+On a separate fresh disposable site from the lifecycle instructions, run `rtk proxy node tests/compat/selection-csv.cjs <private-session-path>` with Playwright available. This test disables JavaScript and uses two uploads containing 5,000 ready shows each. Clearing the first selection must preserve 26 shows. Selecting source rows 2 and 27 must yield 28 shows. Clearing and reselecting all rows from the second upload must yield 5,028. Always stop the site afterward.
+
+For database readback, run `rtk proxy bash tests/compat/run.sh cell --wp 7.1.5 --php 8.3 --scenario hardening --case import-preview`. This includes the legacy pending review, personal profiles, incomplete or stale selections, report ownership and expiration, and a venue change between preview and confirmation.

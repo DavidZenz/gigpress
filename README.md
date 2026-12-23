@@ -99,7 +99,26 @@ Save the file as UTF-8. Each file can contain up to 5,000 shows and must fit wit
 3. Choose `YYYY-MM-DD`, `DD.MM.YYYY`, `DD/MM/YYYY` or `MM/DD/YYYY` for all dates. Use 24-hour times such as `19:30` or `19:30:15`. Leave Time blank when unknown. Midnight is `00:00`.
 4. Choose **Review mapped shows** and open a row to compare values. For example, `03/04/2026` means 3 April with day first and 4 March with month first. Confirm the interpretation of ambiguous dates or use **Back to mapping** to change it without uploading again.
 
-Both paths require confirmation within 15 minutes. All **Ready** rows across the review are imported together. Existing shows remain unchanged. Correct skipped rows in your source file and preview them again. A new preview replaces your previous review. Custom file contents are kept privately for the current site and user during the session so you can remap them. Confirmation and cancellation discard the review.
+### Reuse a mapping
+
+On the custom mapping screen, open **Save this mapping**, enter a name and choose **Save new profile**. On your next upload, choose the profile and select **Apply profile**. If the columns changed, check the new assignments and date format, then confirm the layout. Choose **Update** to save those changes for next time.
+
+Profiles are private to your account on this site. They save the layout, separator, date format and field choices. Uploaded shows and the related-post checkbox stay out of the profile. Use **Manage my mapping profiles** on the import screen to rename or delete a profile without changing any shows.
+
+### Choose shows and correct problems
+
+Both import paths start with every **Ready** row selected. Clear individual boxes or use **Clear selection** and select only the shows you want. **Select all ready** applies to every page. Changing pages saves your choices. With JavaScript disabled, use **Update selection** to refresh the total. **Import selected rows** rechecks the chosen shows and leaves all others unchanged.
+
+| Review result | What to do |
+| --- | --- |
+| Already exists | Open the matching show and check its date, time, artist and venue. |
+| Duplicate in file | Compare the earlier row indicated. Only the first matching row is eligible. |
+| Conflict | Compare venue details side by side and correct the differing fields in the source file. |
+| Invalid | Fix the indicated field or check the mapping and date format. |
+
+When there are problems, use **Download correction CSV** during review or on the import results screen. The report lists source row numbers, fields, reasons and next steps. Correct the original schedule and retry the affected rows. Matching shows are never overwritten.
+
+A review lasts 15 minutes. A new upload replaces it. The custom source stays private to your account and site until confirmation, cancellation or expiry. After import, the separate correction report is available for 15 minutes. Download it before leaving the results screen.
 
 ## Customize the listing
 
