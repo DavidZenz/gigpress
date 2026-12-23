@@ -4,7 +4,7 @@ import io
 import json
 import os
 from pathlib import Path
-import re
+from hashlib import sha256
 import shutil
 import subprocess as sp
 import sys
@@ -14,31 +14,12 @@ from zipfile import ZipFile
 sys.dont_write_bytecode = True
 from matrix import ROOT, command, digest, require, run_matrix, validate
 
-REPO = 'DavidZenz/gigpress'
+import release
+from release import REPO, assets, notes, version
 
 
-def version():
-    source = (ROOT / 'gigpress.php').read_text()
-    value = re.search(r'^Version: ([0-9]+\.[0-9]+\.[0-9]+)$', source, re.M).group(1)
-    require(f"define('GIGPRESS_VERSION', '{value}')" in source and
-            f'Stable tag: {value}' in (ROOT / 'readme.txt').read_text().splitlines() and
-            f'Update URI: https://github.com/{REPO}' in source.splitlines(), 'version disagreement')
-    return value
-
-
-def assets(value):
-    return [f'gigpress-{value}.{suffix}' for suffix in ('zip', 'manifest.json')]
-
-
-def verify_package(directory, value):
-    archive, manifest = [directory / name for name in assets(value)]
-    data = json.loads(manifest.read_text())
-    source = (ROOT / 'gigpress.php').read_text().splitlines()
-    require(data['schema'] == 1 and data['repository'] == REPO and data['version'] == value
-            and data['plugin'] == 'gigpress/gigpress.php' and data['zip'] == archive.name
-            and data['bytes'] == archive.stat().st_size and data['sha256'] == digest(archive)
-            and f"Requires at least: {data['requires']}" in source
-            and f"Requires PHP: {data['requires_php']}" in source, 'manifest mismatch')
+def verify_package(directory, value, overrides=None):
+    data = release.verify_pair(directory, value)
     files = {'gigpress.php', 'changelog.txt', 'readme.txt', 'docs/calendar-identity-migration.md'}
     allowed = {'admin': ['php'], 'lib': ['php'], 'output': ['php'], 'templates': ['php'],
                'css': ['css'], 'scripts': ['js'], 'images': ['jpg', 'png', 'gif', 'svg'],
@@ -47,23 +28,24 @@ def verify_package(directory, value):
         if path != 'lib/upgrade.php' and path.rsplit('.', 1)[-1] in allowed.get(path.split('/')[0], []):
             files.add(path)
     require(len(files) == data['files'] and set(data['contents']) == files, 'manifest file inventory')
-    with ZipFile(archive) as package:
-        require(sorted(package.namelist()) == sorted('gigpress/' + f for f in files), 'ZIP file inventory')
-        for path in files:
-            require(package.read('gigpress/' + path) == (ROOT / path).read_bytes() and
-                    digest(ROOT / path) == data['contents'][path], 'content mismatch ' + path)
+    for path in files:
+        expected = sha256(overrides[path]).hexdigest() if overrides and path in overrides else digest(ROOT / path)
+        require(data['contents'][path] == expected, 'source mismatch ' + path)
     return data['sha256']
 
 
-def build(output, commit, value):
+def build(output, commit, value, overrides=None):
     for attempt in range(2):
         with tempfile.TemporaryDirectory(prefix='gigpress-build-') as tmp:
             snapshot = sp.check_output(['git', 'archive', '--format=zip', commit], cwd=ROOT)
             with ZipFile(io.BytesIO(snapshot)) as source:
                 source.extractall(tmp)
+            for name, body in (overrides or {}).items():
+                (Path(tmp) / name).write_bytes(body)
+            require(version(Path(tmp)) == value, 'build version mismatch')
             sp.run([sys.executable, '-E', 'tools/package-release.py'], cwd=tmp, check=True)
             folder = Path(tmp) / 'dist'
-            checksum = verify_package(folder, value)
+            checksum = verify_package(folder, value, overrides)
             for name in assets(value):
                 if attempt:
                     require((output / name).read_bytes() == (folder / name).read_bytes(),
@@ -76,13 +58,6 @@ def build(output, commit, value):
 def revision():
     require(not command(['git', 'status', '--porcelain', '--untracked-files=all']), 'use a clean checkout')
     return command(['git', 'rev-parse', 'HEAD'])
-
-
-def notes(value):
-    log = (ROOT / 'changelog.txt').read_text()
-    heading, changes = re.split(r'^= ([0-9.]+) =$', log, flags=re.M)[1:3]
-    require(value == heading and changes.strip(), 'missing current release notes')
-    return changes.strip() + '\n'
 
 
 def review_files(directory, value, commit, report):
