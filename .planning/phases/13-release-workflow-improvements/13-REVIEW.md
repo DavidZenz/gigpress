@@ -2,12 +2,13 @@
 phase: 13-release-workflow-improvements
 reviewed: 2026-12-23T14:44:30Z
 depth: standard
-files_reviewed: 18
+files_reviewed: 19
 files_reviewed_list:
   - .github/workflows/compatibility.yml
   - .github/workflows/release.yml
   - README.md
   - docs/releasing.md
+  - tests/compat/ADMIN-BROWSER.md
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/contracts.php
   - tests/compat/updates/fixtures.py
@@ -32,7 +33,7 @@ status: clean
 
 # Phase 13 code review
 
-Reviewed the 18 changed files between `f6e226b` and `ce4c250`. No open findings. The changes affect the release tools, tests, workflows and documentation. No plugin runtime files changed.
+Reviewed the 18 changed files between `f6e226b` and `ce4c250` and the follow-up browser test guide. No open findings. The changes affect the release tools, tests, workflows and documentation. No plugin runtime files changed.
 
 ## Corrections made during implementation
 
@@ -40,6 +41,7 @@ Reviewed the 18 changed files between `f6e226b` and `ce4c250`. No open findings.
 - A release that appeared during an upload could make the original baseline stale. The publisher checks the latest release before creating a draft and again before publishing it. The regression test leaves the draft unpublished when the baseline changes.
 - A partial HTTP response could contaminate retry output. Each public download attempt now has an independent response buffer. Tests cover a successful second attempt and a bounded failure.
 - The release guide separates the read-only CLI inspection from the explicit approval command. The first manual upgrade links directly to the historical 2.5.0 release even when the main link moves.
+- The browser test guide now distinguishes verified published assets from the temporary standalone target and the release matrix candidate.
 
 ## Checks
 

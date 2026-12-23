@@ -31,7 +31,9 @@ rtk proxy bash tests/compat/updates/run.sh 7.1.5 8.3 both
 rtk proxy bash tests/compat/updates/run.sh 7.0.9 8.6 both
 ```
 
-The script verifies the local 2.4.5 installation ZIP against its audit, downloading that published asset if absent. It builds synthetic 2.5.0 and 2.5.1 packages in temporary storage, seeds a loopback-only site and replaces WordPress's outbound HTTP responses with controlled fixtures. The browser uploads the first ZIP, opens release details, checks failure without replacement, then successfully retries Update now. Compare the database and both calendar identity sets at each step. The network run uses the primary site of a subdirectory network. A fresh project and writable plugin volume isolate each replacement from the checkout. The script tears down owned containers and volumes, including on failure.
+Start from a clean checkout. The script verifies the 2.4.5 installation ZIP against its audit and the previous published ZIP and manifest against [baseline.json](../../tools/release/baseline.json). It reads cached files from `dist/` or downloads missing assets from GitHub. A standalone run builds the target from the checkout. When the checkout still matches the published version, it uses a temporary next patch for that exercise. The [release workflow](../../docs/releasing.md) supplies its exact candidate pair and checks the reported hashes.
+
+Each site starts on 2.4.5. WordPress receives controlled HTTP responses on a loopback-only site. The browser uploads the published baseline, opens the native update details, checks that an incomplete ZIP leaves the installation intact and retries **Update now** with the correct ZIP. The checks compare installed files with the manifests, read back database state and compare both calendar ID sets. The network run uses the primary site of a subdirectory network. Each run has its own writable plugin volume. The script removes its containers and volumes even after a failure.
 
 The separate offline checks run inside a repository-supported WordPress PHP image with no network. Replace the tag with a pinned image ID for release evidence.
 
