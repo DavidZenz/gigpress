@@ -17,7 +17,7 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 
 - [x] **Phase 13: Release Workflow Improvements** - Maintainers can prepare, test and approve the next release without rewriting version-specific checks. (completed 2026-12-23)
 - [x] **Phase 14: Flexible CSV Imports** - Site owners can preview and import a third-party schedule without rearranging it into the GigPress template. (completed 2026-12-23)
-- [ ] **Phase 15: Import Profiles and Conflict Management** - Site owners can reuse mappings, resolve problems and import only the ready rows they choose.
+- [x] **Phase 15: Import Profiles and Conflict Management** - Site owners can reuse mappings, resolve problems and import only the ready rows they choose. (completed 2026-12-24)
 - [ ] **Phase 16: Advanced Calendar Subscriptions** - Site owners can build and reuse multi-selection calendars and share matching subscription URLs and shortcodes.
 
 ## Phase Details
@@ -87,17 +87,20 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
   4. An expired, replaced, wrong-site or wrong-owner review cannot import records. A newly conflicting row is rechecked at confirmation and existing shows are preserved.
   5. A report identifies the affected rows, reasons and next steps. Reimporting corrected rows does not duplicate successful records or alter the native export.
 
-**Canonical refs**: `admin/csv-preview.php`, `admin/import-export.php`, `admin/csv.php`, `lib/mutation-lock.php`, `tests/compat/release-csv.cjs`, `.planning/research/ARCHITECTURE.md`
+[Phase 15 verification](phases/15-import-profiles-and-conflict-management/15-VERIFICATION.md) covers the four [decisions](phases/15-import-profiles-and-conflict-management/15-CONTEXT.md), 25 targeted checks and 5,000-row browser acceptance.
+
+**Canonical refs**: `admin/csv-preview.php`, `admin/csv-profiles.php`, `admin/csv-selection.php`, `admin/csv-report.php`, `admin/import-export.php`, `admin/csv.php`, `lib/mutation-lock.php`, `tests/compat/release-csv.cjs`, `.planning/research/ARCHITECTURE.md`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 3 complete
+
 **Wave 1**
-- [ ] 15-01-PLAN.md
+- [x] 15-01-PLAN.md
 
-**Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 15-02-PLAN.md
+**Wave 2**
+- [x] 15-02-PLAN.md
 
-**Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 15-03-PLAN.md
+**Wave 3**
+- [x] 15-03-PLAN.md
 
 ### Phase 16: Advanced Calendar Subscriptions
 
@@ -121,5 +124,5 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 | --- | --- | --- | --- |
 | 13. Release Workflow Improvements | 3/3 | Complete | 2026-12-23 |
 | 14. Flexible CSV Imports | 3/3 | Complete | 2026-12-23 |
-| 15. Import Profiles and Conflict Management | 0/3 | Planned    |  |
+| 15. Import Profiles and Conflict Management | 3/3 | Complete | 2026-12-24 |
 | 16. Advanced Calendar Subscriptions | 0/TBD | Not started | — |

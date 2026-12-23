@@ -24,11 +24,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Import Profiles and Conflict Management
 
-- [ ] **CSV-08**: An authorized user can save, reuse, rename and delete a named mapping profile without storing the uploaded shows in it.
-- [ ] **CSV-09**: An importer sees a warning and can repair a mapping if a new file does not match the saved profile.
-- [ ] **CSV-10**: An importer can distinguish existing shows, within-file duplicates, conflicting details and rejected rows by source row, with instructions for correction.
-- [ ] **CSV-11**: An importer can confirm a chosen subset of ready rows with a final eligibility check and no change to unselected or existing shows.
-- [ ] **CSV-12**: An importer can download a report of problem rows and use it to correct and retry the source file.
+- [x] **CSV-08**: An authorized user can save, reuse, rename and delete a named mapping profile without storing the uploaded shows in it.
+- [x] **CSV-09**: An importer sees a warning and can repair a mapping if a new file does not match the saved profile.
+- [x] **CSV-10**: An importer can distinguish existing shows, within-file duplicates, conflicting details and rejected rows by source row, with instructions for correction.
+- [x] **CSV-11**: An importer can confirm a chosen subset of ready rows with a final eligibility check and no change to unselected or existing shows.
+- [x] **CSV-12**: An importer can download a report of problem rows and use it to correct and retry the source file.
 
 ### Advanced Calendar Subscriptions
 
@@ -68,11 +68,11 @@ The [previous register](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) d
 | CSV-05 | Phase 14 | Complete |
 | CSV-06 | Phase 14 | Complete |
 | CSV-07 | Phase 14 | Complete |
-| CSV-08 | Phase 15 | Pending |
-| CSV-09 | Phase 15 | Pending |
-| CSV-10 | Phase 15 | Pending |
-| CSV-11 | Phase 15 | Pending |
-| CSV-12 | Phase 15 | Pending |
+| CSV-08 | Phase 15 | Complete |
+| CSV-09 | Phase 15 | Complete |
+| CSV-10 | Phase 15 | Complete |
+| CSV-11 | Phase 15 | Complete |
+| CSV-12 | Phase 15 | Complete |
 | ICAL-07 | Phase 16 | Pending |
 | ICAL-08 | Phase 16 | Pending |
 | FEED-05 | Phase 16 | Pending |

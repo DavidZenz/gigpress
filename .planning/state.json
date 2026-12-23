@@ -16,7 +16,7 @@
     {
       "number": "15",
       "name": "Import Profiles and Conflict Management",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "16",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd:discuss-phase 16",
+    "label": "Discuss Phase 16 — Advanced Calendar Subscriptions",
+    "reason": "Phase 15 is verified. Discuss multi-selection filters and presets before planning Phase 16."
   },
-  "updated_at": "2026-12-23T22:44:55.144Z"
+  "updated_at": "2026-12-23T23:04:26.310Z"
 }
