@@ -1,6 +1,7 @@
 ---
 phase: 13-release-workflow-improvements
-verified: 2026-12-23T14:58:37Z
+verified: 2026-12-23T18:33:57Z
+original_verification: 2026-12-23T14:58:37Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -21,6 +22,7 @@ covered_files:
   - .planning/phases/13-release-workflow-improvements/13-REVIEW.md
   - .planning/phases/13-release-workflow-improvements/13-SECURITY.md
   - .planning/phases/13-release-workflow-improvements/13-VALIDATION.md
+  - .planning/phases/14-flexible-csv-imports/14-RESULTS.json
   - README.md
   - changelog.txt
   - docs/audits/2.4.5-package-manifest.json
@@ -29,6 +31,9 @@ covered_files:
   - gigpress.php
   - readme.txt
   - tests/compat/ADMIN-BROWSER.md
+  - tests/compat/csv-mapping.php
+  - tests/compat/custom-csv.cjs
+  - tests/compat/hardening-import-preview.php
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/compose.yaml
   - tests/compat/updates/contracts.php
@@ -47,7 +52,7 @@ covered_files:
   - tools/release/status.py
   - tools/release/test_inputs.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:1b944897d3fe18827b01f12153518456641527a3af94899967d7e786ddf0bb78"
+covered_digest: "v2:sha256:b8a2bce593aa112fb80507dbfd8ed7c38fa1af29478ed4dc18c054677c8ca2a2"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -69,9 +74,9 @@ human_verification: []
 | REL-09 | The [release guide](../../../docs/releasing.md) covers pending review, both approval paths, status and recovery. Both workflows passed actionlint. Offline tests confirmed explicit approval, refused changed inputs and exercised interrupted upload and public download recovery. Read-only checks verified the [previous run](https://github.com/DavidZenz/gigpress/actions/runs/51136376935), its approval, tag and immutable latest release. Both API and public downloads matched the reviewed ZIP and manifest. |
 | UPD-06 | Both single and network sites passed on WordPress 7.0.9 with PHP 8.6.1 and WordPress 7.1.5 with PHP 8.3.38. Each manually upgraded 2.4.5 to published 2.5.0, rejected the broken ZIP, then installed the exact temporary 2.6.0 ZIP through WordPress. Installed files, activation, update preferences, settings, records, associations, pending CSV reviews and two sets of 26 calendar IDs matched. A separate [2.5.1 patch rehearsal](13-PATCH.json) passed in both modes. |
 
-## Evidence and limits
+## Original Phase 13 evidence and limits
 
-The full matrix ran in a clean clone of `8e36c23` with `--rehearse 2.6.0`. Later changes covered the README check, approval and publication tooling, tests and documentation. No runtime, upgrade fixture or matrix code changed after that run started. The final checkout revalidated the complete report, ZIP and manifest. The [validation log](13-VALIDATION.md) distinguishes real browser evidence from simulated publication.
+The full matrix ran in a clean clone of `8e36c23` with `--rehearse 2.6.0`. Later changes covered the README check, approval and publication tooling, tests and documentation. No runtime, upgrade fixture or matrix code changed between that run and Phase 13 closeout. The Phase 13 checkout revalidated the complete report, ZIP and manifest. The [validation log](13-VALIDATION.md) distinguishes real browser evidence from simulated publication.
 
 - ZIP SHA-256 `12d576f5f47256c5cf01220e287f60fa4d6f6c338152c9fe786d854ece7e593d`
 - Manifest SHA-256 `d6f5fe1d38e575edc1258ff850735b1d8c623bfe8354e1722a70367095d68aca`
@@ -79,3 +84,13 @@ The full matrix ran in a clean clone of `8e36c23` with `--rehearse 2.6.0`. Later
 - The two-site LibreOfficeDev 26.8 round trip preserved all 23 CSV fields and identical export bytes with zero formulas.
 
 The source is still 2.5.0. No approval bundle was produced by the rehearsal, no release was dispatched, and no new tag or release was created. Qualify the integrated milestone from a fresh, deliberately versioned commit. See the [review](13-REVIEW.md) and [release controls](13-SECURITY.md).
+
+## Reverification after Phase 14 · 2026-12-23
+
+Phase 14 changed six covered files. Rechecked the affected requirements at `7be335e` using the [Phase 14 results](../14-flexible-csv-imports/14-RESULTS.json) and these independent comparisons.
+
+- **REL-06 and REL-07** — All 125 job names matched the original rehearsal. The 2.5.0 baseline and its two pins were unchanged. Two new isolated 2.6.0 builds each contained 110 files and reproduced the exact ZIP and manifest digests used by the Phase 14 upgrade tests. All four amended PHP lint jobs passed 61 mapping assertions each. The revised spreadsheet job passed on three sites. All 25 offline release tests passed, including rejection of missing parser results and unequal export digests.
+- **REL-08 and REL-09** — Compared the README installation section and release procedure against `4527bfc`. Only CSV guidance changed. The stable download check and both workflow lint checks passed. The protected release workflow and publication code were unchanged.
+- **UPD-06** — Both upgrade jobs passed again across both site modes, including the manual bridge, recovery, pending CSV reviews and calendar identities. The installed bytes matched the new temporary builds.
+
+This update verifies the changes to the release process. The original 125-job run remains tied to `8e36c23`. Its spreadsheet record predates the new third-site requirement. A new complete run is still required for release.
