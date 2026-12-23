@@ -10,11 +10,13 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 22, 2026. All 19 requirements passed. Site owners can publish filtered calendars, preview subscriptions, generate a shortcode and use the WordPress updater for eligible GitHub releases. The [release workflow](../docs/releasing.md) validates the same installation ZIP that an approved run publishes. At closeout, 2.4.5 remained the last published plugin.
+The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 22, 2026. All 19 requirements passed. On December 23 the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51136376935) published [GigPress 2.5.0](https://github.com/DavidZenz/gigpress/releases/tag/2.5.0) at `3d6fb67`. Both downloads matched the candidate that passed 125 checks. This is the first published version with the WordPress updater.
 
-## Next Milestone Goals
+## Current Milestone: v2.6.0 Flexible Imports and Calendar Management
 
-The next scope is open. Review [deferred ideas](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) and feedback from the first hosted publication before choosing goals. Preserve existing subscriber identities and the WordPress upgrade path.
+Help site owners bring in promoter spreadsheets and share calendars for groups of artists, venues and tours. Make the release process repeatable starting with the first native upgrade from 2.5.0.
+
+The four phases cover release preparation, flexible CSV mapping, reusable import profiles and row review, then multi-selection calendars and presets. Preserve the existing CSV format, site records, theme overrides, subscription URLs and event identities.
 
 <details>
 <summary>Previous milestones</summary>
@@ -55,7 +57,10 @@ The next scope is open. Review [deferred ideas](milestones/v2.5.0-REQUIREMENTS.m
 
 ### Active
 
-No active requirements. Define the next milestone before starting new implementation work.
+- [ ] Phase 13 — Prepare and check later releases, verify WordPress upgrades from 2.5.0 and document approval through the GitHub CLI.
+- [ ] Phase 14 — Map third-party CSV columns, delimiters and dates into the existing import preview.
+- [ ] Phase 15 — Reuse mappings, review duplicates and conflicts, select rows and download error reports.
+- [ ] Phase 16 — Combine multiple artists, venues and tours in named calendar presets and generate matching links and shortcodes.
 
 ### Out of Scope
 
@@ -125,4 +130,4 @@ No active requirements. Define the next milestone before starting new implementa
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-22 after the v2.5.0 milestone audit.*
+*Last updated on 2026-12-23 at the start of v2.6.0.*

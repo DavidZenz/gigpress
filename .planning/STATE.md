@@ -1,18 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v2.5.0
-milestone_name: Calendar Subscriptions, Updates and Releases
-status: Awaiting next milestone
-stopped_at: v2.5.0 verified and archived
-last_updated: "2026-12-22T12:52:16Z"
-last_activity: 2026-12-22
-last_activity_desc: Milestone v2.5.0 completed and archived
+milestone: v2.6.0
+milestone_name: Flexible Imports and Calendar Management
+status: planning
+last_updated: "2026-12-23T11:18:47.983Z"
+last_activity: 2026-12-23
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 11
-  completed_plans: 11
-  percent: 100
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -23,21 +21,21 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — The [v2.5.0 audit](milestones/v2.5.0-MILESTONE-AUDIT.md) passed for all four phases and all 19 requirements. The [release workflow](../docs/releasing.md) handles publication separately.
+**Current focus** — Define v2.6.0 across Phases 13–16, starting with release workflow improvements.
 
 ## Current Position
 
-Phase: Milestone v2.5.0 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-12-22 — Milestone v2.5.0 completed and archived
+Status: Defining requirements
+Last activity: 2026-12-23 — Milestone v2.6.0 started
 
 ## Performance Metrics
 
 Duration totals cover Phases 06–12, where per-plan timings are available.
 
 **Velocity:**
-- Total plans completed: 41 (23 from the previous delivery, 7 from v1.0 and 7 from v2.5.0)
+- Total plans completed: 41 (23 from the previous delivery, 7 from v1.0 and 11 from v2.5.0)
 - Average duration: 8.8 minutes
 - Total execution time: 158 minutes across 18 plans
 
@@ -53,7 +51,6 @@ Duration totals cover Phases 06–12, where per-plan timings are available.
 | 10 | 2 | 16 min | 8 min |
 | 11 | 3 | 17 min | 5.7 min |
 | 12 | 4 | 36 min | 9 min |
-| 12 | 4 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: 12, 15, 10, 3 and 8 minutes.
@@ -86,11 +83,11 @@ Duration totals cover Phases 06–12, where per-plan timings are available.
 
 ### Decisions
 
-See [Key Decisions](PROJECT.md#key-decisions) and the [milestone audit](milestones/v1.0-MILESTONE-AUDIT.md). GigPress 2.4.5 includes the confirmation fix in `7ea36c5`. See the [release checks](../docs/audits/2.4.5-validation.json).
+See [Key Decisions](PROJECT.md#key-decisions) and the [v2.5.0 audit](milestones/v2.5.0-MILESTONE-AUDIT.md). The [first approved release](https://github.com/DavidZenz/gigpress/actions/runs/51136376935) published the tested ZIP and manifest at `3d6fb67` on December 23.
 
 ### Pending Todos
 
-None carried over from v1.0.
+None carried over from v2.5.0.
 
 ### Blockers/Concerns
 
@@ -98,14 +95,14 @@ None. All 12 [ledger entries](WINDOWS.md) are resolved.
 
 ## Deferred Items
 
-The [deferred ideas](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) cover client behavior, event operations and CSV mapping.
+CSV mapping moves into v2.6.0. Client behavior and event operations remain [deferred](milestones/v2.5.0-REQUIREMENTS.md#future-requirements).
 
 ## Session Continuity
 
-Last session: 2026-12-22T12:52:16Z
-Stopped at: v2.5.0 verified and archived
+Last session: 2026-12-23T11:18:47Z
+Stopped at: v2.6.0 milestone setup
 Resume file: None
 
 ## Operator Next Steps
 
-Review the hosted 2.5.0 candidate before approving publication. Begin the next milestone with a fresh requirements register when scope is chosen.
+Research the four agreed phases, map the requirements and open Phase 13 for discussion.

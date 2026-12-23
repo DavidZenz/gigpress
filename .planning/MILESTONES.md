@@ -9,7 +9,9 @@
 - Connected WordPress updates to verified GitHub assets with manual installation and recovery paths.
 - Automated 125 candidate checks, two clean builds and four real ZIP upgrades. Rehearsed release approval and publication using a simulated GitHub transport.
 
-The verified implementation spans 49 commits from `eaf52dd` through `3d09911` on December 21–22, 2026. Outside planning, 41 files changed, with 3,134 insertions and 131 deletions. The audit found no gaps or verification overrides. At closeout the public plugin was 2.4.5. Publication of 2.5.0 is a separate manual workflow.
+The verified implementation spans 49 commits from `eaf52dd` through `3d09911` on December 21–22, 2026. Outside planning, 41 files changed, with 3,134 insertions and 131 deletions. The audit found no gaps or verification overrides. At closeout the public plugin was 2.4.5.
+
+On December 23 the [approved workflow](https://github.com/DavidZenz/gigpress/actions/runs/51136376935) published [2.5.0](https://github.com/DavidZenz/gigpress/releases/tag/2.5.0) at `3d6fb67` after four CI follow-ups. All 125 checks passed. Both public downloads matched the reviewed ZIP and manifest byte for byte.
 
 [Audit](milestones/v2.5.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.5.0-ROADMAP.md) · [Requirements](milestones/v2.5.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.5.0-phases/) · [Research](milestones/v2.5.0-research/SUMMARY.md) · [Results](milestones/v2.5.0-phases/12-release-automation-and-compatibility-testing/12-RESULTS.json)
 
