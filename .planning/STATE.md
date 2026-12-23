@@ -5,11 +5,11 @@ milestone_name: Flexible Imports and Calendar Management
 current_phase: 15
 current_phase_name: Import Profiles and Conflict Management
 status: Ready to discuss Phase 15
-stopped_at: Phase 14 verified, ready to discuss Phase 15
-last_updated: "2026-12-23T18:32:51.074Z"
+stopped_at: Phase 15 context gathered
+last_updated: "2026-12-23T22:43:18.041Z"
 last_activity: 2026-12-23
 last_activity_desc: Completed Phase 14 with 23 targeted checks, a three-site CSV comparison and 25 offline release tests.
-state_head: 7be335e9d4db46b896bcc0940aa4b9a38138be8f
+state_head: d6a22f69605ad812b5d9b679ca3caadf80408932
 progress:
   total_phases: 4
   completed_phases: 2
@@ -112,9 +112,9 @@ Client behavior and event operations remain [deferred](milestones/v2.5.0-REQUIRE
 
 ## Session Continuity
 
-Last session: 2026-12-23T18:32:29.376Z
-Stopped at: Phase 14 verified, ready to discuss Phase 15
-Resume file: .planning/phases/15-import-profiles-and-conflict-management/15-HANDOFF.md
+Last session: 2026-12-23T22:43:17.998Z
+Stopped at: Phase 15 context gathered
+Resume file: .planning/phases/15-import-profiles-and-conflict-management/15-CONTEXT.md
 
 ## Operator Next Steps
 
