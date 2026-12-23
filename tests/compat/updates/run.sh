@@ -28,7 +28,8 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-python3 fixtures.py "$UPDATES_WORK"
+python3 -B fixtures.py "$UPDATES_WORK" >&2
+export UPDATES_LEGACY="$(jq -er .legacy "$UPDATES_WORK/transition.json")"
 chmod 644 "$UPDATES_WORK"/*.zip "$UPDATES_WORK"/*.json
 export COMPAT_EXPECTED_WP_VERSION="$wp"
 for kind in single network; do
@@ -40,7 +41,7 @@ for kind in single network; do
     if [[ -n "${COMPAT_CORE_DIR:-}" ]]; then
         docker compose exec -T wordpress sh -ec 'cat > /tmp/core.tar.gz' < "$COMPAT_CORE_DIR/wordpress-$wp.tar.gz"
     fi
-    docker compose exec -T -e COMPAT_EXPECTED_WP_VERSION wordpress sh -ec '
+    docker compose exec -T -e COMPAT_EXPECTED_WP_VERSION -e UPDATES_LEGACY wordpress sh -ec '
         for n in $(seq 1 60); do [ -f wp-config.php ] && break; sleep 1; done
         test -f wp-config.php
         current=$(php -r "require \"wp-includes/version.php\"; echo \$wp_version;")
@@ -51,7 +52,7 @@ for kind in single network; do
         fi
         mkdir -p wp-content/mu-plugins
         cp /compat/updates/transport.php wp-content/mu-plugins/gigpress-releases.php
-        php -r "\$zip = new ZipArchive(); if (\$zip->open(\"/releases/gigpress-2.4.5.zip\") !== true || !\$zip->extractTo(\"wp-content/plugins\")) exit(1);"
+        php -r "\$zip = new ZipArchive(); if (\$zip->open(\"/releases/gigpress-$UPDATES_LEGACY.zip\") !== true || !\$zip->extractTo(\"wp-content/plugins\")) exit(1);"
         chown -R www-data:www-data wp-content
     '
     docker compose exec -T -e COMPAT_BROWSER_URL -e COMPAT_BROWSER_PASSWORD -e COMPAT_EXPECTED_WP_VERSION \

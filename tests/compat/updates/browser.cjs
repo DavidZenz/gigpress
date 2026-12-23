@@ -1,6 +1,11 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
+const { createHash } = require('node:crypto');
+const file = name => path.join(process.env.UPDATES_WORK, name);
+const { legacy, previous, target } = JSON.parse(fs.readFileSync(file('transition.json'), 'utf8'));
+const digest = name => createHash('sha256').update(fs.readFileSync(file(name))).digest('hex');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright');
 const base = process.env.COMPAT_BROWSER_URL;
@@ -18,8 +23,11 @@ async function login(browser, username) {
     await page.goto(base + '/wp-login.php');
     await page.fill('#user_login', username);
     await page.fill('#user_pass', process.env.COMPAT_BROWSER_PASSWORD);
-    await page.click('#wp-submit');
-    await page.waitForURL(/\/wp-admin\//, { waitUntil: 'domcontentloaded' });
+    await Promise.all([
+        page.waitForURL(url => url.origin === base && url.pathname.startsWith('/wp-admin/'),
+            { waitUntil: 'domcontentloaded' }),
+        page.click('#wp-submit')
+    ]);
     return page;
 }
 async function calendar(page, name) {
@@ -44,7 +52,7 @@ async function run(browser) {
     const original = await calendar(page, 'all');
     const stable = await calendar(page, 'stable');
     const state = snapshot();
-    assert.equal(state.version, '2.4.5');
+    assert.equal(state.version, legacy);
     assert.equal(state.network, network);
     assert.equal(state.active, true);
     const preserved = async version => {
@@ -54,10 +62,10 @@ async function run(browser) {
     };
     console.error('Testing manual ZIP replacement on ' + process.argv[2]);
     await page.goto(admin + 'plugin-install.php?tab=upload');
-    await page.setInputFiles('#pluginzip', path.join(process.env.UPDATES_WORK, 'gigpress-2.5.0.zip'));
+    await page.setInputFiles('#pluginzip', file(`gigpress-${previous}.zip`));
     await Promise.all([page.waitForNavigation(), page.click('#install-plugin-submit')]);
     await Promise.all([page.waitForNavigation(), page.click('.update-from-upload-overwrite')]);
-    await preserved('2.5.0');
+    await preserved(previous);
 
     // A standard visit must discover the update without a forced check.
     site('cold');
@@ -80,7 +88,7 @@ async function run(browser) {
     site('ok');
     await page.locator(row + ' .open-plugin-details-modal').click();
     const modal = page.frameLocator('#TB_iframeContent');
-    await modal.getByText('Synthetic calendar release 2.5.1', { exact: false }).first().waitFor();
+    await modal.getByText(`GigPress upgrade to ${target}`, { exact: false }).first().waitFor();
     const details = await modal.locator('body').innerText();
     assert.match(details, /7\.0/);
     assert.match(details, /8\.3/);
@@ -91,22 +99,23 @@ async function run(browser) {
     const failed = await update(page);
     assert.equal(failed.success, false);
     assert.match(failed.data.errorMessage, /verify the installation ZIP/);
-    await preserved('2.5.0');
+    await preserved(previous);
     site('ok');
     await page.goto(admin + 'update-core.php?force-check=1');
     await page.goto(admin + 'plugins.php');
     const result = await update(page);
     assert.equal(result.success, true, result.data?.errorMessage);
-    await preserved('2.5.1');
+    await preserved(target);
     await page.goto(admin + 'plugins.php');
     assert.equal(await page.locator(row).count(), 0);
     site('deactivate');
     site('inactive');
     execFileSync('docker', ['compose','exec','-T','wordpress','test','!','-s','/tmp/gigpress-browser-errors.log']);
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
-        chromium: browser.version(), manual: '2.4.5 -> 2.5.0', native: '2.5.0 -> 2.5.1', preserved: true,
-        sha256: require('node:crypto').createHash('sha256').update(require('node:fs').readFileSync(
-            path.join(process.env.UPDATES_WORK, 'gigpress-2.5.0.zip'))).digest('hex'),
+        chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true,
+        baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),
+            manifest_sha256: digest(`gigpress-${previous}.manifest.json`) },
+        sha256: digest(`gigpress-${target}.zip`), manifest_sha256: digest(`gigpress-${target}.manifest.json`),
         subscriber: 'no update action', unavailable: true, retry: true, inactive: true, calendarIDs: original.length + stable.length }));
 }
 (async () => {

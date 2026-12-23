@@ -1,6 +1,6 @@
 <?php
 /** Independent database checks, called only in the disposable container. */
-if (PHP_SAPI !== 'cli' || !is_readable('/releases/gigpress-2.5.1.zip')) exit(1);
+if (PHP_SAPI !== 'cli' || !is_readable('/releases/transition.json')) exit(1);
 $base = getenv('COMPAT_BROWSER_URL');
 if (!preg_match('~\Ahttp://127\.0\.0\.1:[0-9]+\z~', (string) $base)) exit(1);
 $host = substr($base, 7);
@@ -46,8 +46,12 @@ if ($task === 'network') {
 	file_put_contents('/tmp/release-mode', $task);
 } elseif ($task === 'snapshot') {
 	if (!defined('GIGPRESS_VERSION')) throw new RuntimeException('GigPress inactive');
-	if (GIGPRESS_VERSION === '2.5.0') {
-		$manifest = json_decode(file_get_contents('/releases/gigpress-2.5.0.manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+	$transition = json_decode(file_get_contents('/releases/transition.json'), true, 512, JSON_THROW_ON_ERROR);
+	if (GIGPRESS_VERSION !== $transition['legacy']) {
+		if (!in_array(GIGPRESS_VERSION, array($transition['previous'], $transition['target']), true)) {
+			throw new RuntimeException('Unexpected installed version');
+		}
+		$manifest = json_decode(file_get_contents('/releases/gigpress-' . GIGPRESS_VERSION . '.manifest.json'), true, 512, JSON_THROW_ON_ERROR);
 		$root = WP_PLUGIN_DIR . '/gigpress/';
 		$installed = array();
 		foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
@@ -55,7 +59,7 @@ if ($task === 'network') {
 		}
 		ksort($installed);
 		ksort($manifest['contents']);
-		if ($installed !== $manifest['contents']) throw new RuntimeException('Installed files differ from candidate manifest');
+		if ($manifest['version'] !== GIGPRESS_VERSION || $installed !== $manifest['contents']) throw new RuntimeException('Installed files differ from candidate manifest');
 	}
 	$state = array('network'=>is_plugin_active_for_network($plugin), 'active'=>is_plugin_active($plugin),
 		'auto'=>get_site_option('auto_update_plugins'), 'settings'=>get_option('gigpress_settings'));

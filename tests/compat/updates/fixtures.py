@@ -1,51 +1,55 @@
-"""Build synthetic, unpublished versions outside the checkout with the production builder."""
-import hashlib
+"""Prepare verified installation archives in the disposable browser fixture directory."""
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import subprocess
 import sys
-import tempfile
 
-root = Path(__file__).resolve().parents[3]
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools/release'))
+import candidate
+import release
+
+
+def published(name, version):
+    target = output / name
+    cached = release.ROOT / 'dist' / name
+    if cached.is_file():
+        shutil.copyfile(cached, target)
+    else:
+        url = f'https://github.com/{release.REPO}/releases/download/{version}/{name}'
+        subprocess.run(['curl', '-fsSL', '--retry', '3', '--proto', '=https', url, '-o', target], check=True)
+    return target
+
+
 output = Path(sys.argv[1])
-baseline = json.loads((root / 'docs/audits/2.4.5-package-manifest.json').read_text())
-original = root / 'dist' / baseline['zip']
-if not original.exists():
-    original = output / baseline['zip']
-    subprocess.run(['curl', '--fail', '--location', '--silent', '--show-error',
-                    'https://github.com/DavidZenz/gigpress/releases/download/2.4.5/' + baseline['zip'],
-                    '--output', str(original)], check=True)
-if hashlib.sha256(original.read_bytes()).hexdigest() != baseline['sha256']:
-    raise SystemExit('2.4.5 ZIP does not match the recorded release digest')
-if original.parent != output:
-    shutil.copyfile(original, output / original.name)
+legacy = release.LEGACY
+start = published(legacy['zip'], legacy['version'])
+release.require(release.digest(start) == legacy['sha256'], 'legacy ZIP digest mismatch')
+pin = release.baseline()
+previous = pin['version']
+for name in release.assets(previous):
+    published(name, previous)
+release.verify_pair(output, previous, pin)
 
-with tempfile.TemporaryDirectory() as work:
-    source = Path(work)
-    for folder in ('admin', 'output', 'templates', 'lib', 'css', 'scripts', 'images', 'langs'):
-        shutil.copytree(root / folder, source / folder)
-    for name in ('tools/package-release.py', 'docs/calendar-identity-migration.md'):
-        (source / name).parent.mkdir(exist_ok=True)
-        shutil.copyfile(root / name, source / name)
-    for version in ('2.5.0', '2.5.1'):
-        if version == '2.5.0' and os.environ.get('GIGPRESS_CANDIDATE_DIR'):
-            candidate = Path(os.environ['GIGPRESS_CANDIDATE_DIR'])
-            for suffix in ('zip', 'manifest.json'):
-                shutil.copyfile(candidate / f'gigpress-{version}.{suffix}', output / f'gigpress-{version}.{suffix}')
-            manifest = json.loads((output / 'gigpress-2.5.0.manifest.json').read_text())
-            if manifest['version'] != version or manifest['sha256'] != hashlib.sha256((output / 'gigpress-2.5.0.zip').read_bytes()).hexdigest():
-                raise ValueError('candidate digest mismatch')
-            continue
-        plugin = (root / 'gigpress.php').read_text()
-        plugin = re.sub(r'^Version: [0-9.]+$', 'Version: ' + version, plugin, flags=re.M)
-        plugin = re.sub(r"define\('GIGPRESS_VERSION', '[0-9.]+'\)", f"define('GIGPRESS_VERSION', '{version}')", plugin)
-        (source / 'gigpress.php').write_text(plugin)
-        readme = re.sub(r'^Stable tag: [0-9.]+$', 'Stable tag: ' + version, (root / 'readme.txt').read_text(), flags=re.M)
-        (source / 'readme.txt').write_text(readme)
-        (source / 'changelog.txt').write_text(f'= {version} =\nSynthetic update fixture\n' + (root / 'changelog.txt').read_text())
-        subprocess.run([sys.executable, str(source / 'tools/package-release.py')], check=True, stdout=subprocess.DEVNULL)
-        for artifact in (source / 'dist').glob(f'gigpress-{version}.*'):
-            shutil.copyfile(artifact, output / artifact.name)
+if 'GIGPRESS_CANDIDATE_DIR' in os.environ:
+    target = os.environ['GIGPRESS_TARGET']
+    release.check_target(target)
+    for name in release.assets(target):
+        shutil.copyfile(Path(os.environ['GIGPRESS_CANDIDATE_DIR']) / name, output / name)
+else:
+    # Standalone browser exercise only. Never return synthetic evidence to the release matrix.
+    target = release.version()
+    overrides = None
+    if target == previous:
+        major, minor, fix = release.number(previous)
+        target = f'{major}.{minor}.{fix + 1}'
+        overrides = release.rehearsal_files(target)
+    release.check_target(target)
+    print(f'Standalone upgrade exercise to {target}', file=sys.stderr)
+    candidate.build(output, candidate.revision(), target, overrides)
+
+release.verify_pair(output, target)
+(output / 'transition.json').write_text(json.dumps(dict(
+    legacy=legacy['version'], previous=previous, target=target)))

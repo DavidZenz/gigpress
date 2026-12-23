@@ -57,13 +57,20 @@ function esc_html__($s, $domain) { return esc_html($s); }
 function esc_url($s) { return esc_html($s); }
 function wp_tempnam($name) { return tempnam(sys_get_temp_dir(), 'gp-test'); }
 function wp_delete_file($file) { if (file_exists($file)) unlink($file); }
+// Model a future patch of the checked-out plugin independently of the release candidate.
+$pluginHeader = get_plugin_data(dirname(__DIR__, 3) . '/gigpress.php', false, false);
+define('FIXTURE_INSTALLED', $pluginHeader['Version']);
+[$major, $minor, $patch] = array_map('intval', explode('.', FIXTURE_INSTALLED));
+define('FIXTURE_NEWER', "$major.$minor." . ($patch + 1));
+define('FIXTURE_LATER', "$major.$minor." . ($patch + 2));
+
 function fixture(array $release = array(), array $manifest = array(), string $zip = 'test ZIP') {
 	global $responses, $zipURL, $jsonURL;
-	$prefix = U\URI . '/releases/download/2.5.1/';
-	$zipURL = $prefix . 'gigpress-2.5.1.zip';
-	$jsonURL = $prefix . 'gigpress-2.5.1.manifest.json';
+	$prefix = U\URI . '/releases/download/' . FIXTURE_NEWER . '/';
+	$zipURL = $prefix . 'gigpress-' . FIXTURE_NEWER . '.zip';
+	$jsonURL = $prefix . 'gigpress-' . FIXTURE_NEWER . '.manifest.json';
 	$json = json_encode($manifest + array(
-		'schema'=>1, 'repository'=>U\REPOSITORY, 'plugin'=>U\PLUGIN, 'version'=>'2.5.1',
+		'schema'=>1, 'repository'=>U\REPOSITORY, 'plugin'=>U\PLUGIN, 'version'=>FIXTURE_NEWER,
 		'requires'=>'7.0', 'requires_php'=>'8.3', 'zip'=>basename($zipURL), 'bytes'=>strlen($zip),
 		'sha256'=>hash('sha256', $zip), 'files'=>1, 'contents'=>array('gigpress.php'=>hash('sha256', 'stub')),
 	));
@@ -73,20 +80,20 @@ function fixture(array $release = array(), array $manifest = array(), string $zi
 			'browser_download_url'=>$url, 'digest'=>'sha256:' . hash('sha256', $bytes));
 		$responses[$url] = array('code'=>200, 'body'=>$bytes);
 	}
-	$data = $release + array('tag_name'=>'2.5.1', 'draft'=>false, 'prerelease'=>false,
-		'html_url'=>U\URI . '/releases/tag/2.5.1', 'assets'=>$assets, 'body'=>'A & B <strong>notes</strong>');
+	$data = $release + array('tag_name'=>FIXTURE_NEWER, 'draft'=>false, 'prerelease'=>false,
+		'html_url'=>U\URI . '/releases/tag/' . FIXTURE_NEWER, 'assets'=>$assets, 'body'=>'A & B <strong>notes</strong>');
 	$responses[U\LATEST] = array('code'=>200, 'body'=>json_encode($data));
 	return $data;
 }
 
 $checks = $calls = $cache = array();
-$headers = array('UpdateURI'=>U\URI, 'Version'=>'2.5.0');
+$headers = array('UpdateURI'=>U\URI, 'Version'=>FIXTURE_INSTALLED);
 $release = fixture();
 $other = array('version'=>'9.9.9');
 expect(U\offer($other, $headers, 'other/other.php') === $other, 'other plugin');
 expect(U\offer($other, array('UpdateURI'=>'https://github.com/other/gigpress') + $headers, U\PLUGIN) === $other && !$calls, 'other repository');
 $offer = U\offer(false, $headers, U\PLUGIN);
-expect($offer['new_version'] === '2.5.1' && $offer['plugin'] === U\PLUGIN && !isset($offer['autoupdate']), 'native offer');
+expect($offer['new_version'] === FIXTURE_NEWER && $offer['plugin'] === U\PLUGIN && !isset($offer['autoupdate']), 'native offer');
 expect(U\offer(false, $headers, U\PLUGIN) === $offer && count($calls) === 2 && $ttl[U\CACHE] === 43200, 'twelve-hour cache');
 $cache['update_plugins'] = (object) array('response'=>array('other'=>$other));
 $_GET['force-check'] = '1';
@@ -96,36 +103,36 @@ expect(count($calls) === 2, 'unauthorized refresh ignored');
 $allowed = true;
 U\check_again();
 expect(count($calls) === 4 && $cache['update_plugins']->response['other'] === $other
-	&& $cache['update_plugins']->response[U\PLUGIN]->new_version === '2.5.1', 'selective forced refresh');
+	&& $cache['update_plugins']->response[U\PLUGIN]->new_version === FIXTURE_NEWER, 'selective forced refresh');
 delete_site_transient('update_plugins');
 U\check_again();
-expect($cache['update_plugins']->response[U\PLUGIN]->new_version === '2.5.1', 'forced refresh without an existing core transient');
-foreach (array('2.5.1', '2.5.2') as $installed) expect(U\discover($installed) === false, 'no upgrade ' . $installed);
-foreach (array('draft'=>true, 'prerelease'=>true, 'tag_name'=>'2.5.1-rc1', 'html_url'=>'https://github.com/other/gigpress/releases/tag/2.5.1', 'assets'=>null) as $k=>$v) {
+expect($cache['update_plugins']->response[U\PLUGIN]->new_version === FIXTURE_NEWER, 'forced refresh without an existing core transient');
+foreach (array(FIXTURE_NEWER, FIXTURE_LATER) as $installed) expect(U\discover($installed) === false, 'no upgrade ' . $installed);
+foreach (array('draft'=>true, 'prerelease'=>true, 'tag_name'=>FIXTURE_NEWER . '-rc1', 'html_url'=>'https://github.com/other/gigpress/releases/tag/' . FIXTURE_NEWER, 'assets'=>null) as $k=>$v) {
 	fixture(array($k=>$v));
-	expect(is_wp_error(U\discover('2.5.0')), 'release ' . $k);
+	expect(is_wp_error(U\discover(FIXTURE_INSTALLED)), 'release ' . $k);
 }
 foreach (array('state'=>'open', 'name'=>'source.zip', 'size'=>0, 'digest'=>null, 'browser_download_url'=>'https://example.test/other.zip') as $k=>$v) {
 	$assets = $release['assets'];
 	$assets[0][$k] = $v;
 	fixture(compact('assets'));
-	expect(is_wp_error(U\discover('2.5.0')), 'upload ' . $k);
+	expect(is_wp_error(U\discover(FIXTURE_INSTALLED)), 'upload ' . $k);
 }
 foreach (array('missing ZIP'=>[1], 'missing manifest'=>[0], 'duplicate ZIP'=>[0,0,1], 'duplicate manifest'=>[0,1,1]) as $k=>$ids) {
 	fixture(array('assets'=>array_map(fn($i)=>$release['assets'][$i], $ids)));
-	expect(is_wp_error(U\discover('2.5.0')), $k);
+	expect(is_wp_error(U\discover(FIXTURE_INSTALLED)), $k);
 }
-foreach (array('schema'=>2, 'repository'=>'other', 'plugin'=>'other.php', 'version'=>'3.0.0', 'requires'=>null, 'requires_php'=>'abc', 'zip'=>'other.zip', 'sha256'=>'', 'bytes'=>-1, 'files'=>2, 'contents'=>array()) as $k=>$v) {
+foreach (array('schema'=>2, 'repository'=>'other', 'plugin'=>'other.php', 'version'=>FIXTURE_LATER, 'requires'=>null, 'requires_php'=>'abc', 'zip'=>'other.zip', 'sha256'=>'', 'bytes'=>-1, 'files'=>2, 'contents'=>array()) as $k=>$v) {
 	fixture(array(), array($k=>$v));
-	expect(is_wp_error(U\discover('2.5.0')), 'manifest ' . $k);
+	expect(is_wp_error(U\discover(FIXTURE_INSTALLED)), 'manifest ' . $k);
 }
 foreach (array('requires', 'requires_php') as $k) {
 	fixture(array(), array($k=>'99.0'));
-	expect(U\discover('2.5.0') === false, 'incompatible ' . $k);
+	expect(U\discover(FIXTURE_INSTALLED) === false, 'incompatible ' . $k);
 }
 fixture();
 $responses[$jsonURL]['body'] .= 'changed';
-expect(is_wp_error(U\discover('2.5.0')), 'manifest changed');
+expect(is_wp_error(U\discover(FIXTURE_INSTALLED)), 'manifest changed');
 foreach (array('offline'=>new WP_Error('timeout'), 'rate limit'=>array('code'=>429), 'invalid JSON'=>array('code'=>200, 'body'=>'?')) as $k=>$response) {
 	delete_site_transient(U\CACHE);
 	$responses[U\LATEST] = $response;
@@ -133,12 +140,12 @@ foreach (array('offline'=>new WP_Error('timeout'), 'rate limit'=>array('code'=>4
 }
 $args = (object) array('slug'=>'gigpress');
 $info = U\details(false, 'plugin_information', $args);
-expect($info->requires === '7.0' && $info->requires_php === '8.3' && $info->version === '2.5.1', 'details metadata');
+expect($info->requires === '7.0' && $info->requires_php === '8.3' && $info->version === FIXTURE_NEWER, 'details metadata');
 expect(str_contains($info->sections['changelog'], '&lt;strong&gt;notes') && !str_contains($info->sections['changelog'], '<strong>'), 'escaped notes');
 expect(U\details(false, 'query_plugins', $args) === false
 	&& U\details(false, 'plugin_information', (object) array('slug'=>'other')) === false, 'unrelated details');
 function package_fixture(string $change = '', string $directory = 'gigpress') {
-	$main = "<?php\n/*\nPlugin Name: GigPress\nVersion: 2.5.1\nUpdate URI: " . U\URI . "\nRequires PHP: 8.3\nRequires at least: 7.0\n*/";
+	$main = "<?php\n/*\nPlugin Name: GigPress\nVersion: " . FIXTURE_NEWER . "\nUpdate URI: " . U\URI . "\nRequires PHP: 8.3\nRequires at least: 7.0\n*/";
 	if ($change) $main = str_replace($change, 'wrong', $main);
 	$file = wp_tempnam('zip');
 	$archive = new ZipArchive();
@@ -147,7 +154,7 @@ function package_fixture(string $change = '', string $directory = 'gigpress') {
 	$archive->close();
 	fixture(array(), array('contents'=>array('gigpress.php'=>hash('sha256', $main))), file_get_contents($file));
 	wp_delete_file($file);
-	return U\discover('2.5.0')['package'];
+	return U\discover(FIXTURE_INSTALLED)['package'];
 }
 $package = package_fixture();
 $target = array('plugin'=>U\PLUGIN);
@@ -167,7 +174,7 @@ $responses[$zipURL]['body'][0] = 'X';
 expect(is_wp_error(U\verified_download(false, $package, null, $target)), 'ZIP mismatch');
 $responses[$zipURL] = new WP_Error('offline');
 expect(is_wp_error(U\verified_download(false, $package, null, $target)), 'ZIP offline');
-foreach (array('GigPress','2.5.1',U\URI,'8.3','7.0') as $field) {
+foreach (array('GigPress',FIXTURE_NEWER,U\URI,'8.3','7.0') as $field) {
 	expect(is_wp_error(U\verified_download(false, package_fixture($field), null, $target)), 'wrong header ' . $field);
 }
 expect(is_wp_error(U\verified_download(false, package_fixture('', 'wrong'), null, $target)), 'wrong root');
