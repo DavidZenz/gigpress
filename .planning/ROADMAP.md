@@ -63,6 +63,14 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 **Canonical refs**: `admin/csv.php`, `admin/import-export.php`, `admin/csv-preview.php`, `admin/csv-export.php`, `tests/compat/release-csv.cjs`, `.planning/research/ARCHITECTURE.md`
 **UI hint**: yes
 **Plans**: TBD
+**Wave 1**
+- [ ] 14-01-PLAN.md
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 14-02-PLAN.md
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 14-03-PLAN.md
 
 ### Phase 15: Import Profiles and Conflict Management
 
@@ -101,6 +109,6 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 13. Release Workflow Improvements | 3/3 | Complete | 2026-12-23 |
-| 14. Flexible CSV Imports | 0/TBD | Not started | — |
+| 14. Flexible CSV Imports | 0/3 | Planned    |  |
 | 15. Import Profiles and Conflict Management | 0/TBD | Not started | — |
 | 16. Advanced Calendar Subscriptions | 0/TBD | Not started | — |
