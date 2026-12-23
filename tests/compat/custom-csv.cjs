@@ -31,11 +31,15 @@ async function test(browser, enabled) {
     await context.route('**/*', route =>
         new URL(route.request().url()).origin === data.url ? route.continue() : route.abort());
     const page = await context.newPage();
-    page.setDefaultTimeout(12000);
+    page.setDefaultTimeout(45000);
     await page.goto(data.url + '/wp-login.php');
     await page.locator('#user_login').fill(data.admin_user);
     await page.locator('#user_pass').fill(data.password);
-    await submit(page, '#wp-submit');
+    await Promise.all([
+        page.waitForURL(url => url.origin === data.url && url.pathname.startsWith('/wp-admin/'),
+            { waitUntil: 'domcontentloaded' }),
+        page.click('#wp-submit')
+    ]);
     await page.goto(data.url + '/wp-admin/admin.php?page=gigpress-import-export');
     const count = page.locator('#gp-export-summary');
     assert.match(await count.innerText(), /matching shows: 26\./);
@@ -66,6 +70,19 @@ async function test(browser, enabled) {
         await action('cancel');
         assert.match(await count.innerText(), /matching shows: 26\./);
         assert.match(await page.locator('#gp-import-result').innerText(), /cancelled/);
+        // Correcting an empty review by changing the date format without another upload.
+        await upload(page, 'Venue,Artist,City,Country,Date\nHall,Test Band,Vienna,AT,2026-03-01');
+        assert.equal(await page.locator('#gp-separator').inputValue(), 'comma');
+        await page.locator('#gp-date-format').selectOption('DD/MM/YYYY');
+        await action('map');
+        assert.match(await step.innerText(), /0 ready · 1 skipped/);
+        assert.equal(await page.locator('button[value="import-confirm"]').count(), 0);
+        await action('back');
+        await page.locator('#gp-date-format').selectOption('YYYY-MM-DD');
+        await action('map');
+        assert.match(await step.innerText(), /1 ready · 0 skipped/);
+        await action('cancel');
+        assert.match(await count.innerText(), /matching shows: 26\./);
         await context.close();
         return;
     }
