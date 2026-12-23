@@ -105,6 +105,40 @@ function gigpress_hardening_import_preview() {
 		update_user_meta($user, $key, wp_slash($expired));
 		$late = $submitMapping($start, 'import-map', $options);
 		$checks['mapping_expiry_discards_source'] = !empty($late['file_error']) && get_user_meta($user, $key, true) === '';
+		$beforeProfiles = $snapshot();
+		$start = gigpress_csv_start_mapping($source, false);
+		$saved = $submitMapping($start, 'profile-save', $options + array('profile_name' => 'Promoter'));
+		$profileId = $saved['custom']['profile'];
+		$profiles = gigpress_csv_profiles();
+		$checks['profile_stores_only_preferences'] = array_keys($profiles[$profileId]) === array('name','layout','map','separator','format')
+			&& strpos(serialize($profiles), 'Studio') === false && !isset($profiles[$profileId]['include_related']);
+		$submitMapping($saved, 'import-cancel');
+		wp_set_current_user($other);
+		$checks['profiles_private_to_owner'] = !gigpress_csv_profiles();
+		wp_set_current_user($user);
+		$second = gigpress_csv_start_mapping(str_replace('Graz', 'Vienna', $source), false);
+		$applied = $submitMapping($second, 'profile-apply', array('profile_id' => $profileId));
+		$checks['profile_reused_with_new_show'] = $applied['custom']['map'] === $options['mapping']
+			&& $applied['custom']['format'] === 'DD/MM/YYYY' && empty($applied['custom']['changed']);
+		$submitMapping($applied, 'import-cancel');
+		$reordered = gigpress_csv_start_mapping(str_replace('Band,Town', 'Town,Band', $source), false);
+		$repair = $submitMapping($reordered, 'profile-apply', array('profile_id' => $profileId));
+		$blocked = $submitMapping($repair, 'import-map', $options);
+		$checks['layout_change_requires_manual_review'] = !empty($repair['custom']['changed'])
+			&& $repair['custom']['format'] === '' && $repair['custom']['map'][1] === 'City' && !empty($blocked['errors']);
+		$updated = $submitMapping($repair, 'profile-update', array('mapping' => $repair['custom']['map'],
+			'date_format' => 'DD/MM/YYYY', 'confirm_layout' => 'y'));
+		$checks['profile_explicit_update'] = empty($updated['custom']['changed']) && gigpress_csv_profiles()[$profileId]['map'][1] === 'City';
+		$submitMapping($updated, 'import-cancel');
+		$_POST = array('gpaction' => 'profile-rename', 'profile_id' => $profileId, 'profile_name' => 'Renamed',
+			'_wpnonce' => wp_create_nonce('gigpress-csv-profile-' . $profileId));
+		gigpress_csv_profile_manage();
+		$_POST['gpaction'] = 'profile-delete';
+		$blocked = gigpress_csv_profile_manage();
+		$checks['rename_and_delete_confirmation'] = !empty($blocked['error']) && gigpress_csv_profiles()[$profileId]['name'] === 'Renamed';
+		$_POST['confirm_delete'] = 'y';
+		gigpress_csv_profile_manage();
+		$checks['profile_removal_leaves_shows_intact'] = !gigpress_csv_profiles() && $snapshot() === $beforeProfiles;
 		$template = gigpress_csv_export_encode(array());
 		$checks['template_available_without_matching_shows'] = str_getcsv(trim($template), ',', '"', '') === gigpress_csv_columns() && substr_count($template, "\r\n") === 1;
 	} finally {

@@ -7,10 +7,10 @@ Reuse mappings, explain issues, select eligible shows and download corrections o
 </domain>
 
 <decisions>
-- **D-01** — Save named mappings privately for the current site and user. Support reuse, rename, update and deletion. Store layout, field mappings, separator and date format. Exclude uploaded shows. Warn and require fresh review on a changed header.
-- **D-02** — Distinguish Ready, Already exists, Duplicate in file, Conflict and Invalid. Identify fields, show differing values and correction instructions and link existing shows when applicable. Never overwrite or merge.
-- **D-03** — Initially select all ready rows. Support selecting individual rows, all or none across pages with a running total. Preserve choices across navigation, recheck eligibility before writing and work at 5,000 rows without JavaScript.
-- **D-04** — Offer a private CSV issue report during review and after import, expiring automatically after 15 minutes. Include original row numbers, affected fields, reasons and next steps. Keep the 23-column export unchanged.
+- **D-01:** Save named mappings privately for the current site and user. Support reuse, rename, update and deletion. Store layout, field mappings, separator and date format. Exclude uploaded shows. Warn and require fresh review on a changed header.
+- **D-02:** Distinguish Ready, Already exists, Duplicate in file, Conflict and Invalid. Identify fields, show differing values and correction instructions and link existing shows when applicable. Never overwrite or merge.
+- **D-03:** Initially select all ready rows. Support selecting individual rows, all or none across pages with a running total. Preserve choices across navigation, recheck eligibility before writing and work at 5,000 rows without JavaScript.
+- **D-04:** Offer a private CSV issue report during review and after import, expiring automatically after 15 minutes. Include original row numbers, affected fields, reasons and next steps. Keep the 23-column export unchanged.
 </decisions>
 
 <canonical_refs>
