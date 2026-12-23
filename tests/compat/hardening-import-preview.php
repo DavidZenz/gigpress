@@ -73,6 +73,38 @@ function gigpress_hardening_import_preview() {
 		$wpdb->update(GIGPRESS_VENUES, array('venue_address' => 'Changed after preview'), array('venue_name' => 'Preview Hall'));
 		$changed = $snapshot(); $result = $confirm($review);
 		$checks['commit_rechecks_current_venue_conflicts_without_writes'] = $result['counts']['conflict'] === 1 && $snapshot() === $changed;
+		$submitMapping = function ($step, $action, $extra = array()) {
+			$_POST = array('gpaction' => $action, 'review_token' => $step['token'], '_wpnonce' => wp_create_nonce('gigpress-csv-confirm')) + $extra;
+			return gigpress_csv_confirm_preview();
+		};
+		$post = wp_insert_post(array('post_title' => 'CSV association', 'post_status' => 'publish'));
+		$source = "Date,Band,Town,Venue,Country,Related ID,Time,Notes\n04/05/2036,Promoter's Band,Graz,Studio,AT,$post,00:00,literal \\ value";
+		$options = array('date_format' => 'DD/MM/YYYY', 'mapping' => array('Date', 'Artist', 'City', 'Venue', 'Country', 'Related ID', 'Time', 'Notes'));
+		$start = gigpress_csv_start_mapping($source, true);
+		$early = $confirm($start);
+		$checks['mapping_cannot_be_confirmed'] = !empty($early['file_error']) && $snapshot() === $changed;
+		wp_set_current_user($other);
+		$refused = $submitMapping($start, 'import-map', $options);
+		wp_set_current_user($user);
+		$checks['mapping_requires_same_user'] = !empty($refused['file_error']) && $snapshot() === $changed;
+		$mapped = $submitMapping($start, 'import-map', $options);
+		$blocked = $confirm($mapped);
+		$checks['ambiguous_date_requires_explicit_confirmation'] = !empty($blocked['errors']) && $snapshot() === $changed;
+		$back = $submitMapping($mapped, 'import-back');
+		$stale = $submitMapping($mapped, 'import-confirm', array('confirm_dates' => 'y'));
+		$checks['back_invalidates_previous_token'] = !empty($stale['file_error']) && $back['custom']['map'] === $options['mapping'] && $snapshot() === $changed;
+		$mapped = $submitMapping($back, 'import-map', $options);
+		$done = $submitMapping($mapped, 'import-confirm', array('confirm_dates' => 'y'));
+		$id = $done['records']['imported'][0]['show_id'] ?? 0;
+		$row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id));
+		$checks['mapped_date_midnight_text_and_related_post'] = $post > 0 && $row && (int) $row->show_related === $post
+			&& $row->show_date === '2036-05-04' && $row->show_time === '00:00:00' && $row->show_notes === 'literal \\ value';
+		$checks['mapped_confirmation_consumes_source'] = get_user_meta($user, $key, true) === '';
+		$start = gigpress_csv_start_mapping($source, false);
+		$expired = array_replace(get_user_meta($user, $key, true), array('expires' => time() - 1));
+		update_user_meta($user, $key, wp_slash($expired));
+		$late = $submitMapping($start, 'import-map', $options);
+		$checks['mapping_expiry_discards_source'] = !empty($late['file_error']) && get_user_meta($user, $key, true) === '';
 		$template = gigpress_csv_export_encode(array());
 		$checks['template_available_without_matching_shows'] = str_getcsv(trim($template), ',', '"', '') === gigpress_csv_columns() && substr_count($template, "\r\n") === 1;
 	} finally {
