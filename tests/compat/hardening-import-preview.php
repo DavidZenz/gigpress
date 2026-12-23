@@ -12,6 +12,7 @@ function gigpress_hardening_import_preview() {
 	$snapshot = function () use ($wpdb) { $rows = array(); foreach (array(GIGPRESS_SHOWS, GIGPRESS_ARTISTS, GIGPRESS_VENUES, GIGPRESS_TOURS) as $table) $rows[$table] = $wpdb->get_results("SELECT * FROM {$table}", ARRAY_A); return $rows; };
 	$confirm = function ($review, $action = 'import-confirm', $nonce = null) {
 		$_POST = array('gpaction' => $action, 'review_token' => $review['token'], '_wpnonce' => $nonce ?? wp_create_nonce('gigpress-csv-confirm'));
+		$_POST += array('selection_page' => '1', 'selection_end' => '1', 'selected' => array('2'));
 		return gigpress_csv_confirm_preview();
 	};
 	try {
@@ -21,7 +22,7 @@ function gigpress_hardening_import_preview() {
 		$review = gigpress_csv_create_preview(array($base, $base, $invalid, $conflict), false);
 		$checks['mixed_review_is_read_only_and_classifies_each_row'] = $snapshot() === $before && array_column($review['items'], 'group') === array('ready', 'duplicate', 'rejected', 'conflict') && $review['accepted_count'] === 1;
 		$html = gigpress_csv_render_preview($review);
-		$checks['review_escapes_identity_and_explains_skipped_rows'] = strpos($html, '<script>unsafe</script>') === false && strpos($html, '&lt;script&gt;') !== false && strpos($html, 'Row 4') !== false && strpos($html, 'Import 1 ready row') !== false;
+		$checks['review_escapes_identity_and_explains_skipped_rows'] = strpos($html, '<script>unsafe</script>') === false && strpos($html, '&lt;script&gt;') !== false && strpos($html, 'Row 4') !== false && strpos($html, 'Import selected rows') !== false;
 		$confirm($review, 'import-confirm', 'bad');
 		$checks['invalid_confirmation_nonce_writes_nothing_and_retains_review'] = $snapshot() === $before && is_array(get_user_meta($user, $key, true));
 		$_SERVER['REQUEST_METHOD'] = 'GET'; $confirm($review);
@@ -75,6 +76,7 @@ function gigpress_hardening_import_preview() {
 		$checks['commit_rechecks_current_venue_conflicts_without_writes'] = $result['counts']['conflict'] === 1 && $snapshot() === $changed;
 		$submitMapping = function ($step, $action, $extra = array()) {
 			$_POST = array('gpaction' => $action, 'review_token' => $step['token'], '_wpnonce' => wp_create_nonce('gigpress-csv-confirm')) + $extra;
+			if ($action === 'import-confirm') $_POST += array('selection_page' => '1', 'selection_end' => '1', 'selected' => array('2'));
 			return gigpress_csv_confirm_preview();
 		};
 		$post = wp_insert_post(array('post_title' => 'CSV association', 'post_status' => 'publish'));
@@ -139,6 +141,46 @@ function gigpress_hardening_import_preview() {
 		$_POST['confirm_delete'] = 'y';
 		gigpress_csv_profile_manage();
 		$checks['profile_removal_leaves_shows_intact'] = !gigpress_csv_profiles() && $snapshot() === $beforeProfiles;
+		// Native multi-page selection, with a stale page and incomplete form submissions.
+		$series = array();
+		for ($i = 1; $i <= 27; $i++) {
+			$series[] = array_replace($fixture['base'], array('Venue' => 'Select Hall', 'Artist' => 'Select Band',
+				'Date' => sprintf('2039-03-%02d', $i)));
+		}
+		$series[] = $series[0];
+		$series[] = array_replace($series[0], array('Address' => 'Other address'));
+		$series[] = $invalid;
+		$pick = gigpress_csv_create_preview($series, false);
+		$checks['issue_labels_and_prior_values'] = gigpress_csv_outcome_label($pick['items'][27]) === 'Duplicate in file'
+			&& strpos($pick['items'][27]['reason'], 'Row 2') !== false
+			&& $pick['items'][28]['differences']['Address'] === array('', 'Other address')
+			&& $pick['items'][28]['earlier_row'] === 2 && gigpress_csv_outcome_label($pick['items'][29]) === 'Invalid';
+		$one = array('selection_page' => '1', 'selection_end' => '1', 'selected' => array('3'));
+		$two = array('selection_page' => '2', 'selection_end' => '1', 'selected' => array('27'));
+		$bad = $submitMapping($pick, 'import-confirm', array('selection_end' => ''));
+		$wrong = $submitMapping($pick, 'import-confirm', $two);
+		$checks['truncated_or_wrong_page_does_not_import'] = !empty($bad['file_error']) && !empty($wrong['file_error']) && $snapshot() === $beforeProfiles;
+		$next = $submitMapping($pick, 'import-next', $one);
+		$stale = $submitMapping($pick, 'import-confirm', $one);
+		$invalidChoice = $submitMapping($next, 'import-confirm', array('selected' => array('29')) + $two);
+		$checks['old_page_and_ineligible_row_refused'] = !empty($stale['file_error']) && !empty($invalidChoice['file_error'])
+			&& $snapshot() === $beforeProfiles;
+		$previous = $submitMapping($next, 'import-previous', $two);
+		$checks['native_selection_persists_across_pages'] = $previous['page'] === 1 && count($previous['omitted']) === 25
+			&& !isset($previous['omitted'][3]) && !isset($previous['omitted'][27]);
+		$chosen = $submitMapping($previous, 'import-confirm', $one);
+		$checks['only_selected_native_rows_imported'] = array_column($chosen['records']['imported'], 'row') === array(3,27)
+			&& count($snapshot()[GIGPRESS_SHOWS]) === count($beforeProfiles[GIGPRESS_SHOWS]) + 2;
+		$exists = gigpress_csv_create_preview(array($series[1]), false);
+		$checks['existing_show_label_and_link'] = gigpress_csv_outcome_label($exists['items'][0]) === 'Already exists'
+			&& str_contains(gigpress_csv_render_preview($exists), 'view_show_id=');
+		$old = gigpress_csv_create_preview(array($series[2]), false);
+		$oldData = get_user_meta($user, $key, true);
+		unset($oldData['omitted'], $oldData['issues'], $oldData['page']);
+		update_user_meta($user, $key, wp_slash($oldData));
+		$_POST = array('gpaction' => 'import-confirm', 'review_token' => $old['token'], '_wpnonce' => wp_create_nonce('gigpress-csv-confirm'));
+		$legacyResult = gigpress_csv_confirm_preview();
+		$checks['legacy_pending_review_confirms_without_new_fields'] = $legacyResult['counts']['imported'] === 1;
 		$template = gigpress_csv_export_encode(array());
 		$checks['template_available_without_matching_shows'] = str_getcsv(trim($template), ',', '"', '') === gigpress_csv_columns() && substr_count($template, "\r\n") === 1;
 	} finally {

@@ -65,7 +65,7 @@ async function test(browser, enabled) {
         assert.match(await step.innerText(), /26 ready · 0 skipped/);
         assert.match(await step.innerText(), /Unspecified/);
         assert.equal(await page.locator('.gp-csv-row').count(), 25);
-        await submit(page, 'button[name="review_page"][value="2"]');
+        await action('next');
         assert.match(await step.innerText(), /Row 27 · Ready/);
         await action('cancel');
         assert.match(await count.innerText(), /matching shows: 26\./);
@@ -110,7 +110,7 @@ async function test(browser, enabled) {
     assert.match(await count.innerText(), /matching shows: 26\./);
     const summary = await step.innerText();
     for (const text of ['2 ready · 3 skipped', '06/05/2032', '2032-05-06', '19:30:00',
-                        'Row 4 · Rejected', 'Row 5 · Duplicate', 'Row 6 · Rejected']) assert.ok(summary.includes(text), text);
+                        'Row 4 · Invalid', 'Row 5 · Duplicate in file', 'Row 6 · Invalid']) assert.ok(summary.includes(text), text);
     await page.locator('.gp-csv-row summary').nth(1).press('Enter');
     assert.match(await step.innerText(), /00:00:00/);
     await page.locator('.gp-csv-row summary').nth(2).press('Space');

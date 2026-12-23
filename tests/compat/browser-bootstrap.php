@@ -174,7 +174,7 @@ function browser_csv() {
 	$exportForm = browser_form(browser_http($page)['html'], '//form[contains(concat(" ",normalize-space(@class)," ")," gp-csv-download ")]');
 	$export = browser_http('/wp-admin/admin-post.php', $exportForm);
 	$checks['multipart_full_workflow_duplicate_is_classified_without_overwrite'] = $duplicate['status'] === 200
-		&& strpos($duplicate['html'], 'Duplicate — skipped') !== false && strpos($duplicate['html'], 'A matching show already exists') !== false;
+		&& strpos($duplicate['html'], 'Already exists') !== false && strpos($duplicate['html'], 'View existing show') !== false && strpos($duplicate['html'], 'A matching show already exists') !== false;
 	$checks['multipart_full_workflow_export_returns_imported_row'] = $export['status'] === 200
 		&& strpos($export['content_type'] ?? '', 'text/csv') !== false && strpos($export['html'] ?? '', 'The Compatibility Band') !== false;
     $beforeHostile = browser_snapshot();
@@ -259,7 +259,7 @@ function browser_full_workflow() {
     $duplicate = browser_multipart_upload($page, $fields, 'gp_import', $fixture, 'full-workflow-repeat.csv');
     $afterDuplicate = browser_snapshot();
     $checks['repeat_upload_is_classified_as_duplicate_without_writes'] = $duplicate['status'] === 200
-        && strpos($duplicate['html'], 'Duplicate — skipped') !== false
+        && strpos($duplicate['html'], 'Already exists') !== false && strpos($duplicate['html'], 'View existing show') !== false
         && strpos($duplicate['html'], 'A matching show already exists and was left unchanged.') !== false
         && $afterDuplicate === $afterImport;
     $legacyFields = array_replace($fields, array('gpaction' => 'import'));
