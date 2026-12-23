@@ -38,6 +38,14 @@ The [Phase 13 baseline](phases/13-release-workflow-improvements/13-BASELINE.md) 
 
 **Canonical refs**: `docs/releasing.md`, `README.md`, `.github/workflows/release.yml`, `tools/release/candidate.py`, `tools/release/matrix.py`, `tools/release/publish.py`, `tests/compat/updates/`, `tests/compat/updates/browser.cjs`, `.planning/research/ARCHITECTURE.md`
 **Plans**: TBD
+**Wave 1**
+- [ ] 13-01-PLAN.md
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 13-02-PLAN.md
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 13-03-PLAN.md
 
 ### Phase 14: Flexible CSV Imports
 
@@ -91,7 +99,7 @@ The [Phase 13 baseline](phases/13-release-workflow-improvements/13-BASELINE.md) 
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 13. Release Workflow Improvements | 0/TBD | In progress | — |
+| 13. Release Workflow Improvements | 0/3 | Planned    |  |
 | 14. Flexible CSV Imports | 0/TBD | Not started | — |
 | 15. Import Profiles and Conflict Management | 0/TBD | Not started | — |
 | 16. Advanced Calendar Subscriptions | 0/TBD | Not started | — |

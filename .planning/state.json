@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 13",
-    "label": "Discuss Phase 13",
-    "reason": "The milestone research and release baseline checks are complete. Settle the four release workflow decisions before planning."
+    "command": "/gsd:progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-23T11:25:25Z"
+  "updated_at": "2026-12-23T14:27:47.049Z"
 }
