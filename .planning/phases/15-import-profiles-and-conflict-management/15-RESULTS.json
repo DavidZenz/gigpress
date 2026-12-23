@@ -1,0 +1,346 @@
+{
+  "purpose": "Phase 15 targeted tests and upgrade rehearsal",
+  "commit": "12cf665cfa27337ba0ef8189c90f11b698c1c4f5",
+  "version": "2.6.0",
+  "sha256": "109b1eebd9696e5c4764c831c221f1f4734456206216ca44af1b22602f3972ac",
+  "manifest_sha256": "6b52459da750f6130fb2e5a33df441999dcb63057d40037ef252df9be2e4e274",
+  "results": [
+    {
+      "name": "lint-8.3",
+      "status": "PASS",
+      "files": 112,
+      "mapping_assertions": 61
+    },
+    {
+      "name": "lint-8.4",
+      "status": "PASS",
+      "files": 112,
+      "mapping_assertions": 61
+    },
+    {
+      "name": "lint-8.5",
+      "status": "PASS",
+      "files": 112,
+      "mapping_assertions": 61
+    },
+    {
+      "name": "lint-8.6",
+      "status": "PASS",
+      "files": 112,
+      "mapping_assertions": 61
+    },
+    {
+      "name": "7.0.9-8.3-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38"
+    },
+    {
+      "name": "7.0.9-8.4-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29"
+    },
+    {
+      "name": "7.0.9-8.5-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14"
+    },
+    {
+      "name": "7.0.9-8.6-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1"
+    },
+    {
+      "name": "7.1.5-8.3-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38"
+    },
+    {
+      "name": "7.1.5-8.4-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29"
+    },
+    {
+      "name": "7.1.5-8.5-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14"
+    },
+    {
+      "name": "7.1.5-8.6-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1"
+    },
+    {
+      "name": "7.1.3-8.3-csv-workflows",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38"
+    },
+    {
+      "name": "7.0.9-8.3-import-preview",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "assertions": 47
+    },
+    {
+      "name": "7.0.9-8.4-import-preview",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "assertions": 47
+    },
+    {
+      "name": "7.0.9-8.5-import-preview",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "assertions": 47
+    },
+    {
+      "name": "7.0.9-8.6-import-preview",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "assertions": 47
+    },
+    {
+      "name": "7.1.5-8.3-import-preview",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "assertions": 47
+    },
+    {
+      "name": "7.1.5-8.4-import-preview",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "assertions": 47
+    },
+    {
+      "name": "7.1.5-8.5-import-preview",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "assertions": 47
+    },
+    {
+      "name": "7.1.5-8.6-import-preview",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "assertions": 47
+    },
+    {
+      "name": "7.0.9-8.6-full-workflows",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "core_deprecations": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      }
+    },
+    {
+      "name": "7.1.5-8.3-full-workflows",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38"
+    },
+    {
+      "name": "upgrade-7.1.5",
+      "status": "PASS",
+      "sites": [
+        {
+          "status": "PASS",
+          "mode": "single",
+          "wordpress": "7.1.5",
+          "php": "8.3.38",
+          "chromium": "148.0.7778.96",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "109b1eebd9696e5c4764c831c221f1f4734456206216ca44af1b22602f3972ac",
+          "manifest_sha256": "6b52459da750f6130fb2e5a33df441999dcb63057d40037ef252df9be2e4e274",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        },
+        {
+          "status": "PASS",
+          "mode": "network",
+          "wordpress": "7.1.5",
+          "php": "8.3.38",
+          "chromium": "148.0.7778.96",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "109b1eebd9696e5c4764c831c221f1f4734456206216ca44af1b22602f3972ac",
+          "manifest_sha256": "6b52459da750f6130fb2e5a33df441999dcb63057d40037ef252df9be2e4e274",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        }
+      ]
+    },
+    {
+      "name": "upgrade-7.0.9",
+      "status": "PASS",
+      "sites": [
+        {
+          "status": "PASS",
+          "mode": "single",
+          "wordpress": "7.0.9",
+          "php": "8.6.1",
+          "chromium": "148.0.7778.96",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "109b1eebd9696e5c4764c831c221f1f4734456206216ca44af1b22602f3972ac",
+          "manifest_sha256": "6b52459da750f6130fb2e5a33df441999dcb63057d40037ef252df9be2e4e274",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        },
+        {
+          "status": "PASS",
+          "mode": "network",
+          "wordpress": "7.0.9",
+          "php": "8.6.1",
+          "chromium": "148.0.7778.96",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "109b1eebd9696e5c4764c831c221f1f4734456206216ca44af1b22602f3972ac",
+          "manifest_sha256": "6b52459da750f6130fb2e5a33df441999dcb63057d40037ef252df9be2e4e274",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        }
+      ]
+    }
+  ],
+  "initial_failures": [
+    {
+      "name": "7.1.5-8.6-csv-workflows",
+      "status": "FAIL",
+      "reason": "No space left on device while unpacking WordPress",
+      "serial_retry": "PASS"
+    }
+  ],
+  "import_preview_checks": [
+    "mixed_review_is_read_only_and_classifies_each_row",
+    "review_escapes_identity_and_explains_skipped_rows",
+    "invalid_confirmation_nonce_writes_nothing_and_retains_review",
+    "get_confirmation_writes_nothing",
+    "another_user_cannot_claim_review",
+    "modified_token_writes_nothing",
+    "confirmation_imports_only_ready_row_with_exact_seconds",
+    "confirmation_preserves_literal_backslashes",
+    "confirmation_is_single_use",
+    "existing_duplicate_has_no_commit_token",
+    "cancel_consumes_review_without_show_writes",
+    "expired_review_cannot_commit",
+    "changed_timezone_requires_new_review",
+    "same_site_legacy_review_can_still_be_consumed",
+    "new_preview_keeps_same_users_other_site_reviews",
+    "expiry_only_removes_reviews_from_current_site",
+    "uninstall_cleanup_only_removes_reviews_from_current_site",
+    "commit_rechecks_current_venue_conflicts_without_writes",
+    "report_adds_conflicts_discovered_at_commit",
+    "mapping_cannot_be_confirmed",
+    "mapping_requires_same_user",
+    "ambiguous_date_requires_explicit_confirmation",
+    "back_invalidates_previous_token",
+    "mapped_date_midnight_text_and_related_post",
+    "mapped_confirmation_consumes_source",
+    "mapping_expiry_discards_source",
+    "profile_stores_only_preferences",
+    "profiles_private_to_owner",
+    "profile_reused_with_new_show",
+    "layout_change_requires_manual_review",
+    "profile_explicit_update",
+    "rename_and_delete_confirmation",
+    "profile_removal_leaves_shows_intact",
+    "issue_labels_and_prior_values",
+    "truncated_or_wrong_page_does_not_import",
+    "old_page_and_ineligible_row_refused",
+    "native_selection_persists_across_pages",
+    "report_scoped_to_problem_rows",
+    "post_import_report_replaces_consumed_token",
+    "report_owner_only",
+    "report_site_only",
+    "report_unavailable_at_expiry",
+    "report_expiration_removes_metadata",
+    "only_selected_native_rows_imported",
+    "existing_show_label_and_link",
+    "legacy_pending_review_confirms_without_new_fields",
+    "template_available_without_matching_shows"
+  ],
+  "spreadsheet": {
+    "client": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+    "sites": 3,
+    "fields": 23,
+    "formulas": 0,
+    "sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132",
+    "mapped_sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132"
+  },
+  "additional_checks": {
+    "smoke": {
+      "wordpress": "7.1.2",
+      "php": "8.3.38",
+      "count": 18
+    },
+    "large_browser": [
+      "PASS 5,000 ready, zero selected, no changes",
+      "PASS sparse selection on two pages",
+      "PASS 5,000 selected and imported with JavaScript disabled"
+    ],
+    "custom_browser": "PASS custom CSV browser 148.0.7778.96",
+    "fixture_cleanup": "PASS",
+    "offline_release": 25,
+    "updater": [
+      "PASS updater 8.3 {'assertions': 61}",
+      "PASS updater 8.4 {'assertions': 61}",
+      "PASS updater 8.5 {'assertions': 61}",
+      "PASS updater 8.6 {'assertions': 61}"
+    ],
+    "matching_build": true
+  }
+}
