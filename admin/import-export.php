@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/csv-custom-view.php';
 
 function gigpress_csv_render_import_result(array $result): string {
 	$records = is_array($result['records'] ?? null) ? $result['records'] : array();
@@ -55,10 +56,10 @@ function gigpress_import_export() {
 	// A confirmed import can change the export count and both filter lists on this response.
 	$importResult = null;
 	$handlerOutput = '';
-	if (isset($_POST['gpaction']) && is_scalar($_POST['gpaction']) && in_array(wp_unslash((string) $_POST['gpaction']), array('import', 'import-preview', 'import-confirm', 'import-cancel'), true)) {
+	if (isset($_POST['gpaction']) && is_scalar($_POST['gpaction']) && in_array(wp_unslash((string) $_POST['gpaction']), array_merge(array('import', 'import-preview'), GIGPRESS_CSV_REVIEW_ACTIONS), true)) {
 		require_once __DIR__ . '/handlers.php';
 		ob_start();
-		$importResult = in_array($_POST['gpaction'], array('import-confirm', 'import-cancel'), true) ? gigpress_csv_confirm_preview() : gigpress_import();
+		$importResult = in_array($_POST['gpaction'], GIGPRESS_CSV_REVIEW_ACTIONS, true) ? gigpress_csv_confirm_preview() : gigpress_import();
 		$handlerOutput = ob_get_clean();
 	}
 
@@ -77,7 +78,10 @@ function gigpress_import_export() {
 		<h2><?php esc_html_e('Import/Export', 'gigpress'); ?></h2>
 		<section class="gp-csv-section gp-import-panel" aria-labelledby="gp-csv-import-heading">
 			<h3 id="gp-csv-import-heading"><?php esc_html_e('Import', 'gigpress'); ?></h3>
-			<p><?php esc_html_e('Upload a UTF-8 CSV file to import show records. Keep the 23 column names and their order unchanged.', 'gigpress'); ?></p>
+			<?php if (isset($importResult['custom'])) :
+				gigpress_csv_render_custom($importResult);
+			else : ?>
+			<p><?php esc_html_e('Upload a UTF-8 CSV file. Use the GigPress template for the standard 23 columns or map a custom CSV from another source.', 'gigpress'); ?></p>
 			<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
 				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
 				<input type="hidden" name="action" value="gigpress_csv_template" />
@@ -91,12 +95,17 @@ function gigpress_import_export() {
 				<p><label><input type="checkbox" name="include_related" value="y" /> <?php esc_html_e('Include related-post associations', 'gigpress'); ?></label></p>
 				<p class="description"><?php esc_html_e('Related post IDs must identify exact posts on this destination site.', 'gigpress'); ?></p>
 				<p class="description"><?php esc_html_e('Preview up to 2 MB and 5,000 rows. Review the results before importing.', 'gigpress'); ?></p>
-				<button type="submit" class="button button-primary"><?php esc_html_e('Validate and preview CSV', 'gigpress'); ?></button>
+				<div class="gp-csv-actions">
+					<button type="submit" class="button button-primary"><?php esc_html_e('Validate and preview CSV', 'gigpress'); ?></button>
+					<button type="submit" class="button" name="custom_csv" value="1"><?php esc_html_e('Map custom CSV', 'gigpress'); ?></button>
+				</div>
+				<p class="description"><?php esc_html_e('For custom files, check the separator and match columns before previewing. Commas, semicolons and tabs are supported.', 'gigpress'); ?></p>
 			</form>
 			<?php
 			if (!empty($importResult['preview'])) echo gigpress_csv_render_preview($importResult);
 			elseif (is_array($importResult)) echo gigpress_csv_render_import_result($importResult);
 			else echo $handlerOutput;
+			endif;
 			?>
 			<details class="gp-csv-help"><summary><?php esc_html_e('CSV column reference', 'gigpress'); ?></summary>
 				<p><?php esc_html_e('Keep these 23 columns in this exact order. Values are imported as text; leave optional fields blank when unused.', 'gigpress'); ?></p>
