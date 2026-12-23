@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 15",
-    "label": "Discuss Phase 15 — Import Profiles and Conflict Management",
-    "reason": "Phase 14 is verified. Discuss CSV-08 through CSV-12 before planning Phase 15."
+    "command": "/gsd:progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-23T18:32:04.342Z"
+  "updated_at": "2026-12-23T22:44:55.144Z"
 }
