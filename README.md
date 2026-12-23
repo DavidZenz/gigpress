@@ -88,9 +88,18 @@ These feeds are public even if you hide the subscription links. The existing upc
 
 Under **GigPress → Import/Export**, download the blank template or export existing shows. You can filter the export by artist, tour and date.
 
-- Keep all 23 headers in their original order and save as UTF-8. Import columns as text in a spreadsheet to preserve leading zeroes and literal values.
-- Each file can contain up to 5,000 shows and must fit within both 2 MB and the site’s upload limit. Repeat the header in each file if you split an export.
-- Preview the import and confirm the rows marked **Ready** within 15 minutes. Matching shows stay unchanged. Correct conflicts in the CSV and preview those rows again.
+Save the file as UTF-8. Each file can contain up to 5,000 shows and must fit within both 2 MB and the site’s upload limit. Repeat the header in each file if you split a schedule. Import spreadsheet columns as text to preserve leading zeroes, phone numbers and literal values.
+
+**GigPress CSV** — Keep all 23 headers in their original order. Choose **Validate and preview CSV**.
+
+**Custom CSV** — Choose **Map custom CSV** for a promoter’s schedule with a header row and up to 100 columns.
+
+1. Check the first five records. If the columns look wrong, choose comma, semicolon or tab and select **Apply separator**.
+2. Check the suggested matches. Assign Date, Artist, Venue, City and Country once each. Use the country codes in GigPress, such as `AT` for Austria and `UK` for the United Kingdom. Map optional fields or choose **Ignore**. To associate existing posts, check **Include related-post associations** at upload and map the destination site's post IDs.
+3. Choose `YYYY-MM-DD`, `DD.MM.YYYY`, `DD/MM/YYYY` or `MM/DD/YYYY` for all dates. Use 24-hour times such as `19:30` or `19:30:15`. Leave Time blank when unknown. Midnight is `00:00`.
+4. Choose **Review mapped shows** and open a row to compare values. For example, `03/04/2026` means 3 April with day first and 4 March with month first. Confirm the interpretation of ambiguous dates or use **Back to mapping** to change it without uploading again.
+
+Both paths require confirmation within 15 minutes. All **Ready** rows across the review are imported together. Existing shows remain unchanged. Correct skipped rows in your source file and preview them again. A new preview replaces your previous review. Custom file contents are kept privately for the current site and user during the session so you can remap them. Confirmation and cancellation discard the review.
 
 ## Customize the listing
 

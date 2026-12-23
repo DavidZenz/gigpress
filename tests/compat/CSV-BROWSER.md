@@ -40,3 +40,11 @@ Cleanup after observations:
 ```sh
 rtk proxy bash tests/compat/run.sh csv-fixture --action stop --session <private-session-path>
 ```
+
+## Custom CSV mapping
+
+Use a fresh disposable site for each run. After starting it as above, run `rtk proxy node tests/compat/custom-csv.cjs <private-session-path> <temporary-export-path>` with Playwright available. An optional third argument names an existing local directory for desktop and 320px captures. Stop the fixture on completion, including after a failure.
+
+The test uses a tab-separated schedule with repeated artist columns, quoted multiline notes, 26 rows and blank times. Check collision recovery, pagination, keyboard operation and cancellation. Use a comma-separated schedule to verify that a review with no ready rows offers no import button and that correcting the date format restores one ready row. With scripts disabled, test a semicolon schedule, wrong separator and recovery, ambiguous dates, return to mapping, invalid dates, a duplicate, a short row, midnight and literal values. The exported shows must match the native fixture.
+
+Run `rtk proxy python3 -B tools/release/spreadsheet.py` to exercise three separate sites with automatic cleanup. The first two round-trip a native export through Calc. The third uses custom mapping. All three exports must match byte for byte. Run `rtk proxy docker run --rm --network none -v "$PWD:/workspace:ro" -w /workspace wordpress:php8.3-apache php tests/compat/csv-mapping.php` for parser checks alone.
