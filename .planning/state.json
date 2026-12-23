@@ -6,7 +6,7 @@
     {
       "number": "13",
       "name": "Release Workflow Improvements",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "14",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd:discuss-phase 14",
+    "label": "Discuss Phase 14 — Flexible CSV Imports",
+    "reason": "Phase 13 is verified. Phase 14 is the second of four phases in v2.6.0."
   },
-  "updated_at": "2026-12-23T14:27:47.049Z"
+  "updated_at": "2026-12-23T14:59:34.913Z"
 }

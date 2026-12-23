@@ -8,11 +8,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Release Workflow Improvements
 
-- [ ] **REL-06**: A maintainer can set the previous release and prepare a new candidate using one reusable release configuration without editing individual checks.
-- [ ] **REL-07**: Automated checks report inconsistent versions, asset metadata, baselines or upgrade evidence before a candidate can reach approval.
-- [ ] **REL-08**: Readers can reach the current stable installation ZIP from the primary README download link while older upgrade instructions remain accurate.
-- [ ] **REL-09**: A maintainer can use documented GitHub CLI steps to inspect the specific pending run, approve it explicitly and confirm publication of the reviewed artifacts.
-- [ ] **UPD-06**: An administrator can use WordPress to update the published 2.5.0 installation to the exact candidate ZIP on single-site and network-active installations without losing site data or calendar identities.
+- [x] **REL-06**: A maintainer can set the previous release and prepare a new candidate using one reusable release configuration without editing individual checks.
+- [x] **REL-07**: Automated checks report inconsistent versions, asset metadata, baselines or upgrade evidence before a candidate can reach approval.
+- [x] **REL-08**: Readers can reach the current stable installation ZIP from the primary README download link while older upgrade instructions remain accurate.
+- [x] **REL-09**: A maintainer can use documented GitHub CLI steps to inspect the specific pending run, approve it explicitly and confirm publication of the reviewed artifacts.
+- [x] **UPD-06**: An administrator can use WordPress to update the published 2.5.0 installation to the exact candidate ZIP on single-site and network-active installations without losing site data or calendar identities.
 
 ### Flexible CSV Imports
 
@@ -58,11 +58,11 @@ The [previous register](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) d
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| REL-06 | Phase 13 | Pending |
-| REL-07 | Phase 13 | Pending |
-| REL-08 | Phase 13 | Pending |
-| REL-09 | Phase 13 | Pending |
-| UPD-06 | Phase 13 | Pending |
+| REL-06 | Phase 13 | Complete |
+| REL-07 | Phase 13 | Complete |
+| REL-08 | Phase 13 | Complete |
+| REL-09 | Phase 13 | Complete |
+| UPD-06 | Phase 13 | Complete |
 | CSV-03 | Phase 14 | Pending |
 | CSV-04 | Phase 14 | Pending |
 | CSV-05 | Phase 14 | Pending |

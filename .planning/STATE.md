@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.6.0
 milestone_name: Flexible Imports and Calendar Management
-current_phase: 13
-current_phase_name: Release Workflow Improvements
-status: Discussing Phase 13
-stopped_at: Phase 13 discussion opened after milestone research and baseline checks
-last_updated: "2026-12-23T14:27:47.031Z"
+current_phase: 14
+current_phase_name: Flexible CSV Imports
+status: Ready to discuss Phase 14
+stopped_at: Phase 13 verified, ready to discuss Phase 14
+last_updated: "2026-12-23T14:59:34.913Z"
 last_activity: 2026-12-23
-last_activity_desc: Completed milestone research and verified the Phase 13 baseline.
-state_head: 01f8b01e8b37c252e84a5c017cabc270c8e18ad8
+last_activity_desc: Completed Phase 13 with 125 passing rehearsal jobs and 24 offline tests.
+state_head: c0ee0577f070e7a6f070e63385af2cc25c9cca96
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
-  completed_plans: 0
-  percent: 0
+  completed_plans: 3
+  percent: 25
 ---
 
 # Project State
@@ -26,23 +26,23 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Phase 13 opens the [four-phase roadmap](ROADMAP.md). The [milestone research](research/SUMMARY.md) covers all four phases and informs the [20 requirements](REQUIREMENTS.md).
+**Current focus** — [Phase 13](phases/13-release-workflow-improvements/13-VERIFICATION.md) is complete. Phase 14 covers flexible CSV imports. The [milestone research](research/SUMMARY.md) covers all four phases and informs the [20 requirements](REQUIREMENTS.md).
 
 ## Current Position
 
-Phase: 13 (Release Workflow Improvements) — READY TO EXECUTE
-Plan: None yet
-Status: Discussing Phase 13
-Last activity: 2026-12-23 — Completed milestone research and verified the Phase 13 baseline.
+Phase: 14 (Flexible CSV Imports)
+Plan: Not started
+Status: Ready to discuss Phase 14
+Last activity: 2026-12-23 — Completed Phase 13 with 125 passing rehearsal jobs and 24 offline tests.
 
 ## Performance Metrics
 
-Duration totals cover Phases 06–12, where per-plan timings are available.
+Duration totals cover Phases 06–13, where per-plan timings are available.
 
 **Velocity:**
-- Total plans completed: 41 (23 from the previous delivery, 7 from v1.0 and 11 from v2.5.0)
-- Average duration: 8.8 minutes
-- Total execution time: 158 minutes across 18 plans
+- Total plans completed: 44 (23 from the previous delivery, 7 from v1.0, 11 from v2.5.0 and 3 from v2.6.0)
+- Average duration: 8.2 minutes
+- Total execution time: 173 minutes across 21 plans
 
 **By Phase:**
 
@@ -56,10 +56,11 @@ Duration totals cover Phases 06–12, where per-plan timings are available.
 | 10 | 2 | 16 min | 8 min |
 | 11 | 3 | 17 min | 5.7 min |
 | 12 | 4 | 36 min | 9 min |
+| 13 | 3 | 15 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 12, 15, 10, 3 and 8 minutes.
-- Phase 12 completed four plans and passed all five acceptance criteria.
+- Last 5 plans: 3, 8, 2, 4 and 9 minutes.
+- Phase 13 completed three plans and passed all five acceptance criteria.
 
 **Per-Plan Metrics:**
 
@@ -83,6 +84,9 @@ Duration totals cover Phases 06–12, where per-plan timings are available.
 | Phase 12 P02 | 10 min | 2 tasks | 9 files |
 | Phase 12 P03 | 3 min | 2 tasks | 3 files |
 | Phase 12 P04 | 8 min | 2 tasks | 5 files |
+| Phase 13 P01 | 2 min | 2 tasks | 4 files |
+| Phase 13 P02 | 4 min | 2 tasks | 10 files |
+| Phase 13 P03 | 9 min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -104,10 +108,10 @@ CSV mapping moves into v2.6.0. Client behavior and event operations remain [defe
 
 ## Session Continuity
 
-Last session: 2026-12-23T11:24:58.242Z
-Stopped at: Phase 13 discussion opened after milestone research and baseline checks
-Resume file: None
+Last session: 2026-12-23T14:59:16.427Z
+Stopped at: Phase 13 verified, ready to discuss Phase 14
+Resume file: .planning/phases/14-flexible-csv-imports/14-HANDOFF.md
 
 ## Operator Next Steps
 
-Review the [Phase 13 baseline](phases/13-release-workflow-improvements/13-BASELINE.md) and settle release preparation, download links, native upgrade evidence and approval instructions before planning.
+Use the [Phase 14 handoff](phases/14-flexible-csv-imports/14-HANDOFF.md) to discuss file parsing, mapping, date interpretation and preview before planning.

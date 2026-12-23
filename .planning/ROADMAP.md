@@ -15,7 +15,7 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 
 ## Phases
 
-- [ ] **Phase 13: Release Workflow Improvements** - Maintainers can prepare, test and approve the next release without rewriting version-specific checks.
+- [x] **Phase 13: Release Workflow Improvements** - Maintainers can prepare, test and approve the next release without rewriting version-specific checks. (completed 2026-12-23)
 - [ ] **Phase 14: Flexible CSV Imports** - Site owners can preview and import a third-party schedule without rearranging it into the GigPress template.
 - [ ] **Phase 15: Import Profiles and Conflict Management** - Site owners can reuse mappings, resolve problems and import only the ready rows they choose.
 - [ ] **Phase 16: Advanced Calendar Subscriptions** - Site owners can build and reuse multi-selection calendars and share matching subscription URLs and shortcodes.
@@ -34,18 +34,19 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
   4. A maintainer can identify the pending environment, verify the run and review status, and follow the CLI approval and recovery guide. Offline tests keep publication blocked on a changed commit or withheld review and verify both approved downloads.
   5. On both WordPress lines and both site modes, the published baseline rejects a corrupt update, retries with the candidate bytes and retains activation, data, settings, associations, pending CSV reviews and both UID sets. An isolated rehearsal is clearly distinguished from release evidence.
 
-The [Phase 13 baseline](phases/13-release-workflow-improvements/13-BASELINE.md) records the current workflow and open decisions.
+[Phase 13 verification](phases/13-release-workflow-improvements/13-VERIFICATION.md) covers the four [decisions](phases/13-release-workflow-improvements/13-CONTEXT.md) and 125 passing rehearsal jobs.
 
 **Canonical refs**: `docs/releasing.md`, `README.md`, `.github/workflows/release.yml`, `tools/release/candidate.py`, `tools/release/matrix.py`, `tools/release/publish.py`, `tests/compat/updates/`, `tests/compat/updates/browser.cjs`, `.planning/research/ARCHITECTURE.md`
-**Plans**: TBD
+**Plans**: 3 complete
+
 **Wave 1**
-- [ ] 13-01-PLAN.md
+- [x] 13-01-PLAN.md
 
-**Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 13-02-PLAN.md
+**Wave 2**
+- [x] 13-02-PLAN.md
 
-**Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 13-03-PLAN.md
+**Wave 3**
+- [x] 13-03-PLAN.md
 
 ### Phase 14: Flexible CSV Imports
 
@@ -99,7 +100,7 @@ The [Phase 13 baseline](phases/13-release-workflow-improvements/13-BASELINE.md) 
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 13. Release Workflow Improvements | 0/3 | Planned    |  |
+| 13. Release Workflow Improvements | 3/3 | Complete | 2026-12-23 |
 | 14. Flexible CSV Imports | 0/TBD | Not started | — |
 | 15. Import Profiles and Conflict Management | 0/TBD | Not started | — |
 | 16. Advanced Calendar Subscriptions | 0/TBD | Not started | — |
