@@ -4,6 +4,8 @@
 const GIGPRESS_CSV_MAX_BYTES = 2 * 1024 * 1024;
 const GIGPRESS_CSV_MAX_ROWS = 5000;
 
+require_once __DIR__ . '/csv-mapping.php';
+
 function gigpress_csv_row_limit_error(): array {
 	return array('error' => __('CSV import accepts up to 5,000 rows.', 'gigpress'),
 		'next_step' => __('Split the CSV into smaller files and try again.', 'gigpress'));
@@ -94,7 +96,7 @@ function gigpress_csv_validate_headers(array $headers) {
 }
 
 /* RFC 4180 style parsing with exact cell preservation, including quoted newlines. */
-function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
+function gigpress_csv_read_table(string $contents, string $separator, int $width, ?int $max_rows): array {
 	if ($contents === '') return array('error' => __('The CSV file is empty.', 'gigpress'), 'next_step' => __('Choose a nonempty UTF-8 CSV file.', 'gigpress'));
 	if (strncmp($contents, "\xFF\xFE", 2) === 0 || strncmp($contents, "\xFE\xFF", 2) === 0 || strpos($contents, "\0") !== false || preg_match('//u', $contents) !== 1) {
 		return array('error' => __('The CSV must use valid UTF-8 text.', 'gigpress'), 'next_step' => __('Re-export the file as UTF-8 CSV. Do not convert or normalize its values.', 'gigpress'));
@@ -104,7 +106,7 @@ function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
 	if (strpos(substr($contents, $firstBom), $bom) !== false) return array('error' => __('A UTF-8 byte order mark is only allowed at the start of the header.', 'gigpress'), 'next_step' => __('Remove any later byte order marks and try again.', 'gigpress'));
 	if ($firstBom) $contents = substr($contents, 3);
 	// Keep at most one extra cell so over-wide records are still reported as invalid.
-	$cellLimit = count(gigpress_csv_columns()) + 1;
+	$cellLimit = $width + 1;
 	$rows = array(); $row = array(); $field = ''; $quoted = false; $closed = false; $length = strlen($contents);
 	for ($i = 0; $i < $length; $i++) {
 		// Completed rows include the header. Stop before collecting another show row.
@@ -117,10 +119,10 @@ function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
 			} else $field .= $ch;
 			continue;
 		}
-		if ($closed && $ch !== ',' && $ch !== "\r" && $ch !== "\n") return array('error' => __('The CSV has malformed quoted fields.', 'gigpress'), 'next_step' => __('Correct the quoting and export the file as comma-delimited UTF-8 CSV.', 'gigpress'));
+		if ($closed && $ch !== $separator && $ch !== "\r" && $ch !== "\n") return array('error' => __('The CSV has malformed quoted fields.', 'gigpress'), 'next_step' => __('Correct the quoting and export the file as UTF-8 CSV.', 'gigpress'));
 		if ($ch === '"' && $field === '' && !$closed) { $quoted = true; continue; }
-		if ($ch === '"') return array('error' => __('The CSV has malformed quoted fields.', 'gigpress'), 'next_step' => __('Correct the quoting and export the file as comma-delimited UTF-8 CSV.', 'gigpress'));
-		if ($ch === ',') {
+		if ($ch === '"') return array('error' => __('The CSV has malformed quoted fields.', 'gigpress'), 'next_step' => __('Correct the quoting and export the file as UTF-8 CSV.', 'gigpress'));
+		if ($ch === $separator) {
 			if (count($row) < $cellLimit) $row[] = $field;
 			$field = ''; $closed = false; continue;
 		}
@@ -137,8 +139,16 @@ function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
 		if (count($row) < $cellLimit) $row[] = $field;
 		$rows[] = $row;
 	}
-	if (!$rows || count($rows) < 2) return array('error' => __('The CSV must contain a header and at least one show.', 'gigpress'), 'next_step' => __('Add a show row beneath the GigPress header and try again.', 'gigpress'));
+	if (!$rows || count($rows) < 2) return array('error' => __('The CSV must contain a header and at least one show.', 'gigpress'), 'next_step' => __('Add a show row beneath the header and try again.', 'gigpress'));
 	$headers = array_shift($rows);
+	return array('headers' => $headers, 'rows' => $rows, 'error' => null);
+}
+
+function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
+	$table = gigpress_csv_read_table($contents, ',', count(gigpress_csv_columns()), $max_rows);
+	if ($table['error']) return $table;
+	$headers = $table['headers'];
+	$rows = $table['rows'];
 	$headerResult = gigpress_csv_validate_headers($headers);
 	if (!$headerResult['valid']) return array('error' => $headerResult['error'], 'next_step' => $headerResult['next_step']);
 	$records = array();
