@@ -47,6 +47,11 @@ def check_target(value):
     require(number(value) > number(previous), f'target {value} must be newer than baseline {previous}')
 
 
+def check_download_link(root=ROOT):
+    links = re.findall(r'\[Download [^\]]+\]\(([^)]+)\)', (root / 'README.md').read_text())
+    require(links and links[0] == LATEST, 'primary README download must follow releases/latest')
+
+
 def field(text, label):
     values = re.findall('^' + re.escape(label) + r': (.*)$', text, re.M)
     require(len(values) == 1, f'expected one {label} declaration')
@@ -124,6 +129,7 @@ if __name__ == '__main__':
     parser.add_argument('--candidate', action='store_true', help='Require a newer release than the pinned installation')
     args = parser.parse_args()
     current = version()
+    check_download_link()
     previous = baseline()['version']
     require(number(current) >= number(previous), 'checkout older than baseline')
     if args.candidate:

@@ -12,6 +12,7 @@ import candidate
 import matrix
 import publish
 import release
+import status
 
 
 class Rehearsal:
@@ -24,12 +25,41 @@ class Rehearsal:
         self.uploads = {}
         self.writes = []
         self.bad_digest = self.bad_download = self.interrupt = self.move_tag = False
+        self.bad_public = False
+        pin = release.baseline()
+        tag = pin['version']
+        self.baseline = dict(id=0, tag_name=tag, draft=False, prerelease=False, immutable=True,
+                             assets=[dict(name=name, state='uploaded', digest='sha256:' + checksum,
+                                          browser_download_url=publish.public_url(tag, name))
+                                     for name, checksum in zip(release.assets(tag),
+                                                              [pin['sha256'], pin['manifest_sha256']])])
+        self.run = dict(id=42, event='workflow_dispatch', path='.github/workflows/release.yml',
+                        run_attempt=1, head_branch='master', head_sha=commit, status='waiting')
+        self.pending = [dict(environment=dict(name='release', id=11), current_user_can_approve=True,
+                             reviewers=[dict(type='User', reviewer=dict(login='DavidZenz'))])]
 
     def api(self, endpoint, method='GET', payload=None, paginate=False):
         if method != 'GET':
             self.writes.append((method, endpoint))
         if endpoint == 'actions/runs/42/approvals':
             return self.approvals
+        if endpoint == 'actions/runs/42':
+            return self.run
+        if endpoint == 'actions/runs/42/jobs':
+            return dict(jobs=[dict(name='validate', conclusion='success'),
+                              dict(name='publish', status=self.run['status'], conclusion=self.run.get('conclusion'))])
+        if endpoint == 'actions/runs/42/pending_deployments':
+            return self.pending
+        if endpoint == 'actions/runs/42/artifacts':
+            return dict(artifacts=[dict(name='reviewed-candidate', id=20, expired=False)])
+        if endpoint == 'immutable-releases':
+            return dict(enabled=True)
+        if endpoint == 'releases/latest':
+            return deepcopy(self.release if self.release and not self.release['draft'] else self.baseline)
+        if endpoint == 'releases/tags/' + self.baseline['tag_name']:
+            return deepcopy(self.baseline)
+        if self.release and endpoint == 'releases/tags/' + self.release['tag_name']:
+            return deepcopy(self.release)
         if endpoint == 'git/ref/heads/master':
             return dict(object=dict(sha=self.master))
         if endpoint.startswith('git/matching-refs/tags/'):
@@ -60,12 +90,17 @@ class Rehearsal:
         data = self.uploads[key] = path.read_bytes()
         checksum = sha256(data).hexdigest() if not self.bad_digest else '0' * 64
         self.release['assets'].append(dict(id=key, name=path.name, digest='sha256:' + checksum,
+                                           browser_download_url=publish.public_url(tag, path.name),
                                            state='uploaded', size=len(data)))
         if self.move_tag:
             self.refs[0]['object']['sha'] = 'f' * 40
 
     def download(self, asset_id):
         return self.uploads[asset_id] + (b'changed' if self.bad_download else b'')
+
+    def public_download(self, tag, name):
+        key = next(a['id'] for a in self.release['assets'] if a['name'] == name)
+        return self.uploads[key] + (b'changed' if self.bad_public else b'')
 
 
 def passing_report(commit, checksum, manifest_checksum):
@@ -268,3 +303,85 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'download mismatch'):
             self.send()
         self.assertTrue(self.api.release['immutable'])
+
+    def test_baseline_mismatch_stops_publication(self):
+        self.api.baseline['assets'][1]['digest'] = 'sha256:' + '0' * 64
+        with self.assertRaisesRegex(ValueError, 'baseline asset'):
+            self.send()
+        self.assertFalse(self.api.writes)
+
+    def test_intervening_release_leaves_draft_unpublished(self):
+        original = self.api.api
+
+        def changed(endpoint, *args, **kwargs):
+            if endpoint == 'releases/latest' and self.api.uploads:
+                return dict(tag_name='another-release')
+            return original(endpoint, *args, **kwargs)
+
+        with patch.object(self.api, 'api', side_effect=changed), self.assertRaisesRegex(ValueError, 'during upload'):
+            self.send()
+        self.assertTrue(self.api.release['draft'])
+        self.assertEqual(len(self.api.uploads), 2)
+
+    def test_public_download_retries_discard_partial_bytes(self):
+        interrupted = subprocess.CalledProcessError(18, ['curl'], output=b'incomplete')
+        api = publish.GitHub()
+        name = release.assets(self.tag)[0]
+        with patch.object(subprocess, 'check_output', side_effect=[interrupted, b'complete']) as request, \
+                patch.object(publish.time, 'sleep') as sleep:
+            self.assertEqual(api.public_download(self.tag, name), b'complete')
+            sleep.assert_called_once_with(1)
+            self.assertEqual(request.call_count, 2)
+        with patch.object(subprocess, 'check_output', side_effect=interrupted) as request, \
+                patch.object(publish.time, 'sleep'), self.assertRaises(subprocess.CalledProcessError):
+            api.public_download(self.tag, name)
+        self.assertEqual(request.call_count, 5)
+
+    def test_public_readback_and_latest(self):
+        self.api.bad_public = True
+        with self.assertRaisesRegex(ValueError, 'public download mismatch'):
+            self.send()
+        self.assertTrue(self.api.release['immutable'])
+        self.api.bad_public = False
+        writes = list(self.api.writes)
+        original = self.api.api
+        def delayed(endpoint, *args, **kwargs):
+            return self.api.baseline if endpoint == 'releases/latest' else original(endpoint, *args, **kwargs)
+        with patch.object(self.api, 'api', side_effect=delayed), patch.object(publish.time, 'sleep'), \
+                self.assertRaisesRegex(ValueError, 'not latest'):
+            self.send()
+        self.assertEqual(self.api.writes, writes)
+
+    @patch('builtins.print')
+    def test_status_is_read_only_and_run_specific(self, output):
+        def inspect():
+            with patch.object(candidate, 'revision', return_value=self.commit):
+                status.inspect_run(self.api, 42, self.folder)
+
+        approved = self.api.approvals
+        self.api.approvals = []
+        inspect()
+        self.assertIn('release environment 11', output.call_args.args[0])
+        for field, value in [('head_sha', 'other'), ('run_attempt', 2), ('path', 'other.yml')]:
+            with patch.dict(self.api.run, {field: value}), self.assertRaises(ValueError):
+                inspect()
+        with patch.dict(self.api.pending[0], current_user_can_approve=False), self.assertRaises(ValueError):
+            inspect()
+        with patch.dict(self.api.pending[0], reviewers=[]), self.assertRaisesRegex(ValueError, 'reviewer'):
+            inspect()
+        with patch.dict(self.api.baseline['assets'][0], digest='wrong'), self.assertRaisesRegex(ValueError, 'baseline'):
+            inspect()
+        self.assertFalse(self.api.writes)
+        self.api.approvals = approved
+        self.api.run.update(status='in_progress')
+        inspect()
+        self.assertIn('Approval recorded', output.call_args.args[0])
+        self.assertFalse(self.api.writes)
+        self.send()
+        self.api.run.update(status='completed', conclusion='success')
+        writes = list(self.api.writes)
+        inspect()
+        self.assertIn('Published.', output.call_args.args[0])
+        with patch.dict(self.api.run, conclusion='failure'), self.assertRaisesRegex(ValueError, 'did not complete'):
+            inspect()
+        self.assertEqual(self.api.writes, writes)

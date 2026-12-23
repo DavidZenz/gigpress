@@ -35,6 +35,12 @@ class InputsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'notes differ'):
             release.version(self.root)
 
+    def test_primary_download_follows_latest(self):
+        release.check_download_link()
+        (self.root / 'README.md').write_text('[Download GigPress](https://example.org/stale.zip)')
+        with self.assertRaisesRegex(ValueError, 'README'):
+            release.check_download_link(self.root)
+
     def test_version_order_and_pins(self):
         pin = release.baseline()
         for bad in (pin['version'], '0.0.1', '02.6.1', '2.6.0-rc', '2.6', '', None):
@@ -76,8 +82,10 @@ class InputsTest(unittest.TestCase):
         folder = self.root / 'rehearsal'
         with patch.object(sys, 'argv', ['candidate.py', '--rehearse', target, '--output', str(folder)]), \
                 patch.object(candidate, 'revision', return_value=matrix.command(['git', 'rev-parse', 'HEAD'])), \
-                patch.object(candidate, 'run_matrix', return_value={'results': []}) as run:
+                patch.object(candidate, 'run_matrix', return_value={'results': []}) as run, \
+                patch('builtins.print') as output:
             candidate.main()
+            self.assertIn('REHEARSAL ONLY', output.call_args.args[0])
             self.assertEqual(run.call_args.kwargs['rehearsal'], target)
             self.assertEqual(sorted(f.name for f in folder.iterdir()), sorted(release.assets(target)))
 

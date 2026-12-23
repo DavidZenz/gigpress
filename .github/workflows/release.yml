@@ -27,6 +27,12 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
+      - name: Check the release version and published upgrade baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B tools/release/release.py --candidate
+          python3 -B tools/release/status.py --baseline
       - name: Rehearse approval and publication offline
         run: python3 -B -m unittest discover -s tools/release -v
       - name: Install spreadsheet and browser tools outside checkout
@@ -69,7 +75,7 @@ jobs:
           artifact-ids: ${{ needs.validate.outputs.artifact }}
           path: ${{ runner.temp }}/approved
           merge-multiple: true
-      - name: Verify review and publish without rebuilding
+      - name: Verify approval, publish reviewed bytes and check both public downloads
         env:
           GH_TOKEN: ${{ github.token }}
           APPROVED_DIGEST: ${{ needs.validate.outputs.fingerprint }}

@@ -2,7 +2,9 @@
 
 Publish a concert schedule on your WordPress site. Add a show once, then use it on a tour page, in a sidebar widget, in a related post and in your subscribers’ calendars.
 
-[Download GigPress 2.4.5](https://github.com/DavidZenz/gigpress/releases/download/2.4.5/gigpress-2.4.5.zip) · [All releases](https://github.com/DavidZenz/gigpress/releases) · [Changelog](changelog.txt)
+[Download the latest stable GigPress release](https://github.com/DavidZenz/gigpress/releases/latest) · [All releases](https://github.com/DavidZenz/gigpress/releases) · [Changelog](changelog.txt)
+
+Under **Assets**, choose `gigpress-<version>.zip` for WordPress. The matching `.manifest.json` is used by the updater.
 
 **Requires WordPress 7.0+ and PHP 8.3+.** Tested through WordPress 7.1.
 
@@ -23,7 +25,7 @@ On a site with an existing archive, check a past show, an upcoming show and any 
 
 ### Updates from GitHub
 
-**Coming from 2.4.5?** Install 2.5.0 once using the ZIP steps above. Keep the `gigpress/gigpress.php` path. Version 2.4.5 cannot discover this upgrade itself.
+**Coming from 2.4.5?** Install [2.5.0](https://github.com/DavidZenz/gigpress/releases/tag/2.5.0) once using the ZIP steps above. Keep the `gigpress/gigpress.php` path. Version 2.4.5 cannot discover this upgrade itself.
 
 Starting with 2.5.0, active installations can show newer compatible stable releases in **Plugins → Installed Plugins**. Select **View details** for the release notes and requirements, then **Update now**. For a network-active installation, use **Network Admin → Plugins**. GigPress leaves your automatic-update preferences unchanged. If GigPress is inactive or its updater is unavailable, you can still upload the ZIP.
 

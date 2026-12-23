@@ -118,6 +118,7 @@ def main():
     args = parser.parse_args()
     commit = revision()
     require(os.environ.get('GITHUB_SHA', commit) == commit, 'wrong checkout')
+    release.check_download_link()
     value = args.rehearse if args.rehearse is not None else version()
     release.check_target(value)
     overrides = release.rehearsal_files(value) if args.rehearse else None
