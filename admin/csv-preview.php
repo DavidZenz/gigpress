@@ -1,5 +1,6 @@
 <?php
 /* Private, short-lived import reviews. Raw files are never placed in uploads. */
+require_once __DIR__ . '/csv-profiles.php';
 const GIGPRESS_CSV_LEGACY_PREVIEW_KEY = '_gigpress_csv_preview';
 
 function gigpress_csv_preview_key(): string {
@@ -25,9 +26,10 @@ function gigpress_csv_discard_preview(int $user): bool {
 
 function gigpress_csv_purge_previews(): bool {
 	global $wpdb;
-	$key = gigpress_csv_preview_key();
-	delete_metadata('user', 0, $key, '', true);
-	if ((int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key = %s", $key)) !== 0 || $wpdb->last_error !== '') return false;
+	foreach (array(gigpress_csv_preview_key(), gigpress_csv_profiles_key()) as $key) {
+		delete_metadata('user', 0, $key, '', true);
+		if ((int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key = %s", $key)) !== 0 || $wpdb->last_error !== '') return false;
+	}
 
 	// The old key was shared across sites. Retain any legacy reviews owned by other sites.
 	$cursor = 0;
@@ -84,7 +86,8 @@ function gigpress_csv_create_preview(array $records, bool $include_related): arr
 	return array('preview' => true, 'items' => $items, 'token' => $accepted ? $token : '', 'accepted_count' => count($accepted));
 }
 
-const GIGPRESS_CSV_REVIEW_ACTIONS = array('import-confirm', 'import-cancel', 'import-map', 'import-separator', 'import-back', 'import-page');
+const GIGPRESS_CSV_REVIEW_ACTIONS = array('import-confirm', 'import-cancel', 'import-map', 'import-separator', 'import-back', 'import-page',
+	'profile-apply', 'profile-save', 'profile-update');
 
 function gigpress_csv_confirm_preview(): array {
 	$failure = function () { return gigpress_csv_import_result(array(), array('reason' => __('This review expired or could not be confirmed. Upload the CSV and preview it again.', 'gigpress'))); };

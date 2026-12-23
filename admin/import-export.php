@@ -54,6 +54,8 @@ function gigpress_csv_render_import_result(array $result): string {
 
 function gigpress_import_export() {
 	// A confirmed import can change the export count and both filter lists on this response.
+	$profileResult = in_array($_POST['gpaction'] ?? '', array('profile-rename', 'profile-delete'), true)
+		? gigpress_csv_profile_manage() : array();
 	$importResult = null;
 	$handlerOutput = '';
 	if (isset($_POST['gpaction']) && is_scalar($_POST['gpaction']) && in_array(wp_unslash((string) $_POST['gpaction']), array_merge(array('import', 'import-preview'), GIGPRESS_CSV_REVIEW_ACTIONS), true)) {
@@ -107,6 +109,7 @@ function gigpress_import_export() {
 			else echo $handlerOutput;
 			endif;
 			?>
+			<?php if (!$importResult) gigpress_csv_profile_manager($profileResult); ?>
 			<details class="gp-csv-help"><summary><?php esc_html_e('CSV column reference', 'gigpress'); ?></summary>
 				<p><?php esc_html_e('Keep these 23 columns in this exact order. Values are imported as text; leave optional fields blank when unused.', 'gigpress'); ?></p>
 				<div class="gp-csv-reference-wrap" role="region" aria-label="<?php esc_attr_e('CSV column formats and examples', 'gigpress'); ?>" tabindex="0">

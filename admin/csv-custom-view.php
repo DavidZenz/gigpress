@@ -5,6 +5,34 @@ function gigpress_csv_step_fields(string $token): void {
 	echo '<input type="hidden" name="review_token" value="' . esc_attr($token) . '" />';
 }
 
+function gigpress_csv_profile_manager(array $result): void {
+	if (!gigpress_csv_user_can_manage()) return;
+	$profiles = gigpress_csv_profiles();
+	if ($result) {
+		$class = isset($result['error']) ? 'notice-error' : 'notice-success';
+		echo '<div class="notice ' . $class . ' inline" role="status"><p>' . esc_html($result['error'] ?? $result['message']) . '</p></div>';
+	}
+	if (!$profiles) return;
+	?>
+	<details class="gp-csv-profiles" <?php if ($result) echo 'open'; ?>>
+		<summary><?php esc_html_e('Manage my mapping profiles', 'gigpress'); ?></summary>
+		<p><?php esc_html_e('Choose Map custom CSV to use a profile. Renaming or deleting a profile leaves your shows unchanged.', 'gigpress'); ?></p>
+		<?php foreach ($profiles as $id => $profile) : ?>
+			<form method="post" class="gp-csv-actions">
+				<?php echo gigpress_csv_nonce_field('gigpress-csv-profile-' . $id); ?>
+				<input type="hidden" name="profile_id" value="<?php echo esc_attr($id); ?>" />
+				<label><?php esc_html_e('Profile name', 'gigpress'); ?>
+					<input type="text" name="profile_name" maxlength="80" value="<?php echo esc_attr($profile['name']); ?>" required />
+				</label>
+				<button class="button" name="gpaction" value="profile-rename"><?php esc_html_e('Rename', 'gigpress'); ?></button>
+				<label><input type="checkbox" name="confirm_delete" value="y" /> <?php echo esc_html(sprintf(__('Delete “%s”', 'gigpress'), $profile['name'])); ?></label>
+				<button class="button" name="gpaction" value="profile-delete" formnovalidate><?php esc_html_e('Delete profile', 'gigpress'); ?></button>
+			</form>
+		<?php endforeach; ?>
+	</details>
+	<?php
+}
+
 function gigpress_csv_render_custom(array $result): void {
 	$custom = $result['custom'];
 	$mapping = $custom['stage'] === 'map';
@@ -36,8 +64,28 @@ function gigpress_csv_render_custom(array $result): void {
 
 function gigpress_csv_render_mapping(array $result, array $table): void {
 	$custom = $result['custom'];
+	$profiles = gigpress_csv_profiles();
+	$active = $profiles[$custom['profile'] ?? ''] ?? null;
 	$labels = array('comma' => __('Comma', 'gigpress'), 'semicolon' => __('Semicolon', 'gigpress'), 'tab' => __('Tab', 'gigpress'));
 	?>
+	<?php if (!empty($result['message'])) echo '<p class="notice notice-success inline" role="status">' . esc_html($result['message']) . '</p>'; ?>
+	<?php if ($profiles) : ?>
+	<form method="post" class="gp-csv-actions">
+		<?php gigpress_csv_step_fields($result['token']); ?>
+		<label for="gp-profile"><?php esc_html_e('My mapping profiles', 'gigpress'); ?></label>
+		<select id="gp-profile" name="profile_id">
+			<?php foreach ($profiles as $id => $profile) : ?>
+				<option value="<?php echo esc_attr($id); ?>" <?php selected($custom['profile'] ?? '', $id); ?>><?php echo esc_html($profile['name']); ?></option>
+			<?php endforeach; ?>
+		</select>
+		<button class="button" name="gpaction" value="profile-apply"><?php esc_html_e('Apply profile', 'gigpress'); ?></button>
+	</form>
+	<?php endif; ?>
+	<?php if (!empty($custom['changed'])) : ?>
+		<p class="notice notice-warning inline" role="alert"><?php esc_html_e('The column layout has changed. Saved assignments were cleared. Check the separator, every column and the date format.', 'gigpress'); ?></p>
+	<?php elseif ($active) : ?>
+		<p><?php echo esc_html(sprintf(__('Applied profile — %s', 'gigpress'), $active['name'])); ?></p>
+	<?php endif; ?>
 	<form method="post" class="gp-csv-actions">
 		<?php gigpress_csv_step_fields($result['token']); ?>
 		<label for="gp-separator"><?php esc_html_e('Separator', 'gigpress'); ?></label>
@@ -106,6 +154,20 @@ function gigpress_csv_render_mapping(array $result, array $table): void {
 			<?php endforeach; ?>
 			</tbody>
 		</table>
+		<?php if (!empty($custom['changed'])) : ?>
+			<p><label><input type="checkbox" required name="confirm_layout" value="y" /> <?php esc_html_e('I checked the new column layout.', 'gigpress'); ?></label></p>
+		<?php endif; ?>
+		<details class="gp-csv-profiles">
+			<summary><?php esc_html_e('Save this mapping', 'gigpress'); ?></summary>
+			<p class="description"><?php esc_html_e('Only you can use this profile on this site. It saves the layout, separator, date format and field choices. Show data stays out of the profile.', 'gigpress'); ?></p>
+			<div class="gp-csv-actions">
+				<label><?php esc_html_e('New profile name', 'gigpress'); ?> <input type="text" name="profile_name" maxlength="80" /></label>
+				<button class="button" name="gpaction" value="profile-save"><?php esc_html_e('Save new profile', 'gigpress'); ?></button>
+				<?php if ($active) : ?>
+					<button class="button" name="gpaction" value="profile-update"><?php echo esc_html(sprintf(__('Update “%s”', 'gigpress'), $active['name'])); ?></button>
+				<?php endif; ?>
+			</div>
+		</details>
 		<div class="gp-csv-actions">
 			<button class="button button-primary" name="gpaction" value="import-map"><?php esc_html_e('Review mapped shows', 'gigpress'); ?></button>
 			<button class="button" name="gpaction" value="import-cancel" formnovalidate><?php esc_html_e('Cancel', 'gigpress'); ?></button>

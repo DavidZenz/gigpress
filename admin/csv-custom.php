@@ -59,6 +59,7 @@ function gigpress_csv_mapping_request(array $review, string $token, string $acti
 		$review['accepted'] = array();
 		return gigpress_csv_save_mapping($review, $previous);
 	}
+	if ($action === 'profile-apply') return gigpress_csv_apply_profile($review, $token);
 	if ($action === 'import-separator') {
 		$separator = $_POST['separator'] ?? '';
 		if (!is_string($separator) || !isset(GIGPRESS_CSV_SEPARATORS[$separator])) {
@@ -66,9 +67,13 @@ function gigpress_csv_mapping_request(array $review, string $token, string $acti
 		}
 		if ($separator === $custom['separator']) return gigpress_csv_custom_screen($review, $token);
 		$review['custom'] = gigpress_csv_mapping_state($custom['text'], $separator);
+		if (isset($custom['profile'])) {
+			$review['custom']['profile'] = $custom['profile'];
+			$review['custom']['changed'] = true;
+		}
 		return gigpress_csv_save_mapping($review, $previous);
 	}
-	if ($action !== 'import-map') return $invalid();
+	if (!in_array($action, array('import-map', 'profile-save', 'profile-update'), true)) return $invalid();
 	$table = gigpress_csv_source($custom['text'], $custom['separator']);
 	if ($table['error']) return gigpress_csv_custom_screen($review, $token);
 	$map = is_array($_POST['mapping'] ?? null) ? wp_unslash($_POST['mapping']) : array();
@@ -76,7 +81,12 @@ function gigpress_csv_mapping_request(array $review, string $token, string $acti
 	$errors = gigpress_csv_mapping_errors($table['headers'], $map, $format);
 	$review['custom']['map'] = $map;
 	$review['custom']['format'] = $format;
+	if (!empty($custom['changed']) && ($_POST['confirm_layout'] ?? '') !== 'y') {
+		$errors[] = __('Check the new column layout before continuing.', 'gigpress');
+	}
 	if ($errors) return gigpress_csv_custom_screen($review, $token, $errors);
+	if ($action !== 'import-map') return gigpress_csv_store_profile($review, $previous, $token, $action, $table['headers']);
+	unset($review['custom']['changed']);
 
 	$records = array();
 	$ambiguous = array();
