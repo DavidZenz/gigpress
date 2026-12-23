@@ -24,8 +24,29 @@ async function view(page, name, width) {
     const panel = page.locator('.gp-import-panel');
     const size = await panel.evaluate(el => [el.scrollWidth, el.clientWidth]);
     assert.ok(size[0] <= size[1] + 1, name + ' overflow ' + size);
-    if (images) await panel.screenshot({path: images + '/' + name + '.png'});
+    if (images) {
+        const target = name.startsWith('profiles') ? page.locator('.gp-csv-profiles')
+            : name.startsWith('conflict') ? page.locator('.gp-csv-row').nth(1)
+            : name.startsWith('review') ? page.locator('.gp-csv-total') : panel.locator('h3').first();
+        await target.scrollIntoViewIfNeeded();
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({ path: images + '/' + name + '.png', animations: 'disabled' });
+    }
 }
+async function correctionReport(page) {
+    const [download] = await Promise.all([page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Download correction CSV' }).press('Enter')]);
+    assert.equal(await download.failure(), null);
+    assert.equal(download.suggestedFilename(), 'gigpress-corrections.csv');
+    const text = fs.readFileSync(await download.path(), 'utf8');
+    assert.match(text, /^"Source row",Outcome,Fields,Reason,"Next step"/);
+    assert.deepEqual(text.trimEnd().split('\r\n').slice(1).map(row => row.split(',')[0]), ['4', '5', '6']);
+    assert.match(text, /4,Invalid,Date,/);
+    assert.match(text, /5,"Duplicate in file"/);
+    assert.doesNotMatch(text, /private|Closeout Band|=2\+2|00100/);
+    return text;
+}
+
 async function test(browser, enabled) {
     const context = await browser.newContext({ javaScriptEnabled: enabled, acceptDownloads: true });
     await context.route('**/*', route =>
@@ -65,8 +86,16 @@ async function test(browser, enabled) {
         assert.match(await step.innerText(), /26 ready · 0 skipped/);
         assert.match(await step.innerText(), /Unspecified/);
         assert.equal(await page.locator('.gp-csv-row').count(), 25);
+        const total = page.locator('.gp-csv-total');
+        await page.locator('.gp-csv-choice input').first().press('Space');
+        assert.equal(await total.innerText(), '25');
         await action('next');
+        assert.equal(await total.innerText(), '25');
         assert.match(await step.innerText(), /Row 27 · Ready/);
+        await action('previous');
+        assert.equal(await page.locator('.gp-csv-choice input').first().isChecked(), false);
+        await action('all');
+        assert.equal(await total.innerText(), '26');
         await action('cancel');
         assert.match(await count.innerText(), /matching shows: 26\./);
         assert.match(await page.locator('#gp-import-result').innerText(), /cancelled/);
@@ -106,6 +135,11 @@ async function test(browser, enabled) {
     assert.equal(await page.locator('#gp-date-format').inputValue(), 'MM/DD/YYYY');
     assert.equal(await page.locator('#gp-map-0').inputValue(), 'Artist');
     await page.locator('#gp-date-format').selectOption('DD/MM/YYYY');
+    const profile = name => submit(page, 'button[value="profile-' + name + '"]');
+    await page.locator('.gp-csv-profiles summary').press('Enter');
+    await page.locator('input[name="profile_name"]').fill('Tour agency');
+    await profile('save');
+    assert.match(await step.innerText(), /Profile saved/);
     await action('map');
     assert.match(await count.innerText(), /matching shows: 26\./);
     const summary = await step.innerText();
@@ -117,12 +151,14 @@ async function test(browser, enabled) {
     assert.match(await step.innerText(), /real calendar date/);
     await view(page, 'review-mobile', 320);
     await view(page, 'review', 1280);
+    const report = await correctionReport(page);
     const confirm = page.locator('input[name="confirm_dates"]');
     assert.equal(await confirm.isChecked(), false);
     await confirm.press('Space');
     await action('confirm');
     assert.match(await page.locator('.gp-csv-result-counts').innerText(), /^2 imported/);
     assert.match(await count.innerText(), /matching shows: 28\./);
+    assert.equal(await correctionReport(page), report);
     await page.locator('#gp-export-artist').selectOption({ label: 'Closeout Band' });
     await page.locator('#gp-export-tour').selectOption({ label: 'Closeout Tour' });
     await submit(page, '.gp-csv-export-apply');
@@ -130,6 +166,44 @@ async function test(browser, enabled) {
         page.locator('.gp-export-panel').getByRole('button', { name: 'Download CSV', exact: true }).press('Enter')]);
     assert.equal(await download.failure(), null);
     await download.saveAs(output);
+    await page.goto(data.url + '/wp-admin/admin.php?page=gigpress-import-export');
+
+    // Reuse a layout, inspect a conflict, then repair a changed header and retry the corrected row.
+    const corrected = base.replace('06/05/2032', '08/05/2032');
+    await upload(page, [header, base, corrected.replace('00100', '00200')].join('\n'));
+    await profile('apply');
+    assert.equal(await page.locator('#gp-date-format').inputValue(), 'DD/MM/YYYY');
+    await action('map');
+    assert.match(await step.innerText(), /Row 2 · Already exists/);
+    assert.match(await step.innerText(), /View existing show/);
+    await page.locator('.gp-csv-row summary').nth(1).press('Enter');
+    assert.match(await step.innerText(), /Row 3 · Conflict/);
+    assert.match(await step.innerText(), /Postal code\s+00100\s+00200/);
+    await view(page, 'conflict-mobile', 320);
+    await action('cancel');
+    await upload(page, [header.replace('Band', 'Artist'), base, corrected].join('\n'));
+    await profile('apply');
+    assert.match(await step.innerText(), /column layout has changed/);
+    assert.equal(await page.locator('#gp-date-format').inputValue(), '');
+    await page.locator('#gp-date-format').selectOption('DD/MM/YYYY');
+    await page.locator('input[name="confirm_layout"]').press('Space');
+    await page.locator('.gp-csv-profiles summary').press('Enter');
+    await view(page, 'profiles-mobile', 320);
+    await profile('update');
+    await action('map');
+    assert.match(await step.innerText(), /1 ready · 1 skipped/);
+    await confirm.press('Space');
+    await action('confirm');
+    assert.match(await page.locator('.gp-csv-result-counts').innerText(), /^1 imported/);
+    assert.match(await count.innerText(), /matching shows: 29\./);
+    await page.locator('.gp-csv-profiles summary').press('Enter');
+    await page.locator('input[name="profile_name"]').fill('Agency 2');
+    await profile('rename');
+    assert.equal(await page.locator('input[name="profile_name"]').inputValue(), 'Agency 2');
+    await page.locator('input[name="confirm_delete"]').press('Space');
+    await profile('delete');
+    assert.match(await page.locator('.gp-import-panel').innerText(), /Profile deleted/);
+    assert.equal(await page.locator('.gp-csv-profiles').count(), 0);
     await context.close();
 }
 

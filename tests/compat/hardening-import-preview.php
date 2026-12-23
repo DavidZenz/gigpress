@@ -74,6 +74,9 @@ function gigpress_hardening_import_preview() {
 		$wpdb->update(GIGPRESS_VENUES, array('venue_address' => 'Changed after preview'), array('venue_name' => 'Preview Hall'));
 		$changed = $snapshot(); $result = $confirm($review);
 		$checks['commit_rechecks_current_venue_conflicts_without_writes'] = $result['counts']['conflict'] === 1 && $snapshot() === $changed;
+		$lateIssues = gigpress_csv_report_for_user($result['report_token']);
+		$checks['report_adds_conflicts_discovered_at_commit'] = $lateIssues[2][1] === 'Conflict' && $lateIssues[2][2] === 'Address'
+			&& $result['records']['conflict'][0]['differences']['Address'] === array('Changed after preview', '');
 		$submitMapping = function ($step, $action, $extra = array()) {
 			$_POST = array('gpaction' => $action, 'review_token' => $step['token'], '_wpnonce' => wp_create_nonce('gigpress-csv-confirm')) + $extra;
 			if ($action === 'import-confirm') $_POST += array('selection_page' => '1', 'selection_end' => '1', 'selected' => array('2'));
@@ -168,7 +171,30 @@ function gigpress_hardening_import_preview() {
 		$previous = $submitMapping($next, 'import-previous', $two);
 		$checks['native_selection_persists_across_pages'] = $previous['page'] === 1 && count($previous['omitted']) === 25
 			&& !isset($previous['omitted'][3]) && !isset($previous['omitted'][27]);
+		$diagnostics = gigpress_csv_report_for_user($previous['token']);
+		$checks['report_scoped_to_problem_rows'] = array_keys($diagnostics) === array(29,30,31)
+			&& $diagnostics[30][2] === 'Address' && $diagnostics[31][2] === 'Date'
+			&& !str_contains(serialize($diagnostics), 'Other address') && !str_contains(serialize($diagnostics), 'Select Band');
 		$chosen = $submitMapping($previous, 'import-confirm', $one);
+		$reportToken = $chosen['report_token'];
+		$checks['post_import_report_replaces_consumed_token'] = !gigpress_csv_report_for_user($previous['token'])
+			&& gigpress_csv_report_for_user($reportToken) === $diagnostics;
+		wp_set_current_user($other);
+		$checks['report_owner_only'] = !gigpress_csv_report_for_user($reportToken);
+		wp_set_current_user($user);
+		$reportKey = gigpress_csv_report_key();
+		$savedReports = get_user_meta($user, $reportKey);
+		$report = end($savedReports);
+		delete_user_meta($user, $reportKey, wp_slash($report));
+		$foreignReport = array_replace($report, array('blog' => $otherBlog));
+		add_user_meta($user, $reportKey, wp_slash($foreignReport));
+		$checks['report_site_only'] = !gigpress_csv_report_for_user($reportToken);
+		delete_user_meta($user, $reportKey, wp_slash($foreignReport));
+		$expiredReport = array_replace($report, array('expires' => time() - 1));
+		add_user_meta($user, $reportKey, wp_slash($expiredReport));
+		$checks['report_unavailable_at_expiry'] = !gigpress_csv_report_for_user($reportToken);
+		gigpress_csv_expire_preview($user);
+		$checks['report_expiration_removes_metadata'] = !in_array($expiredReport, get_user_meta($user, $reportKey), true);
 		$checks['only_selected_native_rows_imported'] = array_column($chosen['records']['imported'], 'row') === array(3,27)
 			&& count($snapshot()[GIGPRESS_SHOWS]) === count($beforeProfiles[GIGPRESS_SHOWS]) + 2;
 		$exists = gigpress_csv_create_preview(array($series[1]), false);
@@ -185,7 +211,7 @@ function gigpress_hardening_import_preview() {
 		$checks['template_available_without_matching_shows'] = str_getcsv(trim($template), ',', '"', '') === gigpress_csv_columns() && substr_count($template, "\r\n") === 1;
 	} finally {
 		wp_set_current_user($user);
-		foreach (array($key, $legacyKey, $otherKey) as $metaKey) delete_user_meta($user, $metaKey);
+		foreach (array($key, $legacyKey, $otherKey, gigpress_csv_profiles_key(), gigpress_csv_report_key()) as $metaKey) delete_user_meta($user, $metaKey);
 		$_POST = $_GET = $_REQUEST = array(); $_SERVER['REQUEST_METHOD'] = $method;
 	}
 	return array('checks' => $checks);
