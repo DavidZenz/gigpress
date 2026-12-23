@@ -1,0 +1,81 @@
+---
+phase: 14-flexible-csv-imports
+verified: 2026-12-23T18:31:58Z
+status: passed
+score: 5/5 must-haves verified
+covered_files:
+  - .github/workflows/compatibility.yml
+  - .planning/phases/14-flexible-csv-imports/14-01-PLAN.md
+  - .planning/phases/14-flexible-csv-imports/14-01-SUMMARY.md
+  - .planning/phases/14-flexible-csv-imports/14-02-PLAN.md
+  - .planning/phases/14-flexible-csv-imports/14-02-SUMMARY.md
+  - .planning/phases/14-flexible-csv-imports/14-03-PLAN.md
+  - .planning/phases/14-flexible-csv-imports/14-03-SUMMARY.md
+  - .planning/phases/14-flexible-csv-imports/14-CONTEXT.md
+  - .planning/phases/14-flexible-csv-imports/14-DISCUSSION-LOG.md
+  - .planning/phases/14-flexible-csv-imports/14-HANDOFF.md
+  - .planning/phases/14-flexible-csv-imports/14-RESEARCH.md
+  - .planning/phases/14-flexible-csv-imports/14-RESULTS.json
+  - .planning/phases/14-flexible-csv-imports/14-REVIEW.md
+  - .planning/phases/14-flexible-csv-imports/14-SECURITY.md
+  - .planning/phases/14-flexible-csv-imports/14-UI-REVIEW.md
+  - .planning/phases/14-flexible-csv-imports/14-UI-SPEC.md
+  - .planning/phases/14-flexible-csv-imports/14-VALIDATION.md
+  - README.md
+  - admin/csv-custom-view.php
+  - admin/csv-custom.php
+  - admin/csv-export.php
+  - admin/csv-mapping.php
+  - admin/csv-preview.php
+  - admin/csv.php
+  - admin/import-export.php
+  - changelog.txt
+  - css/gigpress-admin.css
+  - docs/audits/2.4.5-package-manifest.json
+  - docs/audits/2.4.5-validation.json
+  - docs/releasing.md
+  - gigpress.php
+  - readme.txt
+  - tests/compat/CSV-BROWSER.md
+  - tests/compat/csv-mapping.php
+  - tests/compat/custom-csv.cjs
+  - tests/compat/fixtures/csv/release.csv
+  - tests/compat/hardening-import-preview.php
+  - tests/compat/release-csv.cjs
+  - tests/compat/updates/browser.cjs
+  - tests/compat/updates/compose.yaml
+  - tests/compat/updates/site.php
+  - tools/package-release.py
+  - tools/release/baseline.json
+  - tools/release/candidate.py
+  - tools/release/diagnostics.py
+  - tools/release/matrix.py
+  - tools/release/spreadsheet.py
+  - tools/release/test_release.py
+covered_digest: "v2:sha256:43fcb65d30c1f21538dae93012019cd279fc3ce35092aa57451b5e67d5402ddd"
+behavior_unverified: 0
+overrides_applied: 0
+decision_coverage:
+  honored: 4
+  total: 4
+  not_honored: []
+human_verification: []
+---
+
+# Phase 14 verification
+
+**Passed** · 5/5 criteria · 5/5 requirements · 4/4 [decisions](14-CONTEXT.md)
+
+| Requirement | Evidence |
+| --- | --- |
+| CSV-03 | The [parser suite](../../../tests/compat/csv-mapping.php) checked comma, semicolon and tab files, quoted newlines, UTF-8, leading zeros and invalid records. The browser displayed five sample records and let the user override an incorrect separator. The shared reader retains site, 2 MB and 5,000-row limits. |
+| CSV-04 | A reordered schedule mapped Band, Show Date, Town and other aliases. Unknown columns could be ignored. Checks covered missing fields, two columns assigned to Artist and a required field in position 100. |
+| CSV-05 | The [browser test](../../../tests/compat/custom-csv.cjs) interpreted 06/05/2032 as June 5 and then May 6 after remapping. The server required an explicit acknowledgment. An impossible date was rejected. Blank times stayed unspecified and midnight was stored as 00:00:00. |
+| CSV-06 | The preview preserved existing show snapshots and displayed original and interpreted values, reasons and source rows. Back invalidated the previous confirmation and retained the mapping. The [WordPress checks](../../../tests/compat/hardening-import-preview.php) verified the related post, literal text and date directly. Confirmation imported only the two ready shows on the browser site. |
+| CSV-07 | The [three-site comparison](14-RESULTS.json) matched the native template, Calc round trip and custom export byte for byte with 23 fields and zero formulas. Nine native workflow checks passed. All four single-site and network upgrade scenarios retained the previously pending native review and all 52 calendar identifiers. |
+
+## Evidence and limits
+
+The [validation record](14-VALIDATION.md) covers the six tasks. The [review](14-REVIEW.md), [UI evidence](14-UI-REVIEW.md) and [control checks](14-SECURITY.md) have no outstanding issues. Reviews are private to the user and site for 15 minutes. Custom files support 100 source columns and display 25 review rows per page. Confirmation includes every ready row across pages. Saved profiles, row selection and issue reports belong to Phase 15.
+
+The 23 targeted checks ran on `39ab537`. The final browser test matches `dde4d55`. Subsequent changes were confined to tests and documentation. The upgrade fixture used a temporary 2.6.0 build. Production remains at 2.5.0. The full 125-job release qualification remains due on the integrated milestone.
