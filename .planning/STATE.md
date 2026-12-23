@@ -2,11 +2,16 @@
 gsd_state_version: "1.0"
 milestone: v2.6.0
 milestone_name: Flexible Imports and Calendar Management
-status: planning
-last_updated: "2026-12-23T11:18:47.983Z"
+current_phase: 13
+current_phase_name: Release Workflow Improvements
+status: Discussing Phase 13
+stopped_at: Phase 13 discussion opened after milestone research and baseline checks
+last_updated: "2026-12-23T11:25:25.356Z"
 last_activity: 2026-12-23
+last_activity_desc: Completed milestone research and verified the Phase 13 baseline.
+state_head: fe24cfe1a1762d87bd10972a075e9c92e772727c
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -21,14 +26,14 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Define v2.6.0 across Phases 13–16, starting with release workflow improvements.
+**Current focus** — Phase 13 opens the [four-phase roadmap](ROADMAP.md). The [milestone research](research/SUMMARY.md) covers all four phases and informs the [20 requirements](REQUIREMENTS.md).
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-23 — Milestone v2.6.0 started
+Phase: 13 (Release Workflow Improvements)
+Plan: None yet
+Status: Discussing Phase 13
+Last activity: 2026-12-23 — Completed milestone research and verified the Phase 13 baseline.
 
 ## Performance Metrics
 
@@ -99,10 +104,10 @@ CSV mapping moves into v2.6.0. Client behavior and event operations remain [defe
 
 ## Session Continuity
 
-Last session: 2026-12-23T11:18:47Z
-Stopped at: v2.6.0 milestone setup
+Last session: 2026-12-23T11:24:58.242Z
+Stopped at: Phase 13 discussion opened after milestone research and baseline checks
 Resume file: None
 
 ## Operator Next Steps
 
-Research the four agreed phases, map the requirements and open Phase 13 for discussion.
+Review the [Phase 13 baseline](phases/13-release-workflow-improvements/13-BASELINE.md) and settle release preparation, download links, native upgrade evidence and approval instructions before planning.
