@@ -53,6 +53,8 @@ jobs:
         run: bash tests/compat/run.sh cell --wp '${{ matrix.wordpress }}' --php '${{ matrix.php }}' --image-id "$GIGPRESS_CI_IMAGE" --scenario hardening --case all
       - name: Full workflows
         run: bash tests/compat/run.sh cell --wp '${{ matrix.wordpress }}' --php '${{ matrix.php }}' --image-id "$GIGPRESS_CI_IMAGE" --scenario full-workflows
+      - name: Custom CSV parsing and mapping
+        run: docker run --rm --network none -v "$PWD:/workspace:ro" -w /workspace "$GIGPRESS_CI_IMAGE" php -d error_reporting=-1 tests/compat/csv-mapping.php
       - name: Update contracts
         run: docker run --rm --network none -v "$PWD:/workspace:ro" -w /workspace "$GIGPRESS_CI_IMAGE" php tests/compat/updates/contracts.php
       - name: Production package

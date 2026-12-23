@@ -1,4 +1,4 @@
-"""Verify the two-site CSV acceptance case from the 2.4.5 release."""
+"""Round-trip a native export in Calc and compare a separate custom import."""
 import csv
 import json
 from pathlib import Path
@@ -14,12 +14,12 @@ def read(path):
         return list(csv.reader(stream))
 
 
-def transfer(source, destination):
+def transfer(script, *args):
     fixture = RUN + ['csv-fixture', '--action']
     start = json.loads(command(fixture + ['start', '--wp', '7.1.2', '--php', '8.3']))
     session = start['session']
     try:
-        command(['node', 'tests/compat/release-csv.cjs', session, source, destination])
+        command(['node', 'tests/compat/' + script, session, *args])
     finally:
         stop = json.loads(command(fixture + ['stop', '--session', session]))
         require(stop['cleanup'] == 'PASS', 'CSV site cleanup failed')
@@ -32,7 +32,7 @@ def exercise(work):
 
     raw = work / 'export.csv'
     seed = ROOT / 'tests/compat/fixtures/csv/release.csv'
-    transfer(seed, raw)
+    transfer('release-csv.cjs', seed, raw)
     rows, reference = read(raw), read(seed)
     require(len(rows) == 3 and all(len(r) == 23 for r in rows) and rows[0] == reference[0]
             and sorted(rows[1:]) == sorted(reference[1:]), 'export changed fields')
@@ -60,9 +60,13 @@ def exercise(work):
     require(read(saved) == rows, 'spreadsheet save changed fields')
     verify_text(saved)
     destination = work / 'second.csv'
-    transfer(saved, destination)
+    transfer('release-csv.cjs', saved, destination)
     require(raw.read_bytes() == destination.read_bytes(), 'second export changed bytes')
-    return dict(client=calc('--version'), sites=2, fields=23, formulas=0, sha256=digest(raw))
+    mapped = work / 'mapped.csv'
+    transfer('custom-csv.cjs', mapped)
+    require(mapped.read_bytes() == raw.read_bytes(), 'mapped import changed export bytes')
+    return dict(client=calc('--version'), sites=3, fields=23, formulas=0,
+                sha256=digest(raw), mapped_sha256=digest(mapped))
 
 
 if __name__ == '__main__':

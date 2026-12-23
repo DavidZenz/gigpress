@@ -111,8 +111,11 @@ def passing_report(commit, checksum, manifest_checksum):
     rows = []
     for name, (kind, *params) in jobs.items():
         row = dict(commit=commit, name=name, status='PASS')
+        if kind == 'lint':
+            row['mapping_assertions'] = 61
         if kind == 'spreadsheet':
-            row['csv'] = dict(sites=2, fields=23, formulas=0,
+            row['csv'] = dict(sites=3, fields=23, formulas=0,
+                              mapped_sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'],
                               sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'])
         if kind in ('cell', 'upgrade'):
             wp, branch = params[:2]
@@ -225,6 +228,17 @@ class ReleaseTest(unittest.TestCase):
             site = next(r for r in data['results'] if 'sites' in r)['sites'][0]
             (data if section == 'report' else site)[key] = bad
             with self.subTest(section=section, field=key), self.assertRaises(ValueError):
+                matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_custom_csv_evidence(self):
+        for job in ('spreadsheet-roundtrip', 'lint-8.3'):
+            data = deepcopy(self.report)
+            row = next(r for r in data['results'] if r['name'] == job)
+            if 'csv' in row:
+                row['csv']['mapped_sha256'] = 'mismatched export'
+            else:
+                del row['mapping_assertions']
+            with self.subTest(job=job), self.assertRaises(ValueError):
                 matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_approval_is_specific_to_reviewer_environment_and_run(self):

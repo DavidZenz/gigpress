@@ -169,7 +169,10 @@ def execute(args, env, pins, commit, log):
             output = run(*docker, 'sh', '-ec', 'for f do php -l "$f"; done', 'lint', *files)
             require(output.count('No syntax errors detected') == len(files) and
                     'Warning:' not in output and 'Deprecated:' not in output, 'lint failed')
-            return dict(files=len(files))
+            mapping = run(*docker, 'php', '-d', 'error_reporting=-1', 'tests/compat/csv-mapping.php')
+            match = re.fullmatch(r'PASS ([1-9][0-9]*) custom CSV checks', mapping)
+            require(match, 'custom CSV checks failed')
+            return dict(files=len(files), mapping_assertions=int(match.group(1)))
         result = json.loads(run(*docker, 'php', 'tests/compat/updates/contracts.php'))
         require(result['status'] == 'PASS' and result['php'] == pin['php'] and result['count'] > 0, 'updater')
         return dict(assertions=result['count'])
@@ -217,9 +220,12 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
     for row in rows:
         require(row['status'] == 'PASS' and row['commit'] == commit, 'failed or stale ' + row['name'])
         kind, *params = expected[row['name']]
+        if kind == 'lint':
+            require(row.get('mapping_assertions', 0) > 0, 'missing custom CSV checks')
         if kind == 'spreadsheet':
             csv = row['csv']
-            require(csv['sites'] == 2 and csv['fields'] == 23 and csv['formulas'] == 0
+            require(csv['sites'] == 3 and csv['fields'] == 23 and csv['formulas'] == 0
+                    and csv.get('mapped_sha256') == csv['sha256']
                     and csv['sha256'] == BASELINE['csv_confirmation']['reexport_sha256'],
                     'spreadsheet evidence mismatch')
         if kind in ('cell', 'upgrade'):
