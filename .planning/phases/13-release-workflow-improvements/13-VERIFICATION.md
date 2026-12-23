@@ -1,6 +1,7 @@
 ---
 phase: 13-release-workflow-improvements
-verified: 2026-12-23T18:33:57Z
+verified: 2026-12-23T23:04:02Z
+pre_phase_15_verification: 2026-12-23T18:33:57Z
 original_verification: 2026-12-23T14:58:37Z
 status: passed
 score: 5/5 must-haves verified
@@ -23,7 +24,11 @@ covered_files:
   - .planning/phases/13-release-workflow-improvements/13-SECURITY.md
   - .planning/phases/13-release-workflow-improvements/13-VALIDATION.md
   - .planning/phases/14-flexible-csv-imports/14-RESULTS.json
+  - .planning/phases/15-import-profiles-and-conflict-management/15-RESULTS.json
   - README.md
+  - admin/csv-profiles.php
+  - admin/csv-report.php
+  - admin/csv-selection.php
   - changelog.txt
   - docs/audits/2.4.5-package-manifest.json
   - docs/audits/2.4.5-validation.json
@@ -34,6 +39,7 @@ covered_files:
   - tests/compat/csv-mapping.php
   - tests/compat/custom-csv.cjs
   - tests/compat/hardening-import-preview.php
+  - tests/compat/selection-csv.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/compose.yaml
   - tests/compat/updates/contracts.php
@@ -52,7 +58,7 @@ covered_files:
   - tools/release/status.py
   - tools/release/test_inputs.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:b8a2bce593aa112fb80507dbfd8ed7c38fa1af29478ed4dc18c054677c8ca2a2"
+covered_digest: "v2:sha256:775df9b9e7fd80e638e9acc407c778e3db71f4b075c3df48a1623cdba0a0a817"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -94,3 +100,11 @@ Phase 14 changed six covered files. Rechecked the affected requirements at `7be3
 - **UPD-06** — Both upgrade jobs passed again across both site modes, including the manual bridge, recovery, pending CSV reviews and calendar identities. The installed bytes matched the new temporary builds.
 
 This update verifies the changes to the release process. The original 125-job run remains tied to `8e36c23`. Its spreadsheet record predates the new third-site requirement. A new complete run is still required for release.
+
+## Reverification after Phase 15 · 2026-12-23
+
+The shared [Phase 15 evidence](../15-import-profiles-and-conflict-management/15-RESULTS.json) covers the affected release inputs at `12cf665`. The plugin bootstrap gained a report download hook. An exact comparison confirmed that the rest of the bootstrap and the README installation section still match the end of Phase 14. The baseline pins and all 125 inventory names match. The published version remains 2.5.0.
+
+All 25 offline release tests passed. Each PHP branch from 8.3 to 8.6 passed 61 updater assertions. Independent temporary 2.6.0 builds matched the ZIP and manifest used for the four site upgrades. The latest three-site transfer compared the same 23 fields and retained the reference digest with zero formulas. The changed browser and preview scenarios now also exercise selected rows and private reports.
+
+The earlier full run remains historical. This recheck covers the changed release dependencies. The integrated milestone still requires a fresh 125-job rehearsal.
