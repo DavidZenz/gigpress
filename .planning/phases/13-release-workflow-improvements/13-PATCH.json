@@ -1,0 +1,50 @@
+{
+  "purpose": "rehearsal",
+  "version": "2.5.1",
+  "sites": [
+    {
+      "status": "PASS",
+      "mode": "single",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "chromium": "149.0.7827.55",
+      "manual": "2.4.5 -> 2.5.0",
+      "native": "2.5.0 -> 2.5.1",
+      "preserved": true,
+      "baseline": {
+        "version": "2.5.0",
+        "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+        "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+      },
+      "sha256": "4016a3cb57f06dc1943a965963fb95858d90c8c4c00b4fc872f33cbd0073d930",
+      "manifest_sha256": "8e34383f14c51caa952e8e0067b86287f12dab36e11105f04608c39b6033503a",
+      "subscriber": "no update action",
+      "unavailable": true,
+      "retry": true,
+      "inactive": true,
+      "calendarIDs": 52
+    },
+    {
+      "status": "PASS",
+      "mode": "network",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "chromium": "149.0.7827.55",
+      "manual": "2.4.5 -> 2.5.0",
+      "native": "2.5.0 -> 2.5.1",
+      "preserved": true,
+      "baseline": {
+        "version": "2.5.0",
+        "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+        "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+      },
+      "sha256": "4016a3cb57f06dc1943a965963fb95858d90c8c4c00b4fc872f33cbd0073d930",
+      "manifest_sha256": "8e34383f14c51caa952e8e0067b86287f12dab36e11105f04608c39b6033503a",
+      "subscriber": "no update action",
+      "unavailable": true,
+      "retry": true,
+      "inactive": true,
+      "calendarIDs": 52
+    }
+  ]
+}
