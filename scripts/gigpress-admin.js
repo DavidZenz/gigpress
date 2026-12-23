@@ -234,6 +234,18 @@ $gp(document).ready(function()
 			var feedback = document.getElementById('gigpress-errors') || document.querySelector('#message.notice-success');
 			if (feedback) feedback.focus();
 		}
+		var selection = document.querySelector('.gp-csv-selection');
+		if (selection) {
+			var total = selection.querySelector('.gp-csv-total');
+			if (total) {
+				var checked = 'input[name="selected[]"]:checked';
+				var otherPages = Number(total.textContent) - selection.querySelectorAll(checked).length;
+				selection.addEventListener('change', function () {
+					total.textContent = String(otherPages + selection.querySelectorAll(checked).length);
+				});
+			}
+		}
+
 		var importFeedback = document.getElementById('gp-import-review') || document.getElementById('gp-import-result');
 		if (importFeedback) importFeedback.focus();
 		var deleteFeedback = document.getElementById('gp-permanent-review') || document.getElementById('gp-permanent-result');

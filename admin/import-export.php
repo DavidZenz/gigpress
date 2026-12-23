@@ -37,6 +37,7 @@ function gigpress_csv_render_import_result(array $result): string {
 			if (!empty($item['reason'])) $detail .= ' — ' . (string) $item['reason'];
 			$html .= '<li><p>' . esc_html($detail) . '</p>';
 			if (!empty($item['next_step'])) $html .= '<p>' . esc_html((string) $item['next_step']) . '</p>';
+			if (!empty($item['differences'])) $html .= gigpress_csv_difference_html($item);
 			$id = (int) ($item['show_id'] ?? 0);
 			if (in_array($group, array('imported', 'duplicate'), true) && isset($available[$id])) {
 				$edit = add_query_arg(array('page' => 'gigpress/gigpress.php', 'gpaction' => 'edit', 'show_id' => $id), admin_url('admin.php'));

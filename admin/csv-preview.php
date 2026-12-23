@@ -1,6 +1,7 @@
 <?php
 /* Private, short-lived import reviews. Raw files are never placed in uploads. */
 require_once __DIR__ . '/csv-profiles.php';
+require_once __DIR__ . '/csv-selection.php';
 const GIGPRESS_CSV_LEGACY_PREVIEW_KEY = '_gigpress_csv_preview';
 
 function gigpress_csv_preview_key(): string {
@@ -55,9 +56,25 @@ function gigpress_csv_preview_rows(array $records, bool $include_related): array
 			$venueKey = wp_json_encode(array($v['Venue'], $v['City'], $v['Country']));
 			$venueDetail = array_intersect_key($v, array_flip(array('Address', 'State', 'Postal code', 'Venue phone', 'Venue URL')));
 			$key = wp_json_encode(array($v['Artist'], $v['Date'], $prepared['time'], $venueKey));
-			if (isset($venues[$venueKey]) && $venues[$venueKey] !== $venueDetail) $item = gigpress_csv_detail('conflict', $row, $prepared['identity'], 'Venue', __('Earlier rows in this file use different details for this venue.', 'gigpress'), __('Reconcile the venue details and preview the file again.', 'gigpress'));
-			elseif (isset($seen[$key])) $item = gigpress_csv_detail('duplicate', $row, $prepared['identity'], '', __('An earlier reviewed row has the same artist, date, time and venue.', 'gigpress'), __('Only the first matching row will be imported.', 'gigpress'));
-			else { $accepted[] = array('row' => $row, 'values' => $raw); $seen[$key] = true; $venues[$venueKey] = $venueDetail; }
+			if (isset($venues[$venueKey]) && $venues[$venueKey]['fields'] !== $venueDetail) {
+				$earlier = $venues[$venueKey];
+				$differences = array();
+				foreach ($venueDetail as $field => $value) {
+					if ($earlier['fields'][$field] !== $value) $differences[$field] = array($earlier['fields'][$field], $value);
+				}
+				$item = gigpress_csv_detail('conflict', $row, $prepared['identity'], implode(', ', array_keys($differences)),
+					sprintf(__('Venue details differ from row %d.', 'gigpress'), $earlier['row']),
+					__('Reconcile the venue details and preview the file again.', 'gigpress'))
+					+ array('differences' => $differences, 'earlier_row' => $earlier['row']);
+			} elseif (isset($seen[$key])) {
+				$item = gigpress_csv_detail('duplicate', $row, $prepared['identity'], 'Artist, Date, Time, Venue',
+					sprintf(__('Row %d has the same artist, date, time and venue.', 'gigpress'), $seen[$key]),
+					__('Only the first matching row is eligible. Remove the duplicate or correct the source.', 'gigpress'));
+			} else {
+				$accepted[] = array('row' => $row, 'values' => $raw);
+				$seen[$key] = $row;
+				$venues[$venueKey] ??= array('row' => $row, 'fields' => $venueDetail);
+			}
 		}
 		$items[] = $item;
 	}
@@ -72,22 +89,15 @@ function gigpress_csv_create_preview(array $records, bool $include_related): arr
 		return gigpress_csv_import_result(array(), array('reason' => $limit['error'], 'next_step' => $limit['next_step']));
 	}
 	list($items, $accepted) = gigpress_csv_preview_rows($records, $include_related);
-	$token = wp_generate_password(48, false, false);
-	$review = array('token_hash' => hash('sha256', $token), 'expires' => time() + 15 * MINUTE_IN_SECONDS,
-		'user' => $user, 'blog' => get_current_blog_id(), 'timezone' => wp_timezone_string(), 'include_related' => $include_related, 'accepted' => $accepted);
-	$saved = gigpress_with_data_lock(function () use ($user, $review, $accepted) {
-		if (!gigpress_csv_discard_preview($user)) return false;
-		if (!$accepted) return true;
-		if (!add_user_meta($user, gigpress_csv_preview_key(), wp_slash($review), true)) return false;
-		wp_schedule_single_event($review['expires'] + 1, 'gigpress_csv_expire_preview', array($user));
-		return true;
-	}, function () { return false; });
-	if (!$saved) return gigpress_csv_import_result(array(), array('reason' => __('The review could not be saved. Preview the CSV again.', 'gigpress')));
-	return array('preview' => true, 'items' => $items, 'token' => $accepted ? $token : '', 'accepted_count' => count($accepted));
+	$issues = array();
+	foreach ($items as $item) if ($item['group'] !== 'ready') $issues[$item['row']] = $item;
+	return gigpress_csv_save_review(array('expires' => time() + 15 * MINUTE_IN_SECONDS, 'user' => $user,
+		'blog' => get_current_blog_id(), 'timezone' => wp_timezone_string(), 'include_related' => $include_related,
+		'accepted' => $accepted, 'issues' => $issues, 'page' => 1, 'omitted' => array()));
 }
 
-const GIGPRESS_CSV_REVIEW_ACTIONS = array('import-confirm', 'import-cancel', 'import-map', 'import-separator', 'import-back', 'import-page',
-	'profile-apply', 'profile-save', 'profile-update');
+const GIGPRESS_CSV_REVIEW_ACTIONS = array('import-confirm', 'import-cancel', 'import-map', 'import-separator', 'import-back',
+	'profile-apply', 'profile-save', 'profile-update', ...GIGPRESS_CSV_SELECTION_ACTIONS);
 
 function gigpress_csv_confirm_preview(): array {
 	$failure = function () { return gigpress_csv_import_result(array(), array('reason' => __('This review expired or could not be confirmed. Upload the CSV and preview it again.', 'gigpress'))); };
@@ -104,6 +114,17 @@ function gigpress_csv_confirm_preview(): array {
 	if (($review['expires'] ?? 0) < time() || ($review['timezone'] ?? '') !== wp_timezone_string()) { delete_user_meta($user, $key, wp_slash($review)); return $failure(); }
 	if (!gigpress_require_database_ready()) return $failure();
 	$action = $_POST['gpaction'];
+	$stored = $review;
+	// Previously issued native reviews have no selection controls. Only those can use the old confirmation.
+	if (in_array($action, GIGPRESS_CSV_SELECTION_ACTIONS, true) || ($action === 'import-confirm' && isset($review['omitted']))) {
+		if (!isset($review['omitted'])) return $failure();
+		$review = gigpress_csv_select_rows($review, $action, $_POST);
+		if (!$review) return $failure();
+		if ($action !== 'import-confirm') return gigpress_csv_save_review($review, $stored);
+		if (count($review['omitted']) === count($review['accepted'])) {
+			return gigpress_csv_review_screen($review, $token, array(__('No rows selected. Choose at least one ready row to import.', 'gigpress')));
+		}
+	}
 	if ($action !== 'import-confirm' && $action !== 'import-cancel') {
 		if (!isset($review['custom'])) return $failure();
 		return gigpress_csv_mapping_request($review, $token, $action);
@@ -111,14 +132,15 @@ function gigpress_csv_confirm_preview(): array {
 	if ($action === 'import-confirm' && isset($review['custom'])) {
 		if (empty($review['accepted']) || $review['custom']['stage'] !== 'review') return $failure();
 		if ($review['custom']['ambiguous'] && ($_POST['confirm_dates'] ?? '') !== 'y') {
-			return gigpress_csv_custom_screen($review, $token, array(__('Confirm how the ambiguous dates are interpreted before importing.', 'gigpress')));
+			return gigpress_csv_review_screen($review, $token, array(__('Confirm how the ambiguous dates are interpreted before importing.', 'gigpress')));
 		}
 	}
 	// Compare-and-delete claims the exact reviewed payload once, before any show write.
-	if (!delete_user_meta($user, $key, wp_slash($review))) return $failure();
+	if (!delete_user_meta($user, $key, wp_slash($stored))) return $failure();
 	if (($_POST['gpaction'] ?? '') === 'import-cancel') return gigpress_csv_import_result(array(), array('reason' => __('Review cancelled. No shows were imported.', 'gigpress')));
 	$outcomes = array();
 	foreach ($review['accepted'] as $record) {
+		if (isset($review['omitted'][$record['row']])) continue;
 		$prepared = gigpress_csv_validate_record($record['values'], (int) $record['row'], (bool) $review['include_related']);
 		$outcomes[] = $prepared['group'] === 'prepared' ? gigpress_csv_persist_record($prepared) : $prepared;
 	}
@@ -126,14 +148,27 @@ function gigpress_csv_confirm_preview(): array {
 }
 
 function gigpress_csv_render_preview(array $result): string {
-	$labels = array('ready' => __('Ready', 'gigpress'), 'duplicate' => __('Duplicate — skipped', 'gigpress'), 'conflict' => __('Conflict — skipped', 'gigpress'), 'rejected' => __('Rejected — skipped', 'gigpress'), 'failed' => __('Could not check — skipped', 'gigpress'));
-	$html = '<section id="gp-import-review" tabindex="-1" aria-labelledby="gp-import-review-heading"><h4 id="gp-import-review-heading">' . esc_html__('Review CSV import', 'gigpress') . '</h4><p>' . esc_html__('No shows have been changed. Only Ready rows will be imported. Existing records are never overwritten; conflicts and duplicates are skipped. Correct skipped rows in your source file and preview them again.', 'gigpress') . '</p><ol>';
-	foreach ($result['items'] as $item) $html .= '<li><p><strong>' . esc_html(sprintf(__('Row %1$d · %2$s', 'gigpress'), $item['row'], $labels[$item['group']])) . '</strong> — ' . esc_html($item['identity']) . '</p><p>' . esc_html(($item['field'] ? $item['field'] . ': ' : '') . $item['reason']) . ' ' . esc_html($item['next_step']) . '</p></li>';
-	$html .= '</ol>';
-	if ($result['token']) {
-		$html .= '<form method="post">' . gigpress_csv_nonce_field('gigpress-csv-confirm') . '<input type="hidden" name="review_token" value="' . esc_attr($result['token']) . '" /><p>' . esc_html__('This review expires in 15 minutes. Permissions and current records are checked again when you confirm. A new preview replaces your previous review.', 'gigpress') . '</p><button class="button button-primary" name="gpaction" value="import-confirm">' . esc_html(sprintf(_n('Import %d ready row', 'Import %d ready rows', $result['accepted_count'], 'gigpress'), $result['accepted_count'])) . '</button> <button class="button" name="gpaction" value="import-cancel">' . esc_html__('Cancel review', 'gigpress') . '</button></form>';
-	}
-	return $html . '</section>';
+	$start = ($result['page'] - 1) * GIGPRESS_CSV_REVIEW_PAGE_SIZE;
+	ob_start();
+	?>
+	<section id="gp-import-review" class="gp-custom-csv" tabindex="-1" aria-labelledby="gp-import-review-heading">
+		<h4 id="gp-import-review-heading"><?php esc_html_e('Review CSV import', 'gigpress'); ?></h4>
+		<p><?php esc_html_e('No shows have been changed. This review expires in 15 minutes. Existing records are never overwritten. Only selected ready rows are checked again and imported.', 'gigpress'); ?></p>
+		<?php foreach ($result['errors'] as $error) echo '<p class="notice notice-error inline" role="alert">' . esc_html($error) . '</p>'; ?>
+		<?php gigpress_csv_selection_start($result); ?>
+		<ol class="gp-native-rows">
+			<?php foreach (array_slice($result['items'], $start, GIGPRESS_CSV_REVIEW_PAGE_SIZE) as $item) : ?>
+				<li><p><strong><?php echo esc_html(sprintf(__('Row %1$d · %2$s', 'gigpress'), $item['row'], gigpress_csv_outcome_label($item))); ?></strong>
+					<?php echo esc_html($item['identity']); ?></p>
+					<?php if ($item['group'] === 'ready') gigpress_csv_choice($result, $item['row']);
+					else echo gigpress_csv_issue_html($item); ?>
+				</li>
+			<?php endforeach; ?>
+		</ol>
+		<?php gigpress_csv_selection_end($result, count($result['items'])); ?>
+	</section>
+	<?php
+	return ob_get_clean();
 }
 
 function gigpress_csv_nonce_field(string $action): string {

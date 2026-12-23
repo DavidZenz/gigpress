@@ -281,9 +281,11 @@ function gigpress_csv_write_record(array $prepared, bool $preview = false) {
 		if ($wpdb->last_error !== '' || !is_array($stored)) return gigpress_csv_detail('failed', $row, $identity, 'Venue', __('The existing venue could not be checked.', 'gigpress'), __('Retry after the database issue is resolved.', 'gigpress'));
 		$conflicts = array();
 		foreach (array('venue_address' => 'Address', 'venue_state' => 'State', 'venue_postal_code' => 'Postal code', 'venue_phone' => 'Venue phone', 'venue_url' => 'Venue URL') as $column => $label) {
-			if ((string) ($stored[$column] ?? '') !== $v[$label]) $conflicts[] = $label;
+			if ((string) ($stored[$column] ?? '') !== $v[$label]) $conflicts[$label] = array((string) ($stored[$column] ?? ''), $v[$label]);
 		}
-		if ($conflicts) return gigpress_csv_detail('conflict', $row, $identity, 'Venue', sprintf(__('Existing venue details differ in: %s. No records were changed for this row.', 'gigpress'), implode(', ', $conflicts)), __('Reconcile the CSV with the existing venue, or use a distinct venue name before retrying.', 'gigpress'));
+		if ($conflicts) return gigpress_csv_detail('conflict', $row, $identity, implode(', ', array_keys($conflicts)),
+			__('Existing venue details differ. No records were changed for this row.', 'gigpress'),
+			__('Reconcile the CSV with the existing venue, or use a distinct venue name before retrying.', 'gigpress')) + array('differences' => $conflicts);
 	}
 	if ($v['Tour'] !== '') {
 		$tourQ = gigpress_csv_query_value($wpdb->prepare("SELECT tour_id FROM " . GIGPRESS_TOURS . " WHERE tour_name = %s AND tour_status = 'active' LIMIT 1", $v['Tour']), 'tour_id');
@@ -293,7 +295,7 @@ function gigpress_csv_write_record(array $prepared, bool $preview = false) {
 	if ($artistId && $venueId) {
 		$duplicateQ = gigpress_csv_query_value($wpdb->prepare("SELECT show_id FROM " . GIGPRESS_SHOWS . " WHERE show_artist_id = %d AND show_date = %s AND show_time = %s AND show_venue_id = %d AND show_status != 'deleted' LIMIT 1", $artistId, $prepared['date'], $prepared['time'], $venueId), 'show_id');
 		if (!$duplicateQ['ok']) return gigpress_csv_detail('failed', $row, $identity, '', __('The matching show could not be checked.', 'gigpress'), __('Retry the import after the database issue is resolved.', 'gigpress'));
-		if ((int) $duplicateQ['value'] > 0) return array_merge(gigpress_csv_detail('duplicate', $row, $identity, '', __('A matching show already exists and was left unchanged.', 'gigpress'), __('Review the existing show or change its date, time, artist, or venue before retrying.', 'gigpress')), array('show_id' => (int) $duplicateQ['value']));
+		if ((int) $duplicateQ['value'] > 0) return array_merge(gigpress_csv_detail('duplicate', $row, $identity, 'Artist, Date, Time, Venue', __('A matching show already exists and was left unchanged.', 'gigpress'), __('Review the existing show or change its date, time, artist, or venue before retrying.', 'gigpress')), array('show_id' => (int) $duplicateQ['value']));
 	}
 	if ($preview) return gigpress_csv_detail('ready', $row, $identity, '', __('Ready to import. Missing related records will be created.', 'gigpress'), __('Confirm the reviewed rows to import them.', 'gigpress'));
 	if (!$artistId) {

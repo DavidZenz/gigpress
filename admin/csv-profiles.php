@@ -65,7 +65,7 @@ function gigpress_csv_profile_manage(): array {
 function gigpress_csv_apply_profile(array $review, string $token): array {
 	$id = $_POST['profile_id'] ?? '';
 	$profile = is_string($id) ? (gigpress_csv_profiles()[$id] ?? null) : null;
-	if (!$profile) return gigpress_csv_custom_screen($review, $token, array(__('Choose an available profile.', 'gigpress')));
+	if (!$profile) return gigpress_csv_review_screen($review, $token, array(__('Choose an available profile.', 'gigpress')));
 	$previous = $review;
 	$text = $review['custom']['text'];
 	$table = gigpress_csv_source($text, $profile['separator']);
@@ -79,7 +79,7 @@ function gigpress_csv_apply_profile(array $review, string $token): array {
 		$review['custom']['changed'] = true;
 	}
 	$review['custom']['profile'] = $id;
-	return gigpress_csv_save_mapping($review, $previous);
+	return gigpress_csv_save_review($review, $previous);
 }
 
 function gigpress_csv_store_profile(array $review, array $previous, string $token, string $action, array $headers): array {
@@ -88,10 +88,10 @@ function gigpress_csv_store_profile(array $review, array $previous, string $toke
 	$settings = array('layout' => gigpress_csv_profile_layout($headers), 'map' => $custom['map'],
 		'separator' => $custom['separator'], 'format' => $custom['format']);
 	$result = gigpress_csv_profile_change($action, $custom['profile'] ?? '', $name, $settings);
-	if (isset($result['error'])) return gigpress_csv_custom_screen($review, $token, array($result['error']));
+	if (isset($result['error'])) return gigpress_csv_review_screen($review, $token, array($result['error']));
 	$review['custom']['profile'] = $result['id'];
 	unset($review['custom']['changed']);
-	$screen = gigpress_csv_save_mapping($review, $previous);
+	$screen = gigpress_csv_save_review($review, $previous);
 	$screen['message'] = __('Profile saved. Review the mapped shows when you are ready.', 'gigpress');
 	return $screen;
 }

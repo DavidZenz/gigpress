@@ -297,6 +297,31 @@ p.gp-trash {
 	width: 100%;
 }
 
+.gp-import-export .gp-csv-profiles,
+.gp-import-export .gp-csv-choice {
+	display: block;
+	margin: 1em 0 .4em;
+	overflow-wrap: anywhere;
+}
+.gp-csv-profiles summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+.gp-import-export .gp-csv-profiles :is(label, input, button),
+.gp-import-export .gp-csv-actions .button {
+	max-width: 100%;
+	white-space: normal;
+	overflow-wrap: anywhere;
+}
+.gp-import-export .gp-native-rows {
+	margin: 1em 0;
+	list-style: none;
+}
+.gp-native-rows li {
+	border-top: 1px solid #c3c4c7;
+	padding: .4em 0;
+	overflow-wrap: anywhere;
+}
 .gp-csv-row {
 	border-bottom: 1px solid #c3c4c7;
 }

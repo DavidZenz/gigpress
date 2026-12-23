@@ -178,29 +178,29 @@ function gigpress_csv_render_mapping(array $result, array $table): void {
 
 function gigpress_csv_render_mapped_review(array $result, array $table): void {
 	$custom = $result['custom'];
-	$labels = array('ready' => __('Ready', 'gigpress'), 'duplicate' => __('Duplicate', 'gigpress'), 'conflict' => __('Conflict', 'gigpress'),
-		'rejected' => __('Rejected', 'gigpress'), 'failed' => __('Could not check', 'gigpress'));
 	$pages = (int) ceil(count($table['rows']) / GIGPRESS_CSV_REVIEW_PAGE_SIZE);
 	$page = min($pages, max(1, $result['page']));
 	$start = ($page - 1) * GIGPRESS_CSV_REVIEW_PAGE_SIZE;
 	$ready = $result['accepted_count'];
 	?>
 	<p><?php echo esc_html(sprintf(__('%1$d ready · %2$d skipped · Dates read as %3$s', 'gigpress'), $ready, count($custom['issues']), $custom['format'])); ?></p>
-	<p><?php esc_html_e('Only ready rows across all pages will be imported. Existing shows are never overwritten. Open a row to compare each mapped value.', 'gigpress'); ?></p>
+	<p><?php esc_html_e('Only selected ready rows across all pages will be imported. Existing shows are never overwritten. Open a row to compare each mapped value.', 'gigpress'); ?></p>
 	<?php if ($custom['ambiguous']) : ?>
 		<p class="notice notice-warning inline"><?php
 			echo esc_html(sprintf(_n('Check the day and month on the ambiguous date in row %2$d.', 'Check the day and month on %1$d ambiguous rows, starting at row %2$d.', count($custom['ambiguous']), 'gigpress'), count($custom['ambiguous']), array_key_first($custom['ambiguous'])));
 		?></p>
 	<?php endif; ?>
+	<?php gigpress_csv_selection_start($result); ?>
 	<?php foreach (array_slice($table['rows'], $start, GIGPRESS_CSV_REVIEW_PAGE_SIZE, true) as $index => $cells) :
 		$row = $index + 2;
 		$record = gigpress_csv_map_record($cells, $custom['map'], $custom['format'], $row);
 		$issue = $custom['issues'][$row] ?? null;
 		$identity = $record['identity'] ?? gigpress_csv_identity($record);
 		?>
+		<?php if (!$issue) gigpress_csv_choice($result, $row); ?>
 		<details class="gp-csv-row" <?php if ($index === $start) echo 'open'; ?>>
-			<summary><?php echo esc_html(sprintf(__('Row %1$d · %2$s', 'gigpress'), $row, $labels[$issue['group'] ?? 'ready']) . ($identity === '' ? '' : ' — ' . $identity)); ?></summary>
-			<?php if ($issue) echo '<p>' . esc_html(($issue['field'] === '' ? '' : $issue['field'] . ' — ') . $issue['reason'] . ' ' . $issue['next_step']) . '</p>'; ?>
+			<summary><?php echo esc_html(sprintf(__('Row %1$d · %2$s', 'gigpress'), $row, gigpress_csv_outcome_label($issue ?? array('group' => 'ready'))) . ($identity === '' ? '' : ' — ' . $identity)); ?></summary>
+			<?php if ($issue) echo gigpress_csv_issue_html($issue); ?>
 			<?php if (isset($custom['ambiguous'][$row])) echo '<p>' . esc_html__('Day and month could be reversed. Check the interpreted date.', 'gigpress') . '</p>'; ?>
 			<table class="widefat striped gp-csv-values">
 				<thead><tr><th scope="col"><?php esc_html_e('GigPress field', 'gigpress'); ?></th><th scope="col"><?php esc_html_e('Original', 'gigpress'); ?></th><th scope="col"><?php esc_html_e('Interpreted', 'gigpress'); ?></th></tr></thead>
@@ -218,28 +218,5 @@ function gigpress_csv_render_mapped_review(array $result, array $table): void {
 			</table>
 		</details>
 	<?php endforeach; ?>
-	<?php if ($pages > 1) : ?>
-		<form method="post" class="gp-csv-actions">
-			<?php gigpress_csv_step_fields($result['token']); ?>
-			<input type="hidden" name="gpaction" value="import-page" />
-			<?php if ($page > 1) : ?><button class="button" name="review_page" value="<?php echo $page - 1; ?>"><?php esc_html_e('Previous', 'gigpress'); ?></button><?php endif; ?>
-			<?php echo esc_html(sprintf(__('Page %1$d of %2$d', 'gigpress'), $page, $pages)); ?>
-			<?php if ($page < $pages) : ?><button class="button" name="review_page" value="<?php echo $page + 1; ?>"><?php esc_html_e('Next', 'gigpress'); ?></button><?php endif; ?>
-		</form>
-	<?php endif; ?>
-	<form method="post">
-		<?php gigpress_csv_step_fields($result['token']); ?>
-		<?php if ($ready && $custom['ambiguous']) : ?>
-			<p><label><input type="checkbox" name="confirm_dates" value="y" required />
-				<?php echo esc_html(sprintf(__('I checked the ambiguous dates and confirm %s for this file.', 'gigpress'), $custom['format'])); ?></label></p>
-		<?php endif; ?>
-		<div class="gp-csv-actions">
-			<?php if ($ready) : ?>
-				<button class="button button-primary" name="gpaction" value="import-confirm"><?php echo esc_html(sprintf(_n('Import %d ready row', 'Import %d ready rows', $ready, 'gigpress'), $ready)); ?></button>
-			<?php endif; ?>
-			<button class="button" name="gpaction" value="import-back" formnovalidate><?php esc_html_e('Back to mapping', 'gigpress'); ?></button>
-			<button class="button" name="gpaction" value="import-cancel" formnovalidate><?php esc_html_e('Cancel review', 'gigpress'); ?></button>
-		</div>
-	</form>
-	<?php
+	<?php gigpress_csv_selection_end($result, count($table['rows']));
 }
