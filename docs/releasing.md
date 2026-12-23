@@ -1,34 +1,82 @@
 # Release GigPress
 
-Use [GigPress release](../.github/workflows/release.yml) on master. The [push and pull request workflow](../.github/workflows/compatibility.yml) runs a faster subset. Only a fresh manual dispatch with **Request approval to publish** selected can reach the release environment.
+Use [GigPress release](../.github/workflows/release.yml) on master. [Compatibility CI](../.github/workflows/compatibility.yml) runs metadata checks, offline publication tests and a smaller runtime matrix on pushes and pull requests. Publication always requires a fresh manual dispatch and an explicit review of that run.
 
 ## Prepare a candidate
 
-1. Keep the plugin header, version constant, WordPress readme stable tag and first changelog entry in sync. The changelog section supplies the GitHub release notes.
-2. For 2.5.0 the installation baseline is [2.4.5](audits/2.4.5-package-manifest.json). The first upgrade uses WordPress's ZIP upload flow because 2.4.5 has no native updater. The later 2.5.1 response is synthetic and stays inside disposable sites.
-3. Before testing a later release, update the version guard, the previous release manifest, expected upgrade transitions and [fixture versions](../tests/compat/updates/). Review supported runtime pins and [archive hashes](audits/2.4.5-validation.json). A new version must have its own passing upgrade evidence.
-4. Commit and push the candidate. Confirm that the compatibility checks pass. Choose **Actions → GigPress release → Run workflow** on master. Leave publication unchecked for a rehearsal.
-
-## Review and approve
-
-Download the `reviewed-candidate` workflow artifact. It contains exactly five files.
-
-| File | What to check |
-| --- | --- |
-| `REVIEW.md` | Compare the version, commit, file sizes and both SHA-256 digests with the validation job summary. |
-| `compatibility.json` | Confirm all 125 jobs passed at that commit, including the four site upgrades. Check runtime identities and attributed WordPress core diagnostics. |
-| `notes.md` | Read the upgrade instructions and changes that will appear on GitHub. |
-| `gigpress-2.5.0.zip` | This is the WordPress installation archive. Use the ZIP with a single gigpress directory. |
-| `gigpress-2.5.0.manifest.json` | Compare the ZIP digest, WordPress and PHP requirements, file list and hashes. |
-
-For a publication run, confirm [immutable releases](https://github.com/DavidZenz/gigpress/settings) are enabled and [the release environment](https://github.com/DavidZenz/gigpress/settings/environments) requires DavidZenz. Self-review is allowed. The workflow token has no repository administration access. The maintainer can check these settings independently with the GitHub CLI.
+1. Check the [latest stable release](https://github.com/DavidZenz/gigpress/releases/latest). In [baseline.json](../tools/release/baseline.json), pin its numeric version, installation ZIP SHA-256 and manifest SHA-256. Both hashes are lowercase hex without a prefix. Compare GitHub's asset digests with independently downloaded files and the prior review. Change this record only when advancing the previous installation. The [historical matrix](audits/2.4.5-validation.json) and [2.4.5 manual upgrade fixture](audits/2.4.5-package-manifest.json) stay in place.
+2. Deliberately bump the Version header and GIGPRESS_VERSION constant in `gigpress.php`, the Stable tag in `readme.txt` and the first release sections of both `readme.txt` and `changelog.txt`. Use identical, nonempty release notes in both. The numeric target must be newer than the pinned version. Keep WordPress and PHP requirements consistent.
+3. Run these checks from the repository root. The first accepts a checkout still on the published version. The second requires a newer release. The third uses the signed-in GitHub CLI for read-only baseline verification.
 
 ```sh
-gh api repos/DavidZenz/gigpress/immutable-releases --jq .enabled
-gh api repos/DavidZenz/gigpress/environments/release --jq .protection_rules
+python3 -B tools/release/release.py
+python3 -B tools/release/release.py --candidate
+python3 -B tools/release/status.py --baseline
+python3 -B -m unittest discover -s tools/release -v
 ```
 
-Approve only if master still points to the reviewed commit. Withholding or rejecting approval leaves publication pending or stopped. The publish job also checks GitHub's review history for this run. The job downloads the exact artifact ID and checks a digest covering all five files, supplied independently by the validation job.
+4. Review the supported runtime pins, commit and push the candidate, then confirm compatibility CI passed. Use **Actions → GigPress release → Run workflow** on master. Leave publication unchecked for validation alone. For a live release, select **Request approval to publish**. Never reuse a previous run's approval.
+
+The disposable sites start with 2.4.5, which lacks an updater. Uploading the pinned previous ZIP through WordPress tests the manual path. The native updater then discovers the candidate via controlled GitHub responses, rejects an incomplete ZIP and retries with the exact tested bytes. Both single-site and network installations compare installed files, activation, saved preferences, records and relationships, pending CSV reviews and both calendar ID sets.
+
+## Inspect the exact run
+
+Use a clean checkout of the tested commit, authenticated `gh` and a new directory outside the checkout. Set `RUN` to the numeric ID in the workflow URL. The example uses an interactive shell.
+
+```sh
+REPO=DavidZenz/gigpress
+printf 'GitHub Actions run ID? '
+read -r RUN
+BUNDLE=$(mktemp -d)
+gh run view "$RUN" --repo "$REPO" --json headSha,status,conclusion,url
+gh run download "$RUN" --repo "$REPO" --name reviewed-candidate --dir "$BUNDLE"
+python3 -B tools/release/status.py --run "$RUN" --bundle "$BUNDLE"
+```
+
+The status command is read-only. For a run awaiting publication it checks the workflow, run attempt, branch, checkout, master, immutable-release setting, validation result, review artifact and pending environment. Stop on any error. Compare the printed bundle fingerprint with the validation summary on GitHub and inspect all five files.
+
+| File | Review |
+| --- | --- |
+| `REVIEW.md` | Check the version, commit, site evidence, file sizes and both SHA-256 digests against the workflow summary. |
+| `compatibility.json` | Verify the release purpose, exact job inventory, no missing or failed jobs, runtime pins, previous assets and four upgraded sites. |
+| `notes.md` | Review the changes and upgrade instructions that users will see. |
+| `gigpress-<version>.zip` | Inspect the installable ZIP with one gigpress directory. |
+| `gigpress-<version>.manifest.json` | Check the repository, version, requirements, ZIP digest, inventory and file hashes. |
+
+For a validation-only run, inspect those files directly. The publish job is skipped and there is no deployment to approve.
+
+## Approve once
+
+Confirm [immutable releases](https://github.com/DavidZenz/gigpress/settings) are enabled and the [release environment](https://github.com/DavidZenz/gigpress/settings/environments) still requires DavidZenz. Self-review is allowed. Check master still points to the reviewed SHA. Choose **one** method.
+
+**GitHub UI** — Open the exact run, select **Review deployments**, check **release** and select **Approve and deploy**.
+
+**GitHub CLI** — Use the [pending deployments endpoint](https://docs.github.com/en/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run). Inspect the response for this run and match the environment ID with the read-only status output. Use the environment ID, never the deployment ID. The final POST grants publication approval. Run it only after completing the review.
+
+```sh
+API="repos/$REPO/actions/runs/$RUN"
+gh api "$API/pending_deployments" --jq '.[] | {environment, current_user_can_approve, reviewers}'
+```
+
+Only if the environment, reviewer, commit and review fingerprint match, submit the approval once.
+
+```sh
+printf 'Reviewed release environment ID? '
+read -r ENV_ID
+gh api --method POST "$API/pending_deployments" \
+  -F "environment_ids[]=$ENV_ID" -f state=approved \
+  -f "comment=Reviewed the release artifacts for $(git rev-parse HEAD)"
+```
+
+After either method, confirm the recorded approval and wait for publication. If no review is recorded, inspect pending deployments again before considering a second submission. Do not retry a recorded approval.
+
+```sh
+gh api "repos/$REPO/actions/runs/$RUN/approvals" --jq '.[] | {state, reviewer: .user.login, environments}'
+gh run watch "$RUN" --repo "$REPO" --exit-status
+python3 -B tools/release/status.py --run "$RUN" --bundle "$BUNDLE"
+```
+
+The protected job checks review history itself. It downloads the artifact by ID and recomputes the fingerprint over all five files before creating a tag. After publication it checks the immutable latest release, tag and master, compares authenticated downloads and fetches both public URLs without credentials. A brief propagation delay can cause a 404, so public downloads have bounded retries.
 
 ## Publication and recovery
 
@@ -45,10 +93,12 @@ Use a clean checkout, Python 3.10+, Docker with Compose, Node with Playwright an
 ```sh
 python3 -B -m unittest discover -s tools/release -v
 python3 -B tools/release/matrix.py --list
-python3 -B tools/release/candidate.py --output dist/review-2.5.0 --jobs 3
+python3 -B tools/release/candidate.py --output dist/review-candidate --jobs 3
 ```
 
-Choose a new output directory for each run. The default fetches official core archives and resolves Docker tags once. For local reuse, `--cache DIRECTORY` expects the five exact WordPress tarballs and locally available images. Archive hashes are checked in both modes. Keep the audited 2.4.5 ZIP under `dist/` or let the test download it from the published release. No local command above writes to GitHub.
+The command above checks a deliberately bumped, committed candidate. To exercise a future version **before** bumping, use an explicit higher version, for example `python3 -B tools/release/candidate.py --rehearse 2.6.0 --output dist/rehearsal-2.6.0` on 2.5.0. Only temporary package snapshots receive synthetic metadata. The other compatibility jobs use the clean checkout. The report is marked `rehearsal`, with no publication bundle or approval fingerprint. Never distribute these files.
+
+Choose a new output directory for each run. The default fetches official core archives and resolves Docker tags once. For local reuse, `--cache DIRECTORY` expects the five exact WordPress tarballs and locally available images. Archive hashes are checked in both modes. Cache the 2.4.5 ZIP and both pinned previous assets under `dist/` or allow the test to download them. Cached files undergo the same digest checks. No local command above writes to GitHub.
 
 To investigate a platform-specific failure, manually dispatch **GigPress compatibility**. Its extra Ubuntu job runs the two PHP floor transitions, calendar builder and spreadsheet test. The local equivalent is `python3 -B tools/release/matrix.py --fixtures`. These checks produce no release candidate. Always run **GigPress release** on a fresh commit after correcting a failure.
 
