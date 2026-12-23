@@ -847,6 +847,7 @@ if(!empty($gpo['category_exclude'])) {
 add_action('template_redirect', 'gigpress_js');
 add_action('wp_head', 'gigpress_head');
 add_action('admin_post_gigpress_export', 'gigpress_export');
+add_action('admin_post_gigpress_csv_report', 'gigpress_csv_report_download');
 add_action('admin_post_gigpress_csv_template', 'gigpress_csv_template_download');
 add_action('gigpress_csv_expire_preview', 'gigpress_csv_expire_preview');
 add_action('gigpress_permanent_expire', 'gigpress_permanent_expire');

@@ -99,6 +99,8 @@ function gigpress_csv_choice(array $result, int $row): void {
 function gigpress_csv_selection_start(array $result): void {
 	$ready = $result['accepted_count'];
 	$selected = $ready - count($result['omitted']);
+	$hasIssues = isset($result['custom']) ? !empty($result['custom']['issues']) : count($result['items']) > $ready;
+	if ($hasIssues) echo gigpress_csv_report_form($result['review_token'] ?? $result['token'], false);
 	?>
 	<form method="post" class="gp-csv-selection">
 		<?php gigpress_csv_step_fields($result['review_token'] ?? $result['token']); ?>

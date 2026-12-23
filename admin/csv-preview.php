@@ -2,6 +2,7 @@
 /* Private, short-lived import reviews. Raw files are never placed in uploads. */
 require_once __DIR__ . '/csv-profiles.php';
 require_once __DIR__ . '/csv-selection.php';
+require_once __DIR__ . '/csv-report.php';
 const GIGPRESS_CSV_LEGACY_PREVIEW_KEY = '_gigpress_csv_preview';
 
 function gigpress_csv_preview_key(): string {
@@ -27,7 +28,7 @@ function gigpress_csv_discard_preview(int $user): bool {
 
 function gigpress_csv_purge_previews(): bool {
 	global $wpdb;
-	foreach (array(gigpress_csv_preview_key(), gigpress_csv_profiles_key()) as $key) {
+	foreach (array(gigpress_csv_preview_key(), gigpress_csv_profiles_key(), gigpress_csv_report_key()) as $key) {
 		delete_metadata('user', 0, $key, '', true);
 		if ((int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key = %s", $key)) !== 0 || $wpdb->last_error !== '') return false;
 	}
@@ -144,7 +145,7 @@ function gigpress_csv_confirm_preview(): array {
 		$prepared = gigpress_csv_validate_record($record['values'], (int) $record['row'], (bool) $review['include_related']);
 		$outcomes[] = $prepared['group'] === 'prepared' ? gigpress_csv_persist_record($prepared) : $prepared;
 	}
-	return gigpress_csv_import_result($outcomes);
+	return gigpress_csv_finish_review($review, $outcomes);
 }
 
 function gigpress_csv_render_preview(array $result): string {
@@ -193,6 +194,11 @@ function gigpress_csv_expire_preview($user): void {
 		$expires = (int) ($review['expires'] ?? 0);
 		if ($expires < $now) delete_user_meta($user, $key, wp_slash($review));
 		elseif ($next === null || $expires < $next) $next = $expires;
+	}
+	foreach (get_user_meta($user, gigpress_csv_report_key()) as $report) {
+		if (!gigpress_csv_preview_is_owned($report, $user)) continue;
+		if ($report['expires'] <= $now) delete_user_meta($user, gigpress_csv_report_key(), wp_slash($report));
+		elseif ($next === null || $report['expires'] < $next) $next = $report['expires'];
 	}
 	// A prior review's event can run while its replacement is still valid.
 	if ($next !== null) wp_schedule_single_event($next + 1, 'gigpress_csv_expire_preview', array($user));

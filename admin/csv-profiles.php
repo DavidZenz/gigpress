@@ -44,6 +44,7 @@ function gigpress_csv_profile_change(string $action, string $id, string $name, a
 }
 
 function gigpress_csv_profile_manage(): array {
+	require_once __DIR__ . '/handlers.php';
 	$nonce = $_POST['_wpnonce'] ?? '';
 	$id = $_POST['profile_id'] ?? '';
 	$action = $_POST['gpaction'] ?? '';

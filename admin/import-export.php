@@ -20,6 +20,12 @@ function gigpress_csv_render_import_result(array $result): string {
 	$html = '<section id="gp-import-result" tabindex="-1" class="gigpress-csv-results" aria-labelledby="gp-csv-result-heading"><h4 id="gp-csv-result-heading">' . esc_html__('Import results', 'gigpress') . '</h4><p class="gp-csv-result-counts">';
 	$summary = array(); foreach ($counts as $group => $count) $summary[] = $count . ' ' . $labels[$group];
 	$html .= esc_html(implode(' · ', $summary)) . '</p>';
+	if (!empty($result['review_skipped']) || !empty($result['unselected'])) {
+		$html .= '<p>' . esc_html(sprintf(__('%1$d skipped during review · %2$d ready rows left unselected', 'gigpress'),
+			$result['review_skipped'], $result['unselected'])) . '</p>';
+	}
+	if (!empty($result['report_token'])) $html .= gigpress_csv_report_form($result['report_token'], true);
+	if (!empty($result['report_error'])) $html .= '<p role="alert">' . esc_html($result['report_error']) . '</p>';
 	$fileError = $result['file_error'] ?? null;
 	if (is_array($fileError)) {
 		$html .= '<p class="notice notice-error">' . esc_html((string) ($fileError['reason'] ?? __('The file could not be imported.', 'gigpress')));
@@ -110,7 +116,7 @@ function gigpress_import_export() {
 			else echo $handlerOutput;
 			endif;
 			?>
-			<?php if (!$importResult) gigpress_csv_profile_manager($profileResult); ?>
+			<?php if (empty($importResult['custom']) && empty($importResult['preview'])) gigpress_csv_profile_manager($profileResult); ?>
 			<details class="gp-csv-help"><summary><?php esc_html_e('CSV column reference', 'gigpress'); ?></summary>
 				<p><?php esc_html_e('Keep these 23 columns in this exact order. Values are imported as text; leave optional fields blank when unused.', 'gigpress'); ?></p>
 				<div class="gp-csv-reference-wrap" role="region" aria-label="<?php esc_attr_e('CSV column formats and examples', 'gigpress'); ?>" tabindex="0">
