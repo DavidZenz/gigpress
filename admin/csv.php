@@ -5,6 +5,7 @@ const GIGPRESS_CSV_MAX_BYTES = 2 * 1024 * 1024;
 const GIGPRESS_CSV_MAX_ROWS = 5000;
 
 require_once __DIR__ . '/csv-mapping.php';
+require_once __DIR__ . '/csv-custom.php';
 
 function gigpress_csv_row_limit_error(): array {
 	return array('error' => __('CSV import accepts up to 5,000 rows.', 'gigpress'),
@@ -164,13 +165,18 @@ function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
 	return array('headers' => $headers, 'records' => $records, 'error' => null);
 }
 
-function gigpress_csv_parse_upload(string $path) {
+function gigpress_csv_read_upload(string $path): array {
 	if ($path === '' || !is_file($path) || !is_readable($path)) return array('error' => __('The uploaded file could not be read.', 'gigpress'), 'next_step' => __('Choose a readable CSV file and try again.'));
 	$contents = file_get_contents($path, false, null, 0, GIGPRESS_CSV_MAX_BYTES + 1);
 	if (!is_string($contents)) return array('error' => __('The uploaded file could not be read.', 'gigpress'), 'next_step' => __('Choose a readable CSV file and try again.'));
 	if (strlen($contents) > GIGPRESS_CSV_MAX_BYTES) return array('error' => __('CSV import accepts files up to 2 MB.', 'gigpress'),
 		'next_step' => __('Split the CSV into smaller files and try again.', 'gigpress'));
-	return gigpress_csv_decode($contents, GIGPRESS_CSV_MAX_ROWS);
+	return array('text' => $contents);
+}
+
+function gigpress_csv_parse_upload(string $path) {
+	$file = gigpress_csv_read_upload($path);
+	return isset($file['error']) ? $file : gigpress_csv_decode($file['text'], GIGPRESS_CSV_MAX_ROWS);
 }
 
 function gigpress_csv_validate_record(array $row, int $csv_row, bool $include_related) {
@@ -374,7 +380,12 @@ function gigpress_csv_import_request() {
 	$result = null; $cleanupFailed = false;
 	try {
 		if (!$upload['valid']) $result = gigpress_csv_import_result(array(), array('reason' => $upload['reason'], 'next_step' => $upload['next_step'], 'name' => isset($file['name']) && is_scalar($file['name']) ? (string) $file['name'] : ''));
-		else {
+		elseif ($preview && ($_POST['custom_csv'] ?? '') === '1') {
+			$source = gigpress_csv_read_upload($upload['path']);
+			$result = isset($source['error'])
+				? gigpress_csv_import_result(array(), array('reason' => $source['error'], 'next_step' => $source['next_step']))
+				: gigpress_csv_start_mapping($source['text'], ($_POST['include_related'] ?? '') === 'y');
+		} else {
 			$parsed = gigpress_csv_parse_upload($upload['path']);
 			if (!empty($parsed['error'])) $result = gigpress_csv_import_result(array(), array('reason' => $parsed['error'], 'next_step' => $parsed['next_step'] ?? '', 'name' => $upload['name']));
 			else {

@@ -42,13 +42,7 @@ function gigpress_csv_purge_previews(): bool {
 	return wp_unschedule_hook('gigpress_csv_expire_preview') !== false;
 }
 
-function gigpress_csv_create_preview(array $records, bool $include_related): array {
-	$user = get_current_user_id();
-	if (count($records) > GIGPRESS_CSV_MAX_ROWS) {
-		gigpress_csv_discard_preview($user);
-		$limit = gigpress_csv_row_limit_error();
-		return gigpress_csv_import_result(array(), array('reason' => $limit['error'], 'next_step' => $limit['next_step']));
-	}
+function gigpress_csv_preview_rows(array $records, bool $include_related): array {
 	$items = array(); $accepted = array(); $seen = array(); $venues = array();
 	foreach ($records as $index => $raw) {
 		$row = $index + 2;
@@ -65,6 +59,17 @@ function gigpress_csv_create_preview(array $records, bool $include_related): arr
 		}
 		$items[] = $item;
 	}
+	return array($items, $accepted);
+}
+
+function gigpress_csv_create_preview(array $records, bool $include_related): array {
+	$user = get_current_user_id();
+	if (count($records) > GIGPRESS_CSV_MAX_ROWS) {
+		gigpress_csv_discard_preview($user);
+		$limit = gigpress_csv_row_limit_error();
+		return gigpress_csv_import_result(array(), array('reason' => $limit['error'], 'next_step' => $limit['next_step']));
+	}
+	list($items, $accepted) = gigpress_csv_preview_rows($records, $include_related);
 	$token = wp_generate_password(48, false, false);
 	$review = array('token_hash' => hash('sha256', $token), 'expires' => time() + 15 * MINUTE_IN_SECONDS,
 		'user' => $user, 'blog' => get_current_blog_id(), 'timezone' => wp_timezone_string(), 'include_related' => $include_related, 'accepted' => $accepted);
@@ -79,11 +84,13 @@ function gigpress_csv_create_preview(array $records, bool $include_related): arr
 	return array('preview' => true, 'items' => $items, 'token' => $accepted ? $token : '', 'accepted_count' => count($accepted));
 }
 
+const GIGPRESS_CSV_REVIEW_ACTIONS = array('import-confirm', 'import-cancel', 'import-map', 'import-separator', 'import-back', 'import-page');
+
 function gigpress_csv_confirm_preview(): array {
 	$failure = function () { return gigpress_csv_import_result(array(), array('reason' => __('This review expired or could not be confirmed. Upload the CSV and preview it again.', 'gigpress'))); };
 	$nonce = is_string($_POST['_wpnonce'] ?? null) ? wp_unslash($_POST['_wpnonce']) : '';
 	$token = is_string($_POST['review_token'] ?? null) ? wp_unslash($_POST['review_token']) : '';
-	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !in_array($_POST['gpaction'] ?? '', array('import-confirm', 'import-cancel'), true) || !gigpress_csv_user_can_manage() || !wp_verify_nonce($nonce, 'gigpress-csv-confirm') || !preg_match('/\A[a-zA-Z0-9]{48}\z/', $token)) return $failure();
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !in_array($_POST['gpaction'] ?? '', GIGPRESS_CSV_REVIEW_ACTIONS, true) || !gigpress_csv_user_can_manage() || !wp_verify_nonce($nonce, 'gigpress-csv-confirm') || !preg_match('/\A[a-zA-Z0-9]{48}\z/', $token)) return $failure();
 	$user = get_current_user_id(); $key = gigpress_csv_preview_key();
 	$review = get_user_meta($user, $key, true);
 	if ($review === '') {
@@ -93,6 +100,17 @@ function gigpress_csv_confirm_preview(): array {
 	if (!gigpress_csv_preview_is_owned($review, $user) || !hash_equals($review['token_hash'] ?? '', hash('sha256', $token))) return $failure();
 	if (($review['expires'] ?? 0) < time() || ($review['timezone'] ?? '') !== wp_timezone_string()) { delete_user_meta($user, $key, wp_slash($review)); return $failure(); }
 	if (!gigpress_require_database_ready()) return $failure();
+	$action = $_POST['gpaction'];
+	if ($action !== 'import-confirm' && $action !== 'import-cancel') {
+		if (!isset($review['custom'])) return $failure();
+		return gigpress_csv_mapping_request($review, $token, $action);
+	}
+	if ($action === 'import-confirm' && isset($review['custom'])) {
+		if (empty($review['accepted']) || $review['custom']['stage'] !== 'review') return $failure();
+		if ($review['custom']['ambiguous'] && ($_POST['confirm_dates'] ?? '') !== 'y') {
+			return gigpress_csv_custom_screen($review, $token, array(__('Confirm how the ambiguous dates are interpreted before importing.', 'gigpress')));
+		}
+	}
 	// Compare-and-delete claims the exact reviewed payload once, before any show write.
 	if (!delete_user_meta($user, $key, wp_slash($review))) return $failure();
 	if (($_POST['gpaction'] ?? '') === 'import-cancel') return gigpress_csv_import_result(array(), array('reason' => __('Review cancelled. No shows were imported.', 'gigpress')));
