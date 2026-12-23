@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -68,3 +69,23 @@ class InputsTest(unittest.TestCase):
                     release.verify_pair(folder, value, pin)
                 path.write_bytes(original)
         self.assertEqual(release.version(), source)
+
+    def test_rehearsal_never_supplies_an_approval_bundle(self):
+        major, minor, fix = release.number(release.version())
+        target = f'{major}.{minor}.{fix + 1}'
+        folder = self.root / 'rehearsal'
+        with patch.object(sys, 'argv', ['candidate.py', '--rehearse', target, '--output', str(folder)]), \
+                patch.object(candidate, 'revision', return_value=matrix.command(['git', 'rev-parse', 'HEAD'])), \
+                patch.object(candidate, 'run_matrix', return_value={'results': []}) as run:
+            candidate.main()
+            self.assertEqual(run.call_args.kwargs['rehearsal'], target)
+            self.assertEqual(sorted(f.name for f in folder.iterdir()), sorted(release.assets(target)))
+
+    def test_unbumped_source_stops_before_build(self):
+        with patch.object(sys, 'argv', ['candidate.py', '--output', str(self.root / 'bad')]), \
+                patch.object(candidate, 'revision', return_value=matrix.command(['git', 'rev-parse', 'HEAD'])), \
+                patch.object(candidate, 'version', return_value=release.baseline()['version']), \
+                patch.object(candidate, 'build') as build:
+            with self.assertRaisesRegex(ValueError, 'newer than baseline'):
+                candidate.main()
+            build.assert_not_called()

@@ -63,8 +63,9 @@ def revision():
 def review_files(directory, value, commit, report):
     archive, manifest = assets(value)
     checksum = verify_package(directory, value)
-    validate(report, commit, checksum)
+    validate(report, commit, checksum, digest(directory / manifest))
     lines = [f'# GigPress {value}', '', f'Commit `{commit}`', '',
+             f"Published baseline `{report['baseline']['version']}`", '',
              f'Passed all {len(report["expected"])} compatibility jobs. Both clean builds agree.',
              f'Full results and runtime identities are in `compatibility.json`.', '',
              '| File | Bytes | SHA-256 |', '| --- | ---: | --- |']
@@ -73,7 +74,7 @@ def review_files(directory, value, commit, report):
         lines.append(f'| {name} | {path.stat().st_size} | `{digest(path)}` |')
     lines += ['', '## Upgrade evidence', '',
               'Installed files, show data, settings, pending import, activation and both calendar ID sets matched.',
-              '', '| WordPress | PHP | Site | Candidate upload | Synthetic retry | Calendar IDs |',
+              '', '| WordPress | PHP | Site | Manual upload | Native update after retry | Calendar IDs |',
               '| --- | --- | --- | --- | --- | ---: |']
     for row in report['results']:
         for site in row.get('sites', []):
@@ -92,7 +93,6 @@ def bundle_digest(directory, commit, value):
         require((directory / name).read_bytes() == body.encode(), 'review changed ' + name)
     names = sorted(assets(value) + list(review) + ['compatibility.json'])
     require(sorted(p.name for p in directory.iterdir()) == names, 'unexpected bundle contents')
-    from hashlib import sha256
     return sha256(json.dumps({f: digest(directory / f) for f in names}, sort_keys=True).encode()).hexdigest()
 
 
@@ -114,16 +114,21 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--cache', type=Path, help='Use verified local core archives and cached Docker images')
     parser.add_argument('--jobs', type=int, default=3, choices=range(1, 9))
+    parser.add_argument('--rehearse', metavar='VERSION', help='Exercise a synthetic future version without approval outputs')
     args = parser.parse_args()
     commit = revision()
     require(os.environ.get('GITHUB_SHA', commit) == commit, 'wrong checkout')
-    value = version()
-    require(value == '2.5.0', 'update the upgrade fixture and baseline for the next version')
+    value = args.rehearse if args.rehearse is not None else version()
+    release.check_target(value)
+    overrides = release.rehearsal_files(value) if args.rehearse else None
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    checksum = build(output, commit, value)
-    report = run_matrix(output, commit, value, checksum, args.cache, args.jobs)
-    require(revision() == commit and verify_package(output, value) == checksum, 'candidate changed')
+    checksum = build(output, commit, value, overrides)
+    report = run_matrix(output, commit, value, checksum, args.cache, args.jobs, rehearsal=args.rehearse)
+    require(revision() == commit and verify_package(output, value, overrides) == checksum, 'candidate changed')
+    if args.rehearse:
+        print(f"REHEARSAL ONLY: {value} passed {len(report['results'])} jobs. No publication bundle created.")
+        return
     finish(output, commit, value, report)
 
 

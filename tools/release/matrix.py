@@ -1,7 +1,6 @@
 """One inventory for both execution and review of a GigPress release."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -12,21 +11,14 @@ import sys
 import tempfile
 import time
 
-ROOT = Path(__file__).resolve().parents[2]
+import release
+from release import ROOT, digest, require
+
 BASELINE = json.loads((ROOT / 'docs/audits/2.4.5-validation.json').read_text())
 PHP = ('8.3', '8.4', '8.5', '8.6')
 FLOOR = {'7.0': '7.0.9', '7.1': '7.1.5'}
 UPGRADES = [('7.1.5', '8.3'), ('7.0.9', '8.6')]
 RUN = ['bash', 'tests/compat/run.sh']
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def digest(path):
-    return sha256(path.read_bytes()).hexdigest()
 
 
 def command(args, **kwargs):
@@ -203,9 +195,14 @@ def execute(args, env, pins, commit, log):
     return {}
 
 
-def validate(report, commit, checksum):
+def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
     expected = inventory()
-    require(report['version'] == '2.5.0' and report['builds'] == 2, 'unexpected release metadata')
+    pin = release.baseline()
+    target = rehearsal or release.version()
+    release.check_target(target)
+    require(report['purpose'] == ('rehearsal' if rehearsal else 'release'), 'wrong report purpose')
+    require(report['version'] == target and report['builds'] == 2 and report['baseline'] == pin
+            and report['manifest_sha256'] == manifest_checksum, 'unexpected release metadata')
     require(report['commit'] == commit and report['sha256'] == checksum and report['status'] == 'PASS',
             'unapproved candidate or failed matrix')
     require(report['expected'] == list(expected) and report['archives'] == BASELINE['wordpress_archives_sha256'],
@@ -236,8 +233,11 @@ def validate(report, commit, checksum):
                 for site in row['sites']:
                     require(site['status'] == 'PASS' and site['wordpress'] == wp and site['php'] == php
                             and site['sha256'] == checksum and site['preserved'] is True
-                            and site['manual'] == '2.4.5 -> 2.5.0' and site['calendarIDs'] == 52
-                            and site['native'] == '2.5.0 -> 2.5.1' and site['retry'] is True,
+                            and site['baseline'] == pin and site['manifest_sha256'] == manifest_checksum
+                            and site['manual'] == f"{release.LEGACY['version']} -> {pin['version']}"
+                            and site['native'] == f"{pin['version']} -> {target}" and site['calendarIDs'] == 52
+                            and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
+                            and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')
 
 
@@ -257,11 +257,15 @@ def failure_detail(log, error):
     return 'command exit ' + str(error.returncode) + ' · ' + ' | '.join(messages[-6:])
 
 
-def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_only=False):
+def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_only=False, rehearsal=None):
     jobs = inventory()
     if fixtures_only:
         jobs = {k: jobs[k] for k in ('floor-fixture', 'floor-plugin', 'calendar-builder', 'spreadsheet-roundtrip')}
-    report = dict(commit=commit, version=value, builds=2, sha256=checksum, expected=list(jobs), results=[],
+    purpose = 'fixtures' if fixtures_only else ('rehearsal' if rehearsal else 'release')
+    manifest_checksum = None if fixtures_only else digest(output / release.assets(value)[1])
+    report = dict(commit=commit, version=value, builds=0 if fixtures_only else 2, purpose=purpose,
+                  baseline=release.baseline(), sha256=checksum, manifest_sha256=manifest_checksum,
+                  expected=list(jobs), results=[],
                   archives=BASELINE['wordpress_archives_sha256'], missing=list(jobs), failed=[], status='FAIL')
     path = output / 'compatibility.json'
 
@@ -282,7 +286,8 @@ def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_onl
             env = dict(os.environ, COMPAT_RESULT_DIR=str(work / name), COMPAT_CORE_DIR=tmp,
                        COMPAT_BASE_IMAGE=pins['8.3']['image'], COMPAT_DIAGNOSTIC_IMAGE=pins['8.2']['image'],
                        COMPAT_DB_IMAGE=pins['db']['image'], COMPAT_MENU_IMAGE=pins['menu']['image'],
-                       COMPAT_FLOOR_VERSIONS=json.dumps(FLOOR), GIGPRESS_CANDIDATE_DIR=str(output))
+                       COMPAT_FLOOR_VERSIONS=json.dumps(FLOOR), GIGPRESS_CANDIDATE_DIR=str(output),
+                       GIGPRESS_TARGET=value or '')
             row = dict(name=name, commit=commit, status='FAIL')
             with (work / (name + '.log')).open('wb') as log:
                 try:
@@ -312,7 +317,7 @@ def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_onl
         return
     try:
         report['status'] = 'PASS'
-        validate(report, commit, checksum)
+        validate(report, commit, checksum, manifest_checksum, rehearsal=rehearsal)
     except Exception as error:
         report['status'] = 'FAIL'
         report['validation_error'] = str(error)[:160]

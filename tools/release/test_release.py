@@ -11,6 +11,7 @@ from unittest.mock import patch
 import candidate
 import matrix
 import publish
+import release
 
 
 class Rehearsal:
@@ -67,7 +68,9 @@ class Rehearsal:
         return self.uploads[asset_id] + (b'changed' if self.bad_download else b'')
 
 
-def passing_report(commit, checksum):
+def passing_report(commit, checksum, manifest_checksum):
+    pin = release.baseline()
+    target = release.version()
     pins = {p: dict(php=p + '.1', image='sha256:' + 'a' * 64) for p in ('db', 'menu', '8.2') + matrix.PHP}
     jobs = matrix.inventory()
     rows = []
@@ -83,10 +86,13 @@ def passing_report(commit, checksum):
                 row.update(wordpress=wp, php=php)
             else:
                 row['sites'] = [dict(mode=mode, wordpress=wp, php=php, status='PASS', sha256=checksum,
-                                     preserved=True, calendarIDs=52, manual='2.4.5 -> 2.5.0', retry=True,
-                                     native='2.5.0 -> 2.5.1') for mode in ('single', 'network')]
+                                     preserved=True, calendarIDs=52, baseline=pin, manifest_sha256=manifest_checksum,
+                                     manual=f"{release.LEGACY['version']} -> {pin['version']}",
+                                     retry=True, unavailable=True, inactive=True, subscriber='no update action',
+                                     native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
         rows.append(row)
-    return dict(commit=commit, version='2.5.0', builds=2, sha256=checksum, status='PASS',
+    return dict(commit=commit, version=target, builds=2, sha256=checksum, status='PASS', purpose='release',
+                baseline=pin, manifest_sha256=manifest_checksum,
                 archives=matrix.BASELINE['wordpress_archives_sha256'],
                 expected=list(jobs), failed=[], missing=[], pins=pins, results=rows)
 
@@ -102,7 +108,7 @@ class FixtureTest(unittest.TestCase):
             self.assertEqual(report['status'], 'FAIL')
             self.assertTrue(all(r['status'] == 'PASS' for r in report['results']))
             with self.assertRaises(ValueError):
-                matrix.validate(report, 'test', None)
+                matrix.validate(report, 'test', None, None)
 
     def test_fixture_failure_omits_private_data(self):
         with tempfile.NamedTemporaryFile() as log:
@@ -122,7 +128,13 @@ class ReleaseTest(unittest.TestCase):
         cls.commit = matrix.command(['git', 'rev-parse', 'HEAD'])
         cls.tag = candidate.version()
         cls.checksum = candidate.build(cls.folder, cls.commit, cls.tag)
-        cls.report = passing_report(cls.commit, cls.checksum)
+        # Exercise the publication double before a real version bump, with a fictional prior release.
+        if cls.tag == release.baseline()['version']:
+            prior = patch.object(release, 'baseline', return_value=dict(release.baseline(), version='2.4.99'))
+            prior.start()
+            cls.addClassCleanup(prior.stop)
+        cls.manifest = release.digest(cls.folder / release.assets(cls.tag)[1])
+        cls.report = passing_report(cls.commit, cls.checksum, cls.manifest)
         (cls.folder / 'compatibility.json').write_text(json.dumps(cls.report))
         for name, contents in candidate.review_files(cls.folder, cls.tag, cls.commit, cls.report).items():
             (cls.folder / name).write_text(contents)
@@ -166,7 +178,19 @@ class ReleaseTest(unittest.TestCase):
             else:
                 rows[4]['php'] = '8.2.0'
             with self.subTest(change=change), self.assertRaises(ValueError):
-                matrix.validate(data, self.commit, self.checksum)
+                matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_rejects_rehearsals_and_unrelated_evidence(self):
+        for section, key, bad in [
+                ('report', 'purpose', 'rehearsal'), ('report', 'version', '99.0.0'),
+                ('report', 'baseline', {}), ('report', 'manifest_sha256', 'other'),
+                ('site', 'native', 'other'), ('site', 'manual', 'other'), ('site', 'baseline', {}),
+                ('site', 'manifest_sha256', 'other'), ('site', 'retry', False)]:
+            data = deepcopy(self.report)
+            site = next(r for r in data['results'] if 'sites' in r)['sites'][0]
+            (data if section == 'report' else site)[key] = bad
+            with self.subTest(section=section, field=key), self.assertRaises(ValueError):
+                matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_approval_is_specific_to_reviewer_environment_and_run(self):
         for attr, value in [('state', 'rejected'), ('user', dict(id=0, login='someone')),
