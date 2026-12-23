@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.6.0
 milestone_name: Flexible Imports and Calendar Management
-current_phase: 14
-current_phase_name: Flexible CSV Imports
-status: Ready to discuss Phase 14
-stopped_at: Phase 13 verified, ready to discuss Phase 14
-last_updated: "2026-12-23T18:08:59.287Z"
+current_phase: 15
+current_phase_name: Import Profiles and Conflict Management
+status: Ready to discuss Phase 15
+stopped_at: Phase 14 verified, ready to discuss Phase 15
+last_updated: "2026-12-23T18:32:51.074Z"
 last_activity: 2026-12-23
-last_activity_desc: Completed Phase 13 with 125 passing rehearsal jobs and 24 offline tests.
-state_head: 4eec008ef97e371efb1a77ebbc87d86d4eff7b25
+last_activity_desc: Completed Phase 14 with 23 targeted checks, a three-site CSV comparison and 25 offline release tests.
+state_head: 7be335e9d4db46b896bcc0940aa4b9a38138be8f
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
-  completed_plans: 3
-  percent: 25
+  completed_plans: 6
+  percent: 50
 ---
 
 # Project State
@@ -26,23 +26,23 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 13](phases/13-release-workflow-improvements/13-VERIFICATION.md) is complete. Phase 14 covers flexible CSV imports. The [milestone research](research/SUMMARY.md) covers all four phases and informs the [20 requirements](REQUIREMENTS.md).
+**Current focus** — [Phase 14](phases/14-flexible-csv-imports/14-VERIFICATION.md) is complete. Phase 15 covers reusable import profiles, row selection and conflict management. The [milestone research](research/SUMMARY.md) covers all four phases. Ten of the [20 requirements](REQUIREMENTS.md) are complete.
 
 ## Current Position
 
-Phase: 14 (Flexible CSV Imports) — READY TO EXECUTE
+Phase: 15 (Import Profiles and Conflict Management)
 Plan: Not started
-Status: Ready to discuss Phase 14
-Last activity: 2026-12-23 — Completed Phase 13 with 125 passing rehearsal jobs and 24 offline tests.
+Status: Ready to discuss Phase 15
+Last activity: 2026-12-23 — Completed Phase 14 with 23 targeted checks, a three-site CSV comparison and 25 offline release tests.
 
 ## Performance Metrics
 
-Duration totals cover Phases 06–13, where per-plan timings are available.
+Duration totals cover Phases 06–14, where per-plan timings are available.
 
 **Velocity:**
-- Total plans completed: 44 (23 from the previous delivery, 7 from v1.0, 11 from v2.5.0 and 3 from v2.6.0)
-- Average duration: 8.2 minutes
-- Total execution time: 173 minutes across 21 plans
+- Total plans completed: 47 (23 from the previous delivery, 7 from v1.0, 11 from v2.5.0 and 6 from v2.6.0)
+- Average duration: 8.0 minutes
+- Total execution time: 193 minutes across 24 plans
 
 **By Phase:**
 
@@ -57,10 +57,11 @@ Duration totals cover Phases 06–13, where per-plan timings are available.
 | 11 | 3 | 17 min | 5.7 min |
 | 12 | 4 | 36 min | 9 min |
 | 13 | 3 | 15 min | 5 min |
+| 14 | 3 | 20 min | 6.7 min |
 
 **Recent Trend:**
-- Last 5 plans: 3, 8, 2, 4 and 9 minutes.
-- Phase 13 completed three plans and passed all five acceptance criteria.
+- Last 5 plans: 4, 9, 2, 6 and 12 minutes.
+- Phase 14 completed three plans and passed all five acceptance criteria.
 
 **Per-Plan Metrics:**
 
@@ -87,6 +88,9 @@ Duration totals cover Phases 06–13, where per-plan timings are available.
 | Phase 13 P01 | 2 min | 2 tasks | 4 files |
 | Phase 13 P02 | 4 min | 2 tasks | 10 files |
 | Phase 13 P03 | 9 min | 2 tasks | 10 files |
+| Phase 14 P01 | 2 min | 2 tasks | 3 files |
+| Phase 14 P02 | 6 min | 2 tasks | 6 files |
+| Phase 14 P03 | 12 min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -104,14 +108,14 @@ None. All 12 [ledger entries](WINDOWS.md) are resolved.
 
 ## Deferred Items
 
-CSV mapping moves into v2.6.0. Client behavior and event operations remain [deferred](milestones/v2.5.0-REQUIREMENTS.md#future-requirements).
+Client behavior and event operations remain [deferred](milestones/v2.5.0-REQUIREMENTS.md#future-requirements).
 
 ## Session Continuity
 
-Last session: 2026-12-23T14:59:16.427Z
-Stopped at: Phase 13 verified, ready to discuss Phase 14
-Resume file: .planning/phases/14-flexible-csv-imports/14-HANDOFF.md
+Last session: 2026-12-23T18:32:29.376Z
+Stopped at: Phase 14 verified, ready to discuss Phase 15
+Resume file: .planning/phases/15-import-profiles-and-conflict-management/15-HANDOFF.md
 
 ## Operator Next Steps
 
-Use the [Phase 14 handoff](phases/14-flexible-csv-imports/14-HANDOFF.md) to discuss file parsing, mapping, date interpretation and preview before planning.
+Use the [Phase 15 handoff](phases/15-import-profiles-and-conflict-management/15-HANDOFF.md) to discuss mapping profiles, conflict handling, row selection and correction reports.

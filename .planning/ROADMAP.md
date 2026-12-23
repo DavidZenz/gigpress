@@ -16,7 +16,7 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 ## Phases
 
 - [x] **Phase 13: Release Workflow Improvements** - Maintainers can prepare, test and approve the next release without rewriting version-specific checks. (completed 2026-12-23)
-- [ ] **Phase 14: Flexible CSV Imports** - Site owners can preview and import a third-party schedule without rearranging it into the GigPress template.
+- [x] **Phase 14: Flexible CSV Imports** - Site owners can preview and import a third-party schedule without rearranging it into the GigPress template. (completed 2026-12-23)
 - [ ] **Phase 15: Import Profiles and Conflict Management** - Site owners can reuse mappings, resolve problems and import only the ready rows they choose.
 - [ ] **Phase 16: Advanced Calendar Subscriptions** - Site owners can build and reuse multi-selection calendars and share matching subscription URLs and shortcodes.
 
@@ -60,17 +60,20 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
   4. Preview changes no show data. Confirming equivalent mapped and native examples produces the same records, including optional related posts when requested.
   5. The original template and export still round-trip. Row, byte and upload limits, permission checks and the JavaScript-disabled path continue to work.
 
-**Canonical refs**: `admin/csv.php`, `admin/import-export.php`, `admin/csv-preview.php`, `admin/csv-export.php`, `tests/compat/release-csv.cjs`, `.planning/research/ARCHITECTURE.md`
+[Phase 14 verification](phases/14-flexible-csv-imports/14-VERIFICATION.md) covers the four [decisions](phases/14-flexible-csv-imports/14-CONTEXT.md), 23 targeted checks and the three-site export comparison.
+
+**Canonical refs**: `admin/csv.php`, `admin/csv-mapping.php`, `admin/csv-custom.php`, `admin/csv-custom-view.php`, `admin/import-export.php`, `admin/csv-preview.php`, `admin/csv-export.php`, `tests/compat/release-csv.cjs`, `.planning/research/ARCHITECTURE.md`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 3 complete
+
 **Wave 1**
-- [ ] 14-01-PLAN.md
+- [x] 14-01-PLAN.md
 
-**Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 14-02-PLAN.md
+**Wave 2**
+- [x] 14-02-PLAN.md
 
-**Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 14-03-PLAN.md
+**Wave 3**
+- [x] 14-03-PLAN.md
 
 ### Phase 15: Import Profiles and Conflict Management
 
@@ -109,6 +112,6 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 13. Release Workflow Improvements | 3/3 | Complete | 2026-12-23 |
-| 14. Flexible CSV Imports | 0/3 | Planned    |  |
+| 14. Flexible CSV Imports | 3/3 | Complete | 2026-12-23 |
 | 15. Import Profiles and Conflict Management | 0/TBD | Not started | — |
 | 16. Advanced Calendar Subscriptions | 0/TBD | Not started | — |

@@ -16,11 +16,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Flexible CSV Imports
 
-- [ ] **CSV-03**: An importer can choose a supported common delimiter and inspect parsed headers and sample cells before mapping.
-- [ ] **CSV-04**: An importer can match source columns to GigPress fields in any order and explicitly ignore unused columns.
-- [ ] **CSV-05**: An importer can select a date format and see ambiguous or invalid values flagged before import.
-- [ ] **CSV-06**: An importer can review normalized values and row-specific problems before confirming a mapped file through the existing validation and import process.
-- [ ] **CSV-07**: Site owners can still import and export the original 23-column format without remapping or losing literal values and supported associations.
+- [x] **CSV-03**: An importer can choose a supported common delimiter and inspect parsed headers and sample cells before mapping.
+- [x] **CSV-04**: An importer can match source columns to GigPress fields in any order and explicitly ignore unused columns.
+- [x] **CSV-05**: An importer can select a date format and see ambiguous or invalid values flagged before import.
+- [x] **CSV-06**: An importer can review normalized values and row-specific problems before confirming a mapped file through the existing validation and import process.
+- [x] **CSV-07**: Site owners can still import and export the original 23-column format without remapping or losing literal values and supported associations.
 
 ### Import Profiles and Conflict Management
 
@@ -63,11 +63,11 @@ The [previous register](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) d
 | REL-08 | Phase 13 | Complete |
 | REL-09 | Phase 13 | Complete |
 | UPD-06 | Phase 13 | Complete |
-| CSV-03 | Phase 14 | Pending |
-| CSV-04 | Phase 14 | Pending |
-| CSV-05 | Phase 14 | Pending |
-| CSV-06 | Phase 14 | Pending |
-| CSV-07 | Phase 14 | Pending |
+| CSV-03 | Phase 14 | Complete |
+| CSV-04 | Phase 14 | Complete |
+| CSV-05 | Phase 14 | Complete |
+| CSV-06 | Phase 14 | Complete |
+| CSV-07 | Phase 14 | Complete |
 | CSV-08 | Phase 15 | Pending |
 | CSV-09 | Phase 15 | Pending |
 | CSV-10 | Phase 15 | Pending |
