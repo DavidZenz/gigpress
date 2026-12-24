@@ -15,7 +15,7 @@
 <?php else : ?>
 	<?php echo gigpress_public_text_fragment($showdata['artist_plain']); ?>
 <?php endif; ?>
-<?php if(!empty($gpo['display_subscriptions'])) : ?>
+<?php if (!empty($gpo['display_subscriptions']) && empty($listing_multi)) : ?>
 	<span class="gigpress-artist-subscriptions">
 		<a href="<?php echo esc_url(GIGPRESS_RSS . '&artist=' . (int) $showdata['artist_id']); ?>" title="<?php echo esc_attr($showdata['artist_plain']); ?> RSS"><img src="<?php echo esc_url(plugins_url('/gigpress/images/feed-icon-12x12.png')); ?>" alt="" /></a>
 		&nbsp;

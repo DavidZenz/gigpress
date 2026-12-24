@@ -17,6 +17,18 @@ The table and its established hooks remain available to themes: `.gigpress-table
 
 The show partial continues to receive `$showdata` and `$class`, along with `$artist`, `$group_artists`, `$total_artists`, `$scope`, `$cols`, and `$gpo`. Heading and footer partials keep their existing caller variables. Custom partials can keep using their current filenames, variables, and hooks.
 
+## Multiple IDs in show listings
+
+In the 2.7.0 development version, `$artist`, `$tour` and `$venue` still contain a positive integer for one selected ID or `false` otherwise. Keep the artist column visible for a flat listing of multiple artists. Use `$listing_filters` for the complete selection. Its optional `artist`, `tour` and `venue` entries are sorted arrays of distinct IDs.
+
+If you copied the old footer, its last row cannot describe the complete selection. The bundled footer and empty template use the following branch when at least one group has several IDs. Keep your existing single-ID and site-wide links in the other branch. The bundled artist heading also omits individual subscription icons for these selections.
+
+```php
+if (!empty($gpo['display_subscriptions']) && !empty($listing_multi)) {
+    echo gigpress_listing_subscription($listing_filters);
+}
+```
+
 ## Existing custom templates
 
 Any owner-controlled start, body, or end partial prevents automatic bundled-layout opt-in for that listing. This applies to complete custom sets and mixed sets, such as a bundled start with an owner body or an owner start with a bundled body. Reusing legacy class names alone does not opt custom markup into the responsive rules. This keeps mixed partial combinations under owner control.

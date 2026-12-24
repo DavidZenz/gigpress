@@ -52,6 +52,23 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
 
+### Publish a selection of shows
+
+In the development version for 2.7.0, use comma-separated IDs to publish several artists, tours or venues together. For example, this listing shows the next five dates for either artist 12 or 15 on tour 3 at venue 7 or 9.
+
+```text
+[gigpress_shows artist="12,15" tour="3" venue="7,9" group_artists="no" limit="5" show_menu="monthly" show_menu_count="yes"]
+```
+
+Replace the example IDs with your own. Use up to 25 positive IDs per attribute, without spaces. A show must match every attribute you supply. Repeated IDs count toward 25 but never repeat a show. Omit an attribute to leave it unrestricted. A blank, invalid or missing ID makes the entire selection unavailable. A valid selection with no matching shows displays an empty message.
+
+- By default shows are grouped by artist and the limit applies to each artist. Use `group_artists="no"` for one chronological list and one overall limit.
+- Use `scope="today"` for shows running today. Ongoing shows also appear in upcoming listings until they expire. Monthly and yearly menus count shows by start date, before applying a display limit. Choosing a period shows all its matches. Choose **All dates** to restore the usual limit.
+- For a separate menu, use the same selection and scope, for example `[gigpress_menu artist="12,15" tour="3" venue="7,9" type="monthly" show_count="yes"]`.
+- With subscription links enabled, the bundled templates offer **All dates for this selection** when any group includes several different IDs. This calendar follows the selected artists, tours and venues across dates, subject to your calendar history setting. The page’s date and display limit do not restrict the subscription.
+
+See the [template guide](docs/public-template-adoption.md) if you use custom headings or a custom footer.
+
 ## Share a calendar or RSS feed
 
 Open **GigPress → Settings → Feeds** and find the **Calendar subscription builder**.

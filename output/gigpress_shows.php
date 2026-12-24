@@ -41,9 +41,11 @@ function gigpress_shows($filter = null, $content = null) {
 	$sort = gigpress_public_sort($sort, in_array($scope, array('past', 'all'), true) ? 'DESC' : 'ASC');
 	$listing_filters = gigpress_listing_filters(compact('artist', 'tour', 'venue'));
 	if ($listing_filters === null) return gigpress_listing_error();
+	$listing_multi = false;
 	// Existing templates use these scalars to hide the column or heading for a single entity.
 	foreach (array('artist', 'tour', 'venue') as $key) {
 		$ids = $listing_filters[$key] ?? array();
+		if (count($ids) > 1) $listing_multi = true;
 		$$key = count($ids) === 1 ? $ids[0] : false;
 	}
 	$limit = gigpress_public_id($limit);

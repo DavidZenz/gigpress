@@ -142,6 +142,23 @@ function gigpress_public_listing_checks(): array {
 			&& str_contains($invalidList, 'gigpress-filter-error') && !str_contains($invalidList, '<form') && !$ids($invalidList)
 			&& !str_contains(gigpress_menu(array('tour' => '1705')), '<form');
 		$checks['listing_archive_alias'] = $ids(do_shortcode('[gigpress_archive artist="1701,1702"]')) === array(17027);
+
+		$target = home_url('/?feed=gigpress-ical-filtered&artist=1701,1702&tour=1701,1702&venue=1701,1702');
+		$href = static fn($html) => html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+		$links = $href(gigpress_shows(array('group_artists' => 'yes', 'limit' => 1) + $combined));
+		$checks['listing_selection_calendar'] = substr_count($links, 'href="' . $target . '"') === 1
+			&& substr_count($links, 'All dates for this selection') === 1 && !str_contains($links, 'gigpress-rss')
+			&& !str_contains($links, 'gigpress-artist-subscriptions')
+			&& str_contains($href(gigpress_shows(array('scope' => 'today') + $combined)), 'href="' . $target . '"')
+			&& str_contains($href($empty), 'feed=gigpress-ical-filtered&artist=1701,1702&tour=1705');
+		$single = $href(gigpress_shows(array('artist' => '1702,1702')));
+		$checks['listing_single_calendar'] = str_contains($single, GIGPRESS_RSS . '&artist=1702')
+			&& str_contains($single, GIGPRESS_WEBCAL . '&artist=1702') && !str_contains($single, 'gigpress-ical-filtered')
+			&& !str_contains($single, 'class="gigpress-artist"');
+		$gpo['display_subscriptions'] = 0;
+		$checks['listing_hidden_subscription'] = !str_contains(gigpress_shows($group), 'gigpress-subscribe')
+			&& !str_contains(gigpress_shows($combined), 'gigpress-ical-filtered')
+			&& !str_contains(gigpress_shows(array('tour' => '1705') + $flat), 'gigpress-ical-filtered');
 	} finally {
 		$_GET = $oldGet;
 		$gpo = $oldSettings;

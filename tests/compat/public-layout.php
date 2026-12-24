@@ -156,6 +156,11 @@ function gigpress_public_layout_override_case() {
 		}
 		$checks['complete_child_parent_wp_content_sets_remain_owned'] = $completePass;
 		$checks['owner_context_and_hooks_preserved'] = $contextPass;
+		$multi = do_shortcode('[gigpress_shows artist="702,701" group_artists="no"]');
+		$single = do_shortcode('[gigpress_shows artist="701" group_artists="no"]');
+		$checks['owner_selection_context'] = substr_count($multi, 'compat-wp-content-body') === 3
+			&& substr_count($multi, '&quot;artist&quot;:false') === 3 && !str_contains($multi, 'data-show-id="109"')
+			&& substr_count($single, '&quot;artist&quot;:701') === 2 && !str_contains($single, 'data-show-id="803"');
 
 		$clear();
 		$put('parent', 'shows-list');
@@ -193,6 +198,9 @@ function gigpress_public_layout_override_case() {
 		$html = do_shortcode('[gigpress_shows scope="upcoming" group_artists="yes"]');
 		$checks['heading_and_footer_overrides_render'] = strpos($html, 'compat-child-artist-heading') !== false
 			&& strpos($html, 'compat-child-tour-heading') !== false && strpos($html, 'compat-child-footer') !== false;
+		$multi = do_shortcode('[gigpress_shows artist="701,702"]');
+		$checks['owner_selection_footer'] = substr_count($multi, 'compat-child-artist-heading') === 2
+			&& substr_count($multi, 'compat-child-footer') === 1 && !str_contains($multi, 'gigpress-ical-filtered');
 		$pluginSource = file_get_contents(WP_PLUGIN_DIR . '/gigpress/gigpress.php');
 		$cssSource = file_get_contents(WP_PLUGIN_DIR . '/gigpress/css/gigpress.css');
 		$jsSource = file_get_contents(WP_PLUGIN_DIR . '/gigpress/scripts/gigpress.js');

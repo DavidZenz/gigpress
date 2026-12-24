@@ -117,6 +117,10 @@ GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
 
 Use `[gigpress_shows]` for upcoming shows, `[gigpress_shows scope="past"]` for an archive or `[gigpress_shows artist="12" limit="5"]` for one artist's next five dates. Replace 12 with the artist ID. A GigPress widget and PHP template functions are also available.
 
+The 2.7.0 development version supports multiple IDs. For example, `[gigpress_shows artist="12,15" tour="3" venue="7,9" group_artists="no" limit="5"]` shows up to five dates for either artist on tour 3 at either venue. Use up to 25 comma-separated positive IDs per attribute without spaces. Omit unused attributes. A missing or invalid ID makes the selection unavailable.
+
+Grouped listings apply the limit per artist. Monthly and yearly counts include all matching start dates before the display limit. Ongoing shows count as upcoming and appear in `scope="today"`. Choosing a date shows all matches in that period. Choose All dates to restore the normal limit.
+
 = Can I import shows from another GigPress site? =
 
 Yes. Export the shows as CSV and import the file on the destination site. Keep the 23 column headers in their original order. You can also download a blank template. Each file can contain up to 5,000 shows and must fit within both the 2 MB limit and your site's upload limit.
@@ -141,7 +145,7 @@ Yes. Open **GigPress → Settings → Feeds** and leave the **Calendar subscript
 
 The all-dates calendar defaults to the current site title followed by “All dates”. “Past shows to include” limits the most recently ended shows in each selection. Blank or 0 includes all matching history. Future and ongoing shows are always included. RSS and the existing `/?feed=gigpress-ical` retain their upcoming-only limits and optional artist, tour, venue and single-show filters. The original `/?feed=gigpress-ical-all` stays site-wide.
 
-No all-dates link is added to the default public footer. `[gigpress_ical_all]` optionally adds a link labelled “Past and upcoming shows”; its `text` attribute changes that label. Manually placed links render regardless of the visible subscription-link setting. Feed discovery follows the RSS discovery setting.
+The default footer keeps the upcoming links. In the 2.7.0 development version, listings with several IDs in one attribute instead offer “All dates for this selection” when subscription links are enabled. That calendar follows the full selection across dates. `[gigpress_ical_all]` optionally adds a link labelled “Past and upcoming shows”; its `text` attribute changes that label. Manually placed links render regardless of the visible subscription-link setting. Feed discovery follows the RSS discovery setting.
 
 All-dates events use stable IDs and mark cancelled shows with STATUS:CANCELLED. Calendar clients choose their own refresh and cancellation handling; a one-time import does not create an automatically refreshing subscription.
 

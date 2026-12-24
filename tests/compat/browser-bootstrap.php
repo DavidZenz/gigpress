@@ -523,6 +523,14 @@ if ($mode === 'seed') {
         $ids[] = (int) $wpdb->insert_id;
     }
     update_option('gigpress_browser_fixture', array('artist' => $artist, 'venue' => $venue, 'tour' => $tour, 'ids' => $ids));
+    if (getenv('COMPAT_BROWSER_CASE') === 'entry') {
+        $other = (int) $wpdb->get_var('SELECT MAX(artist_id) FROM ' . GIGPRESS_ARTISTS);
+        $listing = sprintf('[gigpress_shows artist="%d,%d" tour="%d" venue="%d" group_artists="no" show_menu="monthly" show_menu_count="yes" limit="2"]',
+            $other, $artist, $tour, $venue);
+        $page = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'gigpress-show-listing',
+            'post_title' => 'GigPress show listing', 'post_content' => $listing), true);
+        if (is_wp_error($page)) throw new RuntimeException('Could not create the browser listing page.');
+    }
     $mu = ABSPATH . 'wp-content/mu-plugins'; if (!is_dir($mu)) mkdir($mu);
     file_put_contents($mu . '/gigpress-browser-errors.php', '<?php error_reporting(E_ALL); set_error_handler(function($s,$m,$f,$l) { if (($s & E_ALL) && strpos($f,"/gigpress/") !== false) file_put_contents("/tmp/gigpress-browser-errors.log", json_encode(array("severity"=>$s,"message"=>$m,"file"=>basename($f),"line"=>$l))."\n", FILE_APPEND); return false; }); register_shutdown_function(function() { $e=error_get_last(); if ($e && in_array($e["type"],array(E_ERROR,E_PARSE,E_CORE_ERROR,E_COMPILE_ERROR),true)) file_put_contents("/tmp/gigpress-browser-errors.log",json_encode($e)."\n",FILE_APPEND); });');
     $checks = array('plugin_active' => is_plugin_active('gigpress/gigpress.php'), 'readiness' => $ready['status'] === 'ready', 'synthetic_rows' => count($ids) === 26, 'exact_wp' => $wp_version === getenv('COMPAT_EXPECTED_WP_VERSION'));

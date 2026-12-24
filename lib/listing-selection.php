@@ -23,6 +23,13 @@ function gigpress_listing_error(): string {
 		. esc_html__('This show selection is unavailable. Check the selected artists, tours and venues.', 'gigpress') . '</p>';
 }
 
+/** A calendar follows the complete entity selection, even when the displayed period is empty. */
+function gigpress_listing_subscription(array $filters): string {
+	return '<p class="gigpress-subscribe">' . esc_html__('Subscribe', 'gigpress') . ': '
+		. '<a class="gigpress-ical" href="' . esc_url(gigpress_ical_filtered_url($filters)) . '">'
+		. esc_html__('All dates for this selection', 'gigpress') . '</a></p>';
+}
+
 function gigpress_listing_scope($scope): string {
 	return gigpress_public_choice($scope, array('upcoming', 'past', 'today', 'all'), 'upcoming');
 }
