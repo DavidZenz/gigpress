@@ -126,6 +126,7 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['sites'] = [dict(mode=mode, wordpress=wp, php=php, status='PASS', sha256=checksum,
                                      preserved=True, calendarIDs=52, baseline=pin, manifest_sha256=manifest_checksum,
                                      manual=f"{release.LEGACY['version']} -> {pin['version']}",
+                                     csvProfileReused=True, calendarPresetReused=True,
                                      retry=True, unavailable=True, inactive=True, subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
         rows.append(row)
@@ -229,7 +230,8 @@ class ReleaseTest(unittest.TestCase):
                 ('report', 'purpose', 'rehearsal'), ('report', 'version', '99.0.0'),
                 ('report', 'baseline', {}), ('report', 'manifest_sha256', 'other'),
                 ('site', 'native', 'other'), ('site', 'manual', 'other'), ('site', 'baseline', {}),
-                ('site', 'manifest_sha256', 'other'), ('site', 'retry', False)]:
+                ('site', 'manifest_sha256', 'other'), ('site', 'retry', False),
+                ('site', 'csvProfileReused', False), ('site', 'calendarPresetReused', False)]:
             data = deepcopy(self.report)
             site = next(r for r in data['results'] if 'sites' in r)['sites'][0]
             (data if section == 'report' else site)[key] = bad

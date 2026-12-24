@@ -247,6 +247,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                             and site['baseline'] == pin and site['manifest_sha256'] == manifest_checksum
                             and site['manual'] == f"{release.LEGACY['version']} -> {pin['version']}"
                             and site['native'] == f"{pin['version']} -> {target}" and site['calendarIDs'] == 52
+                            and site.get('csvProfileReused') is True and site.get('calendarPresetReused') is True
                             and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
                             and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')

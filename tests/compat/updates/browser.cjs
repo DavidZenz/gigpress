@@ -67,6 +67,17 @@ async function run(browser) {
     await Promise.all([page.waitForNavigation(), page.click('.update-from-upload-overwrite')]);
     await preserved(previous);
 
+    const preferences = JSON.parse(site('save-preferences'));
+    assert.equal(preferences.version, previous);
+    assert.equal(preferences.events, 26);
+    assert.equal(preferences.date, '2036-05-04');
+    assert.match(preferences.digest, /^[0-9a-f]{64}$/);
+    const reuse = async version => {
+        assert.deepEqual(JSON.parse(site('reuse-preferences')), { ...preferences, version });
+        await preserved(version);
+    };
+    await reuse(previous);
+
     // A standard visit must discover the update without a forced check.
     site('cold');
     await page.goto(admin + 'plugins.php');
@@ -99,13 +110,13 @@ async function run(browser) {
     const failed = await update(page);
     assert.equal(failed.success, false);
     assert.match(failed.data.errorMessage, /verify the installation ZIP/);
-    await preserved(previous);
+    await reuse(previous);
     site('ok');
     await page.goto(admin + 'update-core.php?force-check=1');
     await page.goto(admin + 'plugins.php');
     const result = await update(page);
     assert.equal(result.success, true, result.data?.errorMessage);
-    await preserved(target);
+    await reuse(target);
     await page.goto(admin + 'plugins.php');
     assert.equal(await page.locator(row).count(), 0);
     site('deactivate');
@@ -113,6 +124,7 @@ async function run(browser) {
     execFileSync('docker', ['compose','exec','-T','wordpress','test','!','-s','/tmp/gigpress-browser-errors.log']);
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true,
+        csvProfileReused: true, calendarPresetReused: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),
             manifest_sha256: digest(`gigpress-${previous}.manifest.json`) },
         sha256: digest(`gigpress-${target}.zip`), manifest_sha256: digest(`gigpress-${target}.manifest.json`),

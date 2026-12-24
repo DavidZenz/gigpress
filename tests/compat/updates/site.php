@@ -37,6 +37,8 @@ if ($task === 'network') {
 	$fixture = require '/compat/fixtures/csv/import-records.php';
 	gigpress_csv_create_preview(array($fixture['base']), false);
 	update_site_option('auto_update_plugins', is_multisite() ? array('other/other.php', $plugin) : array('other/other.php'));
+} elseif (in_array($task, array('save-preferences', 'reuse-preferences'), true)) {
+	require __DIR__ . '/preferences.php';
 } elseif ($task === 'cold') {
 	delete_site_transient('update_plugins');
 	delete_site_transient('gigpress_release_v1');

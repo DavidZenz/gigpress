@@ -19,6 +19,8 @@ python3 -B -m unittest discover -s tools/release -v
 
 The disposable sites start with 2.4.5, which lacks an updater. Uploading the pinned previous ZIP through WordPress tests the manual path. The native updater then discovers the candidate via controlled GitHub responses, rejects an incomplete ZIP and retries with the exact tested bytes. Both single-site and network installations compare installed files, activation, saved preferences, records and relationships, pending CSV reviews and both calendar ID sets.
 
+After the manual upload to 2.6.0 the fixture saves a CSV mapping and a multi-artist calendar preset. It reloads both preferences on the published version, after a failed installation and after the successful retry. The saved mapping must interpret the example date as May 4, 2036. The saved calendar must match the original URL and shortcode and find all 26 events. The pending 2.4.5 import stays intact.
+
 ## Inspect the exact run
 
 Use a clean checkout of the tested commit, authenticated `gh` and a new directory outside the checkout. Set `RUN` to the numeric ID in the workflow URL. The example uses an interactive shell.
@@ -96,7 +98,7 @@ python3 -B tools/release/matrix.py --list
 python3 -B tools/release/candidate.py --output dist/review-candidate --jobs 3
 ```
 
-The command above checks a deliberately bumped, committed candidate. To exercise a future version **before** bumping, use an explicit higher version, for example `python3 -B tools/release/candidate.py --rehearse 2.6.0 --output dist/rehearsal-2.6.0` on 2.5.0. Only temporary package snapshots receive synthetic metadata. The other compatibility jobs use the clean checkout. The report is marked `rehearsal`, with no publication bundle or approval fingerprint. Never distribute these files.
+The command above checks a deliberately bumped, committed candidate. To exercise a future version **before** bumping, use an explicit higher version, for example `python3 -B tools/release/candidate.py --rehearse 2.7.0 --output dist/rehearsal-2.7.0` on 2.6.0. Only temporary package snapshots receive synthetic metadata. The other compatibility jobs use the clean checkout. The report is marked `rehearsal`, with no publication bundle or approval fingerprint. Never distribute these files.
 
 Choose a new output directory for each run. The default fetches official core archives and resolves Docker tags once. For local reuse, `--cache DIRECTORY` expects the five exact WordPress tarballs and locally available images. Archive hashes are checked in both modes. Cache the 2.4.5 ZIP and both pinned previous assets under `dist/` or allow the test to download them. Cached files undergo the same digest checks. No local command above writes to GitHub.
 

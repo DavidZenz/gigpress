@@ -74,6 +74,7 @@ def review_files(directory, value, commit, report):
         lines.append(f'| {name} | {path.stat().st_size} | `{digest(path)}` |')
     lines += ['', '## Upgrade evidence', '',
               'Installed files, show data, settings, pending import, activation and both calendar ID sets matched.',
+              'The saved CSV mapping and calendar preset worked after the rejected ZIP and the successful retry.',
               '', '| WordPress | PHP | Site | Manual upload | Native update after retry | Calendar IDs |',
               '| --- | --- | --- | --- | --- | ---: |']
     for row in report['results']:
