@@ -66,6 +66,31 @@ function gigpress_public_listing_checks(): array {
 			&& !$ids($empty) && !gigpress_has_upcoming(array('tour' => '1705') + $flat);
 		$checks['listing_upcoming_helper'] = gigpress_has_upcoming(array('tour' => '1705,1701') + $flat)
 			&& !gigpress_has_upcoming(array('artist' => '1702,1703', 'venue' => 1703));
+
+		$group = array('group_artists' => 'yes') + $flat;
+		$limited = gigpress_shows($group + array('limit' => 2));
+		$alphabetical = gigpress_shows($group + array('artist_order' => 'alphabetical'));
+		$plain = gigpress_shows($flat + array('limit' => 2));
+		$checks['listing_group_limits'] = $ids($limited) === array(17001, 17002, 17025)
+			&& substr_count($limited, '<h3 class="gigpress-artist-heading') === 2
+			&& !str_contains($limited, 'class="gigpress-artist"')
+			&& $ids($alphabetical) === array_merge(array(17025), range(17001, 17024))
+			&& $ids(gigpress_shows($group + array('artist_order' => 'alphabetical', 'limit' => 1))) === array(17025, 17001);
+		$checks['listing_flat_limits'] = $ids($plain) === array(17001, 17002)
+			&& substr_count($plain, '<th scope="col" class="gigpress-artist">') === 1
+			&& substr_count($plain, '<td class="gigpress-artist">') === 2 && !str_contains($plain, 'gigpress-artist-heading')
+			&& $ids(gigpress_shows($flat + array('sort' => 'desc', 'limit' => 3))) === array(17025, 17024, 17023)
+			&& $ids(gigpress_shows($group + array('sort' => 'desc', 'limit' => 1))) === array(17024, 17025);
+		$checks['listing_tour_headings'] = str_contains($plain, 'Zulu Tour') && str_contains($plain, 'Alpha Tour')
+			&& substr_count($plain, 'class="gigpress-heading"') === 2
+			&& !str_contains(gigpress_shows(array('tour' => '1701,1701') + $flat), 'class="gigpress-heading"');
+		preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $limited, $script);
+		$events = json_decode($script[1] ?? '', true);
+		$checks['listing_schema_parity'] = is_array($events) && count($events) === 3
+			&& array_column(array_column($events, 'performers'), 'name') === array('Zulu', 'Zulu', 'Alpha')
+			&& ($events[1]['offers']['availability'] ?? '') === 'SoldOut' && ($events[2]['eventStatus'] ?? '') === 'EventCancelled';
+		$checks['listing_legacy_aliases'] = $ids(do_shortcode('[gigpress_upcoming artist="1701,1702" group_artists="no"]')) === $all
+			&& !$ids(do_shortcode('[gigpress_archive artist="1701,1702"]'));
 	} finally {
 		$_GET = $oldGet;
 		$gpo = $oldSettings;

@@ -62,7 +62,7 @@ function gigpress_shows($filter = null, $content = null) {
 	}
 
 	$limit = ($limit && !isset($no_limit)) ? ' LIMIT ' . $wpdb->prepare('%d', $limit) : '';
-	$artist_order = ($artist_order == 'custom') ?  "artist_order ASC," : '';
+	$artist_sort = ($artist_order === 'custom' ? 'a.artist_order ASC, ' : '') . 'a.artist_alpha ASC, a.artist_id ASC';
 	
 	$no_results_message = match ($scope) {
 		'upcoming' => wptexturize($gpo['noupcoming']),
@@ -70,7 +70,7 @@ function gigpress_shows($filter = null, $content = null) {
 		default => esc_html__('No shows match this selection.', 'gigpress'),
 	};
 	$rows_sql = 'SELECT *' . $source . $further_where;
-	$order_sql = " ORDER BY s.show_date $sort, s.show_expire $sort, s.show_time $sort, s.show_id $sort";
+	$show_order = "s.show_date $sort, s.show_expire $sort, s.show_time $sort, s.show_id $sort";
 	
 	ob_start();
 	foreach ($date_filter['errors'] as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
@@ -102,136 +102,69 @@ function gigpress_shows($filter = null, $content = null) {
 		&& realpath($gigpress_list_body_template) === realpath($gigpress_bundled_templates . 'shows-list.php')
 		&& realpath($gigpress_list_end_template) === realpath($gigpress_bundled_templates . 'shows-list-end.php');
 	
-	// Fetch unlimited groups together; preserve the legacy per-artist limit path.
-	
-	if($group_artists == 'yes' && !$artist && $total_artists > 1) { 
-		
-		$artists = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " ORDER BY " . $artist_order . "artist_alpha ASC");
-		$grouped_shows = array();
-		if (!$limit) {
-			$all_shows = $wpdb->get_results($rows_sql . $order_sql);
-			foreach ((array) $all_shows as $show) $grouped_shows[$show->show_artist_id][] = $show;
-		}
-		
-		foreach($artists as $artist_group) {
-			$shows = !$limit ? ($grouped_shows[$artist_group->artist_id] ?? array())
-				: $wpdb->get_results($rows_sql . $wpdb->prepare(' AND s.show_artist_id = %d', $artist_group->artist_id) . $order_sql . $limit);
-			
-			if($shows) {
-				// For each artist group
-				
-				$some_results = TRUE;
-				$current_tour = '';
-				$i = 0;
-				$showdata = array(
-					'artist' => (!empty($artist_group->artist_url) && !empty($gpo['artist_link'])) ? '<a href="' . esc_url($artist_group->artist_url) . '"' . gigpress_target($artist_group->artist_url) . '>' . gigpress_public_text_fragment($artist_group->artist_name) . '</a>' : gigpress_public_text_fragment($artist_group->artist_name),
-					'artist_plain' => wptexturize($artist_group->artist_name),
-					'artist_id' => $artist_group->artist_id,
-					'artist_url' => (!empty($artist_group->artist_url)) ? esc_url($artist_group->artist_url) : '',
-				);
-			
-				include gigpress_template('shows-artist-heading');
-				include $gigpress_list_start_template;
-											
-				foreach($shows as $show) {
-				
-					// For each individual show
-					
-					$showdata = gigpress_prepare($show, 'public');
-					
-					if($showdata['tour'] && $showdata['tour'] != $current_tour && !$tour) {
-						$current_tour = $showdata['tour'];
-						include gigpress_template('shows-tour-heading');
-					}
-					
-					$class = $showdata['status'];
-					++ $i; $class .= ($i % 2) ? '' : ' gigpress-alt';
-					if(!$showdata['tour'] && $current_tour) {
-						$current_tour = '';
-						$class .= ' gigpress-divider';
-					}
-					$class .= ($showdata['tour'] && !$tour) ? ' gigpress-tour' : '';
-					
-					include $gigpress_list_body_template;
-					
-					if($gpo['output_schema_json'] == 'y')
-					{
-						$show_markup = gigpress_json_ld($showdata);
-						array_push($shows_markup,$show_markup);
-					}
-				}
-				
-				include $gigpress_list_end_template;
-			}
-		}
-		
-		if($some_results) {
-			// After all artist groups		
-			include gigpress_template('shows-list-footer');
-			if(!empty($shows_markup))
-			{
-				echo gigpress_json_ld_script($shows_markup);
-			}			
-		} else {	
-			// No shows from any artist
-			include gigpress_template('shows-list-empty');
-		}
-		
+	$grouped = $group_artists === 'yes' && !$artist && $total_artists > 1;
+	$grouped_shows = array();
+	if (!$grouped) {
+		$artists = array(null);
+		$shows = $wpdb->get_results($rows_sql . ' ORDER BY ' . $show_order . $limit);
+	} elseif ($limit) {
+		// Query only artists with matching rows. The display limit applies separately to each.
+		$artists = $wpdb->get_results('SELECT DISTINCT a.*' . $source . $further_where . ' ORDER BY ' . $artist_sort);
 	} else {
-
-		// Not grouping by artists
-
-		$shows = $wpdb->get_results($rows_sql . $order_sql . $limit);
-				
-		if($shows) {
-		
-			$current_tour = '';
-			$i = 0;
-
-			include $gigpress_list_start_template;
-			
-			foreach($shows as $show) {
-			
-				// For each individual show
-				$showdata = gigpress_prepare($show, 'public');
-				
-				if($showdata['tour'] && $showdata['tour'] != $current_tour && !$tour) {
-					$current_tour = $showdata['tour'];
-					include gigpress_template('shows-tour-heading');
-				}
-				
-				$class = $showdata['status'];
-				++ $i; $class .= ($i % 2) ? '' : ' gigpress-alt';
-				if(!$showdata['tour'] && $current_tour) {
-					$current_tour = '';
-					$class .= ' gigpress-divider';
-				}
-				$class .= ($showdata['tour'] && !$tour) ? ' gigpress-tour' : '';
-				
-				include $gigpress_list_body_template;
-				
-				if($gpo['output_schema_json'] == 'y')
-				{
-					$show_markup = gigpress_json_ld($showdata);
-					array_push($shows_markup,$show_markup);
-				}
-			}
-			
-			include $gigpress_list_end_template;
-			include gigpress_template('shows-list-footer');
-
-			if(!empty($shows_markup))
-			{
-				echo gigpress_json_ld_script($shows_markup);
-			}
-			
-		} else {
-			// No shows to display
-			include gigpress_template('shows-list-empty');
-		}	
-
+		$artists = array();
+		foreach ($wpdb->get_results($rows_sql . " ORDER BY $artist_sort, $show_order") as $row) {
+			$artists[$row->artist_id] ??= $row;
+			$grouped_shows[$row->artist_id][] = $row;
+		}
 	}
-	
+
+	foreach ($artists as $artist_group) {
+		if ($grouped) {
+			$shows = $limit
+				? $wpdb->get_results($rows_sql . $wpdb->prepare(' AND s.show_artist_id = %d', $artist_group->artist_id)
+					. ' ORDER BY ' . $show_order . $limit)
+				: $grouped_shows[$artist_group->artist_id];
+		}
+		if (!$shows) continue;
+		$some_results = true;
+		$current_tour = '';
+		$i = 0;
+		if ($grouped) {
+			$showdata = array(
+				'artist' => (!empty($artist_group->artist_url) && !empty($gpo['artist_link'])) ? '<a href="' . esc_url($artist_group->artist_url) . '"' . gigpress_target($artist_group->artist_url) . '>' . gigpress_public_text_fragment($artist_group->artist_name) . '</a>' : gigpress_public_text_fragment($artist_group->artist_name),
+				'artist_plain' => wptexturize($artist_group->artist_name),
+				'artist_id' => $artist_group->artist_id,
+				'artist_url' => !empty($artist_group->artist_url) ? esc_url($artist_group->artist_url) : '',
+			);
+			include gigpress_template('shows-artist-heading');
+		}
+		include $gigpress_list_start_template;
+		foreach ($shows as $show) {
+			$showdata = gigpress_prepare($show, 'public');
+			if ($showdata['tour'] && $showdata['tour'] != $current_tour && !$tour) {
+				$current_tour = $showdata['tour'];
+				include gigpress_template('shows-tour-heading');
+			}
+			$class = $showdata['status'];
+			$class .= (++$i % 2) ? '' : ' gigpress-alt';
+			if (!$showdata['tour'] && $current_tour) {
+				$current_tour = '';
+				$class .= ' gigpress-divider';
+			}
+			$class .= ($showdata['tour'] && !$tour) ? ' gigpress-tour' : '';
+			include $gigpress_list_body_template;
+			if ($gpo['output_schema_json'] === 'y') $shows_markup[] = gigpress_json_ld($showdata);
+		}
+		include $gigpress_list_end_template;
+	}
+
+	if ($some_results) {
+		include gigpress_template('shows-list-footer');
+		if ($shows_markup) echo gigpress_json_ld_script($shows_markup);
+	} else {
+		include gigpress_template('shows-list-empty');
+	}
+
 	echo('<!-- Generated by GigPress ' . GIGPRESS_VERSION . ' -->
 	');
 	return ob_get_clean();	
