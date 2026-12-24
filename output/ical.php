@@ -131,7 +131,7 @@ function gigpress_ical_filtered(): void {
 	try {
 		$filters = gigpress_ical_request_filters();
 		if ($filters === null) {
-			gigpress_feed_error(400, __('Choose one valid ID per artist, tour or venue filter.', 'gigpress'));
+			gigpress_feed_error(400, __('Choose valid artist, tour or venue IDs separated by commas.', 'gigpress'));
 			return;
 		}
 		$label = gigpress_ical_filter_label($filters);
@@ -156,7 +156,10 @@ function gigpress_ical_past_limit(): int {
 function gigpress_ical_all_selection(bool $stable_ids, array $filters = array(), string $label = ''): void {
 	$shows = gigpress_ical_all_rows(gigpress_ical_past_limit(), $filters);
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar-all';
-	if ($filters) $filename .= '-' . implode('-', array_keys($filters)) . '-' . implode('-', $filters);
+	if ($filters) {
+		$values = gigpress_ical_filter_values($filters);
+		$filename .= max(array_map('count', $filters)) > 1 ? '-selection' : '-' . implode('-', array_keys($values)) . '-' . implode('-', $values);
+	}
 	gigpress_ical_render($shows, gigpress_ical_all_title($label), $filename, true, true, $stable_ids === true);
 }
 
@@ -176,8 +179,9 @@ function gigpress_ical_filter_sql(string $alias, array $filters, array &$params)
 	$sql = '';
 	foreach (array('artist', 'tour', 'venue') as $key) {
 		if (!isset($filters[$key])) continue;
-		$sql .= " AND $alias.show_{$key}_id = %d";
-		$params[] = $filters[$key];
+		$slots = gigpress_ical_placeholders($filters[$key]);
+		$sql .= " AND $alias.show_{$key}_id IN ($slots)";
+		array_push($params, ...$filters[$key]);
 	}
 	return $sql;
 }

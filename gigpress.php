@@ -488,7 +488,7 @@ function gigpress_ical_all_url() {
 
 /** Use the normalized ID order so each selection has one subscription URL. */
 function gigpress_ical_filtered_url(array $filters): string {
-	return add_query_arg(array('feed' => 'gigpress-ical-filtered') + $filters, home_url('/'));
+	return add_query_arg(array('feed' => 'gigpress-ical-filtered') + gigpress_ical_filter_values($filters), home_url('/'));
 }
 
 /** Opt-in stable-ID feed; never redirect existing subscribers automatically. */

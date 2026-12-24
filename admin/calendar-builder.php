@@ -33,6 +33,9 @@ function gigpress_calendar_preview_data($input): array|WP_Error {
 	$input = array_filter($input, static fn($value) => $value !== '');
 	$filters = $input ? gigpress_ical_filters($input) : array();
 	if ($filters === null) return new WP_Error('invalid_filters', __('Check your calendar filters and try again.', 'gigpress'));
+	if (!$all_dates && $filters && max(array_map('count', $filters)) > 1) {
+		return new WP_Error('single_only', __('Choose one artist, tour or venue per group for Upcoming shows, or switch to All dates.', 'gigpress'));
+	}
 	try {
 		$label = $filters ? gigpress_ical_filter_label($filters) : '';
 		if ($label === null) {
@@ -48,10 +51,10 @@ function gigpress_calendar_preview_data($input): array|WP_Error {
 		$url = $filters ? gigpress_ical_filtered_url($filters) : gigpress_ical_all_url();
 		$title = gigpress_ical_all_title($label);
 		$shortcode = '[gigpress_ical_all';
-		foreach ($filters as $key => $id) $shortcode .= sprintf(' %s="%d"', $key, $id);
+		foreach (gigpress_ical_filter_values($filters) as $key => $value) $shortcode .= sprintf(' %s="%s"', $key, $value);
 		$shortcode .= ']';
 	} else {
-		$url = add_query_arg(array('feed' => 'gigpress-ical') + $filters, home_url('/'));
+		$url = add_query_arg(array('feed' => 'gigpress-ical') + gigpress_ical_filter_values($filters), home_url('/'));
 		$title = ($label !== '' ? $label : get_bloginfo('name')) . ' — ' . __('Upcoming shows', 'gigpress');
 	}
 

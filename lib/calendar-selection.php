@@ -2,18 +2,36 @@
 /** Shared by the opt-in all-dates feed and its shortcode. */
 require_once __DIR__ . '/public-input.php';
 
-/** Return normalized IDs in URL order. Never discard an invalid part of a selection. */
+const GIGPRESS_ICAL_FILTER_LIMIT = 25;
+
+/** Public links and shortcodes use one scalar per key. Never drop a bad list member. */
 function gigpress_ical_filters(array $input): ?array {
 	$filters = array();
 	foreach (array('artist', 'tour', 'venue') as $key) {
 		if (!array_key_exists($key, $input)) continue;
 		$value = $input[$key];
 		if (!is_string($value) && !is_int($value)) return null;
-		$id = gigpress_public_id($value);
-		if (!$id) return null;
-		$filters[$key] = $id;
+		$parts = explode(',', (string) $value, GIGPRESS_ICAL_FILTER_LIMIT + 1);
+		if (count($parts) > GIGPRESS_ICAL_FILTER_LIMIT) return null;
+		$ids = array();
+		foreach ($parts as $part) {
+			$id = gigpress_public_id($part);
+			if (!$id) return null;
+			$ids[$id] = $id;
+		}
+		sort($ids, SORT_REGULAR);
+		$filters[$key] = $ids;
 	}
 	return $filters && count($filters) === count($input) ? $filters : null;
+}
+
+/** Use the same decimal lists for links, saved selections and shortcode attributes. */
+function gigpress_ical_filter_values(array $filters): array {
+	return array_map(static fn(array $ids) => implode(',', $ids), $filters);
+}
+
+function gigpress_ical_placeholders(array $ids): string {
+	return implode(',', array_fill(0, count($ids), '%d'));
 }
 
 /** PHP collapses repeated keys in $_GET. Reject ambiguous selections before reading IDs. */
@@ -33,16 +51,17 @@ function gigpress_ical_request_filters(): ?array {
 /** Resolve independently of shows, so a valid empty calendar still has a name. */
 function gigpress_ical_filter_label(array $filters): ?string {
 	global $wpdb;
-	$queries = array(
-		'artist' => 'SELECT artist_name AS name FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d',
-		'tour' => 'SELECT tour_name AS name FROM ' . GIGPRESS_TOURS . " WHERE tour_id = %d AND tour_status = 'active'",
-		'venue' => 'SELECT venue_name AS name FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d',
-	);
+	$tables = array('artist' => GIGPRESS_ARTISTS, 'tour' => GIGPRESS_TOURS, 'venue' => GIGPRESS_VENUES);
 	$names = array();
-	foreach ($filters as $key => $id) {
-		$rows = gigpress_feed_rows($wpdb->prepare($queries[$key], $id));
-		if (!$rows) return null;
-		$names[$key] = (string) $rows[0]->name;
+	foreach ($tables as $key => $table) {
+		if (!isset($filters[$key])) continue;
+		$ids = $filters[$key];
+		$slots = gigpress_ical_placeholders($ids);
+		$sql = "SELECT {$key}_name AS name FROM $table WHERE {$key}_id IN ($slots)";
+		if ($key === 'tour') $sql .= " AND tour_status = 'active'";
+		$rows = gigpress_feed_rows($wpdb->prepare($sql . " ORDER BY {$key}_id", $ids));
+		if (count($rows) !== count($ids)) return null;
+		$names[$key] = implode(', ', array_column($rows, 'name'));
 	}
 	$venue = $names['venue'] ?? null;
 	unset($names['venue']);
