@@ -281,7 +281,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
 def failure_detail(log, error):
     """Keep useful cause and source lines without exposing private fixture data."""
     log.flush()
-    messages = []
+    messages, frames = [], []
     for line in Path(log.name).read_text(errors='replace').splitlines():
         line = line.strip()
         if not re.search(r'error|failed|denied|timed? out|timeout|assertion|not found|unbound|'
@@ -290,8 +290,17 @@ def failure_detail(log, error):
             continue
         if re.search(r'password|token|secret|cookie|authorization|session\.json|[{}]|https?://', line, re.I):
             continue
-        messages.append(re.sub(r'[0-9a-f]{32,}', '[redacted]', line[:220]))
-    return 'command exit ' + str(error.returncode) + ' · ' + ' | '.join(messages[-6:])
+        # A long Playwright trace and Python's subprocess wrapper can bury the actual failure.
+        if line.startswith(('return run(*popenargs,', 'raise CalledProcessError(')):
+            continue
+        line = re.sub(r'[0-9a-f]{32,}', '[redacted]', line.replace(str(ROOT) + '/', ''))[:220]
+        if line.startswith('at ') and '.cjs:' in line:
+            frames.append(line)
+        else:
+            messages.append(line)
+    locations = frames[:4]
+    detail = messages[-(6 - len(locations)):] + locations
+    return 'command exit ' + str(error.returncode) + ' · ' + ' | '.join(detail)
 
 
 def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_only=False, rehearsal=None):

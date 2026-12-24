@@ -168,6 +168,21 @@ class FixtureTest(unittest.TestCase):
             self.assertEqual(report['failed'], ['calendar-builder'])
             self.assertFalse(report['missing'])
 
+    def test_fixture_failure_keeps_browser_cause_before_long_trace(self):
+        with tempfile.NamedTemporaryFile() as log:
+            log.write(b'page.waitForNavigation: Timeout 180000ms exceeded.\n')
+            log.write(b'Error: https://example.invalid/private\n')
+            for n in range(10):
+                log.write(f'    at submit ({matrix.ROOT}/tests/compat/selection-csv.cjs:{22 + n}:36)\n'.encode())
+            log.write(b'    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,\n')
+            log.write(b'    raise CalledProcessError(retcode, process.args,\n')
+            detail = matrix.failure_detail(log, subprocess.CalledProcessError(1, ['python3']))
+            self.assertIn('page.waitForNavigation: Timeout 180000ms exceeded.', detail)
+            self.assertIn('at submit (tests/compat/selection-csv.cjs:22:36)', detail)
+            self.assertLessEqual(len(detail.split(' | ')), 6)
+            for excluded in (str(matrix.ROOT), 'private', 'popenargs', 'CalledProcessError'):
+                self.assertNotIn(excluded, detail)
+
     def test_fixture_failure_omits_private_data(self):
         with tempfile.NamedTemporaryFile() as log:
             log.write(b'error: token=private\nerror: /private/session.json\nwarning: unexpected\n')
