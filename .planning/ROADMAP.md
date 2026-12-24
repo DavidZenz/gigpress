@@ -116,7 +116,16 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 
 **Canonical refs**: `lib/calendar-selection.php`, `admin/calendar-builder.php`, `output/ical.php`, `gigpress.php`, `tests/compat/calendar-builder.cjs`, `tests/compat/public-feeds.php`, `.planning/research/ARCHITECTURE.md`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 3 plans
+
+**Wave 1**
+- [ ] 16-01-PLAN.md
+
+**Wave 2**
+- [ ] 16-02-PLAN.md
+
+**Wave 3**
+- [ ] 16-03-PLAN.md
 
 ## Progress
 
@@ -125,4 +134,4 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 | 13. Release Workflow Improvements | 3/3 | Complete | 2026-12-23 |
 | 14. Flexible CSV Imports | 3/3 | Complete | 2026-12-23 |
 | 15. Import Profiles and Conflict Management | 3/3 | Complete | 2026-12-24 |
-| 16. Advanced Calendar Subscriptions | 0/TBD | Not started | — |
+| 16. Advanced Calendar Subscriptions | 0/3 | Planned | — |

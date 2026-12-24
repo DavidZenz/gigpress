@@ -4,8 +4,8 @@ milestone: v2.6.0
 milestone_name: Flexible Imports and Calendar Management
 current_phase: 16
 current_phase_name: Advanced Calendar Subscriptions
-status: Ready to discuss Phase 16
-stopped_at: Phase 15 verified, ready to discuss Phase 16
+status: Phase 16 planned
+stopped_at: Phase 16 planned, ready for 16-01
 last_updated: "2026-12-23T23:04:37.845Z"
 last_activity: 2026-12-24
 last_activity_desc: Completed Phase 15 with 25 targeted checks, 5,000-row browser acceptance and a three-site CSV comparison.
@@ -13,7 +13,7 @@ state_head: 7f362b7b6f6969885069678b050216dfa5979e80
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 9
+  total_plans: 12
   completed_plans: 9
   percent: 75
 ---
@@ -31,8 +31,8 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 16 (Advanced Calendar Subscriptions)
-Plan: Not started
-Status: Ready to discuss Phase 16
+Plan: 0/3
+Status: Phase 16 planned
 Last activity: 2026-12-24 — Completed Phase 15 with 25 targeted checks, 5,000-row browser acceptance and a three-site CSV comparison.
 
 ## Performance Metrics
@@ -117,9 +117,9 @@ Client behavior and event operations remain [deferred](milestones/v2.5.0-REQUIRE
 ## Session Continuity
 
 Last session: 2026-12-23T23:04:37.652Z
-Stopped at: Phase 15 verified, ready to discuss Phase 16
+Stopped at: Phase 16 planned, ready for 16-01
 Resume file: .planning/phases/16-advanced-calendar-subscriptions/16-HANDOFF.md
 
 ## Operator Next Steps
 
-Use the [Phase 16 handoff](phases/16-advanced-calendar-subscriptions/16-HANDOFF.md) to discuss multi-selection calendars, saved presets, existing links and preview behavior before planning.
+Execute the three Phase 16 plans and rehearse the integrated candidate.
