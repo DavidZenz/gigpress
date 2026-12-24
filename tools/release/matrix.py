@@ -19,6 +19,15 @@ PHP = ('8.3', '8.4', '8.5', '8.6')
 FLOOR = {'7.0': '7.0.9', '7.1': '7.1.5'}
 UPGRADES = [('7.1.5', '8.3'), ('7.0.9', '8.6')]
 RUN = ['bash', 'tests/compat/run.sh']
+LISTING_CHECKS = (
+    'listing_exact_artist_membership', 'listing_combined_membership', 'listing_invalid_whole_selection',
+    'listing_valid_empty', 'listing_upcoming_helper', 'listing_group_limits', 'listing_flat_limits',
+    'listing_tour_headings', 'listing_schema_parity', 'listing_legacy_aliases', 'listing_archive_alias',
+    'listing_date_selected', 'listing_date_legacy', 'listing_date_reset', 'listing_date_error_once',
+    'listing_invalid_menu', 'listing_selection_calendar', 'listing_single_calendar', 'listing_hidden_subscription',
+) + tuple(f'listing_{period}_{scope}' for period in ('monthly', 'yearly')
+          for scope in ('upcoming', 'past', 'today', 'all'))
+OVERRIDE_CHECKS = ('owner_selection_context', 'owner_selection_footer')
 
 
 def command(args, **kwargs):
@@ -132,10 +141,18 @@ def execute(args, env, pins, commit, log):
                     '--conflict-mode', 'order-only', '--conflict-position', position]
         data = json.loads(run(*cmd))
         check_runtime(data, wp, pin, commit)
+        row = dict(wordpress=wp, php=pin['php'])
         if scenario == 'public-publishing' and case in ('all', 'ical-all-contract'):
             result = data['public_publishing']
             if case == 'all':
-                result = next(c for c in result['cases'] if c['case'] == 'ical-all-contract')
+                cases = {c['case']: c for c in result['cases']}
+                listing = cases['layout-main']['checks']
+                overrides = cases['override-priority']['checks']
+                require(all(listing.get(key) is True for key in LISTING_CHECKS)
+                        and all(overrides.get(key) is True for key in OVERRIDE_CHECKS),
+                        'missing public listing or template checks')
+                row['listing_assertions'] = len(LISTING_CHECKS) + len(OVERRIDE_CHECKS)
+                result = cases['ical-all-contract']
             require(all(result['checks'].get(check) is True for check in (
                 'filtered_selection_does_not_change_show_or_settings', 'filtered_multi_exact_once',
                 'filtered_multi_cap_spans_tied_pages', 'filtered_multi_shortcode_canonical')),
@@ -151,7 +168,6 @@ def execute(args, env, pins, commit, log):
                         'calendar_preset_reopens', 'calendar_preset_deletes_last_key'))
                         for c in data['administration_workflows']['cases']),
                     'missing calendar builder or preset checks')
-        row = dict(wordpress=wp, php=pin['php'])
         core = (data.get('http_csv_workflow') or {}).get('core_deprecations')
         if core:
             row['core_deprecations'] = core
@@ -187,10 +203,14 @@ def execute(args, env, pins, commit, log):
         start = run(*RUN, 'browser-fixture', '--action', 'start', '--wp', '7.1.5', '--php', '8.3')
         session = json.loads(start)['session']
         try:
+            listing = run('node', 'tests/compat/public-listings.cjs', session)
+            require('PASS: public listing counts, keyboard navigation, reset and selection calendar' in listing,
+                    'public listing browser checks')
             result = run('node', 'tests/compat/calendar-builder.cjs', session)
             require('PASS: calendar builder private presets, multi-selection previews' in result, 'calendar builder')
         finally:
             run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session)
+        return dict(listing_browser=True)
     elif kind == 'spreadsheet':
         return dict(csv=json.loads(run(sys.executable, '-B', 'tools/release/spreadsheet.py')))
     elif kind == 'upgrade':
@@ -227,6 +247,11 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
         kind, *params = expected[row['name']]
         if kind == 'lint':
             require(row.get('mapping_assertions', 0) > 0, 'missing custom CSV checks')
+        if kind == 'calendar':
+            require(row.get('listing_browser') is True, 'missing public listing browser evidence')
+        if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
+            require(row.get('listing_assertions') == len(LISTING_CHECKS) + len(OVERRIDE_CHECKS),
+                    'missing public listing evidence')
         if kind == 'spreadsheet':
             csv = row['csv']
             require(csv['sites'] == 3 and csv['fields'] == 23 and csv['formulas'] == 0

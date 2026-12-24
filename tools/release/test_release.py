@@ -113,6 +113,10 @@ def passing_report(commit, checksum, manifest_checksum):
         row = dict(commit=commit, name=name, status='PASS')
         if kind == 'lint':
             row['mapping_assertions'] = 61
+        if kind == 'calendar':
+            row['listing_browser'] = True
+        if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
+            row['listing_assertions'] = len(matrix.LISTING_CHECKS) + len(matrix.OVERRIDE_CHECKS)
         if kind == 'spreadsheet':
             row['csv'] = dict(sites=3, fields=23, formulas=0, selection_rows=5000,
                               mapped_sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'],
@@ -148,6 +152,21 @@ class FixtureTest(unittest.TestCase):
             self.assertTrue(all(r['status'] == 'PASS' for r in report['results']))
             with self.assertRaises(ValueError):
                 matrix.validate(report, 'test', None, None)
+
+    def test_browser_failure_fails_the_linux_fixture_job(self):
+        def fail_browser(args, *_):
+            if args[0] == 'calendar':
+                raise ValueError('browser failure')
+            return {}
+
+        pins = {k: {'image': 'unused'} for k in ('8.2', '8.3', 'db', 'menu')}
+        with tempfile.TemporaryDirectory() as output, patch.object(matrix, 'resolve', return_value=pins), \
+                patch.object(matrix, 'execute', side_effect=fail_browser):
+            with self.assertRaisesRegex(ValueError, 'fixture checks failed'):
+                matrix.run_matrix(Path(output), 'test', None, None, None, 2, fixtures_only=True)
+            report = json.loads((Path(output) / 'compatibility.json').read_text())
+            self.assertEqual(report['failed'], ['calendar-builder'])
+            self.assertFalse(report['missing'])
 
     def test_fixture_failure_omits_private_data(self):
         with tempfile.NamedTemporaryFile() as log:
@@ -197,6 +216,13 @@ class ReleaseTest(unittest.TestCase):
             for branch in matrix.PHP:
                 for scenario in ('hardening', 'full-workflows'):
                     self.assertIn(f'{wp}-{branch}-{scenario}', jobs)
+
+    def test_requires_public_listing_evidence(self):
+        for key in ('listing_assertions', 'listing_browser'):
+            data = deepcopy(self.report)
+            del next(row for row in data['results'] if key in row)[key]
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'missing public listing'):
+                matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_missing_selection_capacity(self):
         data = deepcopy(self.report)
