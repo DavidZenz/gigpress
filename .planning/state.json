@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 17",
-    "label": "Discuss Phase 17",
-    "reason": "The four-phase research and baseline checks are complete. Settle the listing decisions before planning."
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 17 is the first of four phases. Three plans are ready."
   },
-  "updated_at": "2026-12-24T13:59:01Z"
+  "updated_at": "2026-12-24T14:06:16.618Z"
 }

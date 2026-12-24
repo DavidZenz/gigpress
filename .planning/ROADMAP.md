@@ -35,11 +35,15 @@ Publish a schedule for groups of artists, tours and venues. Let authors configur
   4. On both supported WordPress lines, single-site and network installations update from the verified 2.6.0 ZIP, recover after a failed attempt and preserve profiles, presets, a pending import and both sets of event IDs. Keep the 2.4.5 manual upload test.
   5. Relevant development changes run the Linux browser checks before release dispatch. A failed fixture is visible in CI. The full release suite and explicit deployment approval remain in place.
 
-The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) records the verified release, the disposable WordPress comparison and four open decisions.
+The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) records the verified release, the disposable WordPress comparison and [four approved decisions](phases/17-multi-selection-show-listings/17-CONTEXT.md).
 
 **Canonical refs**: `output/gigpress_shows.php`, `lib/public-input.php`, `lib/calendar-selection.php`, `templates/shows-list-start.php`, `templates/shows-list.php`, `templates/shows-list-footer.php`, `tests/compat/public-layout.php`, `tests/compat/updates/`, `tools/release/baseline.json`, `.github/workflows/compatibility.yml`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 3
+
+- [ ] [17-01](phases/17-multi-selection-show-listings/17-01-PLAN.md) — Complete selections and stable show ordering
+- [ ] [17-02](phases/17-multi-selection-show-listings/17-02-PLAN.md) — Matching date menus and subscription destinations
+- [ ] [17-03](phases/17-multi-selection-show-listings/17-03-PLAN.md) — Upgrade continuity and earlier Linux checks
 
 ### Phase 18: Show Listing Builder
 
@@ -93,7 +97,7 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 17. Multi-selection Show Listings | 0/TBD | In progress | — |
+| 17. Multi-selection Show Listings | 0/3 | In progress | — |
 | 18. Show Listing Builder | 0/TBD | Not started | — |
 | 19. Native WordPress Block | 0/TBD | Not started | — |
 | 20. Visitor Experience and Accessibility | 0/TBD | Not started | — |

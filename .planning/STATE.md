@@ -4,18 +4,18 @@ milestone: v2.7.0
 milestone_name: Public Show Listings and WordPress Integration
 current_phase: 17
 current_phase_name: Multi-selection Show Listings
-status: Discussing Phase 17
-stopped_at: Phase 17 discussion opened after milestone research and baseline checks
-last_updated: "2026-12-24T13:59:01Z"
+status: executing
+last_updated: "2026-12-24T14:06:16.586Z"
 last_activity: 2026-12-24
-last_activity_desc: Defined the 2.7.0 roadmap and checked Phase 17 listing behavior.
-state_head: f17c84d6d5a232282c00b7cea7f1218af5c8c0f4
+last_activity_desc: Phase 17 execution started
+state_head: 855b02c9cbd48104dcf2181144e1f8bb36af3167
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 3
   completed_plans: 0
   percent: 0
+stopped_at: Phase 17 planned and execution started
 ---
 
 # Project State
@@ -30,10 +30,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 17 (Multi-selection Show Listings)
-Plan: None yet
-Status: Discussing Phase 17
-Last activity: 2026-12-24 — Opened v2.7.0 with the [listing and upgrade baseline](phases/17-multi-selection-show-listings/17-BASELINE.md).
+Phase: 17 (Multi-selection Show Listings) — EXECUTING
+Plan: 1 of 3
+Status: Executing Phase 17
+Last activity: 2026-12-24 — Phase 17 execution started
 
 ## Accumulated Context
 
@@ -43,4 +43,4 @@ No unresolved items carried over from the [previous audit](milestones/v2.6.0-MIL
 
 ## Session Continuity
 
-Discuss selection validity, grouped limits, date counts and subscription links before writing the Phase 17 implementation plan. The four recommendations in the baseline are open. Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
+Implement the [four approved decisions](phases/17-multi-selection-show-listings/17-CONTEXT.md) in three tested plans. Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
