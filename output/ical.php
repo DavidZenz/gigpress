@@ -91,8 +91,7 @@ function gigpress_ical_upcoming_rows(array $input, int $limit): array {
 	foreach (array('show_id' => 'show_id', 'artist' => 'show_artist_id', 'tour' => 'show_tour_id', 'venue' => 'show_venue_id') as $key => $column) {
 		if (isset($input[$key])) $where .= $wpdb->prepare(" AND s.$column = %d", absint($input[$key]));
 	}
-	$sql = "SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s
-		LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id
+	$sql = "SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id
 		WHERE show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id" . $where . "
 		AND s.show_expire >= %s ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC LIMIT %d";
 	return gigpress_feed_rows($wpdb->prepare($sql, GIGPRESS_NOW, $limit));

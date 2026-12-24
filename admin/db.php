@@ -557,10 +557,16 @@ function gigpress_uninstall_lock($release = false) {
 	} finally { $wpdb->suppress_errors($previous); }
 }
 
-/** Remove only GigPress journals and database-backed confirmation records. */
+/** Remove site-owned preferences, journals and confirmation records on opt-in uninstall. */
 function gigpress_uninstall_auxiliary_cleanup() {
 	global $wpdb;
 	if (!gigpress_csv_purge_previews()) return false;
+	// Uninstall recovery can run before the calendar builder has loaded.
+	require_once __DIR__ . '/calendar-presets.php';
+	$key = gigpress_calendar_presets_key();
+	delete_metadata('user', 0, $key, '', true);
+	$remaining = $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->usermeta} WHERE meta_key = %s", $key));
+	if ((int) $remaining !== 0 || $wpdb->last_error !== '') return false;
 	wp_clear_scheduled_hook('gigpress_permanent_expire');
 	$names = array('gigpress_upgrade_state', 'gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock', 'gigpress_calendar_identity_state');
 	$wpdb->last_error = '';
