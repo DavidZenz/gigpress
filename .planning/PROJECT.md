@@ -57,10 +57,11 @@ The four phases cover release preparation, flexible CSV mapping, reusable import
 - ✓ **REL-06 through REL-09 and UPD-06** — Prepare later releases with one pinned baseline, verify the approved assets and exercise native upgrades from published 2.5.0. [Phase 13 passed all five criteria](phases/13-release-workflow-improvements/13-VERIFICATION.md).
 - ✓ **CSV-03 through CSV-07** — Import a third-party schedule with custom column mappings and explicit date interpretation while preserving native CSV. [Phase 14 passed all five criteria](phases/14-flexible-csv-imports/14-VERIFICATION.md).
 - ✓ **CSV-08 through CSV-12** — Save personal mapping profiles, compare conflicts, select eligible shows and download correction reports. [Phase 15 passed all five criteria](phases/15-import-profiles-and-conflict-management/15-VERIFICATION.md).
+- ✓ **ICAL-07, ICAL-08 and FEED-05 through FEED-07** — Combine artists, tours and venues, save private presets and share matching calendar links and shortcodes. [Phase 16 passed all five criteria](phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md).
 
 ### Active
 
-- [ ] Phase 16 — Combine multiple artists, venues and tours in named calendar presets and generate matching links and shortcodes.
+All 20 requirements are verified. The v2.6.0 milestone is ready for audit.
 
 ### Out of Scope
 
@@ -127,10 +128,11 @@ The four phases cover release preparation, flexible CSV mapping, reusable import
 | Pin published assets separately from a deliberately versioned candidate. | Maintainers can rehearse upgrades without changing the shipped version or approving a simulation. | Phase 13 verified the manual bridge, native update, recovery and both download paths. |
 | Let importers choose either the original template or a custom mapping with explicit dates. | Users can verify the interpretation before confirming and correct a mapping within the same private review. | Phase 14 verified all three separators, date confirmation, related posts and identical 23-column exports on three sites. |
 | Keep named mapping preferences separate from temporary reviews and private reports. | Importers can reuse a layout, check changed columns and retry only the rows they choose. | Phase 15 verified the 5,000-row limit, report expiry, corrected retry and native compatibility. |
+| Store normalized selections in public links and shortcodes. Keep saved presets private to each administrator and site. | Subscribers keep their chosen filters when a preset changes or disappears. | Phase 16 verified matching anonymous downloads, stable event IDs and unchanged shared links. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-24 after completing Phase 15 of v2.6.0.*
+*Last updated on 2026-12-24 after completing Phase 16 of v2.6.0.*

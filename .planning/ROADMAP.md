@@ -18,7 +18,7 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 - [x] **Phase 13: Release Workflow Improvements** - Maintainers can prepare, test and approve the next release without rewriting version-specific checks. (completed 2026-12-23)
 - [x] **Phase 14: Flexible CSV Imports** - Site owners can preview and import a third-party schedule without rearranging it into the GigPress template. (completed 2026-12-23)
 - [x] **Phase 15: Import Profiles and Conflict Management** - Site owners can reuse mappings, resolve problems and import only the ready rows they choose. (completed 2026-12-24)
-- [ ] **Phase 16: Advanced Calendar Subscriptions** - Site owners can build and reuse multi-selection calendars and share matching subscription URLs and shortcodes.
+- [x] **Phase 16: Advanced Calendar Subscriptions** - Site owners can build and reuse multi-selection calendars and share matching subscription URLs and shortcodes. (completed 2026-12-24)
 
 ## Phase Details
 
@@ -116,7 +116,7 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 
 **Canonical refs**: `lib/calendar-selection.php`, `admin/calendar-builder.php`, `output/ical.php`, `gigpress.php`, `tests/compat/calendar-builder.cjs`, `tests/compat/public-feeds.php`, `.planning/research/ARCHITECTURE.md`
 **UI hint**: yes
-**Plans**: 3 plans
+**Plans**: 3/3 plans complete
 
 **Wave 1**
 - [x] 16-01-PLAN.md
@@ -125,7 +125,9 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 - [x] 16-02-PLAN.md
 
 **Wave 3**
-- [ ] 16-03-PLAN.md
+- [x] 16-03-PLAN.md
+
+[Phase 16 verification](phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md) covers the four decisions and all five requirements. The [integrated rehearsal](phases/16-advanced-calendar-subscriptions/16-RESULTS.json) passed all 125 jobs against published 2.5.0.
 
 ## Progress
 
@@ -134,4 +136,4 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 | 13. Release Workflow Improvements | 3/3 | Complete | 2026-12-23 |
 | 14. Flexible CSV Imports | 3/3 | Complete | 2026-12-23 |
 | 15. Import Profiles and Conflict Management | 3/3 | Complete | 2026-12-24 |
-| 16. Advanced Calendar Subscriptions | 2/3 | In progress | — |
+| 16. Advanced Calendar Subscriptions | 3/3 | Complete | 2026-12-24 |

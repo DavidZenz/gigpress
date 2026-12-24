@@ -21,13 +21,13 @@
     {
       "number": "16",
       "name": "Advanced Calendar Subscriptions",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 16",
-    "label": "Discuss Phase 16 — Advanced Calendar Subscriptions",
-    "reason": "Phase 15 is verified. Discuss multi-selection filters and presets before planning Phase 16."
+    "command": "/gsd:audit-milestone",
+    "label": "Audit v2.6.0",
+    "reason": "All phases verified. The milestone audit is pending."
   },
-  "updated_at": "2026-12-23T23:04:26.310Z"
+  "updated_at": "2026-12-24T10:38:24.941Z"
 }

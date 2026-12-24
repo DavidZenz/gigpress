@@ -32,11 +32,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Advanced Calendar Subscriptions
 
-- [ ] **ICAL-07**: Subscribers can follow an all-dates selection containing multiple artists, tours or venues, including combined filters, without repeated events.
-- [ ] **ICAL-08**: Existing subscription links and calendar identities survive the change, with history caps, ongoing shows and cancellation handling preserved.
-- [ ] **FEED-05**: An administrator can save, reopen, edit and remove named selection presets with clear behavior for links already shared.
-- [ ] **FEED-06**: An administrator can preview the matching selection and see counts consistent with the anonymous calendar download.
-- [ ] **FEED-07**: An administrator can copy a public URL and shortcode for the same selection, with a manual copy fallback.
+- [x] **ICAL-07**: Subscribers can follow an all-dates selection containing multiple artists, tours or venues, including combined filters, without repeated events.
+- [x] **ICAL-08**: Existing subscription links and calendar identities survive the change, with history caps, ongoing shows and cancellation handling preserved.
+- [x] **FEED-05**: An administrator can save, reopen, edit and remove named selection presets with clear behavior for links already shared.
+- [x] **FEED-06**: An administrator can preview the matching selection and see counts consistent with the anonymous calendar download.
+- [x] **FEED-07**: An administrator can copy a public URL and shortcode for the same selection, with a manual copy fallback.
 
 ## Future Requirements
 
@@ -73,10 +73,10 @@ The [previous register](milestones/v2.5.0-REQUIREMENTS.md#future-requirements) d
 | CSV-10 | Phase 15 | Complete |
 | CSV-11 | Phase 15 | Complete |
 | CSV-12 | Phase 15 | Complete |
-| ICAL-07 | Phase 16 | Pending |
-| ICAL-08 | Phase 16 | Pending |
-| FEED-05 | Phase 16 | Pending |
-| FEED-06 | Phase 16 | Pending |
-| FEED-07 | Phase 16 | Pending |
+| ICAL-07 | Phase 16 | Complete |
+| ICAL-08 | Phase 16 | Complete |
+| FEED-05 | Phase 16 | Complete |
+| FEED-06 | Phase 16 | Complete |
+| FEED-07 | Phase 16 | Complete |
 
 20 requirements mapped once each across four phases. None unmapped.

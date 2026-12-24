@@ -41,6 +41,14 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
+covered_digest: "v2:sha256:0c09323ec5b95ffbd448aac0564fffb237245332126152376c22a2e76f7394af"
+behavior_unverified: 0
+overrides_applied: 0
+decision_coverage:
+  honored: 4
+  total: 4
+  not_honored: []
+human_verification: []
 ---
 
 # Phase 16 verification
