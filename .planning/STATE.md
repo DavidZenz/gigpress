@@ -14,7 +14,7 @@ progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 12
-  completed_plans: 10
+  completed_plans: 11
   percent: 75
 ---
 
@@ -31,7 +31,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 16 (Advanced Calendar Subscriptions)
-Plan: 1/3
+Plan: 2/3
 Status: Phase 16 planned
 Last activity: 2026-12-24 — Completed Phase 15 with 25 targeted checks, 5,000-row browser acceptance and a three-site CSV comparison.
 
@@ -96,6 +96,7 @@ Duration totals cover Phases 06–15, where per-plan timings are available.
 | Phase 15 P02 | 4 min | 2 tasks | 13 files |
 | Phase 15 P03 | 12 min | 2 tasks | 10 files |
 | Phase 16 P01 | 3 min | 2 tasks | 5 files |
+| Phase 16 P02 | 4 min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
