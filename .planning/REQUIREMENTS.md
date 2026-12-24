@@ -8,12 +8,12 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Multi-selection Show Listings
 
-- [ ] **PUB-03**: An author can combine multiple artists, tours and venues in `[gigpress_shows]` using the selection rules of the all-dates calendar and see each matching show once.
-- [ ] **PUB-04**: A visitor sees no unrelated dates if a supplied selection is invalid or unavailable. A valid selection with no matching shows has a clear empty result.
-- [ ] **PUB-05**: A visitor can use monthly and yearly menus whose choices and counts reflect the same eligible shows as the listing, including ongoing events.
-- [ ] **PUB-06**: Site owners can rely on existing valid shortcodes, ordering, grouping, limits and template overrides when adopting multi-selection listings.
-- [ ] **UPD-07**: An administrator can update a verified 2.6.0 installation on a single site or network and reuse saved CSV mappings and calendar presets alongside existing records and calendar identities.
-- [ ] **REL-10**: A maintainer gets Linux browser fixture results for relevant changes before starting release validation.
+- [x] **PUB-03**: An author can combine multiple artists, tours and venues in `[gigpress_shows]` using the selection rules of the all-dates calendar and see each matching show once.
+- [x] **PUB-04**: A visitor sees no unrelated dates if a supplied selection is invalid or unavailable. A valid selection with no matching shows has a clear empty result.
+- [x] **PUB-05**: A visitor can use monthly and yearly menus whose choices and counts reflect the same eligible shows as the listing, including ongoing events.
+- [x] **PUB-06**: Site owners can rely on existing valid shortcodes, ordering, grouping, limits and template overrides when adopting multi-selection listings.
+- [x] **UPD-07**: An administrator can update a verified 2.6.0 installation on a single site or network and reuse saved CSV mappings and calendar presets alongside existing records and calendar identities.
+- [x] **REL-10**: A maintainer gets Linux browser fixture results for relevant changes before starting release validation.
 
 ### Show Listing Builder
 
@@ -56,12 +56,12 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| PUB-03 | Phase 17 | Pending |
-| PUB-04 | Phase 17 | Pending |
-| PUB-05 | Phase 17 | Pending |
-| PUB-06 | Phase 17 | Pending |
-| UPD-07 | Phase 17 | Pending |
-| REL-10 | Phase 17 | Pending |
+| PUB-03 | Phase 17 | Complete |
+| PUB-04 | Phase 17 | Complete |
+| PUB-05 | Phase 17 | Complete |
+| PUB-06 | Phase 17 | Complete |
+| UPD-07 | Phase 17 | Complete |
+| REL-10 | Phase 17 | Complete |
 | BUILD-01 | Phase 18 | Pending |
 | BUILD-02 | Phase 18 | Pending |
 | BUILD-03 | Phase 18 | Pending |

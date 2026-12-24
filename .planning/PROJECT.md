@@ -12,6 +12,8 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed all 20 requirements. The [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) on December 24, 2026 at `b23efc7`. All 125 checks passed, including upgrades from 2.5.0. The public ZIP and manifest matched the reviewed files.
 
+The development checkout supports [multi-selection show listings](phases/17-multi-selection-show-listings/17-VERIFICATION.md). All 125 local compatibility jobs passed with a temporary 2.7.0 build. The [show listing builder](phases/18-show-listing-builder/18-HANDOFF.md) is next.
+
 ## Current Milestone: v2.7.0 Public Show Listings and WordPress Integration
 
 Let site owners publish a schedule for several artists, tours and venues through a shortcode or native WordPress block. Visitors can narrow that schedule, share the view and subscribe to the selected artists, tours and venues.
@@ -62,10 +64,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **CSV-03 through CSV-07** — Import a third-party schedule with custom column mappings and explicit date interpretation while preserving native CSV. [Phase 14 passed all five criteria](milestones/v2.6.0-phases/14-flexible-csv-imports/14-VERIFICATION.md).
 - ✓ **CSV-08 through CSV-12** — Save personal mapping profiles, compare conflicts, select eligible shows and download correction reports. [Phase 15 passed all five criteria](milestones/v2.6.0-phases/15-import-profiles-and-conflict-management/15-VERIFICATION.md).
 - ✓ **ICAL-07, ICAL-08 and FEED-05 through FEED-07** — Combine artists, tours and venues, save private presets and share matching calendar links and shortcodes. [Phase 16 passed all five criteria](milestones/v2.6.0-phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md).
+- ✓ **PUB-03 through PUB-06, UPD-07 and REL-10** — Combine filters in listings and menus, preserve publishing behavior and saved preferences, and run browser checks on Linux during development. [Phase 17 passed all five criteria](phases/17-multi-selection-show-listings/17-VERIFICATION.md).
 
 ### Active
 
-- Phase 17 — Support multiple artists, tours and venues in public listings and date menus. Prepare upgrade and CI checks for the next release.
 - Phase 18 — Let site owners configure, preview, save and copy show listings.
 - Phase 19 — Let editors insert and preview a native GigPress Shows block.
 - Phase 20 — Let visitors filter and share a listing, find subscription actions and use the controls on narrow screens and by keyboard.
@@ -136,10 +138,12 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Let importers choose either the original template or a custom mapping with explicit dates. | Users can verify the interpretation before confirming and correct a mapping within the same private review. | Phase 14 verified all three separators, date confirmation, related posts and identical 23-column exports on three sites. |
 | Keep named mapping preferences separate from temporary reviews and private reports. | Importers can reuse a layout, check changed columns and retry only the rows they choose. | Phase 15 verified the 5,000-row limit, report expiry, corrected retry and native compatibility. |
 | Store normalized selections in public links and shortcodes. Keep saved presets private to each administrator and site. | Subscribers keep their chosen filters when a preset changes or disappears. | Phase 16 verified matching anonymous downloads, stable event IDs and unchanged shared links. |
+| Share one selection and date rule between listings and menus. | Visitors should see matching counts, and a bad selection must never expose unrelated shows. | Phase 17 verified exact IDs, per-artist and flat limits, ongoing dates and explicit resets. |
+| Link the full multi-selection to an all-dates calendar. | A period or display limit may hide artists and dates from the visible sample. | Phase 17 verified the complete calendar link, single-ID feeds and custom footer behavior. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-24 at the start of v2.7.0.*
+*Last updated on 2026-12-24 after verifying Phase 17 of v2.7.0.*

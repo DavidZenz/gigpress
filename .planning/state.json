@@ -6,7 +6,7 @@
     {
       "number": "17",
       "name": "Multi-selection Show Listings",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "18",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 17 is the first of four phases. Three plans are ready."
+    "command": "/gsd:discuss-phase 18",
+    "label": "Discuss Phase 18 — Show Listing Builder",
+    "reason": "Phase 17 is verified. Discuss the listing builder, preview and saved presets before planning Phase 18."
   },
-  "updated_at": "2026-12-24T14:06:16.618Z"
+  "updated_at": "2026-12-24T16:43:05.863Z"
 }

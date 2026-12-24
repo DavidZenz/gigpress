@@ -16,7 +16,7 @@ Publish a schedule for groups of artists, tours and venues. Let authors configur
 
 ## Phases
 
-- [ ] **Phase 17: Multi-selection Show Listings** - Site owners can publish one listing for several artists, tours and venues with accurate date menus and consistent grouping.
+- [x] **Phase 17: Multi-selection Show Listings** - Site owners can publish one listing for several artists, tours and venues with accurate date menus and consistent grouping. (completed 2026-12-24)
 - [ ] **Phase 18: Show Listing Builder** - Site owners can preview a listing and generate a reusable shortcode without looking up IDs.
 - [ ] **Phase 19: Native WordPress Block** - Editors can configure and publish GigPress Shows directly in the WordPress block editor.
 - [ ] **Phase 20: Visitor Experience and Accessibility** - Visitors can narrow and share a published schedule, find calendar links and use the listing on a phone or by keyboard.
@@ -39,11 +39,13 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 **Canonical refs**: `output/gigpress_shows.php`, `lib/public-input.php`, `lib/calendar-selection.php`, `templates/shows-list-start.php`, `templates/shows-list.php`, `templates/shows-list-footer.php`, `tests/compat/public-layout.php`, `tests/compat/updates/`, `tools/release/baseline.json`, `.github/workflows/compatibility.yml`
 **UI hint**: yes
-**Plans**: 3
+**Plans**: 3 complete
 
-- [ ] [17-01](phases/17-multi-selection-show-listings/17-01-PLAN.md) — Complete selections and stable show ordering
-- [ ] [17-02](phases/17-multi-selection-show-listings/17-02-PLAN.md) — Matching date menus and subscription destinations
-- [ ] [17-03](phases/17-multi-selection-show-listings/17-03-PLAN.md) — Upgrade continuity and earlier Linux checks
+- [x] [17-01](phases/17-multi-selection-show-listings/17-01-PLAN.md) — Complete selections and stable show ordering
+- [x] [17-02](phases/17-multi-selection-show-listings/17-02-PLAN.md) — Matching date menus and subscription destinations
+- [x] [17-03](phases/17-multi-selection-show-listings/17-03-PLAN.md) — Upgrade continuity and earlier Linux checks
+
+[Phase 17 verification](phases/17-multi-selection-show-listings/17-VERIFICATION.md) covers all five criteria, the four approved decisions and the [125-job rehearsal](phases/17-multi-selection-show-listings/17-RESULTS.json). See the [builder handoff](phases/18-show-listing-builder/18-HANDOFF.md) for what carries forward.
 
 ### Phase 18: Show Listing Builder
 
@@ -97,7 +99,7 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 17. Multi-selection Show Listings | 0/3 | In progress | — |
+| 17. Multi-selection Show Listings | 3/3 | Complete | 2026-12-24 |
 | 18. Show Listing Builder | 0/TBD | Not started | — |
 | 19. Native WordPress Block | 0/TBD | Not started | — |
 | 20. Visitor Experience and Accessibility | 0/TBD | Not started | — |
