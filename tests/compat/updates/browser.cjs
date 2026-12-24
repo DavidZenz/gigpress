@@ -24,9 +24,8 @@ async function login(browser, username) {
     await page.fill('#user_login', username);
     await page.fill('#user_pass', process.env.COMPAT_BROWSER_PASSWORD);
     await Promise.all([
-        page.waitForURL(url => url.origin === base && url.pathname.startsWith('/wp-admin/'),
-            { waitUntil: 'domcontentloaded' }),
-        page.click('#wp-submit')
+        page.waitForURL(url => url.origin === base && url.pathname.startsWith('/wp-admin/')),
+        page.locator('#wp-submit').press('Enter')
     ]);
     return page;
 }
@@ -83,7 +82,10 @@ async function run(browser) {
     await page.goto(admin + 'plugins.php');
     await page.locator(row + ' .update-link').waitFor();
     const subscriber = await login(browser, 'browser-subscriber');
-    await subscriber.goto(admin + 'plugins.php');
+    // WordPress initializes the profile form in a jQuery ready handler used by beforeunload.
+    await subscriber.evaluate(() => new Promise(resolve => window.jQuery(() => resolve())));
+    const denied = await subscriber.goto(admin + 'plugins.php');
+    assert.equal(denied.status(), 403);
     assert.equal(await subscriber.locator(row + ' .update-link').count(), 0);
     await subscriber.close();
     site('offline');
@@ -110,6 +112,7 @@ async function run(browser) {
     const failed = await update(page);
     assert.equal(failed.success, false);
     assert.match(failed.data.errorMessage, /verify the installation ZIP/);
+    await page.locator(row + ' .update-message.notice-error').getByText(/verify the installation ZIP/).waitFor();
     await reuse(previous);
     site('ok');
     await page.goto(admin + 'update-core.php?force-check=1');
