@@ -1,0 +1,1273 @@
+{
+  "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+  "version": "2.6.0",
+  "builds": 2,
+  "purpose": "rehearsal",
+  "baseline": {
+    "version": "2.5.0",
+    "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+    "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+  },
+  "sha256": "11f4952350e06b7bd941011e6aacc2b2572a5b7d457eb9a2bfa10dc1d5ac73b6",
+  "manifest_sha256": "6c93a83d85ebd27357b9b48d4f8b7f3b85005f557b0c06bbed9368d1f424c87f",
+  "expected": [
+    "lint-8.3",
+    "lint-8.4",
+    "lint-8.5",
+    "lint-8.6",
+    "7.1.3-8.3-hardening-archive-bench",
+    "7.1.5-8.3-public-publishing-ical-query-evidence",
+    "7.0.9-8.3-hardening",
+    "7.0.9-8.4-hardening",
+    "7.0.9-8.5-hardening",
+    "7.0.9-8.6-hardening",
+    "7.1.5-8.3-hardening",
+    "7.1.5-8.4-hardening",
+    "7.1.5-8.5-hardening",
+    "7.1.5-8.6-hardening",
+    "7.1.3-8.3-hardening",
+    "7.1.3-8.4-hardening",
+    "7.1.3-8.5-hardening",
+    "7.0.7-8.3-hardening",
+    "7.0.7-8.4-hardening",
+    "7.0.7-8.5-hardening",
+    "7.0.9-8.3-full-workflows",
+    "7.0.9-8.4-full-workflows",
+    "7.0.9-8.5-full-workflows",
+    "7.0.9-8.6-full-workflows",
+    "7.1.5-8.3-full-workflows",
+    "7.1.5-8.4-full-workflows",
+    "7.1.5-8.5-full-workflows",
+    "7.1.5-8.6-full-workflows",
+    "7.1.3-8.3-full-workflows",
+    "7.1.3-8.4-full-workflows",
+    "7.1.3-8.5-full-workflows",
+    "7.0.7-8.3-full-workflows",
+    "7.0.7-8.4-full-workflows",
+    "7.0.7-8.5-full-workflows",
+    "7.0.9-8.3-csv-workflows",
+    "7.0.9-8.4-csv-workflows",
+    "7.0.9-8.5-csv-workflows",
+    "7.0.9-8.6-csv-workflows",
+    "7.1.5-8.3-csv-workflows",
+    "7.1.5-8.4-csv-workflows",
+    "7.1.5-8.5-csv-workflows",
+    "7.1.5-8.6-csv-workflows",
+    "7.1.3-8.3-csv-workflows",
+    "7.0.9-8.3-administration-workflows",
+    "7.0.9-8.4-administration-workflows",
+    "7.0.9-8.5-administration-workflows",
+    "7.0.9-8.6-administration-workflows",
+    "7.1.5-8.3-administration-workflows",
+    "7.1.5-8.4-administration-workflows",
+    "7.1.5-8.5-administration-workflows",
+    "7.1.5-8.6-administration-workflows",
+    "7.1.3-8.3-administration-workflows",
+    "7.0.9-8.3-public-publishing",
+    "7.0.9-8.4-public-publishing",
+    "7.0.9-8.5-public-publishing",
+    "7.0.9-8.6-public-publishing",
+    "7.1.5-8.3-public-publishing",
+    "7.1.5-8.4-public-publishing",
+    "7.1.5-8.5-public-publishing",
+    "7.1.5-8.6-public-publishing",
+    "7.1.3-8.3-public-publishing",
+    "7.0.9-8.3-upgrade-preservation",
+    "7.0.9-8.4-upgrade-preservation",
+    "7.0.9-8.5-upgrade-preservation",
+    "7.0.9-8.6-upgrade-preservation",
+    "7.1.5-8.3-upgrade-preservation",
+    "7.1.5-8.4-upgrade-preservation",
+    "7.1.5-8.5-upgrade-preservation",
+    "7.1.5-8.6-upgrade-preservation",
+    "7.1.3-8.3-upgrade-preservation",
+    "7.0.9-8.3-admin-menu",
+    "7.0.9-8.4-admin-menu",
+    "7.0.9-8.5-admin-menu",
+    "7.0.9-8.6-admin-menu",
+    "7.1.5-8.3-admin-menu",
+    "7.1.5-8.4-admin-menu",
+    "7.1.5-8.5-admin-menu",
+    "7.1.5-8.6-admin-menu",
+    "7.0.9-8.3-activation-menu",
+    "7.0.9-8.4-activation-menu",
+    "7.0.9-8.5-activation-menu",
+    "7.0.9-8.6-activation-menu",
+    "7.1.5-8.3-activation-menu",
+    "7.1.5-8.4-activation-menu",
+    "7.1.5-8.5-activation-menu",
+    "7.1.5-8.6-activation-menu",
+    "7.0.9-8.3-csv-roundtrip",
+    "7.0.9-8.4-csv-roundtrip",
+    "7.0.9-8.5-csv-roundtrip",
+    "7.0.9-8.6-csv-roundtrip",
+    "7.1.5-8.3-csv-roundtrip",
+    "7.1.5-8.4-csv-roundtrip",
+    "7.1.5-8.5-csv-roundtrip",
+    "7.1.5-8.6-csv-roundtrip",
+    "7.1.5-8.3-admin-menu-before",
+    "7.1.5-8.3-admin-menu-after",
+    "floor-plugin",
+    "floor-fixture",
+    "browser-permanent",
+    "browser-csv",
+    "browser-all",
+    "7.0.7-8.6-hardening",
+    "7.0.7-8.6-full-workflows",
+    "7.1.3-8.6-hardening",
+    "7.1.3-8.6-full-workflows",
+    "gigpress-admin.js",
+    "gigpress.js",
+    "self-test",
+    "browser-contract-test",
+    "browser-cleanup-contract-test",
+    "public-contract-test",
+    "administration-contract-test",
+    "metadata",
+    "menu-contract",
+    "diagnostics",
+    "7.1.5-8.3-public-publishing-ical-all-contract",
+    "upgrade-7.1.5",
+    "7.0.9-8.6-public-publishing-ical-all-contract",
+    "upgrade-7.0.9",
+    "updater-8.3",
+    "updater-8.4",
+    "updater-8.5",
+    "updater-8.6",
+    "calendar-builder",
+    "spreadsheet-roundtrip"
+  ],
+  "results": [
+    {
+      "name": "7.0.7-8.3-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.3.38",
+      "seconds": 20.7
+    },
+    {
+      "name": "7.0.7-8.3-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.3.38",
+      "seconds": 55.7
+    },
+    {
+      "name": "7.0.7-8.4-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.4.29",
+      "seconds": 16.4
+    },
+    {
+      "name": "7.0.7-8.4-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.4.29",
+      "seconds": 40.6
+    },
+    {
+      "name": "7.0.7-8.5-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.5.14",
+      "seconds": 22.0
+    },
+    {
+      "name": "7.0.7-8.5-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.5.14",
+      "seconds": 45.0
+    },
+    {
+      "name": "7.0.7-8.6-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.6.1",
+      "core_deprecations": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      },
+      "seconds": 18.7
+    },
+    {
+      "name": "7.0.7-8.6-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.7",
+      "php": "8.6.1",
+      "seconds": 38.5
+    },
+    {
+      "name": "7.0.9-8.3-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 16.5
+    },
+    {
+      "name": "7.0.9-8.3-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 50.8
+    },
+    {
+      "name": "7.0.9-8.3-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 29.1
+    },
+    {
+      "name": "7.0.9-8.3-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 21.4
+    },
+    {
+      "name": "7.0.9-8.3-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 26.6
+    },
+    {
+      "name": "7.0.9-8.3-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 21.3
+    },
+    {
+      "name": "7.0.9-8.3-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 43.0
+    },
+    {
+      "name": "7.0.9-8.3-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "calendar_assertions": 87,
+      "seconds": 49.7
+    },
+    {
+      "name": "7.0.9-8.3-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "seconds": 120.5
+    },
+    {
+      "name": "7.0.9-8.4-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 18.3
+    },
+    {
+      "name": "7.0.9-8.4-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 50.8
+    },
+    {
+      "name": "7.0.9-8.4-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 27.3
+    },
+    {
+      "name": "7.0.9-8.4-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 17.1
+    },
+    {
+      "name": "7.0.9-8.4-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 28.1
+    },
+    {
+      "name": "7.0.9-8.4-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 20.8
+    },
+    {
+      "name": "7.0.9-8.4-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 49.7
+    },
+    {
+      "name": "7.0.9-8.4-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "calendar_assertions": 87,
+      "seconds": 49.6
+    },
+    {
+      "name": "7.0.9-8.4-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "seconds": 132.8
+    },
+    {
+      "name": "7.0.9-8.5-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 18.1
+    },
+    {
+      "name": "7.0.9-8.5-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 26.2
+    },
+    {
+      "name": "7.0.9-8.5-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 26.6
+    },
+    {
+      "name": "7.0.9-8.5-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 18.8
+    },
+    {
+      "name": "7.0.9-8.5-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 35.2
+    },
+    {
+      "name": "7.0.9-8.5-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 23.5
+    },
+    {
+      "name": "7.0.9-8.5-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 93.4
+    },
+    {
+      "name": "7.0.9-8.5-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "calendar_assertions": 87,
+      "seconds": 53.6
+    },
+    {
+      "name": "7.0.9-8.5-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "seconds": 128.4
+    },
+    {
+      "name": "7.0.9-8.6-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "seconds": 16.0
+    },
+    {
+      "name": "7.0.9-8.6-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "seconds": 22.0
+    },
+    {
+      "name": "7.0.9-8.6-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "seconds": 40.9
+    },
+    {
+      "name": "7.0.9-8.6-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "core_deprecations": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      },
+      "seconds": 20.2
+    },
+    {
+      "name": "7.0.9-8.6-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "seconds": 25.7
+    },
+    {
+      "name": "7.0.9-8.6-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "core_deprecations": {
+        "/var/www/html/wp-includes/pomo/streams.php:317 Returning a value from a constructor is deprecated": 1,
+        "/var/www/html/wp-includes/plugin.php:1014 Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead": 342
+      },
+      "seconds": 23.2
+    },
+    {
+      "name": "7.0.9-8.6-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "seconds": 76.9
+    },
+    {
+      "name": "7.0.9-8.6-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "calendar_assertions": 87,
+      "seconds": 50.8
+    },
+    {
+      "name": "7.0.9-8.6-public-publishing-ical-all-contract",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "calendar_assertions": 87,
+      "seconds": 24.4
+    },
+    {
+      "name": "7.0.9-8.6-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "seconds": 140.1
+    },
+    {
+      "name": "7.1.3-8.3-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "seconds": 27.6
+    },
+    {
+      "name": "7.1.3-8.3-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "seconds": 38.7
+    },
+    {
+      "name": "7.1.3-8.3-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "seconds": 18.6
+    },
+    {
+      "name": "7.1.3-8.3-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "seconds": 76.8
+    },
+    {
+      "name": "7.1.3-8.3-hardening-archive-bench",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "seconds": 141.4
+    },
+    {
+      "name": "7.1.3-8.3-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "calendar_assertions": 87,
+      "seconds": 36.5
+    },
+    {
+      "name": "7.1.3-8.3-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.3.38",
+      "seconds": 140.8
+    },
+    {
+      "name": "7.1.3-8.4-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.4.29",
+      "seconds": 19.5
+    },
+    {
+      "name": "7.1.3-8.4-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.4.29",
+      "seconds": 61.4
+    },
+    {
+      "name": "7.1.3-8.5-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.5.14",
+      "seconds": 19.7
+    },
+    {
+      "name": "7.1.3-8.5-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.5.14",
+      "seconds": 60.6
+    },
+    {
+      "name": "7.1.3-8.6-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.6.1",
+      "seconds": 21.3
+    },
+    {
+      "name": "7.1.3-8.6-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.3",
+      "php": "8.6.1",
+      "seconds": 39.0
+    },
+    {
+      "name": "7.1.5-8.3-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 14.9
+    },
+    {
+      "name": "7.1.5-8.3-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 24.7
+    },
+    {
+      "name": "7.1.5-8.3-admin-menu-after",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 14.5
+    },
+    {
+      "name": "7.1.5-8.3-admin-menu-before",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 14.1
+    },
+    {
+      "name": "7.1.5-8.3-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 40.2
+    },
+    {
+      "name": "7.1.5-8.3-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 19.3
+    },
+    {
+      "name": "7.1.5-8.3-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 43.3
+    },
+    {
+      "name": "7.1.5-8.3-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 24.1
+    },
+    {
+      "name": "7.1.5-8.3-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 57.3
+    },
+    {
+      "name": "7.1.5-8.3-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "calendar_assertions": 87,
+      "seconds": 51.6
+    },
+    {
+      "name": "7.1.5-8.3-public-publishing-ical-all-contract",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "calendar_assertions": 87,
+      "seconds": 26.0
+    },
+    {
+      "name": "7.1.5-8.3-public-publishing-ical-query-evidence",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 104.6
+    },
+    {
+      "name": "7.1.5-8.3-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "seconds": 235.9
+    },
+    {
+      "name": "7.1.5-8.4-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 14.2
+    },
+    {
+      "name": "7.1.5-8.4-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 23.2
+    },
+    {
+      "name": "7.1.5-8.4-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 40.6
+    },
+    {
+      "name": "7.1.5-8.4-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 18.3
+    },
+    {
+      "name": "7.1.5-8.4-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 38.0
+    },
+    {
+      "name": "7.1.5-8.4-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 25.5
+    },
+    {
+      "name": "7.1.5-8.4-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 90.0
+    },
+    {
+      "name": "7.1.5-8.4-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "calendar_assertions": 87,
+      "seconds": 51.6
+    },
+    {
+      "name": "7.1.5-8.4-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "seconds": 255.0
+    },
+    {
+      "name": "7.1.5-8.5-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 18.6
+    },
+    {
+      "name": "7.1.5-8.5-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 20.2
+    },
+    {
+      "name": "7.1.5-8.5-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 32.6
+    },
+    {
+      "name": "7.1.5-8.5-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 19.8
+    },
+    {
+      "name": "7.1.5-8.5-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 37.5
+    },
+    {
+      "name": "7.1.5-8.5-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 27.9
+    },
+    {
+      "name": "7.1.5-8.5-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 79.8
+    },
+    {
+      "name": "7.1.5-8.5-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "calendar_assertions": 87,
+      "seconds": 43.6
+    },
+    {
+      "name": "7.1.5-8.5-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "seconds": 251.6
+    },
+    {
+      "name": "7.1.5-8.6-activation-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 25.5
+    },
+    {
+      "name": "7.1.5-8.6-admin-menu",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 18.2
+    },
+    {
+      "name": "7.1.5-8.6-administration-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 31.5
+    },
+    {
+      "name": "7.1.5-8.6-csv-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 19.5
+    },
+    {
+      "name": "7.1.5-8.6-csv-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 34.6
+    },
+    {
+      "name": "7.1.5-8.6-full-workflows",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 21.6
+    },
+    {
+      "name": "7.1.5-8.6-hardening",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 78.1
+    },
+    {
+      "name": "7.1.5-8.6-public-publishing",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "calendar_assertions": 87,
+      "seconds": 43.5
+    },
+    {
+      "name": "7.1.5-8.6-upgrade-preservation",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "seconds": 264.7
+    },
+    {
+      "name": "administration-contract-test",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "name": "browser-all",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "assertions": 54,
+      "seconds": 21.5
+    },
+    {
+      "name": "browser-cleanup-contract-test",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.2
+    },
+    {
+      "name": "browser-contract-test",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "name": "browser-csv",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "assertions": 18,
+      "seconds": 18.2
+    },
+    {
+      "name": "browser-permanent",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "assertions": 18,
+      "seconds": 19.3
+    },
+    {
+      "name": "calendar-builder",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 25.5
+    },
+    {
+      "name": "diagnostics",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 3.1
+    },
+    {
+      "name": "floor-fixture",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 49.2
+    },
+    {
+      "name": "floor-plugin",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 52.3
+    },
+    {
+      "name": "gigpress-admin.js",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.1
+    },
+    {
+      "name": "gigpress.js",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.1
+    },
+    {
+      "name": "lint-8.3",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "files": 113,
+      "mapping_assertions": 61,
+      "seconds": 2.8
+    },
+    {
+      "name": "lint-8.4",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "files": 113,
+      "mapping_assertions": 61,
+      "seconds": 3.0
+    },
+    {
+      "name": "lint-8.5",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "files": 113,
+      "mapping_assertions": 61,
+      "seconds": 3.4
+    },
+    {
+      "name": "lint-8.6",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "files": 113,
+      "mapping_assertions": 61,
+      "seconds": 3.2
+    },
+    {
+      "name": "menu-contract",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 4.7
+    },
+    {
+      "name": "metadata",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.0
+    },
+    {
+      "name": "public-contract-test",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.1
+    },
+    {
+      "name": "self-test",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "seconds": 0.2
+    },
+    {
+      "name": "spreadsheet-roundtrip",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "csv": {
+        "client": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+        "sites": 3,
+        "fields": 23,
+        "formulas": 0,
+        "selection_rows": 5000,
+        "sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132",
+        "mapped_sha256": "b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132"
+      },
+      "seconds": 99.3
+    },
+    {
+      "name": "updater-8.3",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "assertions": 61,
+      "seconds": 2.8
+    },
+    {
+      "name": "updater-8.4",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "assertions": 61,
+      "seconds": 0.8
+    },
+    {
+      "name": "updater-8.5",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "assertions": 61,
+      "seconds": 0.4
+    },
+    {
+      "name": "updater-8.6",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "assertions": 61,
+      "seconds": 0.6
+    },
+    {
+      "name": "upgrade-7.0.9",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "sites": [
+        {
+          "status": "PASS",
+          "mode": "single",
+          "wordpress": "7.0.9",
+          "php": "8.6.1",
+          "chromium": "149.0.7827.55",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "11f4952350e06b7bd941011e6aacc2b2572a5b7d457eb9a2bfa10dc1d5ac73b6",
+          "manifest_sha256": "6c93a83d85ebd27357b9b48d4f8b7f3b85005f557b0c06bbed9368d1f424c87f",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        },
+        {
+          "status": "PASS",
+          "mode": "network",
+          "wordpress": "7.0.9",
+          "php": "8.6.1",
+          "chromium": "149.0.7827.55",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "11f4952350e06b7bd941011e6aacc2b2572a5b7d457eb9a2bfa10dc1d5ac73b6",
+          "manifest_sha256": "6c93a83d85ebd27357b9b48d4f8b7f3b85005f557b0c06bbed9368d1f424c87f",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        }
+      ],
+      "seconds": 45.0
+    },
+    {
+      "name": "upgrade-7.1.5",
+      "commit": "d2f56d89e99046a26e7505e92480525ce8c04278",
+      "status": "PASS",
+      "sites": [
+        {
+          "status": "PASS",
+          "mode": "single",
+          "wordpress": "7.1.5",
+          "php": "8.3.38",
+          "chromium": "149.0.7827.55",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "11f4952350e06b7bd941011e6aacc2b2572a5b7d457eb9a2bfa10dc1d5ac73b6",
+          "manifest_sha256": "6c93a83d85ebd27357b9b48d4f8b7f3b85005f557b0c06bbed9368d1f424c87f",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        },
+        {
+          "status": "PASS",
+          "mode": "network",
+          "wordpress": "7.1.5",
+          "php": "8.3.38",
+          "chromium": "149.0.7827.55",
+          "manual": "2.4.5 -> 2.5.0",
+          "native": "2.5.0 -> 2.6.0",
+          "preserved": true,
+          "baseline": {
+            "version": "2.5.0",
+            "sha256": "863066cca68e72feacc05abde8cfe2cc8d2f2b8bc3f10a0ad951bf410318edec",
+            "manifest_sha256": "e048e54edd7b7e37718043eb31c9f918ea5de268a7f5942428fc95adf1e80f1b"
+          },
+          "sha256": "11f4952350e06b7bd941011e6aacc2b2572a5b7d457eb9a2bfa10dc1d5ac73b6",
+          "manifest_sha256": "6c93a83d85ebd27357b9b48d4f8b7f3b85005f557b0c06bbed9368d1f424c87f",
+          "subscriber": "no update action",
+          "unavailable": true,
+          "retry": true,
+          "inactive": true,
+          "calendarIDs": 52
+        }
+      ],
+      "seconds": 47.1
+    }
+  ],
+  "archives": {
+    "wordpress-7.0.7.tar.gz": "e4f12b690853e4cf65aa674d018536d5c46a58698313c5997ca0c5d2c6b8ba0d",
+    "wordpress-7.0.9.tar.gz": "786bf2fc7b2dfa0e2cc5d7833b1e360bfec304d56bae841626b5bb9863e5ac8c",
+    "wordpress-7.1.2.tar.gz": "c0c666689d66b870d8825500bb8e402ed04de52602c61a6f516c6236b8c9ac67",
+    "wordpress-7.1.3.tar.gz": "d2a09acb6a15e3b9c471d72557753c266d6f41a79ed19bfe04cbfe49e283b2a5",
+    "wordpress-7.1.5.tar.gz": "053857d980eaee8702c617c685948becb9be2523ba0dcbc98e4dbb2300367c79"
+  },
+  "missing": [],
+  "failed": [],
+  "status": "PASS",
+  "pins": {
+    "8.2": {
+      "tag": "wordpress:php8.2-apache",
+      "image": "sha256:3069b8003d8390604df8d077c47483a9426458f62bd7d4b99563d89276a06549",
+      "php": "8.2.37"
+    },
+    "8.3": {
+      "tag": "wordpress:php8.3-apache",
+      "image": "sha256:8d801e7fb2d029f6c8c98c64e342bd20aff3e35eb0f7a6bb9b7cb303d126bfa4",
+      "php": "8.3.38"
+    },
+    "8.4": {
+      "tag": "wordpress:php8.4-apache",
+      "image": "sha256:c81b13da3c29dd72bc8d54f989239b1d6c39b8bcf9901c3de08b0f159bdc973e",
+      "php": "8.4.29"
+    },
+    "8.5": {
+      "tag": "wordpress:php8.5-apache",
+      "image": "sha256:d010d86f6888f30257e8dc9c296b3337e82f674fd9073ec771f6378514a9bdc6",
+      "php": "8.5.14"
+    },
+    "8.6": {
+      "tag": "wordpress:php8.6-apache",
+      "image": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410",
+      "php": "8.6.1"
+    },
+    "db": {
+      "tag": "mariadb:11.4.5",
+      "image": "sha256:49117dcc565cf51aa57ac5fca59ab31213402ff0eae6ffc13c46a37b938f7e4b"
+    },
+    "menu": {
+      "tag": "wordpress:7.1.2-php8.3-apache",
+      "image": "sha256:e04cf657f24889e96b5544828cdd5a92a0b51819f3e1899183f9be6ea0485edf",
+      "php": "8.3.35"
+    }
+  }
+}
