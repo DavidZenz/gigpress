@@ -119,7 +119,7 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 **Plans**: 3 plans
 
 **Wave 1**
-- [ ] 16-01-PLAN.md
+- [x] 16-01-PLAN.md
 
 **Wave 2**
 - [ ] 16-02-PLAN.md
@@ -134,4 +134,4 @@ Prepare a repeatable upgrade from the [published 2.5.0 release](https://github.c
 | 13. Release Workflow Improvements | 3/3 | Complete | 2026-12-23 |
 | 14. Flexible CSV Imports | 3/3 | Complete | 2026-12-23 |
 | 15. Import Profiles and Conflict Management | 3/3 | Complete | 2026-12-24 |
-| 16. Advanced Calendar Subscriptions | 0/3 | Planned | — |
+| 16. Advanced Calendar Subscriptions | 1/3 | In progress | — |
