@@ -266,7 +266,9 @@ async function run(browser) {
     await native.selectOption('#gp-preset-id', presetId);
     await preset(native, 'open');
     assert.equal(await native.inputValue(url), filteredURL + '&artist=' + second);
-    await native.check('input[name=gp_confirm_delete]');
+    // After the fragment jump, the fixed toolbar can overlap pointer targets.
+    // Use the labeled checkbox and verify its checked state before deletion.
+    await choose(native, preview, 'Confirm deletion');
     await preset(native, 'delete');
     assert.equal(await native.locator('#gp-preset-id').count(), 0);
     const subscriber = await browser.newContext();
@@ -283,7 +285,7 @@ async function run(browser) {
     assert.equal(await native.inputValue(url), filteredURL + '&artist=' + a + ',' + second + '&venue=' + v);
     assert.equal(await native.locator(artist + ' input:checked').count(), 2);
     await native.locator(artist + ' input[value="' + second + '"]').press('Space');
-    await Promise.all([native.waitForNavigation(), native.click('#gp-calendar-update')]);
+    await Promise.all([native.waitForNavigation(), native.locator('#gp-calendar-update').press('Enter')]);
     assert.equal(await native.inputValue(url), filteredURL + '&artist=' + a + '&venue=' + v);
     assert.equal(await native.inputValue(shortcode), '[gigpress_ical_all artist="' + a + '" venue="' + v + '"]');
     assert.ok(await native.isHidden('#gigpress-ical-all-copy'));
