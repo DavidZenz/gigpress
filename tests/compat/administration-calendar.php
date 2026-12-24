@@ -93,6 +93,7 @@ function gigpress_administration_calendar_checks(): array {
 			'upcoming_list' => ['scope' => 'upcoming', 'artist' => [$artist, $other]], 'invalid' => ['venue' => '0'], 'scope' => ['scope' => 'stable']) as $reason => $bad) {
 			$checks['calendar_refuses_' . $reason] = is_wp_error(gigpress_calendar_preview_data($bad + array('scope' => 'all')));
 		}
+		$checks += gigpress_calendar_preset_checks($multi, $deleted);
 		$before = get_option('gigpress_settings');
 		$render = function ($input) use ($gpo) {
 			$_GET = array('gp_calendar' => $input);
@@ -114,6 +115,49 @@ function gigpress_administration_calendar_checks(): array {
 		$gpo = $old_options;
 		update_option('gigpress_settings', $original);
 		foreach (array_reverse($created) as [$table, $key, $id]) $wpdb->delete($table, array($key => $id));
+	}
+	return $checks;
+}
+
+function gigpress_calendar_preset_checks(array $multi, int $deleted): array {
+	$user = get_current_user_id();
+	$key = gigpress_calendar_presets_key();
+	$method = $_SERVER['REQUEST_METHOD'];
+	$other = wp_insert_user(array('user_login' => 'preset-editor', 'user_pass' => wp_generate_password(), 'role' => 'administrator'));
+	if (is_wp_error($other)) return array('preset_fixture' => false);
+	$checks = array();
+	try {
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$base = array('gp_preset_nonce' => wp_create_nonce($key), 'gp_preset_name' => 'Club dates', 'gp_preview' => $multi['selection']);
+		$change = static fn($action, $extra = array()) => gigpress_calendar_preset_action(array('gp_preset_action' => $action) + $extra + $base);
+		$id = $change('save')['id'] ?? '';
+		$saved = gigpress_calendar_presets();
+		$checks['calendar_preset_stores_filters_only'] = $id !== '' && $saved === array($id => array('name' => 'Club dates', 'selection' => $multi['selection']));
+		$target = array('gp_preset_id' => $id);
+		$checks['calendar_preset_rejects_duplicate_and_unavailable'] = isset($change('save')['error'])
+			&& isset($change('update', $target + array('gp_preview' => array('scope' => 'all', 'tour' => $deleted, 'artist' => '', 'venue' => '')))['error'])
+			&& gigpress_calendar_presets() === $saved;
+		wp_set_current_user($other);
+		$checks['calendar_preset_user_isolation'] = !gigpress_calendar_presets()
+			&& isset($change('open', $target + array('gp_preset_nonce' => wp_create_nonce($key)))['error']);
+		wp_set_current_user($user);
+		$site = get_current_blog_id();
+		$GLOBALS['blog_id'] = $site + 1;
+		try {
+			$checks['calendar_preset_site_isolation'] = gigpress_calendar_presets_key() !== $key && !gigpress_calendar_presets();
+		} finally { $GLOBALS['blog_id'] = $site; }
+		$checks['calendar_preset_incomplete_preview_unchanged'] = isset($change('update', $target + array('gp_preview' => array('scope' => 'all')))['error'])
+			&& gigpress_calendar_presets() === $saved;
+		$checks['calendar_preset_confirmation_required'] = isset($change('delete', $target)['error']) && gigpress_calendar_presets() === $saved;
+		$checks['calendar_preset_reopens'] = ($change('open', $target)['selection'] ?? null) === $multi['selection'];
+		$checks['calendar_preset_deletes_last_key'] = isset($change('delete', $target + array('gp_confirm_delete' => 'yes'))['message'])
+			&& !metadata_exists('user', $user, $key);
+	} finally {
+		wp_set_current_user($user);
+		$_SERVER['REQUEST_METHOD'] = $method;
+		delete_user_meta($user, $key);
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user($other);
 	}
 	return $checks;
 }

@@ -523,6 +523,15 @@ legend {
 	max-width: 100%;
 	margin: 0;
 }
+#gp-calendar-builder .gp-calendar-presets {
+	margin-top: 20px;
+	min-width: 0;
+	border-top: 1px solid #c3c4c7;
+}
+#gp-calendar-builder .gp-calendar-presets legend { font-weight: 600; padding-inline-end: 8px; }
+#gp-calendar-builder .gp-calendar-presets > label { display: block; margin-block: 12px 4px; }
+#gp-calendar-builder .gp-calendar-presets .gp-calendar-actions { margin-bottom: 12px; }
+#gp-calendar-builder .gp-calendar-presets .gp-calendar-actions > :is(select, input) { flex: 1 1 14em; min-width: 0; }
 #gp-calendar-builder .gp-calendar-preview {
 	display: grid;
 	gap: 4px;

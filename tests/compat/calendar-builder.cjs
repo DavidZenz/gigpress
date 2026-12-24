@@ -100,6 +100,11 @@ async function choose(page, group, label) {
     return box.inputValue();
 }
 
+async function preset(page, action) {
+    await Promise.all([page.waitForNavigation(), page.locator('button[name=gp_preset_action][value=' + action + ']').press('Enter')]);
+    await page.locator(preview).waitFor();
+}
+
 async function run(browser) {
     const page = await login(browser);
     const allURL = session.url + '/?feed=gigpress-ical-all';
@@ -116,7 +121,7 @@ async function run(browser) {
     assert.ok(await page.isChecked(scope('all')));
     assert.match(await page.innerText('#gp-calendar-summary'), /26 events/);
     assert.deepEqual(await page.evaluate(() => Array.from(new FormData(document.querySelector('form[action="options.php"]')).keys())
-        .filter(key => key.startsWith('gp_calendar'))), []);
+        .filter(key => /^gp_(calendar|preset|preview|confirm)/.test(key))), []);
 
     // Grow the disposable artist list through WordPress, as a site owner would.
     const longName = 'Festival ' + 'ChamberOrchestra'.repeat(7);
@@ -234,7 +239,43 @@ async function run(browser) {
     assert.ok(await page.isVisible(url));
     assert.ok(await page.isVisible(shortcode));
 
+    // A public link follows the original filters through the entire private preset lifecycle.
+    await choose(page, artist, 'Browser Band');
+    await choose(page, artist, 'North Ensemble');
+    const original = filteredURL + '&artist=' + a + ',' + second;
+    await waitForResult(page, original);
+    await page.fill('#gp-preset-name', 'Winter & spring');
+    await preset(page, 'save');
+    const presetId = await page.inputValue('#gp-preset-id');
+    assert.ok(presetId);
+    await page.goto(settings);
+    await page.selectOption('#gp-preset-id', presetId);
+    await preset(page, 'open');
+    assert.equal(await page.inputValue(url), original);
+    assert.equal(await page.locator(artist + ' input:checked').count(), 2);
+    await page.fill('#gp-preset-name', 'Festival');
+    await preset(page, 'rename');
+    assert.equal(await page.textContent('#gp-preset-id option:checked'), 'Festival');
+    assert.equal(await page.inputValue(url), original);
+    await page.locator(artist + ' input[value="' + a + '"]').press('Space');
+    await waitForResult(page, filteredURL + '&artist=' + second);
+    await preset(page, 'update');
+    assert.match(await page.innerText('#gp-calendar-summary'), /^0 events/);
+    await checkLayout(page, 320, 'preset');
     const native = await login(browser, false);
+    await native.selectOption('#gp-preset-id', presetId);
+    await preset(native, 'open');
+    assert.equal(await native.inputValue(url), filteredURL + '&artist=' + second);
+    await native.check('input[name=gp_confirm_delete]');
+    await preset(native, 'delete');
+    assert.equal(await native.locator('#gp-preset-id').count(), 0);
+    const subscriber = await browser.newContext();
+    const old = await subscriber.request.get(original);
+    assert.equal(old.status(), 200);
+    assert.equal(((await old.text()).match(/BEGIN:VEVENT/g) || []).length, 26);
+    await subscriber.close();
+    await Promise.all([native.waitForNavigation(), native.locator('#gp-calendar-reset').press('Enter')]);
+    assert.equal(await native.inputValue(url), allURL);
     await choose(native, artist, 'Browser Band');
     await choose(native, artist, 'North Ensemble');
     await choose(native, venue, 'Browser Hall — Vienna');
@@ -255,7 +296,7 @@ async function run(browser) {
     await Promise.all([native.waitForNavigation(), native.locator('#gp-calendar-update').press('Enter')]);
     assert.equal(await native.inputValue(url), upcomingURL + '&artist=' + a + '&venue=' + v);
     assert.ok(await native.isHidden(shortcode));
-    console.log('PASS: calendar builder previews, copying, recovery, responsive layout and native forms in Chromium ' + browser.version());
+    console.log('PASS: calendar builder private presets, multi-selection previews, copying, recovery, responsive layout and native forms in Chromium ' + browser.version());
 }
 
 (async () => {

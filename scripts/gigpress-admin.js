@@ -143,7 +143,16 @@ $gp(document).ready(function()
 					summary.textContent = message || calendar.error;
 					update.hidden = false;
 				};
+				var setPresetSelection = function(selection) {
+					builder.querySelectorAll('[data-filter]').forEach(function(input) {
+						input.value = selection ? selection[input.dataset.filter] || '' : '';
+					});
+					builder.querySelectorAll('.gp-calendar-presets button[value="save"], .gp-calendar-presets button[value="update"]').forEach(function(button) {
+						button.disabled = !selection;
+					});
+				};
 				var refreshCalendar = function() {
+					setPresetSelection(null);
 					var current = ++revision;
 					if (request) request.abort();
 					title.textContent = note.textContent = '';
@@ -160,10 +169,11 @@ $gp(document).ready(function()
 						.done(function(response) {
 							if (revision !== current) return;
 							var result = response && response.success && response.data;
-							if (!result || !result.url || !result.summary || !Number.isInteger(result.total) || !Array.isArray(result.sample)) {
+							if (!result || !result.url || !result.selection || !result.summary || !Number.isInteger(result.total) || !Array.isArray(result.sample)) {
 								showError();
 								return;
 							}
+							setPresetSelection(result.selection);
 							title.textContent = result.title;
 							summary.textContent = result.summary;
 							note.textContent = result.note;

@@ -71,6 +71,9 @@ function gigpress_settings() {
         <form id="gp-calendar-form" method="get" action="<?php echo esc_url(admin_url('admin.php#gp-calendar-builder')); ?>">
             <input type="hidden" name="page" value="gigpress-settings" />
         </form>
+        <form id="gp-preset-form" method="post" action="<?php echo esc_url(admin_url('admin.php?page=gigpress-settings#gp-calendar-builder')); ?>">
+            <input type="hidden" name="gp_preset_nonce" value="<?php echo esc_attr(wp_create_nonce(gigpress_calendar_presets_key())); ?>" />
+        </form>
         <form method="post" action="options.php">
             <?php settings_fields('gigpress'); ?>
             <?php foreach ($sections as $slug => $section) { ?>

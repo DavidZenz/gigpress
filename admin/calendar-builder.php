@@ -1,5 +1,6 @@
 <?php
-/** Read-only calendar previews for the Feeds section. */
+/** Calendar previews and editor preferences for the Feeds section. */
+require_once __DIR__ . '/calendar-presets.php';
 
 /** Count the same eligible rows as the two feeds without rendering or priming events. */
 function gigpress_calendar_counts(array $filters, bool $all_dates): array {
@@ -122,7 +123,15 @@ function gigpress_calendar_preview(): void {
 
 /** Keep the builder out of the surrounding options.php submission. */
 function gigpress_calendar_builder(): void {
+	$preset = array();
 	$input = wp_unslash($_GET['gp_calendar'] ?? array('scope' => 'all'));
+	if (isset($_POST['gp_preset_action'])) {
+		$post = wp_unslash($_POST);
+		$preset = gigpress_calendar_preset_action($post);
+		$input = $preset['selection'] ?? $post['gp_preview'] ?? array();
+	}
+	$id = $preset['id'] ?? $_POST['gp_preset_id'] ?? '';
+	$preset_id = is_string($id) ? $id : '';
 	$filters = gigpress_calendar_selection($input);
 	$result = gigpress_calendar_preview_data($input);
 	$error = is_wp_error($result) ? $result->get_error_message() : '';
@@ -136,6 +145,9 @@ function gigpress_calendar_builder(): void {
 	);
 	?>
 	<div id="gp-calendar-builder" role="group" aria-labelledby="gp-calendar-heading" tabindex="-1">
+		<?php if (isset($preset['message']) || isset($preset['error'])) { ?>
+			<p class="notice inline <?php echo isset($preset['error']) ? 'notice-error' : 'notice-success'; ?>" role="status"><?php echo esc_html($preset['message'] ?? $preset['error']); ?></p>
+		<?php } ?>
 		<fieldset class="gp-calendar-scope">
 			<legend class="screen-reader-text"><?php esc_html_e('Calendar scope', 'gigpress'); ?></legend>
 			<?php foreach (array('all' => __('All dates', 'gigpress'), 'upcoming' => __('Upcoming shows', 'gigpress')) as $value => $label) { ?>
@@ -148,7 +160,11 @@ function gigpress_calendar_builder(): void {
 		<div class="gp-calendar-filters">
 			<?php foreach ($selectors as $key => [$label, $all, $search, $items]) {
 				$id = 'gp-calendar-' . $key;
-				$selected = is_wp_error($filters) ? array() : $filters[$key] ?? array();
+				$selected = is_wp_error($filters) ? array() : ($filters[$key] ?? array());
+				if (is_wp_error($filters) && is_array($input[$key] ?? null)) {
+					// Keep excess choices checked so native users can correct the list.
+					$selected = array_filter(array_map('gigpress_public_id', $input[$key]));
+				}
 				$names = array();
 				foreach ($items ?: array() as $item) {
 					$name = $item->{$key . '_name'};
@@ -197,6 +213,8 @@ function gigpress_calendar_builder(): void {
 				__('Paste this into a post or page to display a subscription link.', 'gigpress'), $preview['shortcode'] ?? '');
 			?>
 		</div>
+		<noscript><p class="description"><?php esc_html_e('Choose Update preview after changing the filters, then save the displayed selection.', 'gigpress'); ?></p></noscript>
+		<?php gigpress_calendar_preset_controls($preview, $preset_id); ?>
 	</div>
 	<?php
 }
