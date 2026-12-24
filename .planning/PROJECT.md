@@ -10,14 +10,18 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed on December 24, 2026. All 20 requirements passed across four phases. The integrated rehearsal verified 125 jobs, including native upgrades from 2.5.0. Publishing 2.6.0 requires approval of the [release workflow](../docs/releasing.md).
+The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed all 20 requirements. The [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) on December 24, 2026 at `b23efc7`. All 125 checks passed, including upgrades from 2.5.0. The public ZIP and manifest matched the reviewed files.
 
-## Next Milestone Goals
+## Current Milestone: v2.7.0 Public Show Listings and WordPress Integration
 
-No new scope has been agreed. Review feedback from 2.6.0 before defining fresh requirements.
+Let site owners publish a schedule for several artists, tours and venues through a shortcode or native WordPress block. Visitors can narrow that schedule, share the view and subscribe to the selected artists, tours and venues.
+
+Preserve existing shortcodes, site data, template overrides and calendar identities. Test upgrades from the published 2.6.0 installation and exercise the Linux browser fixtures earlier in development.
 
 <details>
 <summary>Previous milestones</summary>
+
+- [v2.6.0](milestones/v2.6.0-ROADMAP.md) delivered flexible CSV imports, reusable mappings, selective review, calendar presets and native upgrade verification in Phases 13–16.
 
 The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 22, 2026. All 19 requirements passed. On December 23 the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51136376935) published [GigPress 2.5.0](https://github.com/DavidZenz/gigpress/releases/tag/2.5.0) at `3d6fb67`. Both downloads matched the candidate that passed 125 checks. This is the first published version with the WordPress updater.
 
@@ -61,7 +65,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-No active requirements. The [2.6.0 register](milestones/v2.6.0-REQUIREMENTS.md) is archived.
+- Phase 17 — Support multiple artists, tours and venues in public listings and date menus. Prepare upgrade and CI checks for the next release.
+- Phase 18 — Let site owners configure, preview, save and copy show listings.
+- Phase 19 — Let editors insert and preview a native GigPress Shows block.
+- Phase 20 — Let visitors filter and share a listing, find subscription actions and use the controls on narrow screens and by keyboard.
 
 ### Out of Scope
 
@@ -135,4 +142,4 @@ No active requirements. The [2.6.0 register](milestones/v2.6.0-REQUIREMENTS.md) 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-24 after closing v2.6.0.*
+*Last updated on 2026-12-24 at the start of v2.7.0.*

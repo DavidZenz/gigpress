@@ -11,6 +11,8 @@
 
 The implementation spans 62 commits from `7a98ee7` through `1684d33` on December 23–24. Outside planning, 50 files changed with 3,004 insertions and 363 deletions. The audit found no gaps or overrides. The release workflow requires separate approval. At closeout the public plugin was 2.5.0.
 
+On December 24 the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) at `b23efc7`. The [first run](https://github.com/DavidZenz/gigpress/actions/runs/51569497822) stopped on the calendar preset confirmation click. A test-only keyboard fix preserved both package digests. The fresh run passed all 125 jobs, including four WordPress upgrades from 2.5.0. Both public downloads matched the reviewed ZIP and manifest byte for byte.
+
 [Audit](milestones/v2.6.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.6.0-ROADMAP.md) · [Requirements](milestones/v2.6.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.6.0-phases/) · [Research](milestones/v2.6.0-research/SUMMARY.md) · [Results](milestones/v2.6.0-phases/16-advanced-calendar-subscriptions/16-RESULTS.json)
 
 ---

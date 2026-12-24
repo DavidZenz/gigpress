@@ -1,33 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.6.0 — Flexible Imports and Calendar Management",
-  "phases": [
-    {
-      "number": "13",
-      "name": "Release Workflow Improvements",
-      "status": "complete"
-    },
-    {
-      "number": "14",
-      "name": "Flexible CSV Imports",
-      "status": "complete"
-    },
-    {
-      "number": "15",
-      "name": "Import Profiles and Conflict Management",
-      "status": "complete"
-    },
-    {
-      "number": "16",
-      "name": "Advanced Calendar Subscriptions",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v2.7.0",
+  "phases": [],
   "next": {
-    "command": "/gsd:new-milestone",
-    "label": "Define the next milestone",
-    "reason": "v2.6.0 verified and archived. No active phases."
+    "command": "/gsd:discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-24T10:47:45.983Z"
+  "updated_at": "2026-12-24T13:50:21.570Z"
 }
