@@ -54,8 +54,11 @@ async function test(browser, enabled) {
     const page = await context.newPage();
     page.setDefaultTimeout(45000);
     await page.goto(data.url + '/wp-login.php');
+    // WordPress sets focus after a delay when scripts are enabled.
+    if (enabled) await page.locator('#user_login:focus').waitFor();
     await page.locator('#user_login').fill(data.admin_user);
     await page.locator('#user_pass').fill(data.password);
+    assert.ok(await page.locator('#loginform:valid').isVisible(), 'WordPress login form is incomplete');
     await Promise.all([
         page.waitForURL(url => url.origin === data.url && url.pathname.startsWith('/wp-admin/'),
             { waitUntil: 'domcontentloaded' }),

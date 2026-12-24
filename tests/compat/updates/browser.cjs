@@ -21,8 +21,11 @@ async function login(browser, username) {
     page.setDefaultTimeout(45000);
     await page.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
     await page.goto(base + '/wp-login.php');
+    // Wait for WordPress's delayed autofocus before Playwright starts filling the form.
+    await page.locator('#user_login:focus').waitFor();
     await page.fill('#user_login', username);
     await page.fill('#user_pass', process.env.COMPAT_BROWSER_PASSWORD);
+    assert.ok(await page.locator('#loginform:valid').isVisible(), 'WordPress login form is incomplete');
     await Promise.all([
         page.waitForURL(url => url.origin === base && url.pathname.startsWith('/wp-admin/')),
         page.locator('#wp-submit').press('Enter')

@@ -19,8 +19,11 @@ async function login(browser, js = true) {
     page.setDefaultTimeout(10000);
     page.on('pageerror', err => errors.push(err.message));
     await page.goto(session.url + '/wp-login.php');
+    // WordPress sets focus after a delay when scripts are enabled.
+    if (js) await page.locator('#user_login:focus').waitFor();
     await page.fill('#user_login', session.admin_user);
     await page.fill('#user_pass', session.password);
+    assert.ok(await page.locator('#loginform:valid').isVisible(), 'WordPress login form is incomplete');
     await Promise.all([page.waitForURL(/wp-admin/), page.click('#wp-submit')]);
     await page.goto(settings);
     await page.locator(preview).waitFor();
