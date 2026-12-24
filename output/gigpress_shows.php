@@ -37,7 +37,7 @@ function gigpress_shows($filter = null, $content = null) {
 		), $filter)
 	);
 	
-	$scope = gigpress_public_choice($scope, array('upcoming', 'past', 'today', 'all'), 'upcoming');
+	$scope = gigpress_listing_scope($scope);
 	$sort = gigpress_public_sort($sort, in_array($scope, array('past', 'all'), true) ? 'DESC' : 'ASC');
 	$listing_filters = gigpress_listing_filters(compact('artist', 'tour', 'venue'));
 	if ($listing_filters === null) return gigpress_listing_error();
@@ -73,23 +73,16 @@ function gigpress_shows($filter = null, $content = null) {
 	$show_order = "s.show_date $sort, s.show_expire $sort, s.show_time $sort, s.show_id $sort";
 	
 	ob_start();
-	foreach ($date_filter['errors'] as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
-	
-	// Are we showing our menu?
-	if($show_menu) {
-		$menu_options = array();
-		$menu_options['scope'] = $scope;
-		$menu_options['type'] = $show_menu;
-		if($menu_title) $menu_options['title'] = $menu_title;
-		if($show_menu_count) $menu_options['show_count'] = $show_menu_count;
-		if($menu_sort) $menu_options['sort'] = $menu_sort;
-		if($artist) $menu_options['artist'] = $artist;
-		if($tour) $menu_options['tour'] = $tour;
-		if($venue) $menu_options['venue'] = $venue;
-
+	if ($show_menu) {
+		$menu_options = array('scope' => $scope, 'type' => $show_menu) + gigpress_ical_filter_values($listing_filters);
+		if ($menu_title) $menu_options['title'] = $menu_title;
+		if ($show_menu_count) $menu_options['show_count'] = $show_menu_count;
+		if ($menu_sort) $menu_options['sort'] = $menu_sort;
 		include gigpress_template('before-menu');
-		echo gigpress_menu($menu_options);
+		echo gigpress_listing_menu($menu_options, $listing_filters, $date_filter);
 		include gigpress_template('after-menu');
+	} else {
+		foreach ($date_filter['errors'] as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
 	}
 	
 	$shows_markup = array();
@@ -172,13 +165,20 @@ function gigpress_shows($filter = null, $content = null) {
 
 
 function gigpress_menu($options = null) {
+	$options = (array) $options;
+	$filters = gigpress_listing_filters($options);
+	if ($filters === null) return gigpress_listing_error();
+	return gigpress_listing_menu($options, $filters, gigpress_public_dates());
+}
+
+/** Embedded menus reuse the already resolved entities and period of their listing. */
+function gigpress_listing_menu(array $options, array $filters, array $selection): string {
 	global $wpdb, $wp_locale;
-	$options = shortcode_atts(array('type' => 'monthly', 'base' => get_permalink(), 'scope' => 'upcoming', 'title' => false,
-		'id' => 'gigpress_menu', 'show_count' => false, 'artist' => false, 'tour' => false, 'venue' => false, 'sort' => 'desc'), $options);
+	$options = shortcode_atts(array('type' => 'monthly', 'base' => get_permalink() ?: home_url('/'), 'scope' => 'upcoming', 'title' => false,
+		'id' => 'gigpress_menu', 'show_count' => false, 'sort' => 'desc'), $options);
 	$type = gigpress_public_choice($options['type'], array('monthly', 'yearly'), 'monthly');
-	$scope = gigpress_public_choice($options['scope'], array('upcoming', 'past', 'all'), 'upcoming');
+	$scope = gigpress_listing_scope($options['scope']);
 	$sort = gigpress_public_sort($options['sort'], 'DESC');
-	$selection = gigpress_public_dates();
 	$errors = $selection['errors'];
 	$id = is_scalar($options['id']) ? (string) $options['id'] : '';
 	if (!preg_match('/\A[A-Za-z0-9_.:-]{1,128}\z/', $id)) {
@@ -192,16 +192,10 @@ function gigpress_menu($options = null) {
 	}
 	$title = is_scalar($options['title']) && (string) $options['title'] !== '' ? wp_strip_all_tags((string) $options['title'])
 		: ($type === 'monthly' ? __('Select Month', 'gigpress') : __('Select Year', 'gigpress'));
-	$condition = $scope === 'all' ? "show_date != ''" : $wpdb->prepare('show_date ' . ($scope === 'past' ? '<' : '>=') . ' %s', GIGPRESS_NOW);
-	$further_where = '';
-	foreach (array('artist', 'tour', 'venue') as $kind) {
-		$value = gigpress_public_id($options[$kind]);
-		if ($value) $further_where .= $wpdb->prepare(' AND show_' . $kind . '_id = %d', $value);
-	}
 	$monthly = $type === 'monthly';
-	$dates = $wpdb->get_results('SELECT YEAR(show_date) AS year, ' . ($monthly ? 'MONTH(show_date) AS month, ' : '')
-		. 'count(show_id) AS shows FROM ' . GIGPRESS_SHOWS . " WHERE show_status != 'deleted' AND " . $condition . $further_where
-		. ' GROUP BY YEAR(show_date)' . ($monthly ? ', MONTH(show_date)' : '') . ' ORDER BY MIN(show_date) ' . $sort);
+	$dates = $wpdb->get_results('SELECT YEAR(s.show_date) AS year, ' . ($monthly ? 'MONTH(s.show_date) AS month, ' : '')
+		. 'COUNT(*) AS shows' . gigpress_listing_source($filters, $scope)
+		. ' GROUP BY YEAR(s.show_date)' . ($monthly ? ', MONTH(s.show_date)' : '') . ' ORDER BY MIN(s.show_date) ' . $sort);
 	$parts = wp_parse_url($base); $query = array();
 	if (!empty($parts['query'])) parse_str($parts['query'], $query);
 	$action = preg_replace('/[?#].*\z/', '', $base);

@@ -91,6 +91,57 @@ function gigpress_public_listing_checks(): array {
 			&& ($events[1]['offers']['availability'] ?? '') === 'SoldOut' && ($events[2]['eventStatus'] ?? '') === 'EventCancelled';
 		$checks['listing_legacy_aliases'] = $ids(do_shortcode('[gigpress_upcoming artist="1701,1702" group_artists="no"]')) === $all
 			&& !$ids(do_shortcode('[gigpress_archive artist="1701,1702"]'));
+
+		$ended = ($now->format('Y') - 2) . '-11-20';
+		foreach (array(17027 => 'active', 17028 => 'deleted') as $id => $status) {
+			$insert(GIGPRESS_SHOWS, 'show_id', array_replace($show, array('show_id' => $id,
+				'show_artist_id' => 1702, 'show_venue_id' => 1701, 'show_tour_id' => 1702,
+				'show_date' => $ended, 'show_expire' => $ended, 'show_status' => $status)));
+		}
+		$periods = static function (string $html): array {
+			preg_match_all('/<option value="([0-9-]+)"[^>]*>[^<]*\((\d+)\)<\/option>/', $html, $options);
+			return array_combine($options[1], array_map('intval', $options[2]));
+		};
+		$counts = array(
+			'upcoming' => array($ongoing => 1, $future => 22),
+			'past' => array($ended => 1),
+			'today' => array($ongoing => 1),
+			'all' => array($ended => 1, $ongoing => 1, $future => 22),
+		);
+		$rows = array('upcoming' => $eligible, 'past' => array(17027), 'today' => array(17001),
+			'all' => array_merge(array(17027), $eligible));
+		foreach (array('monthly' => 7, 'yearly' => 4) as $type => $length) {
+			foreach ($counts as $scope => $dates) {
+				$expected = array();
+				foreach ($dates as $date => $count) $expected[substr($date, 0, $length)] = $count;
+				$menu = gigpress_menu($combined + array('scope' => $scope, 'type' => $type, 'show_count' => 'yes', 'sort' => 'asc'));
+				$options = $combined + array('scope' => $scope, 'show_menu' => $type, 'show_menu_count' => 'yes', 'sort' => 'asc');
+				$listing = gigpress_shows($options);
+				$checks["listing_{$type}_{$scope}"] = $periods($menu) === $expected && $ids($listing) === $rows[$scope]
+					&& $periods($listing) === array_reverse($expected, true)
+					&& $periods(gigpress_shows($options + array('limit' => 1, 'menu_sort' => 'asc'))) === $expected;
+			}
+		}
+		$options = $flat + array('limit' => 2, 'show_menu' => 'monthly', 'show_menu_count' => 'yes');
+		$month = substr($future, 0, 7);
+		$_GET = array('gigpress_date' => $month);
+		$selected = gigpress_shows($options);
+		$checks['listing_date_selected'] = $ids($selected) === range(17002, 17025)
+			&& str_contains($selected, 'value="' . $month . '" selected')
+			&& $periods($selected) === array($month => 24, substr($ongoing, 0, 7) => 1);
+		$_GET = array('gpy' => substr($future, 0, 4), 'gpm' => 'May');
+		$checks['listing_date_legacy'] = $ids(gigpress_shows($options)) === range(17002, 17025);
+		$_GET = array('gigpress_date' => '');
+		$checks['listing_date_reset'] = $ids(gigpress_shows($options + array('year' => '1990'))) === array(17001, 17002);
+		$_GET = array('gigpress_date' => 'bad');
+		$checks['listing_date_error_once'] = substr_count(gigpress_shows($options), 'gigpress-filter-error') === 1;
+		$_GET = array();
+		$invalidMenu = do_shortcode('[gigpress_menu artist="1701,999999"]');
+		$invalidList = do_shortcode('[gigpress_shows artist="1701," show_menu="yearly"]');
+		$checks['listing_invalid_menu'] = str_contains($invalidMenu, 'gigpress-filter-error') && !str_contains($invalidMenu, '<form')
+			&& str_contains($invalidList, 'gigpress-filter-error') && !str_contains($invalidList, '<form') && !$ids($invalidList)
+			&& !str_contains(gigpress_menu(array('tour' => '1705')), '<form');
+		$checks['listing_archive_alias'] = $ids(do_shortcode('[gigpress_archive artist="1701,1702"]')) === array(17027);
 	} finally {
 		$_GET = $oldGet;
 		$gpo = $oldSettings;

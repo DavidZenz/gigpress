@@ -23,6 +23,10 @@ function gigpress_listing_error(): string {
 		. esc_html__('This show selection is unavailable. Check the selected artists, tours and venues.', 'gigpress') . '</p>';
 }
 
+function gigpress_listing_scope($scope): string {
+	return gigpress_public_choice($scope, array('upcoming', 'past', 'today', 'all'), 'upcoming');
+}
+
 /** The eligible rows before any display period, ordering or limit is applied. */
 function gigpress_listing_source(array $filters, string $scope): string {
 	global $wpdb;
