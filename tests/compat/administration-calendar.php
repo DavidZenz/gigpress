@@ -60,6 +60,17 @@ function gigpress_administration_calendar_checks(): array {
 					}
 				}
 			}
+			$multi = gigpress_calendar_preview_data(array('scope' => 'all', 'artist' => [$other, $artist, $other],
+				'tour' => [$empty, $tour], 'venue' => [$venue, $hall]));
+			$link = gigpress_administration_settings_dom(do_shortcode($multi['shortcode']))->query('//a')->item(0);
+			$response = gigpress_public_feeds_http(array('http://127.0.0.1/?' . wp_parse_url($multi['url'], PHP_URL_QUERY)))[0];
+			$parsed = gigpress_public_feeds_parse_ical($response['body']);
+			$checks['calendar_multi_parity_' . $mode] = $link && $link->getAttribute('href') === $multi['url']
+				&& $response['status'] === 200 && count($parsed['events']) === $multi['total']
+				&& $multi['past'] === ($past_limit ?: 4) && $multi['upcoming'] === 3
+				&& count($multi['sample']) === 3 && str_contains($multi['sample'][0], 'Alice & the Band')
+				&& str_contains($multi['sample'][1], $past_limit ? 'Bob' : 'Alice & the Band')
+				&& !$previews[$mode . '_all_empty']['sample'];
 			$checks['calendar_preview_read_only_' . $mode] = $saved === get_option('gigpress_settings');
 			foreach (array_chunk($urls, 4, true) as $batch) {
 				foreach (gigpress_public_feeds_http($batch) as $key => $response) {
@@ -78,7 +89,8 @@ function gigpress_administration_calendar_checks(): array {
 				&& $full['shortcode'] === sprintf('[gigpress_ical_all artist="%d" tour="%d" venue="%d"]', $artist, $tour, $venue);
 		}
 		foreach (array('deleted' => ['tour' => $deleted], 'unknown' => ['artist' => 99999999],
-			'array' => ['artist' => [$artist]], 'invalid' => ['venue' => '0'], 'scope' => ['scope' => 'stable']) as $reason => $bad) {
+			'nested' => ['artist' => [[$artist]]], 'mixed' => ['artist' => [$artist, 0]],
+			'upcoming_list' => ['scope' => 'upcoming', 'artist' => [$artist, $other]], 'invalid' => ['venue' => '0'], 'scope' => ['scope' => 'stable']) as $reason => $bad) {
 			$checks['calendar_refuses_' . $reason] = is_wp_error(gigpress_calendar_preview_data($bad + array('scope' => 'all')));
 		}
 		$before = get_option('gigpress_settings');
@@ -87,7 +99,7 @@ function gigpress_administration_calendar_checks(): array {
 			return gigpress_administration_settings_dom(gigpress_administration_settings_render($gpo));
 		};
 		$dom = $render(array('scope' => 'all') + $filters);
-		$checks['calendar_get_preserves_filter_selection'] = $dom->query('//*[@id="gp-calendar-builder"]//select/option[@selected]')->length === 3
+		$checks['calendar_get_preserves_filter_selection'] = $dom->query('//*[@id="gp-calendar-builder"]//input[@type="checkbox" and @checked]')->length === 3
 			&& $dom->query('//*[@id="gp-calendar-title"]')->item(0)->textContent === $full['title'];
 		$checks['calendar_get_outputs_match_preview'] = $dom->query('//*[@id="gigpress-ical-all-url"]')->item(0)->getAttribute('value') === $full['url']
 			&& $dom->query('//input[@id="gp-calendar-shortcode" and @readonly]')->item(0)->getAttribute('value') === $full['shortcode'];

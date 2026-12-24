@@ -22,17 +22,52 @@ function gigpress_calendar_counts(array $filters, bool $all_dates): array {
 	return array('total' => $past + $upcoming, 'past' => $past, 'upcoming' => $upcoming, 'limit' => $limit);
 }
 
+/** Checkbox arrays are private to the admin form. Reject nested or partial input. */
+function gigpress_calendar_selection($input): array|WP_Error {
+	$error = new WP_Error('invalid_filters', sprintf(__('Choose up to %d valid IDs per group.', 'gigpress'), GIGPRESS_ICAL_FILTER_LIMIT));
+	if (!is_array($input)) return $error;
+	unset($input['scope']);
+	foreach ($input as $key => $value) {
+		if (!in_array($key, array('artist', 'tour', 'venue'), true)) return $error;
+		if ($value === '') {
+			// Legacy settings bookmarks use empty scalar options for unrestricted groups.
+			unset($input[$key]);
+		} elseif (is_array($value)) {
+			if (!$value || !array_is_list($value) || count($value) > GIGPRESS_ICAL_FILTER_LIMIT) return $error;
+			foreach ($value as $member) {
+				if ((!is_string($member) && !is_int($member)) || !gigpress_public_id($member)) return $error;
+			}
+			$input[$key] = implode(',', $value);
+		}
+	}
+	return $input ? (gigpress_ical_filters($input) ?? $error) : array();
+}
+
+/** Sample the actual first page without priming event state or rendering the feed. */
+function gigpress_calendar_sample(array $filters, bool $all_dates, array $counts): array {
+	$size = min(3, $counts['total']);
+	if (!$size) return array();
+	$shows = $all_dates
+		? gigpress_feed_rows(gigpress_ical_all_page_sql($counts['limit'], null, $filters, $size))
+		: gigpress_ical_upcoming_rows(gigpress_ical_filter_values($filters), $size);
+	$sample = array();
+	foreach ($shows as $show) {
+		$date = mysql2date(get_option('date_format'), $show->show_date);
+		if ($show->show_time !== '00:00:01') $date .= ' ' . mysql2date(get_option('time_format'), $show->show_date . ' ' . $show->show_time);
+		$line = implode(' · ', array($date, $show->artist_name, $show->venue_name, '#' . $show->show_id));
+		$sample[] = $show->show_status === 'cancelled' ? sprintf(__('Cancelled — %s', 'gigpress'), $line) : $line;
+	}
+	return $sample;
+}
+
 /** Resolve one selection for both initial page rendering and live updates. */
 function gigpress_calendar_preview_data($input): array|WP_Error {
 	if (!is_array($input) || !in_array($input['scope'] ?? null, array('all', 'upcoming'), true)) {
 		return new WP_Error('invalid_scope', __('Choose All dates or Upcoming shows.', 'gigpress'));
 	}
 	$all_dates = $input['scope'] === 'all';
-	unset($input['scope']);
-	// Only the empty option means “all”. A missing entity must never widen the result.
-	$input = array_filter($input, static fn($value) => $value !== '');
-	$filters = $input ? gigpress_ical_filters($input) : array();
-	if ($filters === null) return new WP_Error('invalid_filters', __('Check your calendar filters and try again.', 'gigpress'));
+	$filters = gigpress_calendar_selection($input);
+	if (is_wp_error($filters)) return $filters;
 	if (!$all_dates && $filters && max(array_map('count', $filters)) > 1) {
 		return new WP_Error('single_only', __('Choose one artist, tour or venue per group for Upcoming shows, or switch to All dates.', 'gigpress'));
 	}
@@ -42,6 +77,7 @@ function gigpress_calendar_preview_data($input): array|WP_Error {
 			return new WP_Error('unavailable', __('A selected artist, tour or venue is no longer available. Reset the filters and try again.', 'gigpress'));
 		}
 		$counts = gigpress_calendar_counts($filters, $all_dates);
+		$sample = gigpress_calendar_sample($filters, $all_dates, $counts);
 	} catch (Throwable $error) {
 		return new WP_Error('preview_failed', __('The calendar preview is unavailable. Try again.', 'gigpress'));
 	}
@@ -70,7 +106,8 @@ function gigpress_calendar_preview_data($input): array|WP_Error {
 	} else {
 		$note = sprintf(__('Upcoming show limit: %s', 'gigpress'), number_format_i18n($counts['limit']));
 	}
-	return $counts + compact('title', 'summary', 'note', 'url', 'shortcode');
+	$selection = array('scope' => $input['scope']) + gigpress_ical_filter_values($filters);
+	return $counts + compact('title', 'summary', 'note', 'url', 'shortcode', 'sample', 'selection');
 }
 
 function gigpress_calendar_preview(): void {
@@ -86,6 +123,7 @@ function gigpress_calendar_preview(): void {
 /** Keep the builder out of the surrounding options.php submission. */
 function gigpress_calendar_builder(): void {
 	$input = wp_unslash($_GET['gp_calendar'] ?? array('scope' => 'all'));
+	$filters = gigpress_calendar_selection($input);
 	$result = gigpress_calendar_preview_data($input);
 	$error = is_wp_error($result) ? $result->get_error_message() : '';
 	$preview = $error ? array() : $result;
@@ -106,29 +144,35 @@ function gigpress_calendar_builder(): void {
 		</fieldset>
 		<p class="description"><?php esc_html_e('Preview uses saved feed settings. Choosing filters here does not change them.', 'gigpress'); ?></p>
 
+		<p class="description"><?php printf(esc_html__('Match any checked item within each group and every group you use. Choose up to %d per group for All dates or one per group for Upcoming shows.', 'gigpress'), GIGPRESS_ICAL_FILTER_LIMIT); ?></p>
 		<div class="gp-calendar-filters">
 			<?php foreach ($selectors as $key => [$label, $all, $search, $items]) {
 				$id = 'gp-calendar-' . $key;
-				$selected = is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
+				$selected = is_wp_error($filters) ? array() : $filters[$key] ?? array();
+				$names = array();
+				foreach ($items ?: array() as $item) {
+					$name = $item->{$key . '_name'};
+					if ($key === 'venue' && $item->venue_city !== '') $name .= ' — ' . $item->venue_city;
+					$names[(int) $item->{$key . '_id'}] = $name;
+				}
+				// Keep stale IDs visible until the administrator explicitly removes them.
+				foreach (array_diff($selected, array_keys($names)) as $missing) {
+					$names[$missing] = sprintf(__('Unavailable (#%d)', 'gigpress'), $missing);
+				}
 				?>
-				<div>
-					<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
-					<div class="gp-entity-search" hidden data-select="<?php echo esc_attr($id); ?>">
-						<input type="search" form="gp-calendar-form" aria-label="<?php echo esc_attr($search); ?>" placeholder="<?php echo esc_attr($search); ?>"
-							aria-controls="<?php echo esc_attr($id); ?>" aria-describedby="<?php echo esc_attr($id . '-matches'); ?>" autocomplete="off" />
-						<span class="screen-reader-text" id="<?php echo esc_attr($id . '-matches'); ?>" role="status" aria-live="polite"></span>
-					</div>
-					<select form="gp-calendar-form" id="<?php echo esc_attr($id); ?>" name="gp_calendar[<?php echo esc_attr($key); ?>]">
-						<option value=""><?php echo esc_html($all); ?></option>
-						<?php foreach ($items ?: array() as $item) {
-							$item_id = (int) $item->{$key . '_id'};
-							$name = $item->{$key . '_name'};
-							if ($key === 'venue' && $item->venue_city !== '') $name .= ' — ' . $item->venue_city;
-							?>
-							<option value="<?php echo $item_id; ?>" <?php selected($selected, $item_id); ?>><?php echo esc_html($name); ?></option>
+				<fieldset class="gp-calendar-group">
+					<legend><?php echo esc_html($label); ?></legend>
+					<input type="search" form="gp-calendar-form" hidden aria-label="<?php echo esc_attr($search); ?>" placeholder="<?php echo esc_attr($search); ?>"
+						aria-controls="<?php echo esc_attr($id); ?>" autocomplete="off" />
+					<div id="<?php echo esc_attr($id); ?>" class="gp-calendar-options">
+						<?php foreach ($names as $item_id => $name) { ?>
+							<label><input type="checkbox" form="gp-calendar-form" name="gp_calendar[<?php echo esc_attr($key); ?>][]" value="<?php echo (int) $item_id; ?>"
+								<?php checked(in_array($item_id, $selected, true)); ?> /><span><?php echo esc_html($name); ?></span></label>
 						<?php } ?>
-					</select>
-				</div>
+						<span class="description gp-calendar-empty" role="status" <?php if ($names) echo 'hidden'; ?>><?php esc_html_e('No matches', 'gigpress'); ?></span>
+					</div>
+					<p class="description gp-calendar-selected" data-all="<?php echo esc_attr($all); ?>"><?php echo esc_html($selected ? implode(', ', array_intersect_key($names, array_flip($selected))) : $all); ?></p>
+				</fieldset>
 			<?php } ?>
 		</div>
 		<div class="gp-calendar-actions">
@@ -139,6 +183,10 @@ function gigpress_calendar_builder(): void {
 		<div class="gp-calendar-preview" role="status" aria-live="polite" aria-atomic="true">
 			<strong id="gp-calendar-title"><?php echo esc_html($preview['title'] ?? ''); ?></strong>
 			<span id="gp-calendar-summary"><?php echo esc_html($preview['summary'] ?? $error); ?></span>
+			<div id="gp-calendar-sample" <?php if (empty($preview['sample'])) echo 'hidden'; ?>>
+				<strong><?php esc_html_e('First matching shows', 'gigpress'); ?></strong>
+				<ul><?php foreach ($preview['sample'] ?? array() as $line) { ?><li><?php echo esc_html($line); ?></li><?php } ?></ul>
+			</div>
 			<span id="gp-calendar-note" class="description"><?php echo esc_html($preview['note'] ?? ''); ?></span>
 		</div>
 		<div id="gp-calendar-outputs" <?php if ($error) echo 'hidden'; ?>>

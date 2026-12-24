@@ -84,19 +84,24 @@ function gigpress_ical_upcoming_limit(): int {
 	return !empty($gpo['rss_limit']) ? (int) $gpo['rss_limit'] : 100;
 }
 
+/** Both the public Upcoming feed and its sample retain the legacy sort order. */
+function gigpress_ical_upcoming_rows(array $input, int $limit): array {
+	global $wpdb;
+	$where = '';
+	foreach (array('show_id' => 'show_id', 'artist' => 'show_artist_id', 'tour' => 'show_tour_id', 'venue' => 'show_venue_id') as $key => $column) {
+		if (isset($input[$key])) $where .= $wpdb->prepare(" AND s.$column = %d", absint($input[$key]));
+	}
+	$sql = "SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s
+		LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id
+		WHERE show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id" . $where . "
+		AND s.show_expire >= %s ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC LIMIT %d";
+	return gigpress_feed_rows($wpdb->prepare($sql, GIGPRESS_NOW, $limit));
+}
+
 function gigpress_ical() {
-	global $wpdb, $gpo;
+	global $gpo;
 	try {
-	$further_where = '';
-	if (isset($_GET['show_id'])) $further_where .= $wpdb->prepare(' AND s.show_id = %d', absint($_GET['show_id']));
-	if (isset($_GET['artist'])) $further_where .= $wpdb->prepare(' AND s.show_artist_id = %d', absint($_GET['artist']));
-	if (isset($_GET['tour'])) $further_where .= $wpdb->prepare(' AND s.show_tour_id = %d', absint($_GET['tour']));
-	if (isset($_GET['venue'])) $further_where .= $wpdb->prepare(' AND s.show_venue_id = %d', absint($_GET['venue']));
-	$limit = gigpress_ical_upcoming_limit();
-	$shows = gigpress_feed_rows(
-		$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id" . $further_where . " AND s.show_expire >= '" . GIGPRESS_NOW . "' ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC LIMIT %d", $limit)
-	);
-	$shows = is_array($shows) ? $shows : array();
+	$shows = gigpress_ical_upcoming_rows($_GET, gigpress_ical_upcoming_limit());
 	$total = count($shows);
 	$title = (string) ($gpo['rss_title'] ?? '');
 	$filename = sanitize_title(get_bloginfo('name')) . '-icalendar';
@@ -187,7 +192,7 @@ function gigpress_ical_filter_sql(string $alias, array $filters, array &$params)
 }
 
 /** Build one bounded, deterministic query page for the all-dates feed. */
-function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null, array $filters = array()): string {
+function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null, array $filters = array(), int $page_size = 100): string {
 	global $wpdb;
 	$capJoin = '';
 	$params = array();
@@ -208,7 +213,7 @@ function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null, array $filt
 		$params[] = (string) $cursor[2];
 		$params[] = (int) $cursor[3];
 	}
-	$params[] = 100;
+	$params[] = $page_size;
 	$sql = "SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " AS v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id" . $capJoin . ' WHERE ' . $membership . ' ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC, s.show_id ASC LIMIT %d';
 	return $wpdb->prepare($sql, $params);
 }
