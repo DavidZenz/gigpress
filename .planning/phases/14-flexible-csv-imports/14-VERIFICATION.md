@@ -1,6 +1,7 @@
 ---
 phase: 14-flexible-csv-imports
-verified: 2026-12-23T23:04:02Z
+verified: 2026-12-24T10:47:14Z
+pre_phase_16_verification: 2026-12-23T23:04:02Z
 pre_phase_15_verification: 2026-12-23T18:31:58Z
 status: passed
 score: 5/5 must-haves verified
@@ -23,6 +24,7 @@ covered_files:
   - .planning/phases/14-flexible-csv-imports/14-UI-SPEC.md
   - .planning/phases/14-flexible-csv-imports/14-VALIDATION.md
   - .planning/phases/15-import-profiles-and-conflict-management/15-RESULTS.json
+  - .planning/phases/16-advanced-calendar-subscriptions/16-RESULTS.json
   - README.md
   - admin/csv-custom-view.php
   - admin/csv-custom.php
@@ -58,7 +60,7 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:ed05c47b232f3b78895e758c35de5653d2f1aee2e57d84b1f60ba75f40da990a"
+covered_digest: "v2:sha256:968a49f48bb08abd19dcb34482d2147d7604d1ad2df011afc76be894f828d268"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -93,3 +95,7 @@ Phase 15 adds optional saved mappings and selection to the [existing import work
 The [new targeted results](../15-import-profiles-and-conflict-management/15-RESULTS.json) cover all 23 Phase 14 scenarios and two full workflow cells. Four PHP branches passed all 61 mapping assertions. The browser exercised the three delimiters, ambiguous dates, empty review recovery, remapping, pagination and cancellation with real files. The 47 WordPress assertions on eight supported combinations include related posts, midnight, literal values and unchanged snapshots before confirmation. Prior pending reviews remain usable.
 
 The updated transfer test matched native, spreadsheet and custom exports on three sites. Keyboard and no-script tests included an additional [5,000-row exercise](../../../tests/compat/selection-csv.cjs). All four upgrade sites retained their native review. No original criterion was removed.
+
+## Integrated verification after Phase 16 · 2026-12-24
+
+The [complete rehearsal](../16-advanced-calendar-subscriptions/16-RESULTS.json) passed 125 jobs at `d2f56d8`. Only planning documents changed through `1684d33`. The shared spreadsheet runner now checks selection capacity separately. The three original sites still reproduced the same 23 fields and identical native and mapped export bytes, with zero formulas. No mapping or parser code changed. Both WordPress lines retained pending reviews on single sites and networks through native updates.

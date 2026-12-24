@@ -1,6 +1,7 @@
 ---
 phase: 15-import-profiles-and-conflict-management
-verified: 2026-12-23T23:04:23Z
+verified: 2026-12-24T10:47:14Z
+pre_phase_16_verification: 2026-12-23T23:04:23Z
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -20,6 +21,7 @@ covered_files:
   - .planning/phases/15-import-profiles-and-conflict-management/15-UI-REVIEW.md
   - .planning/phases/15-import-profiles-and-conflict-management/15-UI-SPEC.md
   - .planning/phases/15-import-profiles-and-conflict-management/15-VALIDATION.md
+  - .planning/phases/16-advanced-calendar-subscriptions/16-RESULTS.json
   - README.md
   - admin/csv-custom-view.php
   - admin/csv-custom.php
@@ -49,7 +51,7 @@ covered_files:
   - tools/release/candidate.py
   - tools/release/matrix.py
   - tools/release/spreadsheet.py
-covered_digest: "v2:sha256:248ec4f708ecc710fe7748ae7ef0fe6327c5a278f7fbfb79fb62144547c9eace"
+covered_digest: "v2:sha256:6f2569d72b61d600afb212108c4890845835c3a55048a6e36b514263257d12be"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -78,3 +80,7 @@ The [results](15-RESULTS.json) cover 25 targeted jobs at `12cf665`. The first ru
 The [validation record](15-VALIDATION.md) includes the offline release suite, updater checks and the three-site Calc comparison. See the [code review](15-REVIEW.md), [UI acceptance](15-UI-REVIEW.md) and [control checks](15-SECURITY.md). Verification of shared dependencies was refreshed for [Phase 13](../13-release-workflow-improvements/13-VERIFICATION.md) and [Phase 14](../14-flexible-csv-imports/14-VERIFICATION.md).
 
 Upgrade tests used temporary 2.6.0 builds. Production stays at 2.5.0. Run the entire 125-job inventory on the integrated candidate in Phase 16.
+
+## Integrated verification after Phase 16 · 2026-12-24
+
+The [complete rehearsal](../16-advanced-calendar-subscriptions/16-RESULTS.json) passed 125 jobs at `d2f56d8`. Only planning documents changed through `1684d33`. The integrated run exercised profile reuse and correction reports through the custom transfer. The separate no-script test imported sparse choices across pages and all 5,000 rows. The runner now requires both outcomes. The opt-in uninstall path still purges CSV previews before clearing current-site calendar presets. No selection, profile or report code changed.

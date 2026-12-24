@@ -1,6 +1,7 @@
 ---
 phase: 13-release-workflow-improvements
-verified: 2026-12-23T23:04:02Z
+verified: 2026-12-24T10:47:14Z
+pre_phase_16_verification: 2026-12-23T23:04:02Z
 pre_phase_15_verification: 2026-12-23T18:33:57Z
 original_verification: 2026-12-23T14:58:37Z
 status: passed
@@ -25,6 +26,7 @@ covered_files:
   - .planning/phases/13-release-workflow-improvements/13-VALIDATION.md
   - .planning/phases/14-flexible-csv-imports/14-RESULTS.json
   - .planning/phases/15-import-profiles-and-conflict-management/15-RESULTS.json
+  - .planning/phases/16-advanced-calendar-subscriptions/16-RESULTS.json
   - README.md
   - admin/csv-profiles.php
   - admin/csv-report.php
@@ -58,7 +60,7 @@ covered_files:
   - tools/release/status.py
   - tools/release/test_inputs.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:775df9b9e7fd80e638e9acc407c778e3db71f4b075c3df48a1623cdba0a0a817"
+covered_digest: "v2:sha256:19d85d5ad39ab423a0f4bc1fac9a71cce5b8cdbf5a04a9d39ee9ec42590c9cf2"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -108,3 +110,7 @@ The shared [Phase 15 evidence](../15-import-profiles-and-conflict-management/15-
 All 25 offline release tests passed. Each PHP branch from 8.3 to 8.6 passed 61 updater assertions. Independent temporary 2.6.0 builds matched the ZIP and manifest used for the four site upgrades. The latest three-site transfer compared the same 23 fields and retained the reference digest with zero formulas. The changed browser and preview scenarios now also exercise selected rows and private reports.
 
 The earlier full run remains historical. This recheck covers the changed release dependencies. The integrated milestone still requires a fresh 125-job rehearsal.
+
+## Integrated verification after Phase 16 · 2026-12-24
+
+The [complete rehearsal](../16-advanced-calendar-subscriptions/16-RESULTS.json) passed 125 jobs at `d2f56d8`. Only planning documents changed through `1684d33`. The inventory still matches Phase 13. Rechecking the 114 packaged files against source, both digests, the pinned 2.5.0 baseline and the strengthened matrix validator passed. All four native upgrade cases retained pending CSV reviews and 52 calendar IDs each. The 26 offline tests passed. The stable link, release guide and workflow approval steps remain intact. This rehearsal cannot authorize publication.
