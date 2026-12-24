@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:audit-milestone",
-    "label": "Audit v2.6.0",
-    "reason": "All phases verified. The milestone audit is pending."
+    "command": "/gsd:new-milestone",
+    "label": "Define the next milestone",
+    "reason": "v2.6.0 verified and archived. No active phases."
   },
-  "updated_at": "2026-12-24T10:38:24.941Z"
+  "updated_at": "2026-12-24T10:47:45.983Z"
 }

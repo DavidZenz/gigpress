@@ -2,7 +2,7 @@
 
 ## What This Is
 
-GigPress is a WordPress plugin for managing artists, venues, tours, and shows, then publishing show information on a site. It includes administration workflows, public show displays, RSS and iCalendar feeds, and CSV import/export.
+GigPress is a WordPress plugin for managing artists, venues, tours, and shows, then publishing show information on a site. Site owners can import schedules with saved mappings, select shows for publication and share filtered calendar subscriptions alongside public listings and RSS feeds.
 
 ## Core Value
 
@@ -10,16 +10,16 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 22, 2026. All 19 requirements passed. On December 23 the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51136376935) published [GigPress 2.5.0](https://github.com/DavidZenz/gigpress/releases/tag/2.5.0) at `3d6fb67`. Both downloads matched the candidate that passed 125 checks. This is the first published version with the WordPress updater.
+The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed on December 24, 2026. All 20 requirements passed across four phases. The integrated rehearsal verified 125 jobs, including native upgrades from 2.5.0. Publishing 2.6.0 requires approval of the [release workflow](../docs/releasing.md).
 
-## Current Milestone: v2.6.0 Flexible Imports and Calendar Management
+## Next Milestone Goals
 
-Help site owners bring in promoter spreadsheets and share calendars for groups of artists, venues and tours. Make the release process repeatable starting with the first native upgrade from 2.5.0.
-
-The four phases cover release preparation, flexible CSV mapping, reusable import profiles and row review, then multi-selection calendars and presets. Preserve the existing CSV format, site records, theme overrides, subscription URLs and event identities.
+No new scope has been agreed. Review feedback from 2.6.0 before defining fresh requirements.
 
 <details>
 <summary>Previous milestones</summary>
+
+The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 22, 2026. All 19 requirements passed. On December 23 the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51136376935) published [GigPress 2.5.0](https://github.com/DavidZenz/gigpress/releases/tag/2.5.0) at `3d6fb67`. Both downloads matched the candidate that passed 125 checks. This is the first published version with the WordPress updater.
 
 - [v2.5.0](milestones/v2.5.0-ROADMAP.md) covered filtered calendars, management, updates and releases in Phases 09–12.
 - [v1.0 Security Follow-up](milestones/v1.0-MILESTONE-AUDIT.md) closed with five verified requirements. GigPress 2.4.5 included the [CSV confirmation fix](../docs/audits/2.4.5-validation.json).
@@ -54,14 +54,14 @@ The four phases cover release preparation, flexible CSV mapping, reusable import
 - ✓ **FEED-01 through FEED-04** — Preview event counts and copy subscription URLs or all-dates shortcodes without saving settings. [Phase 10 passed all four criteria](milestones/v2.5.0-phases/10-calendar-subscription-management/10-VERIFICATION.md).
 - ✓ **UPD-01 through UPD-05** — Discover compatible stable releases, verify the ZIP before replacement and preserve manual upgrades and site data. [Phase 11 passed all four criteria](milestones/v2.5.0-phases/11-github-updates-in-wordpress/11-VERIFICATION.md).
 - ✓ **REL-01 through REL-05** — Validate a specific commit, build the ZIP twice, verify upgrades and require approval before publishing the reviewed assets. [Phase 12 passed all five criteria](milestones/v2.5.0-phases/12-release-automation-and-compatibility-testing/12-VERIFICATION.md).
-- ✓ **REL-06 through REL-09 and UPD-06** — Prepare later releases with one pinned baseline, verify the approved assets and exercise native upgrades from published 2.5.0. [Phase 13 passed all five criteria](phases/13-release-workflow-improvements/13-VERIFICATION.md).
-- ✓ **CSV-03 through CSV-07** — Import a third-party schedule with custom column mappings and explicit date interpretation while preserving native CSV. [Phase 14 passed all five criteria](phases/14-flexible-csv-imports/14-VERIFICATION.md).
-- ✓ **CSV-08 through CSV-12** — Save personal mapping profiles, compare conflicts, select eligible shows and download correction reports. [Phase 15 passed all five criteria](phases/15-import-profiles-and-conflict-management/15-VERIFICATION.md).
-- ✓ **ICAL-07, ICAL-08 and FEED-05 through FEED-07** — Combine artists, tours and venues, save private presets and share matching calendar links and shortcodes. [Phase 16 passed all five criteria](phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md).
+- ✓ **REL-06 through REL-09 and UPD-06** — Prepare later releases with one pinned baseline, verify the approved assets and exercise native upgrades from published 2.5.0. [Phase 13 passed all five criteria](milestones/v2.6.0-phases/13-release-workflow-improvements/13-VERIFICATION.md).
+- ✓ **CSV-03 through CSV-07** — Import a third-party schedule with custom column mappings and explicit date interpretation while preserving native CSV. [Phase 14 passed all five criteria](milestones/v2.6.0-phases/14-flexible-csv-imports/14-VERIFICATION.md).
+- ✓ **CSV-08 through CSV-12** — Save personal mapping profiles, compare conflicts, select eligible shows and download correction reports. [Phase 15 passed all five criteria](milestones/v2.6.0-phases/15-import-profiles-and-conflict-management/15-VERIFICATION.md).
+- ✓ **ICAL-07, ICAL-08 and FEED-05 through FEED-07** — Combine artists, tours and venues, save private presets and share matching calendar links and shortcodes. [Phase 16 passed all five criteria](milestones/v2.6.0-phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md).
 
 ### Active
 
-All 20 requirements are verified. The v2.6.0 milestone is ready for audit.
+No active requirements. The [2.6.0 register](milestones/v2.6.0-REQUIREMENTS.md) is archived.
 
 ### Out of Scope
 
@@ -135,4 +135,4 @@ All 20 requirements are verified. The v2.6.0 milestone is ready for audit.
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-24 after completing Phase 16 of v2.6.0.*
+*Last updated on 2026-12-24 after closing v2.6.0.*

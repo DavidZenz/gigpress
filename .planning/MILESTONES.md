@@ -1,5 +1,20 @@
 # GigPress milestones
 
+## v2.6.0 Flexible Imports and Calendar Management (2026-12-24)
+
+**Verified and archived** · 4 phases · 12 plans · 24 tasks · 20 of 20 requirements satisfied
+
+- Verified native updates from published 2.5.0 on single-site and network installations with a reusable release baseline.
+- Added custom schedule mapping, explicit date formats and reusable private profiles alongside native CSV.
+- Added conflict comparisons, selective import and downloadable problem reports.
+- Added multi-selection calendars and private presets that keep previously shared URLs stable.
+
+The implementation spans 62 commits from `7a98ee7` through `1684d33` on December 23–24. Outside planning, 50 files changed with 3,004 insertions and 363 deletions. The audit found no gaps or overrides. The release workflow requires separate approval. At closeout the public plugin was 2.5.0.
+
+[Audit](milestones/v2.6.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.6.0-ROADMAP.md) · [Requirements](milestones/v2.6.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.6.0-phases/) · [Research](milestones/v2.6.0-research/SUMMARY.md) · [Results](milestones/v2.6.0-phases/16-advanced-calendar-subscriptions/16-RESULTS.json)
+
+---
+
 ## v2.5.0 Calendar Subscriptions, Updates and Releases (2026-12-22)
 
 **Verified and archived** · 4 phases · 11 plans · 22 tasks · 19 of 19 requirements satisfied

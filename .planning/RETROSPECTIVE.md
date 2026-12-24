@@ -1,5 +1,19 @@
 # Project retrospective
 
+## v2.6.0 Flexible Imports and Calendar Management
+
+Four phases, 12 plans and 24 tasks covered native updates, custom imports, selective confirmation and calendar presets. The [audit](milestones/v2.6.0-MILESTONE-AUDIT.md) verified all 20 requirements.
+
+### What worked
+
+- Comparing the exact installed bytes and pending reviews caught more than checking WordPress version strings alone could establish.
+- Keeping the 5,000-row import separate preserved an independent comparison of three CSV exports.
+- Downloading an old link after editing and deleting its preset demonstrated what existing subscribers would receive.
+
+### What slowed us down
+
+Docker storage pressure interrupted an extraction. The integrated rehearsal also needed an OrbStack restart. Check available storage before long runs and retain per-job evidence for diagnosing interruptions. Refresh shared phase evidence after changing the matrix.
+
 ## v2.5.0 Calendar Subscriptions, Updates and Releases
 
 Four phases, eleven plans and 22 tasks delivered filtered calendars, a subscription builder, GitHub updates and the release workflow. The [audit](milestones/v2.5.0-MILESTONE-AUDIT.md) recorded five passing end-to-end flows.
@@ -42,3 +56,4 @@ Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The 
 | Compatibility and workflows | 01–05 | 23 | Upgrade fixtures, browser acceptance and publishing checks |
 | Security Follow-up | 06–08 | 7 | Runtime matrix, real browser and spreadsheet exercises, and subscription checks across phases |
 | Calendar subscriptions, updates and releases | 09–12 | 11 | Calendar parity, installed-file checks, a 125-job inventory and controlled publication |
+| Flexible imports and calendar management | 13–16 | 12 | Four native upgrades, three matching CSV transfers, a 5,000-row import and anonymous calendar checks |
