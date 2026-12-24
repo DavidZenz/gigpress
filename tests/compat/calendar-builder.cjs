@@ -93,6 +93,13 @@ async function exerciseCopy(page) {
     assert.match(await status.textContent(), /URL copied/);
 }
 
+async function choose(page, group, label) {
+    const box = page.locator(group).getByRole('checkbox', { name: label, exact: true });
+    await box.press('Space');
+    assert.ok(await box.isChecked());
+    return box.inputValue();
+}
+
 async function run(browser) {
     const page = await login(browser);
     const allURL = session.url + '/?feed=gigpress-ical-all';
@@ -113,7 +120,7 @@ async function run(browser) {
 
     // Grow the disposable artist list through WordPress, as a site owner would.
     const longName = 'Festival ' + 'ChamberOrchestra'.repeat(7);
-    if (!await page.locator(artist + ' option').filter({ hasText: longName }).count()) {
+    if (!await page.locator(artist + ' label').filter({ hasText: longName }).count()) {
         await page.goto(session.url + '/wp-admin/admin.php?page=gigpress-artists');
         for (const name of ['North Ensemble', 'Lakeside Trio', 'Sunset Jazz', 'Winter Choir', longName]) {
             await page.fill('#artist_name', name);
@@ -123,14 +130,14 @@ async function run(browser) {
     }
     const search = page.getByRole('searchbox', { name: 'Search artists' });
     await search.fill('Band');
-    assert.equal(await page.locator(artist + ' option').count(), 2);
+    assert.equal(await page.locator(artist + ' label:visible').count(), 1);
     await page.fill('#gp-setting-rss_limit', '1');
     await page.fill('#gp-setting-ical_all_title', 'Unsaved title');
     let saves = 0;
     page.on('request', req => { if (req.url().endsWith('/options.php')) saves++; });
-    const [a] = await page.selectOption(artist, { label: 'Browser Band' });
-    const [t] = await page.selectOption(tour, { label: 'Browser Tour' });
-    const [v] = await page.selectOption(venue, { label: 'Browser Hall — Vienna' });
+    const a = await choose(page, artist, 'Browser Band');
+    const t = await choose(page, tour, 'Browser Tour');
+    const v = await choose(page, venue, 'Browser Hall — Vienna');
     const filters = '&artist=' + a + '&tour=' + t + '&venue=' + v;
     await waitForResult(page, filteredURL + filters);
     assert.equal(await page.inputValue(shortcode), '[gigpress_ical_all artist="' + a + '" tour="' + t + '" venue="' + v + '"]');
@@ -140,6 +147,23 @@ async function run(browser) {
     const response = await anonymous.request.get(await page.inputValue(url));
     assert.equal(response.status(), 200);
     assert.equal((await response.text()).match(/BEGIN:VEVENT/g).length, 26);
+    assert.equal(await page.locator('#gp-calendar-sample li').count(), 3);
+    await search.fill('North');
+    const second = await choose(page, artist, 'North Ensemble');
+    const multi = filteredURL + '&artist=' + a + ',' + second + '&tour=' + t + '&venue=' + v;
+    await waitForResult(page, multi);
+    assert.ok(await page.locator(artist).getByText('Browser Band').isVisible());
+    assert.match(await page.locator('.gp-calendar-selected').first().textContent(), /North Ensemble/);
+    assert.equal(await page.inputValue(shortcode), '[gigpress_ical_all artist="' + a + ',' + second + '" tour="' + t + '" venue="' + v + '"]');
+    assert.equal(((await (await anonymous.request.get(multi)).text()).match(/BEGIN:VEVENT/g) || []).length, 26);
+    await page.check(scope('upcoming'));
+    await page.locator('#gp-calendar-summary').filter({ hasText: 'one artist' }).waitFor();
+    assert.ok(await page.isHidden(output));
+    await page.check(scope('all'));
+    await waitForResult(page, multi);
+    await page.locator(artist + ' input[value="' + second + '"]').uncheck();
+    await waitForResult(page, filteredURL + filters);
+    await search.fill('');
     await anonymous.close();
     await checkLayout(page, 1440, 'desktop');
     await exerciseCopy(page);
@@ -152,11 +176,11 @@ async function run(browser) {
     await page.click('#gp-calendar-reset');
     await waitForResult(page, upcomingURL);
     assert.equal(await search.inputValue(), '');
-    assert.ok(await page.locator(artist + ' option').count() > 8);
+    assert.ok(await page.locator(artist + ' label:visible').count() >= 8);
     await page.check(scope('all'));
     await waitForResult(page, allURL);
     await checkLayout(page, 375, 'mobile');
-    const [longID] = await page.selectOption(artist, { label: longName });
+    const longID = await choose(page, artist, longName);
     await waitForResult(page, filteredURL + '&artist=' + longID);
     assert.match(await page.innerText('#gp-calendar-summary'), /^0 events/);
     await checkLayout(page, 320, 'narrow');
@@ -180,7 +204,7 @@ async function run(browser) {
         await holding;
         await route.fulfill({ json: { success: true, data: { title: 'Stale', url: 'old', summary: 'Stale', total: 999, shortcode: 'old' } } });
     });
-    await Promise.all([page.waitForRequest(isPreview), page.selectOption(artist, a)]);
+    await Promise.all([page.waitForRequest(isPreview), page.locator(artist + ' input[value="' + a + '"]').check()]);
     assert.ok(await page.isHidden(output));
     assert.equal(await page.inputValue(url), '');
     await page.click('#gp-calendar-reset');
@@ -191,7 +215,7 @@ async function run(browser) {
     assert.doesNotMatch(await page.innerText('#gp-calendar-summary'), /Stale/);
 
     await interceptNextPreview(route => route.fulfill({ status: 503, json: { success: false } }));
-    await page.selectOption(artist, a);
+    await choose(page, artist, 'Browser Band');
     await page.locator('#gp-calendar-update').waitFor();
     assert.ok(await page.isHidden(output));
     await page.click('#gp-calendar-update');
@@ -211,8 +235,13 @@ async function run(browser) {
     assert.ok(await page.isVisible(shortcode));
 
     const native = await login(browser, false);
-    await native.selectOption(artist, a);
-    await native.selectOption(venue, v);
+    await choose(native, artist, 'Browser Band');
+    await choose(native, artist, 'North Ensemble');
+    await choose(native, venue, 'Browser Hall — Vienna');
+    await Promise.all([native.waitForNavigation(), native.locator('#gp-calendar-update').press('Enter')]);
+    assert.equal(await native.inputValue(url), filteredURL + '&artist=' + a + ',' + second + '&venue=' + v);
+    assert.equal(await native.locator(artist + ' input:checked').count(), 2);
+    await native.locator(artist + ' input[value="' + second + '"]').press('Space');
     await Promise.all([native.waitForNavigation(), native.click('#gp-calendar-update')]);
     assert.equal(await native.inputValue(url), filteredURL + '&artist=' + a + '&venue=' + v);
     assert.equal(await native.inputValue(shortcode), '[gigpress_ical_all artist="' + a + '" venue="' + v + '"]');

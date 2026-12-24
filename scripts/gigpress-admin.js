@@ -77,6 +77,29 @@ $gp(document).ready(function()
 			var title = document.getElementById('gp-calendar-title');
 			var summary = document.getElementById('gp-calendar-summary');
 			var note = document.getElementById('gp-calendar-note');
+			var sample = document.getElementById('gp-calendar-sample');
+			var groups = builder.querySelectorAll('.gp-calendar-group');
+			var filterChoices = function(group) {
+				var term = group.querySelector('input[type="search"]').value.trim().toLocaleLowerCase();
+				var selected = [];
+				var matches = 0;
+				group.querySelectorAll('label').forEach(function(label) {
+					var checked = label.querySelector('input').checked;
+					var name = label.querySelector('span').textContent;
+					var match = name.toLocaleLowerCase().includes(term);
+					label.hidden = !checked && !match;
+					if (match) matches++;
+					if (checked) selected.push(name);
+				});
+				group.querySelector('.gp-calendar-empty').hidden = matches > 0;
+				var list = group.querySelector('.gp-calendar-selected');
+				list.textContent = selected.length ? selected.join(', ') : list.dataset.all;
+			};
+			groups.forEach(function(group) {
+				var input = group.querySelector('input[type="search"]');
+				input.hidden = false;
+				input.addEventListener('input', function() { filterChoices(group); });
+			});
 			var revision = 0;
 			var request = null;
 
@@ -125,6 +148,8 @@ $gp(document).ready(function()
 					if (request) request.abort();
 					title.textContent = note.textContent = '';
 					summary.textContent = calendar.updating;
+					sample.hidden = true;
+					sample.querySelector('ul').textContent = '';
 					outputs.hidden = true;
 					url.value = shortcode.value = '';
 					outputs.querySelectorAll('button').forEach(function(button) { button.disabled = true; });
@@ -135,13 +160,19 @@ $gp(document).ready(function()
 						.done(function(response) {
 							if (revision !== current) return;
 							var result = response && response.success && response.data;
-							if (!result || !result.url || !result.summary || !Number.isInteger(result.total)) {
+							if (!result || !result.url || !result.summary || !Number.isInteger(result.total) || !Array.isArray(result.sample)) {
 								showError();
 								return;
 							}
 							title.textContent = result.title;
 							summary.textContent = result.summary;
 							note.textContent = result.note;
+							result.sample.forEach(function(line) {
+								var item = document.createElement('li');
+								item.textContent = line;
+								sample.querySelector('ul').appendChild(item);
+							});
+							sample.hidden = !result.sample.length;
 							url.value = result.url;
 							shortcode.value = result.shortcode;
 							shortcode.closest('.gp-calendar-output').hidden = !result.shortcode;
@@ -157,7 +188,11 @@ $gp(document).ready(function()
 				};
 				update.hidden = !outputs.hidden;
 				builder.addEventListener('change', function(event) {
-					if (event.target.matches('select, input[type="radio"]')) refreshCalendar();
+					var group = event.target.closest('.gp-calendar-group');
+					if (group && event.target.type === 'checkbox') {
+						filterChoices(group);
+						refreshCalendar();
+					} else if (event.target.type === 'radio') refreshCalendar();
 				});
 				calendarForm.addEventListener('submit', function(event) {
 					event.preventDefault();
@@ -165,7 +200,7 @@ $gp(document).ready(function()
 				});
 				document.getElementById('gp-calendar-reset').addEventListener('click', function(event) {
 					event.preventDefault();
-					builder.querySelectorAll('select').forEach(function(select) { select.value = ''; });
+					builder.querySelectorAll('.gp-calendar-group input[type="checkbox"]').forEach(function(box) { box.checked = false; });
 					builder.querySelectorAll('input[type="search"]').forEach(function(input) {
 						input.value = '';
 						input.dispatchEvent(new Event('input'));
@@ -199,7 +234,7 @@ $gp(document).ready(function()
 			control.on('change', reveal);
 			reveal();
 		});
-		$gp('.gigpress-entry .gp-entity-search, #gp-calendar-builder .gp-entity-search').each(function() {
+		$gp('.gigpress-entry .gp-entity-search').each(function() {
 			var wrapper = this;
 			var select = document.getElementById(wrapper.dataset.select);
 			if (!select || select.options.length <= 8) return;

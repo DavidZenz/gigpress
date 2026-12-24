@@ -487,25 +487,42 @@ legend {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
 	gap: 12px;
-	align-items: end;
+	align-items: start;
 	margin: 16px 0 8px;
 }
-#gp-calendar-builder .gp-calendar-filters > div { min-width: 0; }
-#gp-calendar-builder .gp-calendar-filters label,
+#gp-calendar-builder .gp-calendar-group { min-width: 0; }
+#gp-calendar-builder .gp-calendar-options {
+	background: #fff;
+	border: 1px solid #8c8f94;
+	max-height: 12em;
+	overflow-y: auto;
+	margin-block: 4px;
+	padding: 4px 8px;
+}
+#gp-calendar-builder .gp-calendar-options label:not([hidden]) {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	padding-block: 6px;
+}
+#gp-calendar-builder .gp-calendar-options input { flex-shrink: 0; margin: 0; }
+#gp-calendar-builder .gp-calendar-options span { min-width: 0; }
+#gp-calendar-builder .gp-calendar-selected { font-size: 13px; }
+#gp-calendar-sample ul { margin: 4px 0 0; }
+#gp-calendar-builder .gp-calendar-group legend,
 #gp-calendar-builder .gp-calendar-output label {
 	display: block;
 	font-weight: 600;
 	margin-bottom: 4px;
 }
 #wpcontent #gp-calendar-builder select,
-#gp-calendar-builder input:not([type="radio"]) {
+#gp-calendar-builder input:not([type="radio"], [type="checkbox"]) {
 	box-sizing: border-box;
 	float: none;
 	width: 100%;
 	max-width: 100%;
 	margin: 0;
 }
-#gp-calendar-builder .gp-entity-search { margin-bottom: 4px; }
 #gp-calendar-builder .gp-calendar-preview {
 	display: grid;
 	gap: 4px;
