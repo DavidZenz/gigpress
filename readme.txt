@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.5.0
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,6 +27,13 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.6.0 =
+
+* Import a promoter’s CSV by matching columns, choosing a date format and reviewing sample rows. Save a private mapping profile for the next file.
+* Compare conflicting shows, import only the ready rows you select and download a report to correct and retry problem rows. Existing shows stay unchanged.
+* Combine multiple artists, tours and venues in an all-dates calendar. Preview matching shows and copy a subscription link or shortcode. Editing or deleting a private preset leaves shared links intact.
+* Update from 2.5.0 in WordPress under Plugins or Network Admin → Plugins. From 2.4.5, upload the 2.5.0 ZIP once before using the updater.
 
 = 2.5.0 =
 
@@ -114,7 +121,9 @@ Use `[gigpress_shows]` for upcoming shows, `[gigpress_shows scope="past"]` for a
 
 Yes. Export the shows as CSV and import the file on the destination site. Keep the 23 column headers in their original order. You can also download a blank template. Each file can contain up to 5,000 shows and must fit within both the 2 MB limit and your site's upload limit.
 
-Review the preview and confirm the rows marked Ready. GigPress checks for duplicates and conflicts again at confirmation and leaves matching shows unchanged. Correct skipped rows in the source CSV and preview them again. Reviews expire after 15 minutes. On Multisite, each site keeps its own pending review for each user.
+For a different layout, choose **Map custom CSV**. Check the separator, match the columns and choose a date format. Save the mapping as a private profile to reuse it on this site.
+
+On either import path, select the Ready rows you want. Download the problem report to review conflicts and correct the source file. GigPress checks for duplicates and conflicts again at confirmation and leaves matching shows unchanged. Correct skipped rows in the source CSV and preview them again. Reviews expire after 15 minutes. On Multisite, each site keeps its own pending review for each user.
 
 = Can I customize the show listing? =
 
@@ -136,13 +145,13 @@ No all-dates link is added to the default public footer. `[gigpress_ical_all]` o
 
 All-dates events use stable IDs and mark cancelled shows with STATUS:CANCELLED. Calendar clients choose their own refresh and cancellation handling; a one-time import does not create an automatically refreshing subscription.
 
-= Can I subscribe to one artist, tour or venue? =
+= Can I subscribe to specific artists, tours or venues? =
 
 In the builder, choose **All dates** or **Upcoming shows** and select any combination of artist, tour and venue. You can search longer lists. The event count reflects your saved feed limits. With JavaScript off, choose **Update preview**. **Reset filters** clears the selections and preserves the scope. Previewing a calendar does not save settings.
 
 Use **Copy URL** for either scope. For **All dates**, use **Copy shortcode** to publish the same subscription link on a page or post. Both fields support manual copying.
 
-Use `[gigpress_ical_all artist="12" venue="7"]` to publish a link for artist 12 at venue 7. The public subscription path is `/?feed=gigpress-ical-filtered&artist=12&venue=7`. Replace the numbers with GigPress IDs. Supply one positive ID per filter. Any combination of `artist`, `tour` and `venue` works, and every selected filter must match. For a tour with a custom link label, use `[gigpress_ical_all tour="9" text="Subscribe to the tour"]`.
+Use `[gigpress_ical_all artist="12" venue="7"]` to publish a link for artist 12 at venue 7. The public subscription path is `/?feed=gigpress-ical-filtered&artist=12&venue=7`. Replace the numbers with GigPress IDs. For **All dates**, supply up to 25 positive IDs per group, separated by commas. For example, `[gigpress_ical_all artist="12,15" venue="7"]` includes either artist at venue 7. **Upcoming shows** allows one selection per group. Saving a private preset lets you reuse the filters. Editing or deleting the preset leaves shared links unchanged. For a tour with a custom link label, use `[gigpress_ical_all tour="9" text="Subscribe to the tour"]`.
 
 The link and calendar names follow renames without changing the URL. A custom all-dates title appears before the selected names. Each show shares its event ID with the site-wide all-dates feed. The separate UUID feed stays opt-in.
 

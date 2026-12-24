@@ -2,6 +2,13 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.6.0 =
+
+* Import a promoter’s CSV by matching columns, choosing a date format and reviewing sample rows. Save a private mapping profile for the next file.
+* Compare conflicting shows, import only the ready rows you select and download a report to correct and retry problem rows. Existing shows stay unchanged.
+* Combine multiple artists, tours and venues in an all-dates calendar. Preview matching shows and copy a subscription link or shortcode. Editing or deleting a private preset leaves shared links intact.
+* Update from 2.5.0 in WordPress under Plugins or Network Admin → Plugins. From 2.4.5, upload the 2.5.0 ZIP once before using the updater.
+
 = 2.5.0 =
 
 * Subscribe to all dates for selected artists, venues and tours, keeping the same calendar event IDs across subscriptions.
