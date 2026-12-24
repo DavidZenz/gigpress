@@ -20,7 +20,12 @@ function gigpress_hardening_csv() {
 	$conflict = $result['records']['conflict'][0] ?? array();
 	$checks['venue_conflict_explicit_and_no_writes'] = ($result['counts']['conflict'] ?? 0) === 1 && $result['counts']['imported'] === 0 && gigpress_hardening_csv_snapshot() === $before;
 	$checks['conflict_has_row_identity_fields_and_recovery'] = ($conflict['row'] ?? 0) === 2 && strpos($conflict['identity'] ?? '', 'Not-created Conflict Artist') !== false
-		&& strpos($conflict['reason'] ?? '', 'Address') !== false && strpos($conflict['reason'] ?? '', 'Postal code') !== false && !empty($conflict['next_step']);
+		&& ($conflict['field'] ?? '') === 'Address, Postal code'
+		&& ($conflict['differences'] ?? null) === array(
+			'Address' => array('1 Original Lane', '2 Different Lane'),
+			'Postal code' => array('00100', '00200'),
+		)
+		&& !empty($conflict['reason']) && !empty($conflict['next_step']);
 	$duplicate = gigpress_csv_import_records(array(array_replace($row, array('Notes' => 'Changed notes must not overwrite'))));
 	$checks['matching_duplicate_unchanged'] = $duplicate['counts']['duplicate'] === 1 && (int) ($duplicate['records']['duplicate'][0]['show_id'] ?? 0) === $id
 		&& $wpdb->get_var($wpdb->prepare('SELECT show_notes FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id)) === 'Original imported notes';
