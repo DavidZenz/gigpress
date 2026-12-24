@@ -2,7 +2,7 @@
 phase: 17-multi-selection-show-listings
 reviewed: "2026-12-24"
 depth: standard
-files_reviewed: 24
+files_reviewed: 26
 files_reviewed_list:
   - .github/workflows/compatibility.yml
   - README.md
@@ -18,6 +18,8 @@ files_reviewed_list:
   - templates/shows-list-footer.php
   - tests/compat/PUBLIC-BROWSER.md
   - tests/compat/browser-bootstrap.php
+  - tests/compat/calendar-builder.cjs
+  - tests/compat/custom-csv.cjs
   - tests/compat/public-layout.php
   - tests/compat/public-listings.cjs
   - tests/compat/public-listings.php
@@ -38,7 +40,7 @@ findings:
 
 # Phase 17 implementation review
 
-Reviewed the 24 changed project files from ae6ddae through 593639f against the [decisions](17-CONTEXT.md) and [interface contract](17-UI-SPEC.md). The [browser review](17-UI-REVIEW.md) records the theme and viewport measurements.
+Reviewed the 26 changed project files from ae6ddae through ee345a6 against the [decisions](17-CONTEXT.md) and [interface contract](17-UI-SPEC.md). The [browser review](17-UI-REVIEW.md) records the theme and viewport measurements.
 
 ## Review results
 
@@ -53,4 +55,12 @@ Reviewed the 24 changed project files from ae6ddae through 593639f against the [
 
 The default destination now falls back to the home URL when no current post exists. The invalid date test verifies a single date message. The separate Ubuntu check identified a native keyboard difference. Commit 593639f preserves the full keyboard path and asserts the resulting value on both platforms. Plan metadata now follows actual calls and dynamically resolved template slugs. All three plans passed structural, artifact, reference and key-link checks.
 
-No unresolved code findings.
+The first spreadsheet run exposed a reporting problem. A long JavaScript trace and the Python wrapper filled the six retained lines, hiding the cause. The new regression reproduced that loss before c9b2354. The runner now reserves room for the error, keeps up to four source locations, removes the checkout prefix and still excludes private fixture details. All 29 offline tests passed. No timeout, assertion or acceptance threshold changed.
+
+On the upgrade sites, leaving the subscriber profile immediately after DOMContentLoaded sometimes triggered a WordPress profile error. Waiting for the load event alone also reproduced it. In 8300847 the test submits the login form by keyboard and waits for the profile’s jQuery ready handler before navigating. The profile error disappeared on single sites and networks on both WordPress lines. The test now requires a 403 for the subscriber and a visible rejection notice for the administrator. A separate login timeout recurred in the full matrix.
+
+On a fresh network site, browser instrumentation showed a fully loaded login form, an invalid required field and no submission. WordPress runs a delayed focus handler. In six of twelve repeat visits the browser completed loading before that handler ran. Commit ee345a6 waits for focus before filling forms in scripted upgrade, calendar and CSV tests. All three now check native form validity before submitting. Script-disabled tests skip the focus wait. Six fresh upgrade sites passed with instrumentation. Four more sites passed through the original matrix runner at ee345a6 without instrumentation. The Ubuntu recheck also passed the calendar and custom CSV cases in both script modes.
+
+One separate WordPress core issue remains visible in instrumented runs. After the deliberately invalid ZIP, the Plugins screen shows the failure message and core’s updates.min.js then tries to read an undefined card. In both tested core archives, wp-admin/js/updates.js assigns the card only on the plugin installation screen and reads it on line 719 after either branch. The verified retry returns to Plugins and starts a fresh request. The test checks the notice, the preserved installation and the successful retry. No change was made to WordPress core.
+
+No unresolved GigPress code findings.
