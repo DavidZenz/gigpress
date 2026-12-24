@@ -1,12 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.7.0",
-  "phases": [],
+  "milestone": "v2.7.0 — Public Show Listings and WordPress Integration",
+  "phases": [
+    {
+      "number": "17",
+      "name": "Multi-selection Show Listings",
+      "status": "in_progress"
+    },
+    {
+      "number": "18",
+      "name": "Show Listing Builder",
+      "status": "pending"
+    },
+    {
+      "number": "19",
+      "name": "Native WordPress Block",
+      "status": "pending"
+    },
+    {
+      "number": "20",
+      "name": "Visitor Experience and Accessibility",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd:discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd:discuss-phase 17",
+    "label": "Discuss Phase 17",
+    "reason": "The four-phase research and baseline checks are complete. Settle the listing decisions before planning."
   },
-  "updated_at": "2026-12-24T13:50:21.570Z"
+  "updated_at": "2026-12-24T13:59:01Z"
 }
