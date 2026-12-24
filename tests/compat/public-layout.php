@@ -295,6 +295,8 @@ function gigpress_public_layout_case($case) {
 			&& strpos($css, '.gigpress-layout-bundled td.gigpress-country') !== false
 			&& strpos($css, 'min-width: 7ch;') !== false
 			&& strpos($css, 'overflow-wrap: normal;') !== false;
+		require_once __DIR__ . '/public-listings.php';
+		$checks += gigpress_public_listing_checks();
 	} elseif ($case === 'layout-compact') {
 		$compact = do_shortcode('[gigpress_shows scope="upcoming" artist="701"]');
 		$compactLinks = html_entity_decode($compact, ENT_QUOTES | ENT_HTML5, 'UTF-8');

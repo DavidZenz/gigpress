@@ -1,0 +1,79 @@
+<?php
+/** Check real shortcode output against an independent, isolated 26-show set. */
+function gigpress_public_listing_checks(): array {
+	global $wpdb, $gpo;
+	$checks = $created = array();
+	$oldGet = $_GET;
+	$oldSettings = $gpo;
+	$insert = static function ($table, $key, $data) use ($wpdb, &$created) {
+		if (!$wpdb->insert($table, $data)) throw new RuntimeException('Could not seed the listing fixture.');
+		$created[$table][$key][] = $data[$key];
+	};
+	$ids = static function (string $html): array {
+		preg_match_all('/<tr class="gigpress-row [^"]*" data-show-id="(\d+)"/', $html, $matches);
+		return array_map('intval', $matches[1]);
+	};
+	try {
+		$_GET = array();
+		$gpo['output_schema_json'] = 'y';
+		$artist = $wpdb->get_row('SELECT * FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = 702', ARRAY_A);
+		$venue = $wpdb->get_row('SELECT * FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = 702', ARRAY_A);
+		$show = $wpdb->get_row('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = 802', ARRAY_A);
+		foreach (array(1701 => 'Zulu', 1702 => 'Alpha', 1703 => 'Other') as $id => $name) {
+			$insert(GIGPRESS_ARTISTS, 'artist_id', array_replace($artist, array('artist_id' => $id,
+				'artist_name' => $name, 'artist_alpha' => $name, 'artist_order' => $id - 1700)));
+			$insert(GIGPRESS_VENUES, 'venue_id', array_replace($venue, array('venue_id' => $id, 'venue_name' => $name . ' Hall')));
+			$insert(GIGPRESS_TOURS, 'tour_id', array('tour_id' => $id, 'tour_name' => $name . ' Tour', 'tour_status' => 'active'));
+		}
+		$insert(GIGPRESS_TOURS, 'tour_id', array('tour_id' => 1704, 'tour_name' => 'Removed', 'tour_status' => 'deleted'));
+		$insert(GIGPRESS_TOURS, 'tour_id', array('tour_id' => 1705, 'tour_name' => 'Empty', 'tour_status' => 'active'));
+		$now = new DateTimeImmutable(GIGPRESS_NOW);
+		$ongoing = $now->modify('last day of last month')->format('Y-m-d');
+		$future = ($now->format('Y') + 2) . '-05-06';
+		// 24 shows by Zulu, one by Alpha, one by Other. Two shows miss exactly one other group.
+		for ($n = 1; $n <= 26; $n++) {
+			$insert(GIGPRESS_SHOWS, 'show_id', array_replace($show, array(
+				'show_id' => 17000 + $n, 'show_artist_id' => $n <= 24 ? 1701 : 1702 + ($n - 25),
+				'show_venue_id' => $n === 3 ? 1703 : 1701 + $n % 2, 'show_tour_id' => $n === 4 ? 1703 : 1702 - $n % 2,
+				'show_date' => $n === 1 ? $ongoing : $future, 'show_multi' => (int) ($n === 1),
+				'show_expire' => $n === 1 ? $now->modify('+1 day')->format('Y-m-d') : $future,
+				'show_status' => $n === 2 ? 'soldout' : ($n === 25 ? 'cancelled' : 'active'),
+			)));
+		}
+		$flat = array('artist' => '1702,1701,1702', 'group_artists' => 'no');
+		$combined = $flat + array('tour' => '1701,1702', 'venue' => '1702,1701');
+		$all = range(17001, 17025);
+		$eligible = array_values(array_diff($all, array(17003, 17004)));
+		$checks['listing_exact_artist_membership'] = $ids(do_shortcode('[gigpress_shows artist="1702,1701,1702" group_artists="no"]')) === $all
+			&& $ids(gigpress_shows(array('artist' => 1701))) === range(17001, 17024);
+		$checks['listing_combined_membership'] = $ids(gigpress_shows($combined)) === $eligible
+			&& $ids(do_shortcode('[gigpress_shows artist="1701,1702" venue="1701,1702" tour="1702,1701" group_artists="no"]')) === $eligible;
+		$bad = array('', '0', '1701,', '1701,,1702', '1702, 1701', '1701,b', '1701,999999', '1701,-1',
+			'1701,9223372036854775808', array(1701), implode(',', array_fill(0, 26, 1701)));
+		$invalid = true;
+		foreach (array('artist', 'venue', 'tour') as $kind) {
+			foreach ($bad as $value) {
+				$options = array($kind => $value) + $combined;
+				$html = gigpress_shows($options);
+				$invalid = $invalid && !$ids($html) && str_contains($html, 'gigpress-filter-error')
+					&& !str_contains($html, 'gigpress-subscribe') && !gigpress_has_upcoming($options);
+			}
+		}
+		$checks['listing_invalid_whole_selection'] = $invalid && !$ids(gigpress_shows(array('tour' => '1701,1704')))
+			&& $ids(gigpress_shows(array('artist' => implode(',', array_fill(0, 25, 1702))))) === array(17025);
+		$empty = gigpress_shows(array('tour' => '1705') + $flat);
+		$checks['listing_valid_empty'] = str_contains($empty, 'gigpress-empty') && !str_contains($empty, 'gigpress-filter-error')
+			&& !$ids($empty) && !gigpress_has_upcoming(array('tour' => '1705') + $flat);
+		$checks['listing_upcoming_helper'] = gigpress_has_upcoming(array('tour' => '1705,1701') + $flat)
+			&& !gigpress_has_upcoming(array('artist' => '1702,1703', 'venue' => 1703));
+	} finally {
+		$_GET = $oldGet;
+		$gpo = $oldSettings;
+		foreach (array_reverse($created, true) as $table => $keys) {
+			foreach ($keys as $key => $values) {
+				$wpdb->query("DELETE FROM $table WHERE $key IN (" . implode(',', array_map('intval', $values)) . ')');
+			}
+		}
+	}
+	return $checks;
+}

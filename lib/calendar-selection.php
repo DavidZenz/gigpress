@@ -1,5 +1,5 @@
 <?php
-/** Shared by the opt-in all-dates feed and its shortcode. */
+/** Selection rules for all-dates calendars and public show listings. */
 require_once __DIR__ . '/public-input.php';
 
 const GIGPRESS_ICAL_FILTER_LIMIT = 25;
@@ -34,6 +34,18 @@ function gigpress_ical_placeholders(array $ids): string {
 	return implode(',', array_fill(0, count($ids), '%d'));
 }
 
+/** Use identical membership predicates for calendar history, show listings and date counts. */
+function gigpress_ical_filter_sql(string $alias, array $filters, array &$params): string {
+	$sql = '';
+	foreach (array('artist', 'tour', 'venue') as $key) {
+		if (!isset($filters[$key])) continue;
+		$slots = gigpress_ical_placeholders($filters[$key]);
+		$sql .= " AND $alias.show_{$key}_id IN ($slots)";
+		array_push($params, ...$filters[$key]);
+	}
+	return $sql;
+}
+
 /** PHP collapses repeated keys in $_GET. Reject ambiguous selections before reading IDs. */
 function gigpress_ical_request_filters(): ?array {
 	$input = $_GET;
@@ -48,8 +60,8 @@ function gigpress_ical_request_filters(): ?array {
 	return gigpress_ical_filters($input);
 }
 
-/** Resolve independently of shows, so a valid empty calendar still has a name. */
-function gigpress_ical_filter_label(array $filters): ?string {
+/** Resolve every selected entity independently of whether it has any shows. */
+function gigpress_selection_names(array $filters): ?array {
 	global $wpdb;
 	$tables = array('artist' => GIGPRESS_ARTISTS, 'tour' => GIGPRESS_TOURS, 'venue' => GIGPRESS_VENUES);
 	$names = array();
@@ -63,6 +75,12 @@ function gigpress_ical_filter_label(array $filters): ?string {
 		if (count($rows) !== count($ids)) return null;
 		$names[$key] = implode(', ', array_column($rows, 'name'));
 	}
+	return $names;
+}
+
+function gigpress_ical_filter_label(array $filters): ?string {
+	$names = gigpress_selection_names($filters);
+	if ($names === null) return null;
 	$venue = $names['venue'] ?? null;
 	unset($names['venue']);
 	$label = implode(' — ', $names);

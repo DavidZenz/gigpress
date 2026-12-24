@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . "/../lib/public-input.php";
+require_once __DIR__ . '/../lib/listing-selection.php';
 
 // These two functions are for backwards-compatibility the shortcodes used in GigPress < 2.0
 function gigpress_upcoming($filter = null, $content = null) {
@@ -39,7 +39,14 @@ function gigpress_shows($filter = null, $content = null) {
 	
 	$scope = gigpress_public_choice($scope, array('upcoming', 'past', 'today', 'all'), 'upcoming');
 	$sort = gigpress_public_sort($sort, in_array($scope, array('past', 'all'), true) ? 'DESC' : 'ASC');
-	foreach (array('artist', 'tour', 'venue', 'limit') as $argument) $$argument = gigpress_public_id($$argument);
+	$listing_filters = gigpress_listing_filters(compact('artist', 'tour', 'venue'));
+	if ($listing_filters === null) return gigpress_listing_error();
+	// Existing templates use these scalars to hide the column or heading for a single entity.
+	foreach (array('artist', 'tour', 'venue') as $key) {
+		$ids = $listing_filters[$key] ?? array();
+		$$key = count($ids) === 1 ? $ids[0] : false;
+	}
+	$limit = gigpress_public_id($limit);
 	$group_artists = gigpress_public_choice($group_artists, array('yes', 'no'), 'yes');
 	$artist_order = gigpress_public_choice($artist_order, array('custom', 'alphabetical'), 'custom');
 	$show_menu = gigpress_public_choice($show_menu, array('monthly', 'yearly'), false);
@@ -47,43 +54,23 @@ function gigpress_shows($filter = null, $content = null) {
 
 	$total_artists = $wpdb->get_var("SELECT count(*) from " . GIGPRESS_ARTISTS);
 	
-	// Date conditionals and sorting based on scope
-	switch($scope) {
-		case 'upcoming':
-			$date_condition = "show_expire >= '" . GIGPRESS_NOW . "'";
-			if(empty($sort)) $sort = 'asc';
-			break;
-		case 'past':
-			$date_condition = "show_expire < '" . GIGPRESS_NOW . "'";
-			if(empty($sort)) $sort = 'desc';
-			break;
-		case 'today':
-			$date_condition = "show_expire >= '".GIGPRESS_NOW."' AND show_date <= '".GIGPRESS_NOW."'";
-			if(empty($sort)) $sort = 'asc';
-			break;
-		case 'all':
-			$date_condition = "show_expire != ''";
-			if(empty($sort)) $sort = 'desc';
-			break;
-	}
-	
-	// Artist, tour and venue filtering
-	if($artist) $further_where .= ' AND show_artist_id = ' . $wpdb->prepare('%d', $artist);
-	if($tour) $further_where .= ' AND show_tour_id = ' . $wpdb->prepare('%d', $tour);
-	if($venue) $further_where .= ' AND show_venue_id = ' . $wpdb->prepare('%d', $venue);
-	
+	$source = gigpress_listing_source($listing_filters, $scope);
 	$date_filter = gigpress_public_dates($year, $month);
 	if ($date_filter['queried']) $no_limit = true;
 	if ($date_filter['from'] !== null) {
-		$further_where .= $wpdb->prepare(' AND show_date BETWEEN %s AND %s', $date_filter['from'], $date_filter['to']);
+		$further_where .= $wpdb->prepare(' AND s.show_date BETWEEN %s AND %s', $date_filter['from'], $date_filter['to']);
 	}
 
 	$limit = ($limit && !isset($no_limit)) ? ' LIMIT ' . $wpdb->prepare('%d', $limit) : '';
 	$artist_order = ($artist_order == 'custom') ?  "artist_order ASC," : '';
 	
-	// With the new 'all' scope, we should probably have a third message option, but I'm too lazy
-	// Really, there should just be one generic 'no shows' message. Oh well.
-	$no_results_message = ($scope == 'upcoming') ? wptexturize($gpo['noupcoming']) : wptexturize($gpo['nopast']);
+	$no_results_message = match ($scope) {
+		'upcoming' => wptexturize($gpo['noupcoming']),
+		'past' => wptexturize($gpo['nopast']),
+		default => esc_html__('No shows match this selection.', 'gigpress'),
+	};
+	$rows_sql = 'SELECT *' . $source . $further_where;
+	$order_sql = " ORDER BY s.show_date $sort, s.show_expire $sort, s.show_time $sort, s.show_id $sort";
 	
 	ob_start();
 	foreach ($date_filter['errors'] as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
@@ -122,12 +109,13 @@ function gigpress_shows($filter = null, $content = null) {
 		$artists = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " ORDER BY " . $artist_order . "artist_alpha ASC");
 		$grouped_shows = array();
 		if (!$limit) {
-			$all_shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " AS v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY s.show_date " . $sort . ",s.show_expire " . $sort . ",s.show_time " . $sort);
+			$all_shows = $wpdb->get_results($rows_sql . $order_sql);
 			foreach ((array) $all_shows as $show) $grouped_shows[$show->show_artist_id][] = $show;
 		}
 		
 		foreach($artists as $artist_group) {
-			$shows = !$limit ? ($grouped_shows[$artist_group->artist_id] ?? array()) : $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = " . $artist_group->artist_id . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY s.show_date " . $sort . ",s.show_expire " . $sort . ",s.show_time ". $sort . $limit);
+			$shows = !$limit ? ($grouped_shows[$artist_group->artist_id] ?? array())
+				: $wpdb->get_results($rows_sql . $wpdb->prepare(' AND s.show_artist_id = %d', $artist_group->artist_id) . $order_sql . $limit);
 			
 			if($shows) {
 				// For each artist group
@@ -193,8 +181,7 @@ function gigpress_shows($filter = null, $content = null) {
 
 		// Not grouping by artists
 
-		$shows = $wpdb->get_results("
-			SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY s.show_date " . $sort . ",s.show_expire " . $sort . ",s.show_time " . $sort . $limit);
+		$shows = $wpdb->get_results($rows_sql . $order_sql . $limit);
 				
 		if($shows) {
 		
@@ -309,32 +296,11 @@ function gigpress_menu($options = null) {
 }
 
 
-function gigpress_has_upcoming($filter = null)
-{
+function gigpress_has_upcoming($filter = null) {
 	global $wpdb;
-	$further_where = '';
-	extract(shortcode_atts(array(
-			'tour' => FALSE,
-			'artist' => FALSE,
-			'venue' => FALSE
-		), $filter)
-	);
-	
-	// Artist, tour and venue filtering
-	if($artist) $further_where .= ' AND show_artist_id = ' . $wpdb->prepare('%d', $artist);
-	if($tour) $further_where .= ' AND show_tour_id = ' . $wpdb->prepare('%d', $tour);
-	if($venue) $further_where .= ' AND show_venue_id = ' . $wpdb->prepare('%d', $venue);
-
-	$shows = $wpdb->get_results("
-			SELECT show_id 
-			FROM " . GIGPRESS_SHOWS ." 
-			WHERE show_expire >= '" . GIGPRESS_NOW . "' 
-			AND show_status != 'deleted'" . $further_where . " 
-			LIMIT 1
-		");
-	if($shows) return true;
-	
-	
+	$filters = gigpress_listing_filters((array) $filter);
+	if ($filters === null) return false;
+	return (bool) $wpdb->get_var('SELECT s.show_id' . gigpress_listing_source($filters, 'upcoming') . ' LIMIT 1');
 }
 
 function gigpress_json_ld($showdata)

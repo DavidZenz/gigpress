@@ -178,18 +178,6 @@ function gigpress_ical_all_uid(object $show): string {
 	return 'show-' . (int) ($show->show_id ?? 0) . '@' . $host;
 }
 
-/** Use identical filters for history ranking and the final rows. Only IDs are variable. */
-function gigpress_ical_filter_sql(string $alias, array $filters, array &$params): string {
-	$sql = '';
-	foreach (array('artist', 'tour', 'venue') as $key) {
-		if (!isset($filters[$key])) continue;
-		$slots = gigpress_ical_placeholders($filters[$key]);
-		$sql .= " AND $alias.show_{$key}_id IN ($slots)";
-		array_push($params, ...$filters[$key]);
-	}
-	return $sql;
-}
-
 /** Build one bounded, deterministic query page for the all-dates feed. */
 function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null, array $filters = array(), int $page_size = 100): string {
 	global $wpdb;
