@@ -114,7 +114,7 @@ def passing_report(commit, checksum, manifest_checksum):
         if kind == 'lint':
             row['mapping_assertions'] = 61
         if kind == 'spreadsheet':
-            row['csv'] = dict(sites=3, fields=23, formulas=0,
+            row['csv'] = dict(sites=3, fields=23, formulas=0, selection_rows=5000,
                               mapped_sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'],
                               sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'])
         if kind in ('cell', 'upgrade'):
@@ -196,6 +196,12 @@ class ReleaseTest(unittest.TestCase):
             for branch in matrix.PHP:
                 for scenario in ('hardening', 'full-workflows'):
                     self.assertIn(f'{wp}-{branch}-{scenario}', jobs)
+
+    def test_missing_selection_capacity(self):
+        data = deepcopy(self.report)
+        del next(r for r in data['results'] if 'csv' in r)['csv']['selection_rows']
+        with self.assertRaises(ValueError):
+            matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_missing_duplicate_failed_and_stale(self):
         for change in ('omit', 'duplicate', 'failed', 'stale', 'upgrade', 'checksum', 'runtime'):

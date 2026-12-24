@@ -136,16 +136,21 @@ def execute(args, env, pins, commit, log):
             result = data['public_publishing']
             if case == 'all':
                 result = next(c for c in result['cases'] if c['case'] == 'ical-all-contract')
-            require(result['checks']['filtered_selection_does_not_change_show_or_settings'] is True,
-                    'missing filtered subscriptions')
+            require(all(result['checks'].get(check) is True for check in (
+                'filtered_selection_does_not_change_show_or_settings', 'filtered_multi_exact_once',
+                'filtered_multi_cap_spans_tied_pages', 'filtered_multi_shortcode_canonical')),
+                'missing multi-selection calendar checks')
             if case != 'all':
                 proof = result['evidence']
                 require(len(proof['expected_ids']) == 217 and proof['read_ids'] == [proof['expected_ids']] * 5,
                         'first reads disagree')
         if scenario == 'administration-workflows':
-            require(any(c['checks'].get('calendar_get_preserves_filter_selection') is True
+            require(any(all(c['checks'].get(check) is True for check in (
+                        'calendar_get_preserves_filter_selection', 'calendar_multi_parity_limited',
+                        'calendar_multi_parity_unlimited', 'calendar_preset_user_isolation',
+                        'calendar_preset_reopens', 'calendar_preset_deletes_last_key'))
                         for c in data['administration_workflows']['cases']),
-                    'missing calendar builder')
+                    'missing calendar builder or preset checks')
         row = dict(wordpress=wp, php=pin['php'])
         core = (data.get('http_csv_workflow') or {}).get('core_deprecations')
         if core:
@@ -183,7 +188,7 @@ def execute(args, env, pins, commit, log):
         session = json.loads(start)['session']
         try:
             result = run('node', 'tests/compat/calendar-builder.cjs', session)
-            require('PASS: calendar builder' in result, 'calendar builder')
+            require('PASS: calendar builder private presets, multi-selection previews' in result, 'calendar builder')
         finally:
             run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session)
     elif kind == 'spreadsheet':
@@ -225,7 +230,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
         if kind == 'spreadsheet':
             csv = row['csv']
             require(csv['sites'] == 3 and csv['fields'] == 23 and csv['formulas'] == 0
-                    and csv.get('mapped_sha256') == csv['sha256']
+                    and csv.get('selection_rows') == 5000 and csv.get('mapped_sha256') == csv['sha256']
                     and csv['sha256'] == BASELINE['csv_confirmation']['reexport_sha256'],
                     'spreadsheet evidence mismatch')
         if kind in ('cell', 'upgrade'):

@@ -48,6 +48,7 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 | Shows linked to the current post | `[gigpress_related_shows]` |
 | A link to the all-dates calendar | `[gigpress_ical_all text="Subscribe to all shows"]` |
 | A calendar for artist 12 at venue 7 | `[gigpress_ical_all artist="12" venue="7"]` |
+| Either of two artists on tour 3 at either venue | `[gigpress_ical_all artist="12,15" tour="3" venue="7,9"]` |
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
 
@@ -56,11 +57,17 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 Open **GigPress → Settings → Feeds** and find the **Calendar subscription builder**.
 
 1. Keep **All dates** to include past shows, or choose **Upcoming shows** for ongoing and future dates.
-2. Optionally select an artist, tour or venue. Shows must match every selection. Search longer lists by name. **Reset filters** clears all three choices and keeps the calendar scope.
-3. Check the event count and limit. The preview updates as you choose filters and uses your saved feed settings. With JavaScript off, choose **Update preview**. You can build a link without saving changes.
+2. Check the artists, tours and venues you want. With **All dates**, choose up to 25 per group. For example, two artists and two venues include either artist at either venue. A tour selection also requires a matching tour. Leave a group empty to include all its choices. **Upcoming shows** allows one choice per group.
+3. Check the event count, limit and first three matching shows. Search by name without losing checked items. **Reset filters** clears your choices and keeps the scope. The preview updates as you choose filters and uses your saved feed settings. With JavaScript off, choose **Update preview**. You can build a link without saving changes.
 4. Choose **Copy URL** and paste it into your calendar app’s subscription dialog. For **All dates**, you can also choose **Copy shortcode** and paste it into a WordPress post or page to publish the same link. If copying is unavailable, select the text and copy it manually.
 
 A subscription can pick up rescheduled or cancelled shows. Importing an ICS file once gives you a snapshot.
+
+### Reuse a selection
+
+Under **My calendar presets**, name the displayed preview and choose **Save as new preset**. Presets are private to your administrator account on this site. To make a change, select a preset, choose **Open preset**, adjust the filters and choose **Update from preview**. With JavaScript off, choose **Update preview** before saving. Preset actions reload the page, so save any unrelated settings first.
+
+To rename a preset, enter a new name and choose **Rename selected**. To remove it, check **Confirm deletion** and choose **Delete selected preset**. Already shared links and shortcodes keep their original filters and continue to include new matching shows. Share a fresh link if subscribers should follow a different selection.
 
 | Feed path on your site | What it contains |
 | --- | --- |
@@ -74,7 +81,7 @@ A subscription can pick up rescheduled or cancelled shows. Importing an ICS file
 
 ### Publish a filtered calendar
 
-Place `[gigpress_ical_all tour="9" text="Subscribe to the tour"]` in a page or post. For a direct subscription, append `/?feed=gigpress-ical-filtered&tour=9` to your site address. Replace the example numbers with GigPress IDs. Use one positive ID per filter and combine `artist`, `tour` and `venue` to require every condition. The original `gigpress-ical-all` URL stays site-wide.
+Place `[gigpress_ical_all tour="9" text="Subscribe to the tour"]` in a page or post. For a direct subscription, append `/?feed=gigpress-ical-filtered&tour=9` to your site address. Replace the example numbers with GigPress IDs. Use positive IDs separated by commas in one parameter per group, such as `&artist=12,15&tour=3&venue=7,9`. GigPress sorts and deduplicates IDs and includes each show once. The original `gigpress-ical-all` URL stays site-wide.
 
 The link and calendar use the current names, so renaming a venue leaves its subscription URL intact. A custom all-dates title appears before the selection. The shortcode's optional `text` changes the link label only. A show keeps its site-wide all-dates ID in every filtered calendar.
 

@@ -19,7 +19,7 @@ def transfer(script, *args):
     start = json.loads(command(fixture + ['start', '--wp', '7.1.2', '--php', '8.3']))
     session = start['session']
     try:
-        command(['node', 'tests/compat/' + script, session, *args])
+        return command(['node', 'tests/compat/' + script, session, *args])
     finally:
         stop = json.loads(command(fixture + ['stop', '--session', session]))
         require(stop['cleanup'] == 'PASS', 'CSV site cleanup failed')
@@ -65,7 +65,11 @@ def exercise(work):
     mapped = work / 'mapped.csv'
     transfer('custom-csv.cjs', mapped)
     require(mapped.read_bytes() == raw.read_bytes(), 'mapped import changed export bytes')
-    return dict(client=calc('--version'), sites=3, fields=23, formulas=0,
+    # Keep the capacity exercise off the three sites used to compare exported bytes.
+    capacity = transfer('selection-csv.cjs')
+    require('PASS sparse selection on two pages' in capacity
+            and 'PASS 5,000 selected and imported with JavaScript disabled' in capacity, 'CSV capacity')
+    return dict(client=calc('--version'), sites=3, fields=23, formulas=0, selection_rows=5000,
                 sha256=digest(raw), mapped_sha256=digest(mapped))
 
 

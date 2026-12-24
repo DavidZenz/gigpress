@@ -49,7 +49,7 @@ Start a fresh browser fixture with WordPress 7.1.5 and PHP 8.3 using the start c
 rtk proxy node tests/compat/calendar-builder.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/calendar-screenshots
 ```
 
-The optional second argument saves cropped views at 1440, 375 and 320 pixels. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. The test adds synthetic artists to the loopback fixture, compares the preview with an anonymous download, and checks keyboard navigation, search, reset, delayed and failed responses, a removed selection, unsaved settings and JavaScript-disabled forms. It simulates clipboard outcomes to avoid changing the system clipboard. Run the separate settings smoke case for an actual save and database read-back. Stop the browser fixture after the test, even on failure.
+The optional second argument saves cropped views at 1440, 375 and 320 pixels. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. The test adds synthetic artists to the loopback fixture, compares the preview with an anonymous download, and checks keyboard navigation, search, reset, delayed and failed responses, a removed selection, unsaved settings and JavaScript-disabled forms. It also checks combined filters and the saved preset lifecycle. The original anonymous URL must still return 26 events after changing the saved selection to zero matches and deleting the preset. It simulates clipboard outcomes to avoid changing the system clipboard. Run the separate settings smoke case for an actual save and database read-back. Stop the browser fixture after the test, even on failure.
 
 ### Feeds regression checks
 
