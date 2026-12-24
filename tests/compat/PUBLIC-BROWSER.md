@@ -1,4 +1,22 @@
-# Final-source public browser fixture
+# Public listing browser checks
+
+## Multiple artists, tours and venues
+
+Run the following from the repository root with [the compatibility dependencies](../../docs/releasing.md#rehearse-locally) installed. The layout case checks exact show IDs, date menus, limits, statuses, structured data and subscription links. The browser case uses a separate disposable WordPress site. Keep its private session file local.
+
+```sh
+rtk proxy bash tests/compat/run.sh cell --wp 7.1.5 --php 8.3 --scenario public-publishing --case layout-main
+(
+    set -eu
+    session=$(rtk proxy bash tests/compat/run.sh browser-fixture --action start --wp 7.1.5 --php 8.3 | rtk proxy jq -er .session)
+    trap 'rtk proxy bash tests/compat/run.sh browser-fixture --action stop --session "$session"' EXIT
+    rtk proxy node tests/compat/public-listings.cjs "$session"
+)
+```
+
+The public page shows two dates initially. Use **M** to select May, Tab to reach **Show dates** and Enter to submit. Expect 26 rows. Use **A** to return to **All dates** and submit again to restore the two-row limit. The subscription target must stay the same. The browser test checks this with JavaScript enabled at 1280px and disabled at 320px. Pass an existing local directory as the second script argument to capture both layouts.
+
+## Historical public template and calendar-client fixture
 
 This owned WordPress fixture is prepared for browser and calendar-client observation after the final public fixture and production source edits. It is not acceptance evidence by itself. HTTP assertions and the nine-case matrix are supporting evidence only.
 

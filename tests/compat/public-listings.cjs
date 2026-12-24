@@ -31,7 +31,8 @@ async function visit(browser, width, javaScriptEnabled) {
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), 'listing overflows at ' + width);
     if (process.argv[3]) await page.screenshot({ path: path.join(process.argv[3], 'listing-' + width + '.png'), fullPage: true });
 
-    for (const [key, period, count] of [['m', '2032-05', 26], ['a', '', 2]]) {
+    // Match the visible initial exactly. Native Home/End handling differs on macOS and Linux.
+    for (const [key, period, count] of [['M', '2032-05', 26], ['A', '', 2]]) {
         await menu.focus();
         await page.keyboard.press(key);
         assert.equal(await menu.inputValue(), period);
