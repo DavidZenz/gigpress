@@ -4,18 +4,18 @@ milestone: v2.7.0
 milestone_name: Public Show Listings and WordPress Integration
 current_phase: 20
 current_phase_name: Visitor Experience and Accessibility
-status: Implementing Phase 20
-last_updated: "2026-12-25T19:04:09Z"
+status: Verifying Phase 20
+last_updated: "2026-12-25T19:59:46Z"
 last_activity: 2026-12-25
-last_activity_desc: Passed all ten public cases, eight browser widths and an independent calendar parsing check.
-state_head: b8d8393ea6b82c31358d3582dda8f651345c285f
+last_activity_desc: All 129 compatibility jobs, eight diagnostics and 32 release-tool tests passed on the Phase 20 implementation.
+state_head: 77041ccc85b9d7508c7dfb62bb81210a69293fba
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 13
-  completed_plans: 12
-  percent: 93
-stopped_at: Implementing Phase 20
+  completed_plans: 13
+  percent: 99
+stopped_at: Verifying Phase 20
 ---
 
 # Project State
@@ -31,9 +31,9 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 20 (Visitor Experience and Accessibility)
-Plan: 3 of 4
-Status: Implementing Phase 20
-Last activity: 2026-12-25 — Passed all ten public cases, eight browser widths and an independent calendar parsing check.
+Plan: 4 of 4
+Status: Verifying Phase 20
+Last activity: 2026-12-25 — All 129 compatibility jobs, eight diagnostics and 32 release-tool tests passed on the Phase 20 implementation.
 
 ## Accumulated Context
 
@@ -43,8 +43,8 @@ No unresolved items carried over from the [previous audit](milestones/v2.6.0-MIL
 
 ## Session Continuity
 
-**Last session:** 2026-12-25T19:04:09Z
-**Stopped at:** Implementing Phase 20
-**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-04-PLAN.md
+**Last session:** 2026-12-25T19:59:46Z
+**Stopped at:** Verifying Phase 20
+**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-04-SUMMARY.md
 
 Continue Phase 20 using the [approved decisions](phases/20-visitor-experience-and-accessibility/20-CONTEXT.md). Keep publication separate under the [release process](../docs/releasing.md).
