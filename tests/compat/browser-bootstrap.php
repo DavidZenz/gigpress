@@ -535,6 +535,12 @@ if ($mode === 'seed') {
         $wpdb->update(GIGPRESS_SHOWS, array('show_artist_id' => $artist + 2, 'show_date' => '2033-06-02',
             'show_expire' => '2033-06-02', 'show_status' => 'soldout'), array('show_id' => $ids[25]));
         $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => $ids[1]));
+        // More than one page of search results, with no additional shows.
+        for ($i = 1; $i <= 29; $i++) {
+            $name = sprintf('Štage Duo %02d', $i);
+            if ($i === 29) $name .= ' & ' . str_repeat('Musikerin', 8);
+            $wpdb->insert(GIGPRESS_ARTISTS, array('artist_name' => $name, 'artist_alpha' => strtolower($name), 'artist_url' => ''));
+        }
         if (!user_can($writer, 'publish_posts') || user_can($writer, $settings['user_level'])) {
             throw new RuntimeException('Invalid permissions for the block author.');
         }

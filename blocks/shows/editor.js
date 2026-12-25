@@ -61,6 +61,10 @@
 			setLabels(previous => ({ ...previous, [id]: option.label }));
 			update(group, [...ids, id]);
 			setSearch('');
+			if (ids.length + 1 === config.maxItems) {
+				// The input is about to be disabled. Keep keyboard focus on the new selection.
+				requestAnimationFrame(() => picker.current?.querySelector('li:last-child .gp-shows-remove')?.focus());
+			}
 		}
 		function remove(id) {
 			const next = ids.filter(value => value !== id);
@@ -69,10 +73,12 @@
 			requestAnimationFrame(() => picker.current?.querySelector('input')?.focus());
 		}
 		return el('div', { className: 'gp-shows-picker', ref: picker },
-			el(ComboboxControl, {
-				...sizing, label: groups[group], options, value: null, allowReset: false,
-				onFilterValueChange: setSearch, onChange: add, isLoading: loading, disabled: full || !postId
-			}),
+			// ComboboxControl does not forward disabled to its input on either supported line.
+			el('fieldset', { disabled: full || !postId, className: 'gp-shows-search' },
+				el(ComboboxControl, {
+					...sizing, label: groups[group], options: full ? [] : options, value: null, allowReset: false,
+					onFilterValueChange: setSearch, onChange: add, isLoading: loading
+				})),
 			full && el('p', { className: 'gp-shows-help', role: 'status' },
 				__('Remove a selection to add another.', 'gigpress')),
 			value?.more && !full && el('p', { className: 'gp-shows-help' },

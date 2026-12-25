@@ -70,6 +70,12 @@
 	grid-template-columns: minmax(0, 1fr);
 	gap: 16px;
 }
+.gp-shows-panel .gp-shows-search {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
 .gp-shows-panel .gp-shows-help {
 	margin: 0;
 	color: #50575e;

@@ -71,9 +71,55 @@ async function sample(page, total, displayed, expected) {
     assert.deepEqual(await block.locator('[data-show-id]').evaluateAll(list => list.map(el => Number(el.dataset.showId))), expected);
 }
 
+async function selectionLimit(page) {
+    const group = page.locator('.gp-shows-picker').first();
+    const field = group.getByRole('combobox', { name: 'Search artists' });
+    await group.getByText('Type more of the name to narrow the results.').waitFor();
+    await field.click();
+    await group.getByRole('option').first().waitFor();
+    assert.equal(await group.getByRole('option').count(), 25);
+    await field.press('Escape');
+
+    // Start one below the limit, then use the real keyboard picker for the last selection.
+    await page.evaluate(() => {
+        const { clientId } = wp.data.select('core/block-editor').getBlocks()[0];
+        const artist = Array.from({ length: 24 }, (_, i) => String(i + 1));
+        wp.data.dispatch('core/block-editor').updateBlockAttributes(clientId, { listing: { artist } });
+    });
+    await button(page, 'Remove Browser Band').waitFor();
+    const endpoint = url => decodeURIComponent(url.href).includes('/shows/artist');
+    await page.route(endpoint, route => route.fulfill({ status: 503, json: { code: 'offline' } }));
+    await field.fill('Štage Duo 29');
+    const retry = button(page, 'Retry search');
+    await retry.waitFor();
+    assert.ok(await button(page, 'Remove Browser Band').isVisible());
+    await page.unroute(endpoint);
+    await retry.press('Enter');
+    await retry.waitFor({ state: 'detached' });
+
+    const name = 'Štage Duo 29 & ' + 'Musikerin'.repeat(8);
+    await choose(page, 'artists', 'Štage Duo 29', name);
+    await page.getByText('Remove a selection to add another.').waitFor();
+    await group.locator('li:last-child button:focus').waitFor();
+    assert.equal(await group.locator('.gp-shows-remove').count(), 25);
+    assert.ok(await group.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    assert.ok(await field.isDisabled());
+    await sample(page, 26, 26, [1, 2, 3, 4, 5]);
+    await page.keyboard.press('Enter');
+    await group.locator('input:focus').waitFor();
+    assert.ok(await field.isEnabled());
+    assert.equal(await group.locator('.gp-shows-remove').count(), 24);
+    await page.evaluate(() => {
+        const { clientId } = wp.data.select('core/block-editor').getBlocks()[0];
+        wp.data.dispatch('core/block-editor').updateBlockAttributes(clientId, { listing: undefined });
+    });
+    await sample(page, 26, 26, [1, 2, 3, 4, 5]);
+}
+
 async function editing(page) {
     await sample(page, 26, 26, [1, 2, 3, 4, 5]);
     assert.match(await preview(page).innerText(), /Cancelled/);
+    await selectionLimit(page);
     await choose(page, 'artists', 'Browser Band', 'Browser Band');
     await sample(page, 25, 25, [1, 2, 3, 4, 5]);
     await choose(page, 'artists', '72', 'Browser order 72');
