@@ -74,6 +74,24 @@ async function native(browser) {
     await page.fill('#gp-listing-limit', '3');
     await submit(page, '#gp-listing-retry');
     assert.match(await page.inputValue(shortcode), /limit="3"/);
+    const name = 'No script dates ' + Date.now();
+    await page.fill('#gp-listing-name', name);
+    await page.fill('#gp-listing-limit', '4');
+    await preset(page, 'save');
+    assert.match(await page.innerText('.gp-listing-results'), /My listing presets/);
+    assert.match(await page.innerText('#gp-listing-builder .notice-error'), /Review the updated preview/);
+    assert.equal(await page.inputValue('#gp-listing-name'), name);
+    await preset(page, 'save');
+    const saved = await page.inputValue('#gp-listing-preset');
+    assert.ok(saved);
+    await page.goto(builder);
+    await page.selectOption('#gp-listing-preset', saved);
+    await preset(page, 'open');
+    assert.match(await page.inputValue(shortcode), /limit="4"/);
+    await page.locator('[name=gp_listing_confirm]').press('Space');
+    assert.ok(await page.isChecked('[name=gp_listing_confirm]'));
+    await preset(page, 'delete');
+    assert.equal(await page.locator('#gp-listing-preset option[value="' + saved + '"]').count(), 0);
     await page.close();
 
     const denied = await login(browser, false, session.subscriber_user);
@@ -139,6 +157,7 @@ async function testRequests(page) {
     assert.ok(await page.isHidden('#gp-listing-output') && await page.isDisabled('#gp-listing-copy'));
     assert.equal(await page.inputValue(shortcode), '');
     assert.equal(await page.locator('#gp-listing-sample li').count(), 0);
+    assert.ok(await page.isDisabled('[name=gp_listing_preset_action][value=save]'));
     await page.unroute(endpoint, failPreview);
     await page.locator('#gp-listing-retry').press('Enter');
     assert.match(await ready(page), /limit="2"/);
@@ -189,6 +208,52 @@ async function publicRows(browser, link, label = 'Choose a month') {
     return rows;
 }
 
+async function preset(page, action) {
+    await submit(page, '[name=gp_listing_preset_action][value=' + action + ']');
+}
+
+async function savedListing(browser, page, code, link, expected) {
+    await page.setViewportSize({ width: 1440, height: 980 });
+    const name = 'Autumn dates ' + Date.now();
+    const selection = page.locator('#gp-listing-preset');
+    await page.fill('#gp-listing-name', name);
+    await preset(page, 'save');
+    const id = await selection.inputValue();
+    assert.ok(id);
+    assert.equal(await selection.locator('option:checked').textContent(), name);
+    await layout(page, 1440, 'saved');
+    await layout(page, 320, 'saved-mobile');
+    const owner = await login(browser, false, session.admin_user);
+    await owner.goto(builder);
+    assert.equal(await owner.locator('#gp-listing-preset option[value="' + id + '"]').count(), 0);
+    await owner.close();
+
+    await page.goto(builder);
+    assert.equal(await ready(page), '[gigpress_shows]');
+    await selection.selectOption(id);
+    await preset(page, 'open');
+    assert.equal(await ready(page), code);
+    await page.fill('#gp-listing-limit', '1');
+    assert.ok(await page.isDisabled('[name=gp_listing_preset_action][value=update]'));
+    assert.match(await ready(page), /limit="1"/);
+    await preset(page, 'update');
+    await page.fill('#gp-listing-name', 'Club dates');
+    await preset(page, 'rename');
+    assert.equal(await selection.locator('option:checked').textContent(), 'Club dates');
+    await page.goto(builder);
+    await selection.selectOption(id);
+    await preset(page, 'open');
+    assert.equal(await ready(page), code.replace('limit="2"', 'limit="1"'));
+    assert.deepEqual(await publicRows(browser, link), expected);
+    await preset(page, 'delete');
+    assert.match(await page.textContent('#gp-listing-builder .notice-error'), /Confirm deletion/);
+    await page.locator('[name=gp_listing_confirm]').press('Space');
+    assert.ok(await page.isChecked('[name=gp_listing_confirm]'));
+    await preset(page, 'delete');
+    assert.equal(await page.locator('#gp-listing-preset option[value="' + id + '"]').count(), 0);
+    assert.deepEqual(await publicRows(browser, link), expected);
+}
+
 async function live(browser) {
     const page = await login(browser, true);
     await page.goto(builder);
@@ -229,6 +294,7 @@ async function live(browser) {
     assert.deepEqual(expected, ['26', '25']);
     const link = await publish(page, text);
     assert.deepEqual(await publicRows(browser, link), expected);
+    await savedListing(browser, page, text, link, expected);
     await page.close();
 }
 
@@ -238,7 +304,7 @@ async function live(browser) {
         await native(browser);
         await live(browser);
         assert.deepEqual(errors, []);
-        console.log('PASS: listing builder editor access, native and live previews, keyboard selection and public shortcode parity');
+        console.log('PASS: listing builder editor access, native and live previews, keyboard selection, public shortcode parity and private presets');
     } finally {
         await browser.close();
     }
