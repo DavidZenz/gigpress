@@ -52,6 +52,19 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
 
+### Use the GigPress Shows block
+
+In the **2.7.0 development version**, anyone who can edit a post or page can insert **GigPress Shows**. The block starts with upcoming dates. You can build a listing even when someone else manages the shows.
+
+1. Open the block inserter, search for **GigPress Shows** and select it.
+2. In **Choose shows**, search by artist, tour or venue name. You can also search by city. Choose up to 25 items per group. Leave a group empty to include all. Use the × beside a name to remove it.
+3. In **Display**, set the date range and order. Group shows by artist to limit each artist separately, or choose **One list** for an overall limit. In **Date menu**, optionally add a month or year selector with counts.
+4. Check the first five shows and the matching and displayed counts. Use WordPress **Preview** to check your theme’s layout. Publish when ready.
+
+A valid empty listing starts showing dates as they are added. If a selected name becomes unavailable, remove or replace it in the sidebar. For a loading error, choose **Retry preview**.
+
+The block saves your choices. Rescheduled and cancelled shows update on the site without another post edit. Existing shortcodes and custom templates continue to work. Each block’s date menu works independently, even alongside a shortcode. Private presets stay in the Listing Builder.
+
 ### Build a listing by name
 
 The 2.7.0 development version adds **GigPress → Listing Builder** below **Shows**. Anyone with permission to manage shows can use it.
