@@ -149,13 +149,20 @@ if [[ "$MODE" == administration-contract-test ]]; then
   exit 0
 fi
 
-# The ownership contract is runnable before transport implementation (TDD RED).
+# Invalid sessions and incomplete installed-package requests must fail before starting containers.
 if [[ "$MODE" == browser-contract-test ]]; then
   test_output=$(bash "$COMPAT_DIR/run.sh" browser-fixture --action status --session /tmp/foreign-gigpress-session.json 2>&1) && test_exit=0 || test_exit=$?
   if [[ "$test_exit" -ne 0 && "$test_output" == *'not an owned private browser session'* ]]; then
-    printf 'ok 1 - browser-session.foreign_metadata_rejected\n# tests 1\n# pass 1\n# fail 0\n'
+    printf 'ok 1 - browser-session.foreign_metadata_rejected\n'
   else
     printf 'not ok 1 - browser-session.foreign_metadata_rejected\n# expected: not an owned private browser session\n# actual: %s\n# tests 1\n# pass 0\n# fail 1\n' "$test_output"
+    exit 1
+  fi
+  test_output=$(GIGPRESS_TARGET=2.7.0 GIGPRESS_CANDIDATE_DIR='' bash "$COMPAT_DIR/run.sh" browser-fixture --action start --case block 2>&1) && test_exit=0 || test_exit=$?
+  if [[ "$test_exit" -ne 0 && "$test_output" == *'missing block manifest'* ]]; then
+    printf 'ok 2 - browser-session.missing_block_manifest_rejected\n# tests 2\n# pass 2\n# fail 0\n'
+  else
+    printf 'not ok 2 - browser-session.missing_block_manifest_rejected\n# actual: %s\n# tests 2\n# pass 1\n# fail 1\n' "$test_output"
     exit 1
   fi
   exit 0
@@ -1376,6 +1383,7 @@ run_browser_fixture() {
   # This must remain in scope when the EXIT trap runs after the function returns.
   BROWSER_PLUGIN_DIR="$ROOT"
   if [[ "$action" == start && "$browser_case" == block && -n "${GIGPRESS_TARGET:-}" ]]; then
+    [[ -n "${GIGPRESS_CANDIDATE_DIR:-}" && -f "$GIGPRESS_CANDIDATE_DIR/gigpress-$GIGPRESS_TARGET.manifest.json" ]] || fail "missing block manifest"
     BROWSER_PLUGIN_DIR="$RESULT_DIR/installed/gigpress"
     [[ -f "$BROWSER_PLUGIN_DIR/blocks/shows/block.json" ]] || fail "missing installed block"
   fi
