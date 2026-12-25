@@ -11,7 +11,7 @@
     {
       "number": "18",
       "name": "Show Listing Builder",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "19",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 18",
-    "label": "Implement Phase 18 — Show Listing Builder",
-    "reason": "The three plans cover every approved decision and all five requirements."
+    "command": "/gsd:discuss-phase 19",
+    "label": "Discuss Phase 19 — Native WordPress Block",
+    "reason": "Phase 18 is verified. Discuss block configuration, editor preview, rendering and distribution before planning Phase 19."
   },
-  "updated_at": "2026-12-25T09:56:51.584Z"
+  "updated_at": "2026-12-25T15:24:56.351Z"
 }

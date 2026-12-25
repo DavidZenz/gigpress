@@ -12,7 +12,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed all 20 requirements. The [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) on December 24, 2026 at `b23efc7`. All 125 checks passed, including upgrades from 2.5.0. The public ZIP and manifest matched the reviewed files.
 
-The development checkout supports [multi-selection show listings](phases/17-multi-selection-show-listings/17-VERIFICATION.md). All 125 local compatibility jobs passed with a temporary 2.7.0 build. The [show listing builder](phases/18-show-listing-builder/18-HANDOFF.md) is next.
+The development checkout supports [multi-selection show listings](phases/17-multi-selection-show-listings/17-VERIFICATION.md) and the [Listing Builder](phases/18-show-listing-builder/18-VERIFICATION.md). All 125 local compatibility jobs passed with a temporary 2.7.0 build. The [native WordPress block](phases/19-native-wordpress-block/19-HANDOFF.md) is next.
 
 ## Current Milestone: v2.7.0 Public Show Listings and WordPress Integration
 
@@ -65,10 +65,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **CSV-08 through CSV-12** — Save personal mapping profiles, compare conflicts, select eligible shows and download correction reports. [Phase 15 passed all five criteria](milestones/v2.6.0-phases/15-import-profiles-and-conflict-management/15-VERIFICATION.md).
 - ✓ **ICAL-07, ICAL-08 and FEED-05 through FEED-07** — Combine artists, tours and venues, save private presets and share matching calendar links and shortcodes. [Phase 16 passed all five criteria](milestones/v2.6.0-phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md).
 - ✓ **PUB-03 through PUB-06, UPD-07 and REL-10** — Combine filters in listings and menus, preserve publishing behavior and saved preferences, and run browser checks on Linux during development. [Phase 17 passed all five criteria](phases/17-multi-selection-show-listings/17-VERIFICATION.md).
+- ✓ **BUILD-01 through BUILD-05** — Select shows by name, preview the public order, copy a standalone shortcode and keep private presets. [Phase 18 passed all five criteria](phases/18-show-listing-builder/18-VERIFICATION.md).
 
 ### Active
 
-- Phase 18 — Let site owners configure, preview, save and copy show listings.
 - Phase 19 — Let editors insert and preview a native GigPress Shows block.
 - Phase 20 — Let visitors filter and share a listing, find subscription actions and use the controls on narrow screens and by keyboard.
 
@@ -140,10 +140,12 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Store normalized selections in public links and shortcodes. Keep saved presets private to each administrator and site. | Subscribers keep their chosen filters when a preset changes or disappears. | Phase 16 verified matching anonymous downloads, stable event IDs and unchanged shared links. |
 | Share one selection and date rule between listings and menus. | Visitors should see matching counts, and a bad selection must never expose unrelated shows. | Phase 17 verified exact IDs, per-artist and flat limits, ongoing dates and explicit resets. |
 | Link the full multi-selection to an all-dates calendar. | A period or display limit may hide artists and dates from the visible sample. | Phase 17 verified the complete calendar link, single-ID feeds and custom footer behavior. |
+| Put Listing Builder beside Shows and share the public ordering rules. | Editors need to see what the page will display without managing site settings. | Phase 18 verified search, selection, grouped and total limits, preview recovery and copying with or without JavaScript. |
+| Keep presets private to each user and site. Publish the selected settings in the shortcode. | A saved configuration can change without altering a published page. | Phase 18 verified anonymous output after preset changes and deletion, isolation from other preferences and scoped uninstall. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-24 after verifying Phase 17 of v2.7.0.*
+*Last updated on 2026-12-25 after verifying Phase 18 of v2.7.0.*

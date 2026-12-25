@@ -17,11 +17,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Show Listing Builder
 
-- [ ] **BUILD-01**: An authorized user can search for artists, tours and venues by name and select several without losing earlier choices.
-- [ ] **BUILD-02**: An author can set upcoming, past, today or all dates, sorting, grouping, display limits and a date menu in the builder.
-- [ ] **BUILD-03**: An author can preview matching shows and counts, recognize stale or failed results and correct the selection before copying.
-- [ ] **BUILD-04**: An author can copy a `[gigpress_shows]` shortcode that reproduces the preview, including by manual selection when clipboard access is unavailable.
-- [ ] **BUILD-05**: An authorized user can save, reopen, change, rename and delete named listing presets independently of published pages.
+- [x] **BUILD-01**: An authorized user can search for artists, tours and venues by name and select several without losing earlier choices.
+- [x] **BUILD-02**: An author can set upcoming, past, today or all dates, sorting, grouping, display limits and a date menu in the builder.
+- [x] **BUILD-03**: An author can preview matching shows and counts, recognize stale or failed results and correct the selection before copying.
+- [x] **BUILD-04**: An author can copy a `[gigpress_shows]` shortcode that reproduces the preview, including by manual selection when clipboard access is unavailable.
+- [x] **BUILD-05**: An authorized user can save, reopen, change, rename and delete named listing presets independently of published pages.
 
 ### Native WordPress Block
 
@@ -62,11 +62,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 | PUB-06 | Phase 17 | Complete |
 | UPD-07 | Phase 17 | Complete |
 | REL-10 | Phase 17 | Complete |
-| BUILD-01 | Phase 18 | Pending |
-| BUILD-02 | Phase 18 | Pending |
-| BUILD-03 | Phase 18 | Pending |
-| BUILD-04 | Phase 18 | Pending |
-| BUILD-05 | Phase 18 | Pending |
+| BUILD-01 | Phase 18 | Complete |
+| BUILD-02 | Phase 18 | Complete |
+| BUILD-03 | Phase 18 | Complete |
+| BUILD-04 | Phase 18 | Complete |
+| BUILD-05 | Phase 18 | Complete |
 | BLOCK-01 | Phase 19 | Pending |
 | BLOCK-02 | Phase 19 | Pending |
 | BLOCK-03 | Phase 19 | Pending |

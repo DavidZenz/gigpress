@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.7.0
 milestone_name: Public Show Listings and WordPress Integration
-current_phase: 18
-current_phase_name: Show Listing Builder
-status: executing
-last_updated: "2026-12-25T09:56:51.570Z"
+current_phase: 19
+current_phase_name: Native WordPress Block
+status: Ready to discuss Phase 19
+last_updated: "2026-12-25T15:24:56.333Z"
 last_activity: 2026-12-25
-last_activity_desc: Private presets and publishing verified.
-state_head: cf3f3076e7f3a63e858950c154cc178c81aa19c6
+last_activity_desc: Refreshed Phase 17 and verified all five Phase 18 requirements with 125 compatibility jobs passing.
+state_head: 94dd4aaeff1cb22945a134e30f52447f6662fabd
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 6
   completed_plans: 6
-  percent: 25
-stopped_at: 18-03 completed
+  percent: 50
+stopped_at: Phase 18 verified, ready to discuss Phase 19
 ---
 
 # Project State
@@ -26,21 +26,21 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 17](phases/17-multi-selection-show-listings/17-VERIFICATION.md) is complete. Six of the [20 requirements](REQUIREMENTS.md) are verified. The [roadmap](ROADMAP.md) continues with the show listing builder, native block and visitor controls.
+**Current focus** — [Phase 17](phases/17-multi-selection-show-listings/17-VERIFICATION.md) and [Phase 18](phases/18-show-listing-builder/18-VERIFICATION.md) are complete. Eleven of the [20 requirements](REQUIREMENTS.md) are verified. The [roadmap](ROADMAP.md) continues with the native block and visitor controls.
 
 ## Current Position
 
-Phase: 18 (Show Listing Builder) — EXECUTING
-Plan: 3 of 3 completed
-Status: Executing Phase 18
-Last activity: 2026-12-25 — Private presets and publishing verified.
+Phase: 19 (Native WordPress Block)
+Plan: Not started
+Status: Ready to discuss Phase 19
+Last activity: 2026-12-25 — Refreshed Phase 17 and verified all five Phase 18 requirements with 125 compatibility jobs passing.
 
 ## Accumulated Context
 
-The [2.6.0 release](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) is published and verified. Keep its shortcodes, site data, template overrides and calendar identities intact. The [upgrade baseline](../tools/release/baseline.json) pins both published files. The [rehearsal](phases/17-multi-selection-show-listings/17-RESULTS.json) passed on ee345a6. The [validation notes](phases/17-multi-selection-show-listings/17-VALIDATION.md) record earlier attempts and WordPress core notices.
+The [2.6.0 release](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) is published and verified. Keep its shortcodes, site data, template overrides and calendar identities intact. The [upgrade baseline](../tools/release/baseline.json) pins both published files. The [rehearsal](phases/18-show-listing-builder/18-RESULTS.json) passed on 9d7b62b. The [validation notes](phases/18-show-listing-builder/18-VALIDATION.md) record the spreadsheet rerun and unchanged WordPress core notices.
 
 No unresolved items carried over from the [previous audit](milestones/v2.6.0-MILESTONE-AUDIT.md). No pending todos or technical blockers.
 
 ## Session Continuity
 
-Implement the [three plans](ROADMAP.md#phase-18-show-listing-builder) against the [four approved decisions](phases/18-show-listing-builder/18-CONTEXT.md). Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
+Discuss BLOCK-01 through BLOCK-04 using the [Phase 19 handoff](phases/19-native-wordpress-block/19-HANDOFF.md) and [milestone research](research/SUMMARY.md). Phase 19 decisions are open. Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.

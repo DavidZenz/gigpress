@@ -17,7 +17,7 @@ Publish a schedule for groups of artists, tours and venues. Let authors configur
 ## Phases
 
 - [x] **Phase 17: Multi-selection Show Listings** - Site owners can publish one listing for several artists, tours and venues with accurate date menus and consistent grouping. (completed 2026-12-24)
-- [ ] **Phase 18: Show Listing Builder** - Site owners can preview a listing and generate a reusable shortcode without looking up IDs.
+- [x] **Phase 18: Show Listing Builder** - Site owners can preview a listing and generate a reusable shortcode without looking up IDs. (completed 2026-12-25)
 - [ ] **Phase 19: Native WordPress Block** - Editors can configure and publish GigPress Shows directly in the WordPress block editor.
 - [ ] **Phase 20: Visitor Experience and Accessibility** - Visitors can narrow and share a published schedule, find calendar links and use the listing on a phone or by keyboard.
 
@@ -61,10 +61,13 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 **Canonical refs**: `admin/calendar-builder.php`, `admin/calendar-presets.php`, `scripts/gigpress-admin.js`, `css/gigpress-admin.css`, `output/gigpress_shows.php`, `tests/compat/calendar-builder.cjs`
 **UI hint**: yes
-**Plans**: 3 plans, executed in order
+**Plans**: 3 complete
+
 - [x] [18-01](phases/18-show-listing-builder/18-01-PLAN.md) — Shared listing settings and preview
 - [x] [18-02](phases/18-show-listing-builder/18-02-PLAN.md) — Accessible Listing Builder and safe copying
 - [x] [18-03](phases/18-show-listing-builder/18-03-PLAN.md) — Private presets and publishing verification
+
+[Phase 18 verification](phases/18-show-listing-builder/18-VERIFICATION.md) covers all five criteria, the four approved decisions and the [125-job rehearsal](phases/18-show-listing-builder/18-RESULTS.json). See the [block handoff](phases/19-native-wordpress-block/19-HANDOFF.md) for what carries forward.
 
 ### Phase 19: Native WordPress Block
 
@@ -103,6 +106,6 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 17. Multi-selection Show Listings | 3/3 | Complete | 2026-12-24 |
-| 18. Show Listing Builder | 3/3 | Verifying | — |
+| 18. Show Listing Builder | 3/3 | Complete | 2026-12-25 |
 | 19. Native WordPress Block | 0/TBD | Not started | — |
 | 20. Visitor Experience and Accessibility | 0/TBD | Not started | — |
