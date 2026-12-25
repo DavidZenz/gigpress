@@ -20,7 +20,8 @@ from release import REPO, assets, notes, version
 
 def verify_package(directory, value, overrides=None):
     data = release.verify_pair(directory, value)
-    files = {'gigpress.php', 'changelog.txt', 'readme.txt', 'docs/calendar-identity-migration.md'}
+    files = {'gigpress.php', 'changelog.txt', 'readme.txt', 'docs/calendar-identity-migration.md',
+             'blocks/shows/block.json', 'blocks/shows/editor.js'}
     allowed = {'admin': ['php'], 'lib': ['php'], 'output': ['php'], 'templates': ['php'],
                'css': ['css'], 'scripts': ['js'], 'images': ['jpg', 'png', 'gif', 'svg'],
                'langs': ['mo', 'po', 'pot']}

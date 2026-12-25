@@ -15,6 +15,11 @@ function gigpress_archive($filter = null, $content = null) {
 
 
 function gigpress_shows($filter = null, $content = null) {
+	return gigpress_render_shows($filter, $content);
+}
+
+/** Shared public output for classic shortcodes and the dynamic block. */
+function gigpress_render_shows($filter, $content = null) {
 
 	global $wpdb, $gpo;
 	$further_where = $limit = '';

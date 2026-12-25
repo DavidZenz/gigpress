@@ -144,6 +144,8 @@ function gigpress_public_listing_checks(): array {
 		$checks['listing_archive_alias'] = $ids(do_shortcode('[gigpress_archive artist="1701,1702"]')) === array(17027);
 		require_once __DIR__ . '/listing-preview.php';
 		$checks += gigpress_listing_builder_checks($ids);
+		require_once __DIR__ . '/shows-block.php';
+		$checks += gigpress_shows_block_checks($ids);
 
 		$target = home_url('/?feed=gigpress-ical-filtered&artist=1701,1702&tour=1701,1702&venue=1701,1702');
 		$href = static fn($html) => html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');

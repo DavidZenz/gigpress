@@ -82,6 +82,7 @@ require('admin/import-export.php');
 require_once __DIR__ . '/admin/permanent-delete.php';
 
 require('output/gigpress_shows.php');
+require_once __DIR__ . '/lib/shows-block.php';
 require('output/gigpress_related.php');
 require('output/gigpress_sidebar.php');
 require('output/feed.php');
@@ -847,6 +848,7 @@ function fetch_gigpress_venues() {
 register_activation_hook(__FILE__,'gigpress_install');
 register_uninstall_hook(__FILE__, 'gigpress_uninstall');
 
+add_action('init', 'gigpress_register_shows_block');
 add_action('init','add_gigpress_feeds');
 add_action('init', 'gigpress_calendar_initialize', 20);
 foreach (array('admin_email', 'timezone_string', 'gmt_offset', 'home', 'siteurl') as $calendar_option) {

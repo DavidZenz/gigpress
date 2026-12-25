@@ -20,6 +20,7 @@ assert f'= {version} =' in (ROOT / 'changelog.txt').read_text()
 files = [ROOT / name for name in ('gigpress.php', 'readme.txt', 'changelog.txt')]
 # Calendar compatibility instructions are referenced by the shipped readme.
 files.append(ROOT / 'docs/calendar-identity-migration.md')
+files.extend(ROOT / 'blocks/shows' / name for name in ('block.json', 'editor.js'))
 for directory, suffixes in {
     'admin': {'.php'}, 'output': {'.php'}, 'templates': {'.php'},
     'lib': {'.php'}, 'css': {'.css'}, 'scripts': {'.js'},
