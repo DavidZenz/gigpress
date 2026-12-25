@@ -9,10 +9,10 @@ Give visitors control over the shows they see on a published page and explain th
 <decisions>
 ## Implementation Decisions
 
-- **D-01** — Offer opt-in artist, tour, venue and date dropdowns in the Listing Builder, native block and shortcode. A visitor can only narrow the publisher’s choices. An empty intersection has a visible recovery path.
-- **D-02** — Give each enabled listing a persistent identifier. Support copying a URL, reload, browser history and independent reset. Preserve existing URLs, other listings and unrelated query parameters. Implement identity first and cover reordering and duplication.
-- **D-03** — Use native labelled controls with explicit Apply and Reset, visible keyboard focus, readable cancelled and sold-out states and useful empty results. Support desktop and 320 CSS pixels with JavaScript disabled.
-- **D-04** — The subscription follows the exact effective artist, tour and venue combination across dates. Explain how the displayed month and site calendar history differ. Keep existing event identities and cancellation handling.
+- **D-01 — Visitor filters** Offer opt-in artist, tour, venue and date dropdowns in the Listing Builder, native block and shortcode. A visitor can only narrow the publisher’s choices. An empty intersection has a visible recovery path.
+- **D-02 — Sharing and reset** Give each enabled listing a persistent identifier. Support copying a URL, reload, browser history and independent reset. Preserve existing URLs, other listings and unrelated query parameters. Implement identity first and cover reordering and duplication.
+- **D-03 — Accessibility** Use native labelled controls with explicit Apply and Reset, visible keyboard focus, readable cancelled and sold-out states and useful empty results. Support desktop and 320 CSS pixels with JavaScript disabled.
+- **D-04 — Calendar subscription** The subscription follows the exact effective artist, tour and venue combination across dates. Explain how the displayed month and site calendar history differ. Keep existing event identities and cancellation handling.
 </decisions>
 
 <canonical_refs>
