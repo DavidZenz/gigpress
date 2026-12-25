@@ -1373,6 +1373,12 @@ run_browser_fixture() {
   done
   [[ "$action" =~ ^(smoke|start|status|check|stop)$ ]] || fail "browser-fixture requires smoke, start, status, check or stop"
   [[ "$browser_case" =~ ^(entry|settings|guards|csv|permanent|block|all)$ ]] || fail "unknown browser HTTP case"
+  # This must remain in scope when the EXIT trap runs after the function returns.
+  BROWSER_PLUGIN_DIR="$ROOT"
+  if [[ "$action" == start && "$browser_case" == block && -n "${GIGPRESS_TARGET:-}" ]]; then
+    BROWSER_PLUGIN_DIR="$RESULT_DIR/installed/gigpress"
+    [[ -f "$BROWSER_PLUGIN_DIR/blocks/shows/block.json" ]] || fail "missing installed block"
+  fi
   if [[ "$action" == status || "$action" == check || "$action" == stop ]]; then
     # No eval/source: reconstruct only allowlisted fields after strict private-file checks.
     [[ -n "$session" && -f "$session" && ! -L "$session" && ! -L "$(dirname "$session")" ]] || fail "not an owned private browser session"
@@ -1404,7 +1410,7 @@ run_browser_fixture() {
   COMPOSE=(docker compose --project-name "$PROJECT" --file "$COMPAT_DIR/compose.yaml" --file "$COMPAT_DIR/compose.browser.yaml")
   compose_env() {
     env -u COMPOSE_FILE -u COMPOSE_PROJECT_NAME -u WORDPRESS_DB_HOST -u MYSQL_HOST -u DB_HOST -u DATABASE_URL \
-      REPO_ROOT="$ROOT" WORDPRESS_IMAGE="$(runtime_image "$PHP_VERSION")" COMPAT_TABLE_PREFIX=wp_ \
+      REPO_ROOT="$BROWSER_PLUGIN_DIR" WORDPRESS_IMAGE="$(runtime_image "$PHP_VERSION")" COMPAT_TABLE_PREFIX=wp_ \
       COMPAT_DB_PASSWORD="$DB_PASSWORD" COMPAT_DB_ROOT_PASSWORD="$DB_ROOT_PASSWORD" COMPAT_BROWSER_OWNER="$BROWSER_OWNER" "${COMPOSE[@]}" "$@"
   }
   browser_cleanup() {
@@ -1466,6 +1472,20 @@ run_browser_fixture() {
     printf '%s\n' "$result" | tee "$RESULT_DIR/csv-browser-check.json"
     printf '%s\n' "$result" | jq -e '.status == "PASS" and .assertion_count > 0 and (.checks|length) == .assertion_count and ([.checks[]]|all) and (.errors|length) == 0 and (.http_errors|length) == 0' >/dev/null || fail "owned CSV fixture check contract failed"
     return 0
+  fi
+  if [[ "$BROWSER_PLUGIN_DIR" != "$ROOT" ]]; then
+    # Compare every installed file from inside WordPress, independently of the host extraction.
+    compose_env exec -T wordpress php -r '
+      $manifest = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+      $root = "/var/www/html/wp-content/plugins/gigpress/";
+      $files = array();
+      foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+          $files[substr($file->getPathname(), strlen($root))] = hash_file("sha256", $file->getPathname());
+      }
+      ksort($files);
+      ksort($manifest["contents"]);
+      if ($files !== $manifest["contents"]) throw new RuntimeException("Installed block ZIP differs from manifest");
+    ' < "$GIGPRESS_CANDIDATE_DIR/gigpress-$GIGPRESS_TARGET.manifest.json"
   fi
   output=$(browser_php seed) || { printf '%s\n' "$output" >&2; fail "browser bootstrap failed"; }
   printf '%s\n' "$output" | jq -e '.status == "PASS" and .assertion_count > 0 and (.checks|length) == .assertion_count and ([.checks[]]|all)' >/dev/null || fail "browser seed assertions failed"

@@ -16,6 +16,27 @@ rtk proxy bash tests/compat/run.sh cell --wp 7.1.5 --php 8.3 --scenario public-p
 
 The public page shows two dates initially. Use **M** to select May, Tab to reach **Show dates** and Enter to submit. Expect 26 rows. Use **A** to return to **All dates** and submit again to restore the two-row limit. The subscription target must stay the same. The browser test checks this with JavaScript enabled at 1280px and disabled at 320px. Pass an existing local directory as the second script argument to capture both layouts.
 
+## Native WordPress block
+
+Use a fresh disposable site for each run. The [browser test](shows-block.cjs) publishes two blocks beside a shortcode and changes one synthetic show. Run from the repository root with the same dependencies as above.
+
+```sh
+(
+    set -eu
+    for version in 7.0.9 7.1.5; do
+        session=$(rtk proxy bash tests/compat/run.sh browser-fixture --action start --case block --wp "$version" --php 8.3 | rtk proxy jq -er .session)
+        trap 'rtk proxy bash tests/compat/run.sh browser-fixture --action stop --session "$session"' EXIT
+        rtk proxy node tests/compat/shows-block.cjs "$session"
+        rtk proxy bash tests/compat/run.sh browser-fixture --action stop --session "$session"
+        trap - EXIT
+    done
+)
+```
+
+Check the author’s read-only preview access, keyboard search and removal, limits, reload, stale responses, retry, saved configuration, anonymous dates, cancellation and reset. A second script argument names an existing local directory for screenshots.
+
+These commands and the Linux fixture job exercise the checkout. The [full rehearsal](../../docs/releasing.md#rehearse-locally) verifies the archive, mounts only the extracted plugin and compares every installed file with the manifest inside each WordPress container. Both block jobs must report the candidate ZIP and manifest digests.
+
 ## Historical public template and calendar-client fixture
 
 This owned WordPress fixture is prepared for browser and calendar-client observation after the final public fixture and production source edits. It is not acceptance evidence by itself. HTTP assertions and the nine-case matrix are supporting evidence only.

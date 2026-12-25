@@ -169,6 +169,125 @@ async function requests(page, limit) {
     await sample(page, 26, 2, [1, 2]);
 }
 
+async function permissions(browser, writer, post) {
+    const endpoint = base + '/?rest_route=/gigpress/v1/posts/' + post + '/shows/';
+    const data = { listing: { artist: ['1'] } };
+    assert.equal((await writer.request.post(endpoint + 'preview', { data })).status(), 401);
+    const subscriber = await login(browser, session.subscriber_user);
+    const nonce = await subscriber.request.get(base + '/wp-admin/admin-ajax.php?action=rest-nonce');
+    const headers = { 'X-WP-Nonce': await nonce.text() };
+    assert.equal((await subscriber.request.post(endpoint + 'preview', { data, headers })).status(), 403);
+    assert.equal((await subscriber.request.post(endpoint + 'artist', { data: { search: '' }, headers })).status(), 403);
+    await subscriber.close();
+}
+
+async function stored(page, post) {
+    const nonce = await page.request.get(base + '/wp-admin/admin-ajax.php?action=rest-nonce');
+    const response = await page.request.get(base + '/?rest_route=/wp/v2/posts/' + post + '&context=edit', {
+        headers: { 'X-WP-Nonce': await nonce.text() }
+    });
+    assert.equal(response.status(), 200);
+    const data = await response.json();
+    assert.equal(data.status, 'publish');
+    return { content: data.content.raw, link: data.link, modified: data.modified_gmt };
+}
+
+async function publish(page, post) {
+    const settings = await page.evaluate(() => {
+        const { attributes } = wp.data.select('core/block-editor').getBlocks()[0];
+        wp.data.dispatch('core/editor').editPost({ title: 'Concerts at Browser Hall' });
+        wp.data.dispatch('core/block-editor').insertBlocks([
+            wp.blocks.createBlock('gigpress/shows', attributes),
+            wp.blocks.createBlock('core/shortcode', {
+                text: '[gigpress_shows artist="1,3" tour="1" venue="1" group_artists="no" scope="all" sort="desc" limit="2" show_menu="monthly"]'
+            })
+        ]);
+        return attributes.listing;
+    });
+    assert.deepEqual(settings, {
+        artist: ['1', '3'], tour: ['1'], venue: ['1'], scope: 'all', sort: 'desc', group_artists: 'no',
+        limit: '2', show_menu: 'monthly', menu_title: 'Concert month', menu_sort: 'asc', show_menu_count: 'yes'
+    });
+    await page.locator('.editor-post-publish-panel__toggle').click();
+    await page.locator('.editor-post-publish-button').click();
+    await page.waitForFunction(() => {
+        const editor = wp.data.select('core/editor');
+        return !editor.isSavingPost() && editor.getCurrentPost().status === 'publish';
+    }, undefined, { timeout: 30000 });
+    const saved = await stored(page, post);
+    assert.equal(new URL(saved.link).origin, base);
+    const comments = [...saved.content.matchAll(/<!-- wp:gigpress\/shows (\{.*?\}) \/-->/g)];
+    assert.deepEqual(comments.map(match => JSON.parse(match[1])), [{ listing: settings }, { listing: settings }]);
+    assert.doesNotMatch(saved.content, /gigpress-row|Browser Band|matching shows/);
+    assert.match(saved.content, /wp:shortcode/);
+
+    assert.equal(await editor(page, post), post);
+    await sample(page, 26, 2, [26, 25]);
+    await preview(page).click();
+    await button(page, 'Remove Browser Band').waitFor();
+    assert.ok(await button(page, 'Remove Browser order 72').isVisible());
+    assert.deepEqual(await page.evaluate(() => wp.data.select('core/block-editor').getBlocks()[0].attributes.listing), settings);
+    await capture(page, 'reopened');
+    return saved;
+}
+
+async function changeShow(browser) {
+    // Change the real show via its admin form while the writer's post stays untouched.
+    const owner = await login(browser, session.admin_user);
+    await owner.goto(base + '/wp-admin/admin.php?page=gigpress/gigpress.php&gpaction=edit&show_id=26');
+    assert.equal(await owner.inputValue('#show_date'), '2033-06-02');
+    await owner.fill('#show_date', '2034-07-14');
+    await owner.selectOption('#show_status', 'cancelled');
+    await Promise.all([owner.waitForNavigation(), owner.locator('.gp-entry-savebar button').click()]);
+    assert.match(await owner.locator('body').innerText(), /Your show was successfully updated/);
+    await owner.close();
+}
+
+async function published(browser, page, post, saved) {
+    const visitor = await browser.newPage({ javaScriptEnabled: false });
+    visitor.setDefaultTimeout(15000);
+    assert.equal((await visitor.goto(saved.link)).status(), 200);
+    assert.equal(await visitor.locator('#wpadminbar, [src*="/blocks/shows/editor"], [href*="/blocks/shows/editor"]').count(), 0);
+    const blocks = visitor.locator('.wp-block-gigpress-shows');
+    const forms = visitor.locator('.gigpress-date-filter');
+    const menus = forms.locator('select');
+    const ids = parent => parent.locator('tr.gigpress-row').evaluateAll(rows => rows.map(el => Number(el.dataset.showId)));
+    assert.equal(await blocks.count(), 2);
+    assert.equal(await menus.count(), 3);
+    const keys = await menus.evaluateAll(list => list.map(el => el.name));
+    assert.equal(new Set(keys).size, 3);
+    assert.equal(keys[2], 'gigpress_date');
+    assert.equal(await menus.evaluateAll(list => new Set(list.map(el => el.id)).size), 3);
+    assert.equal(await forms.first().locator('label').textContent(), 'Concert month');
+    assert.deepEqual(await ids(visitor), [26, 25, 26, 25, 26, 25]);
+    assert.match(await blocks.first().innerText(), /Sold Out/i);
+    assert.ok(await blocks.first().locator('a[href*="gigpress-ical-filtered"]').count() > 0);
+    assert.equal(await blocks.locator('script[type="application/ld+json"]').count(), 2);
+    async function setMonth(index, month, expected) {
+        await menus.nth(index).selectOption(month);
+        await Promise.all([visitor.waitForNavigation(), forms.nth(index).getByRole('button').press('Enter')]);
+        assert.deepEqual(await menus.evaluateAll(list => list.map(el => el.value)), expected);
+    }
+    await setMonth(0, '2032-05', ['2032-05', '', '']);
+    assert.equal((await ids(blocks.first())).length, 25);
+    assert.deepEqual(await ids(blocks.last()), [26, 25]);
+    await setMonth(1, '2033-06', ['2032-05', '2033-06', '']);
+    assert.deepEqual(await ids(blocks.last()), [26]);
+    await setMonth(2, '2033-06', ['2032-05', '2033-06', '2033-06']);
+    await setMonth(0, '', ['', '2033-06', '2033-06']);
+    assert.deepEqual(await ids(visitor), [26, 25, 26, 26]);
+    await changeShow(browser);
+    await visitor.goto(saved.link);
+    assert.deepEqual(await ids(visitor), [26, 25, 26, 25, 26, 25]);
+    assert.equal(await visitor.locator('tr.gigpress-row.cancelled[data-show-id="26"]').count(), 3);
+    assert.equal(await visitor.locator('option[value="2034-07"]').count(), 3);
+    assert.match(await blocks.first().locator('tr.gigpress-row').first().innerText(), /07\/14\/34/);
+    assert.equal(await visitor.locator('option[value="2033-06"]').count(), 0);
+    assert.deepEqual(await stored(page, post), saved);
+    await capture(visitor, 'published');
+    await visitor.close();
+}
+
 async function main() {
     const browser = await chromium.launch();
     let page;
@@ -177,10 +296,13 @@ async function main() {
         assert.equal((await page.request.get(base + '/wp-admin/admin.php?page=gigpress-listing-builder')).status(), 403);
         const post = await editor(page);
         assert.ok(post);
+        await permissions(browser, page, post);
         await insert(page);
         await editing(page);
+        const saved = await publish(page, post);
+        await published(browser, page, post, saved);
         assert.deepEqual(errors, []);
-        console.log('PASS: native block editor');
+        console.log('PASS: native block insertion, author permissions, live preview, reopening, mixed date menus and show changes');
     } catch (error) {
         if (page) await capture(page, 'failure');
         throw error;
