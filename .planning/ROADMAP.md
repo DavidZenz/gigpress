@@ -83,7 +83,10 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 **Canonical refs**: `gigpress.php`, `output/gigpress_shows.php`, `tools/package-release.py`, `tools/release/candidate.py`, `tests/compat/public-layout.php`, `tests/compat/updates/site.php`, `.planning/research/STACK.md`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 3 plans in 3 waves
+- [ ] [19-01](phases/19-native-wordpress-block/19-01-PLAN.md) — Dynamic block and shared public renderer
+- [ ] [19-02](phases/19-native-wordpress-block/19-02-PLAN.md) — Post-scoped lookups and live editing
+- [ ] [19-03](phases/19-native-wordpress-block/19-03-PLAN.md) — Installed ZIP and publishing verification
 
 ### Phase 20: Visitor Experience and Accessibility
 
@@ -107,5 +110,5 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 | --- | --- | --- | --- |
 | 17. Multi-selection Show Listings | 3/3 | Complete | 2026-12-24 |
 | 18. Show Listing Builder | 3/3 | Complete | 2026-12-25 |
-| 19. Native WordPress Block | 0/TBD | Not started | — |
+| 19. Native WordPress Block | 0/3 | Planned | — |
 | 20. Visitor Experience and Accessibility | 0/TBD | Not started | — |
