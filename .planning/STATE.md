@@ -5,16 +5,16 @@ milestone_name: Public Show Listings and WordPress Integration
 current_phase: 20
 current_phase_name: Visitor Experience and Accessibility
 status: Implementing Phase 20
-last_updated: "2026-12-25T18:46:46Z"
+last_updated: "2026-12-25T18:52:44Z"
 last_activity: 2026-12-25
-last_activity_desc: Verified 89 public layout checks including the four visitor choices, resets and fixed publisher dates.
-state_head: b602c7a8db79bff7c73630a93aa5a7d232aed347
+last_activity_desc: Verified the native and live builder and a saved visitor link after duplication and reordering in WordPress.
+state_head: 67bbd8ad1e628267c7b42e73cc01bcdfe8712cf7
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 13
-  completed_plans: 10
-  percent: 81
+  completed_plans: 11
+  percent: 87
 stopped_at: Implementing Phase 20
 ---
 
@@ -31,9 +31,9 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 20 (Visitor Experience and Accessibility)
-Plan: 1 of 4
+Plan: 2 of 4
 Status: Implementing Phase 20
-Last activity: 2026-12-25 — Verified 89 public layout checks including the four visitor choices, resets and fixed publisher dates.
+Last activity: 2026-12-25 — Verified the native and live builder and a saved visitor link after duplication and reordering in WordPress.
 
 ## Accumulated Context
 
@@ -43,8 +43,8 @@ No unresolved items carried over from the [previous audit](milestones/v2.6.0-MIL
 
 ## Session Continuity
 
-**Last session:** 2026-12-25T18:46:46Z
+**Last session:** 2026-12-25T18:52:44Z
 **Stopped at:** Implementing Phase 20
-**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-02-PLAN.md
+**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-03-PLAN.md
 
 Continue Phase 20 using the [approved decisions](phases/20-visitor-experience-and-accessibility/20-CONTEXT.md). Keep publication separate under the [release process](../docs/releasing.md).
