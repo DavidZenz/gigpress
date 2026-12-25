@@ -30,6 +30,11 @@ function gigpress_administration_listing_checks(): array {
 			&& $page->query('//select[@id="gp-listing-scope"]/option[@selected and @value="past"]')->length === 1;
 		$checks['builder_native_labels'] = $page->query('//fieldset[contains(@class,"gp-listing-filter")]/legend')->length === 3
 			&& $page->query('//select[not(@id=//label/@for)]')->length === 0;
+		$visitor = $render(array('visitor_filters' => ['venue', 'artist'], 'filter_id' => 'club-2'));
+		$checks['builder_visitor_form'] = $visitor->query('//textarea[@id="gp-listing-shortcode"]')->item(0)->textContent
+			=== '[gigpress_shows visitor_filters="artist,venue" filter_id="club-2"]'
+			&& $visitor->query('//fieldset[@class="gp-listing-visitors"]//input[@checked]')->length === 2
+			&& $visitor->query('//input[@id="gp-listing-filter_id" and @value="club-2"]')->length === 1;
 		$missing = $render(array('tour' => [99999999]));
 		$checks['builder_native_retains_missing'] = $missing->query('//*[@id="gp-listing-tour"]//input[@value="99999999" and @checked]')->length === 1
 			&& $missing->query('//*[@id="gp-listing-output" and @hidden]//textarea[not(text())]')->length === 1;
@@ -75,6 +80,8 @@ function gigpress_listing_preset_checks(array $form, int $other): array {
 		}
 		$form['gp_listing']['tour'] = array($tour);
 		$form['gp_listing']['limit'] = '4';
+		$form['gp_listing']['visitor_filters'] = array('artist', 'date');
+		$form['gp_listing']['filter_id'] = 'summer';
 		$preview = gigpress_listing_request($form);
 		$base = $form + array('gp_listing_reviewed' => $preview['reviewed'], 'gp_listing_name' => 'Summer dates',
 			'gp_listing_preset_nonce' => wp_create_nonce($key));
@@ -96,7 +103,8 @@ function gigpress_listing_preset_checks(array $form, int $other): array {
 		$checks['builder_preset_user_isolation'] = gigpress_listing_allowed() && !gigpress_listing_presets()
 			&& isset($change('open', $target + ['gp_listing_preset_nonce' => wp_create_nonce($key)])['error']);
 		wp_set_current_user($user);
-		$checks['builder_preset_reopens'] = ($change('open', $target)['settings'] ?? null) === $preview['settings'];
+		$checks['builder_preset_reopens'] = ($change('open', $target)['settings'] ?? null) === $preview['settings']
+			&& $preview['settings']['filter_id'] === 'summer' && $preview['settings']['visitor_filters'] === 'artist,date';
 		$new = array('limit' => '5', 'scope' => 'today') + $form['gp_listing'];
 		$update = $target + array('gp_listing' => $new);
 		$checks['builder_preset_stale'] = isset($change('update', $update)['error']) && gigpress_listing_presets() === $saved;

@@ -67,8 +67,22 @@
 		byId('per-artist').hidden = !grouped;
 		byId('total').hidden = grouped;
 		form.querySelector('[data-option="artist_order"]').hidden = !grouped;
+		const enabled = form.querySelector('.gp-listing-choices :checked');
+		const date = form.querySelector('.gp-listing-choices [value="date"]').checked;
+		byId('key').hidden = !enabled;
+		const menu = byId('show_menu');
+		const off = menu.querySelector('[value="off"]');
+		off.hidden = date;
+		if (date && menu.value === 'off') {
+			menu.value = 'monthly';
+			menu.dataset.defaulted = 'yes';
+		} else if (!date && menu.dataset.defaulted) {
+			menu.value = 'off';
+			delete menu.dataset.defaulted;
+		}
+		form.querySelector('[data-option="show_menu"]').hidden = !!enabled && !date;
 		for (const name of ['menu_sort', 'show_menu_count', 'menu_title']) {
-			form.querySelector('[data-option="' + name + '"]').hidden = byId('show_menu').value === 'off';
+			form.querySelector('[data-option="' + name + '"]').hidden = enabled ? !date : menu.value === 'off';
 		}
 	}
 

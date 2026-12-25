@@ -1,6 +1,6 @@
 <?php
 /** Build a self-contained show listing from author choices, independent of the current visitor. */
-require_once __DIR__ . '/listing-selection.php';
+require_once __DIR__ . '/visitor-filters.php';
 
 /** The first option in each set is the default when the shortcode omits an attribute. */
 function gigpress_listing_choices(): array {
@@ -18,7 +18,7 @@ function gigpress_listing_choices(): array {
 
 function gigpress_listing_defaults(): array {
 	return array_map('array_key_first', gigpress_listing_choices())
-		+ array('limit' => '', 'menu_title' => '');
+		+ array('limit' => '', 'menu_title' => '', 'visitor_filters' => '', 'filter_id' => '');
 }
 
 /** Accept native checkboxes or canonical preset values. Never discard an unavailable ID. */
@@ -31,6 +31,17 @@ function gigpress_listing_settings($input): array|WP_Error {
 		if (!array_key_exists($key, $input)) continue;
 		if (!is_string($input[$key]) || !isset($choices[$input[$key]])) return $error;
 		$settings[$key] = $input[$key];
+	}
+	$fields = gigpress_visitor_fields(array_key_exists('visitor_filters', $input) ? $input['visitor_filters'] : '');
+	if ($fields === null) return $error;
+	if ($fields) {
+		if (!gigpress_visitor_id_valid($input['filter_id'] ?? null)) {
+			return new WP_Error('invalid_filter_id', __('Start the filter ID with a lowercase letter. Use up to 40 lowercase letters, numbers or hyphens.', 'gigpress'));
+		}
+		$settings['visitor_filters'] = implode(',', $fields);
+		$settings['filter_id'] = $input['filter_id'];
+		if (!in_array('date', $fields, true)) $settings['show_menu'] = 'off';
+		elseif ($settings['show_menu'] === 'off') $settings['show_menu'] = 'monthly';
 	}
 	if (array_key_exists('limit', $input) && $input['limit'] !== '') {
 		$limit = $input['limit'];

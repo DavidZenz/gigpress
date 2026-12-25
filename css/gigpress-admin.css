@@ -671,6 +671,11 @@ legend {
 	box-shadow: 0 1px 1px rgb(0 0 0 / 4%);
 }
 .gp-listing-panel h2 { margin: 0 0 12px; }
+.gp-listing-visitors { padding: 0 0 12px; border-bottom: 1px solid #dcdcde; }
+.gp-listing-visitors legend, #gp-listing-key label { display: block; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.gp-listing-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); gap: 4px 12px; margin-top: 8px; }
+.gp-listing-choices label { display: inline-flex; align-items: center; min-height: 36px; }
+#gp-listing-key { margin-top: 8px; }
 .gp-listing-panel .description { color: #50575e; font-style: normal; }
 .gp-listing-filters, .gp-listing-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
 .gp-listing-fields + .description, .gp-listing-panel .gp-listing-find { margin-top: 16px; }

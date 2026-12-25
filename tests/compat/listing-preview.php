@@ -19,8 +19,22 @@ function gigpress_listing_builder_checks(callable $ids): array {
 		&& gigpress_listing_settings($settings) === $settings
 		&& $ids(do_shortcode($code)) === array(17025, 17024)
 		&& str_contains(do_shortcode($code), '>Pick a month</label>');
+	$_GET = array('gpv_summer_artist' => '1701');
+	$visitor = gigpress_listing_preview_data(array('visitor_filters' => array('date', 'venue', 'tour', 'artist'), 'filter_id' => 'summer') + $input);
+	$checks['builder_visitor_settings'] = !is_wp_error($visitor) && $visitor['total'] === 23 && $visitor['displayed'] === 2
+		&& array_column($visitor['sample'], 'id') === array(17025, 17024)
+		&& str_contains($visitor['shortcode'], 'visitor_filters="artist,tour,venue,date" filter_id="summer"')
+		&& gigpress_listing_settings($visitor['settings']) === $visitor['settings']
+		&& $ids(do_shortcode($visitor['shortcode'])) === array(17024, 17023);
+	$_GET = array();
+	$checks['builder_visitor_defaults'] = gigpress_listing_shortcode(gigpress_listing_settings(array('filter_id' => 'unused'))) === '[gigpress_shows]'
+		&& gigpress_listing_settings(array('visitor_filters' => 'date', 'filter_id' => 'annual'))['show_menu'] === 'monthly'
+		&& gigpress_listing_settings(array('visitor_filters' => 'artist', 'filter_id' => 'names') + $input)['show_menu'] === 'off';
 	$checks['builder_rejects_bad_options'] = true;
 	foreach (array(null, 'bad', ['random' => true], ['scope' => 'future'], ['sort' => []], ['limit' => true],
+		['visitor_filters' => 'artist'], ['visitor_filters' => 'date', 'filter_id' => '2nd'],
+		['visitor_filters' => 'artist,date', 'filter_id' => ['a']], ['visitor_filters' => ['other'], 'filter_id' => 'stage'],
+		['visitor_filters' => ['date', 'date'], 'filter_id' => 'stage'], ['visitor_filters' => null],
 		['limit' => '0'], ['limit' => '-1'], ['limit' => '2.1'], ['show_menu' => 'weekly'], ['artist_order' => 'next'],
 		['venue' => ''], ['artist' => []], ['artist' => ['1701,1702']], ['artist' => [1701, false]],
 		['artist' => [1701, 999999]], ['tour' => [1701, 1704]], ['tour' => [[1701]]],

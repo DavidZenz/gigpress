@@ -74,6 +74,12 @@ async function native(browser) {
     await page.fill('#gp-listing-limit', '3');
     await submit(page, '#gp-listing-retry');
     assert.match(await page.inputValue(shortcode), /limit="3"/);
+    const key = await page.inputValue('#gp-listing-filter_id');
+    assert.match(key, /^shows-[a-f0-9]{12}$/);
+    await page.locator('.gp-listing-choices [value=artist]').press('Space');
+    await page.locator('.gp-listing-choices [value=date]').press('Space');
+    await submit(page, '#gp-listing-update');
+    assert.ok((await page.inputValue(shortcode)).includes('visitor_filters="artist,date" filter_id="' + key + '"'));
     const name = 'No script dates ' + Date.now();
     await page.fill('#gp-listing-name', name);
     await page.fill('#gp-listing-limit', '4');
@@ -88,6 +94,8 @@ async function native(browser) {
     await page.selectOption('#gp-listing-preset', saved);
     await preset(page, 'open');
     assert.match(await page.inputValue(shortcode), /limit="4"/);
+    assert.equal(await page.inputValue('#gp-listing-filter_id'), key);
+    assert.equal(await page.locator('.gp-listing-choices :checked').count(), 2);
     await page.locator('[name=gp_listing_confirm]').press('Space');
     assert.ok(await page.isChecked('[name=gp_listing_confirm]'));
     await preset(page, 'delete');
@@ -298,6 +306,26 @@ async function live(browser) {
     const link = await publish(page, text);
     assert.deepEqual(await publicRows(browser, link), expected);
     await savedListing(browser, page, text, link, expected);
+
+    await page.goto(builder);
+    await page.locator('#gp-listing-copy').waitFor();
+    assert.ok(await page.isHidden('#gp-listing-key'));
+    for (const name of ['artist', 'venue', 'tour', 'date']) {
+        await page.locator('.gp-listing-choices [value=' + name + ']').press('Space');
+    }
+    assert.equal(await page.inputValue('#gp-listing-show_menu'), 'monthly');
+    await page.fill('#gp-listing-filter_id', 'Invalid ID');
+    await page.locator('#gp-listing-note').filter({ hasText: 'lowercase letter' }).waitFor();
+    assert.ok(await page.isHidden('#gp-listing-output'));
+    await page.fill('#gp-listing-filter_id', 'club-2');
+    const filtered = await ready(page);
+    assert.match(filtered, /visitor_filters="artist,tour,venue,date" filter_id="club-2"/);
+    await layout(page, 320, 'visitor-mobile');
+    const visitor = await browser.newPage({ javaScriptEnabled: false });
+    await visitor.goto(await publish(page, filtered));
+    assert.equal(await visitor.locator('#gpv_club-2 select').count(), 4);
+    assert.equal(await visitor.locator('tr.gigpress-row').count(), 26);
+    await visitor.close();
     await page.close();
 }
 

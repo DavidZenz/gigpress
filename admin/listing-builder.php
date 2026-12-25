@@ -117,6 +117,34 @@ function gigpress_listing_filters_form(array $input, array $find): void {
 	<?php
 }
 
+/** A generated ID stays with this form across previews. Only enabled forms publish it. */
+function gigpress_listing_visitor_controls(array $input): void {
+	$enabled = gigpress_visitor_fields($input['visitor_filters'] ?? '') ?? array();
+	$id = $input['filter_id'] ?? '';
+	if (!$enabled && $id === '') $id = 'shows-' . substr(str_replace('-', '', wp_generate_uuid4()), 0, 12);
+	$labels = array('artist' => __('Artist', 'gigpress'), 'tour' => __('Tour', 'gigpress'),
+		'venue' => __('Venue', 'gigpress'), 'date' => __('Date', 'gigpress'));
+	?>
+	<fieldset class="gp-listing-visitors">
+		<legend><?php esc_html_e('Visitor filters', 'gigpress'); ?></legend>
+		<p class="description"><?php esc_html_e('Visitors can narrow this listing. When enabled, only the filters you check appear. Date uses the menu settings below and defaults to monthly.', 'gigpress'); ?></p>
+		<input type="hidden" name="gp_listing[visitor_filters]" value="">
+		<div class="gp-listing-choices">
+			<?php foreach ($labels as $field => $label) { ?>
+				<label><input type="checkbox" name="gp_listing[visitor_filters][]" value="<?php echo esc_attr($field); ?>"
+					<?php checked(in_array($field, $enabled, true)); ?>> <?php echo esc_html($label); ?></label>
+			<?php } ?>
+		</div>
+		<div id="gp-listing-key">
+			<label for="gp-listing-filter_id"><?php esc_html_e('Filter ID', 'gigpress'); ?></label>
+			<input id="gp-listing-filter_id" type="text" name="gp_listing[filter_id]" maxlength="40"
+				aria-describedby="gp-listing-key-help" value="<?php echo esc_attr(is_string($id) ? $id : ''); ?>">
+			<p class="description" id="gp-listing-key-help"><?php esc_html_e('Use a different ID for each listing on the page. Keep it unchanged after publishing so shared links still work.', 'gigpress'); ?></p>
+		</div>
+	</fieldset>
+	<?php
+}
+
 function gigpress_listing_display(array $input): void {
 	$defaults = gigpress_listing_defaults();
 	$selects = array(
@@ -132,10 +160,14 @@ function gigpress_listing_display(array $input): void {
 	?>
 	<section class="gp-listing-panel">
 		<h2><?php esc_html_e('Display options', 'gigpress'); ?></h2>
+		<?php gigpress_listing_visitor_controls($input); ?>
 		<div class="gp-listing-fields">
 			<?php foreach ($selects as $key => $label) {
 				$id = 'gp-listing-' . $key;
 				$value = $input[$key] ?? $defaults[$key];
+				if ($key === 'show_menu' && $value === 'off' && in_array('date', gigpress_visitor_fields($input['visitor_filters'] ?? '') ?? array(), true)) {
+					$value = 'monthly';
+				}
 				?>
 				<div data-option="<?php echo esc_attr($key); ?>">
 					<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
