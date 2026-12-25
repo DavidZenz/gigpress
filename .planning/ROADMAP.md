@@ -61,7 +61,10 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 **Canonical refs**: `admin/calendar-builder.php`, `admin/calendar-presets.php`, `scripts/gigpress-admin.js`, `css/gigpress-admin.css`, `output/gigpress_shows.php`, `tests/compat/calendar-builder.cjs`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 3 plans, executed in order
+- [ ] [18-01](phases/18-show-listing-builder/18-01-PLAN.md) — Shared listing settings and preview
+- [ ] [18-02](phases/18-show-listing-builder/18-02-PLAN.md) — Accessible Listing Builder and safe copying
+- [ ] [18-03](phases/18-show-listing-builder/18-03-PLAN.md) — Private presets and publishing verification
 
 ### Phase 19: Native WordPress Block
 
@@ -100,6 +103,6 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 17. Multi-selection Show Listings | 3/3 | Complete | 2026-12-24 |
-| 18. Show Listing Builder | 0/TBD | Not started | — |
+| 18. Show Listing Builder | 0/3 | Planned | — |
 | 19. Native WordPress Block | 0/TBD | Not started | — |
 | 20. Visitor Experience and Accessibility | 0/TBD | Not started | — |

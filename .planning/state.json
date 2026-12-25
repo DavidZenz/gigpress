@@ -11,7 +11,7 @@
     {
       "number": "18",
       "name": "Show Listing Builder",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "19",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 18",
-    "label": "Discuss Phase 18 — Show Listing Builder",
-    "reason": "Phase 17 is verified. Discuss the listing builder, preview and saved presets before planning Phase 18."
+    "command": "/gsd:execute-phase 18",
+    "label": "Implement Phase 18 — Show Listing Builder",
+    "reason": "The three plans cover every approved decision and all five requirements."
   },
-  "updated_at": "2026-12-24T16:43:05.863Z"
+  "updated_at": "2026-12-25T09:56:51.584Z"
 }

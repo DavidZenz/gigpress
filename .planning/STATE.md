@@ -4,18 +4,18 @@ milestone: v2.7.0
 milestone_name: Public Show Listings and WordPress Integration
 current_phase: 18
 current_phase_name: Show Listing Builder
-status: Ready to discuss Phase 18
-last_updated: "2026-12-24T16:43:05.848Z"
-last_activity: 2026-12-24
-last_activity_desc: Completed Phase 17 with all six requirements verified and 125 compatibility jobs passing.
-state_head: 2d3b6920fcb10986a92d808fc7ae3896dad5a6a8
+status: executing
+last_updated: "2026-12-25T09:56:51.570Z"
+last_activity: 2026-12-25
+last_activity_desc: Phase 18 execution started
+state_head: cf3f3076e7f3a63e858950c154cc178c81aa19c6
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 3
+  total_plans: 6
   completed_plans: 3
   percent: 25
-stopped_at: Phase 17 verified, ready to discuss Phase 18
+stopped_at: Phase 18 planned, ready for the shared preview
 ---
 
 # Project State
@@ -30,10 +30,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 18 (Show Listing Builder)
-Plan: Not started
-Status: Ready to discuss Phase 18
-Last activity: 2026-12-24 — Completed Phase 17 with all six requirements verified and 125 compatibility jobs passing.
+Phase: 18 (Show Listing Builder) — EXECUTING
+Plan: 1 of 3
+Status: Executing Phase 18
+Last activity: 2026-12-25 — Phase 18 execution started
 
 ## Accumulated Context
 
@@ -43,4 +43,4 @@ No unresolved items carried over from the [previous audit](milestones/v2.6.0-MIL
 
 ## Session Continuity
 
-Discuss BUILD-01 through BUILD-05 using the [Phase 18 handoff](phases/18-show-listing-builder/18-HANDOFF.md) and [milestone research](research/SUMMARY.md). Phase 18 decisions are open. Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
+Implement the [three plans](ROADMAP.md#phase-18-show-listing-builder) against the [four approved decisions](phases/18-show-listing-builder/18-CONTEXT.md). Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
