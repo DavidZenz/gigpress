@@ -36,6 +36,23 @@ BLOCK_CHECKS = (
     'block_names_validation', 'block_preview_validation', 'block_other_post_denied', 'block_anonymous_denied',
 )
 BLOCK_OVERRIDES = ('block_owner_complete', 'block_owner_partial', 'block_owner_footer')
+VISITOR_CHECKS = (
+    'visitor_artist', 'visitor_query', 'visitor_reset',
+    'visitor_duplicate_key', 'visitor_legacy_isolation', 'visitor_outside_scope',
+    'visitor_intersection', 'visitor_monthly', 'visitor_yearly',
+    'visitor_date_scope', 'visitor_fixed_period', 'visitor_valid_empty',
+    'visitor_empty_recovery', 'visitor_accessible_controls', 'visitor_disabled_fields',
+    'visitor_reject_invalid', 'visitor_invalid_settings', 'visitor_calendar_exact',
+    'visitor_calendar_groups', 'visitor_calendar_all', 'visitor_calendar_note',
+    'visitor_calendar_disabled', 'visitor_block_scoping', 'visitor_mixed_menus',
+)
+VISITOR_OVERRIDES = ('visitor_owner_templates', 'visitor_owner_footer')
+INSTALLED_BROWSERS = {
+    'block': ('shows-block.cjs', 'PASS: native block insertion, author permissions, live preview, reopening, '
+              'mixed date menus and show changes'),
+    'visitor': ('visitor-filters.cjs', 'PASS: visitor filters, stable shared links, keyboard recovery '
+                'and exact calendar subscriptions'),
+}
 BUILDER_CHECKS = {
     'public-publishing': (
         'builder_default_shortcode', 'builder_canonical_shortcode', 'builder_rejects_bad_options',
@@ -43,6 +60,7 @@ BUILDER_CHECKS = {
         'builder_preview_alphabetical', 'builder_preview_unlimited', 'builder_preview_single',
         'builder_preview_combined', 'builder_preview_past', 'builder_preview_today', 'builder_preview_all',
         'builder_preview_empty', 'builder_preview_status', 'builder_count_failure',
+        'builder_visitor_settings', 'builder_visitor_defaults',
     ),
     'administration-workflows': (
         'builder_editor_access', 'builder_preview_rejects_bad_nonce', 'builder_preview_rejects_partial_form',
@@ -52,7 +70,7 @@ BUILDER_CHECKS = {
         'builder_preset_nonce', 'builder_preset_settings_only', 'builder_preset_collision',
         'builder_preset_user_isolation', 'builder_preset_reopens', 'builder_preset_stale', 'builder_preset_updates',
         'builder_preset_renames', 'builder_preset_unavailable', 'builder_preset_confirm', 'builder_preset_deletes',
-        'builder_preset_other_preferences',
+        'builder_preset_other_preferences', 'builder_visitor_form',
     ),
     'hardening': ('listing_presets_retained_by_default', 'listing_presets_cleanup_scoped_to_site'),
 }
@@ -117,8 +135,9 @@ def inventory():
         add('upgrade-' + wp, 'upgrade', wp, branch)
     for branch in PHP:
         add('updater-' + branch, 'updater', branch)
-    for wp in FLOOR.values():
-        add('block-' + wp, 'block', wp, '8.3')
+    for kind in INSTALLED_BROWSERS:
+        for wp in FLOOR.values():
+            add(kind + '-' + wp, kind, wp, '8.3')
     add('calendar-builder', 'calendar')
     add('spreadsheet-roundtrip', 'spreadsheet')
     return jobs
@@ -192,6 +211,10 @@ def execute(args, env, pins, commit, log):
                         and all(overrides.get(key) is True for key in BLOCK_OVERRIDES),
                         'missing native block or template checks')
                 row['block_assertions'] = len(BLOCK_CHECKS) + len(BLOCK_OVERRIDES)
+                require(all(listing.get(key) is True for key in VISITOR_CHECKS)
+                        and all(overrides.get(key) is True for key in VISITOR_OVERRIDES),
+                        'missing visitor filter or template checks')
+                row['visitor_assertions'] = len(VISITOR_CHECKS) + len(VISITOR_OVERRIDES)
                 result = cases['ical-all-contract']
             require(all(result['checks'].get(check) is True for check in (
                 'filtered_selection_does_not_change_show_or_settings', 'filtered_multi_exact_once',
@@ -239,7 +262,7 @@ def execute(args, env, pins, commit, log):
         return dict(assertions=result['count'])
     if kind == 'diagnostics':
         run(sys.executable, 'tools/release/diagnostics.py', env['COMPAT_CORE_DIR'], pins['8.6']['image'])
-    elif kind == 'block':
+    elif kind in INSTALLED_BROWSERS:
         wp, branch = params
         target = env['GIGPRESS_TARGET']
         evidence = {}
@@ -250,19 +273,19 @@ def execute(args, env, pins, commit, log):
             with ZipFile(folder / archive) as package:
                 package.extractall(Path(env['COMPAT_RESULT_DIR']) / 'installed')
             evidence.update(sha256=data['sha256'], manifest_sha256=digest(folder / manifest))
-        start = run(*RUN, 'browser-fixture', '--action', 'start', '--case', 'block', '--wp', wp, '--php', branch)
+        start = run(*RUN, 'browser-fixture', '--action', 'start', '--case', kind, '--wp', wp, '--php', branch)
         session = json.loads(start)['session']
         try:
             site = json.loads(Path(session).read_text())
             require(site['wp'] == wp and site['php'] == branch and site['image_id'] == pins[branch]['image']
-                    and site['source_revision'] == commit, 'block browser runtime mismatch')
-            result = run('node', 'tests/compat/shows-block.cjs', session)
-            require(result == 'PASS: native block insertion, author permissions, live preview, reopening, '
-                    'mixed date menus and show changes', 'native block browser checks')
+                    and site['source_revision'] == commit, kind + ' browser runtime mismatch')
+            script, expected = INSTALLED_BROWSERS[kind]
+            require(run('node', 'tests/compat/' + script, session) == expected, kind + ' browser checks')
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
-            require(stop['cleanup'] == 'PASS', 'block fixture cleanup failed')
-        return dict(block_browser=True, wordpress=wp, php=pins[branch]['php'], **evidence)
+            require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
+        evidence[kind + '_browser'] = True
+        return dict(wordpress=wp, php=pins[branch]['php'], **evidence)
     elif kind == 'calendar':
         start = run(*RUN, 'browser-fixture', '--action', 'start', '--wp', '7.1.5', '--php', '8.3')
         session = json.loads(start)['session']
@@ -314,11 +337,11 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
         kind, *params = expected[row['name']]
         if kind == 'lint':
             require(row.get('mapping_assertions', 0) > 0, 'missing custom CSV checks')
-        if kind == 'block':
+        if kind in INSTALLED_BROWSERS:
             wp, branch = params
-            require(row.get('block_browser') is True and row.get('wordpress') == wp
+            require(row.get(kind + '_browser') is True and row.get('wordpress') == wp
                     and row.get('php') == pins[branch]['php'] and row.get('sha256') == checksum
-                    and row.get('manifest_sha256') == manifest_checksum, 'missing installed block evidence')
+                    and row.get('manifest_sha256') == manifest_checksum, 'missing installed ' + kind + ' evidence')
         if kind == 'calendar':
             require(row.get('listing_browser') is True, 'missing public listing browser evidence')
             require(row.get('builder_browser') is True, 'missing listing builder browser evidence')
@@ -329,6 +352,8 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                     'missing public listing evidence')
             require(row.get('block_assertions') == len(BLOCK_CHECKS) + len(BLOCK_OVERRIDES),
                     'missing native block evidence')
+            require(row.get('visitor_assertions') == len(VISITOR_CHECKS) + len(VISITOR_OVERRIDES),
+                    'missing visitor filter evidence')
         if kind == 'spreadsheet':
             csv = row['csv']
             require(csv['sites'] == 3 and csv['fields'] == 23 and csv['formulas'] == 0
@@ -384,7 +409,7 @@ def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_onl
     jobs = inventory()
     if fixtures_only:
         jobs = {k: args for k, args in jobs.items() if k in ('floor-fixture', 'floor-plugin')
-                or args[0] in ('block', 'calendar', 'spreadsheet')}
+                or args[0] in (*INSTALLED_BROWSERS, 'calendar', 'spreadsheet')}
     purpose = 'fixtures' if fixtures_only else ('rehearsal' if rehearsal else 'release')
     manifest_checksum = None if fixtures_only else digest(output / release.assets(value)[1])
     report = dict(commit=commit, version=value, builds=0 if fixtures_only else 2, purpose=purpose,
@@ -426,7 +451,7 @@ def run_matrix(output, commit, value, checksum, cached, workers, *, fixtures_onl
             return row
 
         # Keep browser automation off the heavily loaded parallel WordPress workers.
-        browsers = [name for name, args in jobs.items() if args[0] in ('upgrade', 'block', 'calendar', 'spreadsheet')]
+        browsers = [name for name, args in jobs.items() if args[0] in ('upgrade', *INSTALLED_BROWSERS, 'calendar', 'spreadsheet')]
         with ThreadPoolExecutor(max_workers=workers) as pool:
             for future in as_completed([pool.submit(run_one, name) for name in jobs if name not in browsers]):
                 report['results'].append(future.result())

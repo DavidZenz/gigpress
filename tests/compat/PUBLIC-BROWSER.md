@@ -37,6 +37,29 @@ Check the author’s read-only preview access, keyboard search and removal, limi
 
 These commands and the Linux fixture job exercise the checkout. The [full rehearsal](../../docs/releasing.md#rehearse-locally) verifies the archive, mounts only the extracted plugin and compares every installed file with the manifest inside each WordPress container. Both block jobs must report the candidate ZIP and manifest digests.
 
+## Visitor filters and subscriptions
+
+Use the same [compatibility dependencies](../../docs/releasing.md#rehearse-locally). Run the [visitor test](visitor-filters.cjs) on its own disposable site for each version. The test publishes content, reschedules a show and cancels it. Only use the private session created by the runner.
+
+```sh
+(
+    set -eu
+    for version in 7.0.9 7.1.5; do
+        session=$(rtk proxy bash tests/compat/run.sh browser-fixture --action start --case visitor --wp "$version" --php 8.3 | rtk proxy jq -er .session)
+        trap 'rtk proxy bash tests/compat/run.sh browser-fixture --action stop --session "$session"' EXIT
+        rtk proxy node tests/compat/visitor-filters.cjs "$session"
+        rtk proxy bash tests/compat/run.sh browser-fixture --action stop --session "$session"
+        trap - EXIT
+    done
+)
+```
+
+A writer enables the four filters, duplicates a block and reorders the pair alongside a shortcode. A signed-out visitor with JavaScript disabled can use Tab to reach each control, make several choices, then press Enter on **Apply filters**. Check visible focus, long names and dates from 320 to 1280 CSS pixels. Reload the link, navigate back and forward, then reset one listing. The other listings and the page arguments should retain their selections. An unavailable choice should offer recovery without showing unrelated shows or a subscription.
+
+The test downloads the calendars anonymously. The May view has 20 rows, while its subscription has 24 events, including an ongoing show and the two retained past shows. A valid empty combination has an empty calendar. The moved show should leave the old month, keep the same event UID and appear as cancelled with a higher sequence number. Pass an existing directory as a second script argument for screenshots.
+
+These commands use the checkout. The full rehearsal runs both visitor jobs against the installed ZIP. The release report must include the WordPress and PHP versions and both asset digests for each job.
+
 ## Historical public template and calendar-client fixture
 
 This owned WordPress fixture is prepared for browser and calendar-client observation after the final public fixture and production source edits. It is not acceptance evidence by itself. HTTP assertions and the nine-case matrix are supporting evidence only.

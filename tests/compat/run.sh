@@ -158,13 +158,18 @@ if [[ "$MODE" == browser-contract-test ]]; then
     printf 'not ok 1 - browser-session.foreign_metadata_rejected\n# expected: not an owned private browser session\n# actual: %s\n# tests 1\n# pass 0\n# fail 1\n' "$test_output"
     exit 1
   fi
-  test_output=$(GIGPRESS_TARGET=2.7.0 GIGPRESS_CANDIDATE_DIR='' bash "$COMPAT_DIR/run.sh" browser-fixture --action start --case block 2>&1) && test_exit=0 || test_exit=$?
-  if [[ "$test_exit" -ne 0 && "$test_output" == *'missing block manifest'* ]]; then
-    printf 'ok 2 - browser-session.missing_block_manifest_rejected\n# tests 2\n# pass 2\n# fail 0\n'
-  else
-    printf 'not ok 2 - browser-session.missing_block_manifest_rejected\n# actual: %s\n# tests 2\n# pass 1\n# fail 1\n' "$test_output"
-    exit 1
-  fi
+  count=1
+  for fixture in block visitor; do
+    count=$((count + 1))
+    test_output=$(GIGPRESS_TARGET=2.7.0 GIGPRESS_CANDIDATE_DIR='' bash "$COMPAT_DIR/run.sh" browser-fixture --action start --case "$fixture" 2>&1) && test_exit=0 || test_exit=$?
+    if [[ "$test_exit" -ne 0 && "$test_output" == *"missing $fixture manifest"* ]]; then
+      printf 'ok %d - browser-session.missing_%s_manifest_rejected\n' "$count" "$fixture"
+    else
+      printf 'not ok %d - browser-session.missing_%s_manifest_rejected\n# actual: %s\n# tests %d\n# pass %d\n# fail 1\n' "$count" "$fixture" "$test_output" "$count" "$((count - 1))"
+      exit 1
+    fi
+  done
+  printf '# tests %d\n# pass %d\n# fail 0\n' "$count" "$count"
   exit 0
 fi
 
@@ -1383,7 +1388,7 @@ run_browser_fixture() {
   # This must remain in scope when the EXIT trap runs after the function returns.
   BROWSER_PLUGIN_DIR="$ROOT"
   if [[ "$action" == start && "$browser_case" =~ ^(block|visitor)$ && -n "${GIGPRESS_TARGET:-}" ]]; then
-    [[ -n "${GIGPRESS_CANDIDATE_DIR:-}" && -f "$GIGPRESS_CANDIDATE_DIR/gigpress-$GIGPRESS_TARGET.manifest.json" ]] || fail "missing block manifest"
+    [[ -n "${GIGPRESS_CANDIDATE_DIR:-}" && -f "$GIGPRESS_CANDIDATE_DIR/gigpress-$GIGPRESS_TARGET.manifest.json" ]] || fail "missing $browser_case manifest"
     BROWSER_PLUGIN_DIR="$RESULT_DIR/installed/gigpress"
     [[ -f "$BROWSER_PLUGIN_DIR/blocks/shows/block.json" ]] || fail "missing installed block"
   fi
@@ -1492,7 +1497,7 @@ run_browser_fixture() {
       }
       ksort($files);
       ksort($manifest["contents"]);
-      if ($files !== $manifest["contents"]) throw new RuntimeException("Installed block ZIP differs from manifest");
+      if ($files !== $manifest["contents"]) throw new RuntimeException("Installed plugin differs from manifest");
     ' < "$GIGPRESS_CANDIDATE_DIR/gigpress-$GIGPRESS_TARGET.manifest.json"
   fi
   output=$(browser_php seed) || { printf '%s\n' "$output" >&2; fail "browser bootstrap failed"; }
