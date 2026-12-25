@@ -25,6 +25,19 @@ function gigpress_ical_filters(array $input): ?array {
 	return $filters && count($filters) === count($input) ? $filters : null;
 }
 
+/** Native forms send checkbox arrays. Presets send canonical strings. Reject partial groups. */
+function gigpress_form_filters(array $input): ?array {
+	foreach ($input as $key => $value) {
+		if (!is_array($value)) continue;
+		if (!$value || !array_is_list($value) || count($value) > GIGPRESS_ICAL_FILTER_LIMIT) return null;
+		foreach ($value as $member) {
+			if ((!is_string($member) && !is_int($member)) || !gigpress_public_id($member)) return null;
+		}
+		$input[$key] = implode(',', $value);
+	}
+	return $input ? gigpress_ical_filters($input) : array();
+}
+
 /** Use the same decimal lists for links, saved selections and shortcode attributes. */
 function gigpress_ical_filter_values(array $filters): array {
 	return array_map(static fn(array $ids) => implode(',', $ids), $filters);

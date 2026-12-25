@@ -30,18 +30,10 @@ function gigpress_calendar_selection($input): array|WP_Error {
 	unset($input['scope']);
 	foreach ($input as $key => $value) {
 		if (!in_array($key, array('artist', 'tour', 'venue'), true)) return $error;
-		if ($value === '') {
-			// Legacy settings bookmarks use empty scalar options for unrestricted groups.
-			unset($input[$key]);
-		} elseif (is_array($value)) {
-			if (!$value || !array_is_list($value) || count($value) > GIGPRESS_ICAL_FILTER_LIMIT) return $error;
-			foreach ($value as $member) {
-				if ((!is_string($member) && !is_int($member)) || !gigpress_public_id($member)) return $error;
-			}
-			$input[$key] = implode(',', $value);
-		}
+		// Legacy settings bookmarks use empty scalar options for unrestricted groups.
+		if ($value === '') unset($input[$key]);
 	}
-	return $input ? (gigpress_ical_filters($input) ?? $error) : array();
+	return gigpress_form_filters($input) ?? $error;
 }
 
 /** Sample the actual first page without priming event state or rendering the feed. */
