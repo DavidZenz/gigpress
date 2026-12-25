@@ -1,6 +1,6 @@
 ---
 phase: 18-show-listing-builder
-verified: "2026-12-25T17:59:38Z"
+verified: "2026-12-25T20:00:18Z"
 original_verification: "2026-12-25T15:24:28Z"
 status: passed
 score: 5/5 must-haves verified
@@ -31,6 +31,7 @@ covered_files:
   - admin/listing-builder.php
   - admin/listing-presets.php
   - css/gigpress-admin.css
+  - css/gigpress.css
   - docs/releasing.md
   - gigpress.php
   - lib/calendar-selection.php
@@ -38,10 +39,14 @@ covered_files:
   - lib/listing-selection.php
   - lib/public-input.php
   - lib/shows-block.php
+  - lib/visitor-filters.php
   - output/gigpress_shows.php
   - readme.txt
   - scripts/listing-builder.js
   - templates/shows-artist-heading.php
+  - templates/shows-list-empty.php
+  - templates/shows-list-footer.php
+  - templates/shows-tour-heading.php
   - tests/compat/ADMIN-BROWSER.md
   - tests/compat/administration-listing.php
   - tests/compat/administration-settings.php
@@ -58,13 +63,15 @@ covered_files:
   - tests/compat/shows-block.php
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/site.php
+  - tests/compat/visitor-filters.cjs
+  - tests/compat/visitor-filters.php
   - tools/package-release.py
   - tools/release/baseline.json
   - tools/release/candidate.py
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:ae283395ff69f17793cc8cdd0b5b06fbceadf75f88e776defb330572033c9144"
+covered_digest: "v2:sha256:37363b561a3bcf5e8e64a03f8491feed03690ae38e391d4d92797f8fc8859f8a"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -116,3 +123,12 @@ On December 25, 2026 the original Phase 18 checkout reproduced both archived pac
 - **BUILD-05** — Nine administration jobs each reported 24 builder assertions. Sixteen hardening jobs each reported two preset assertions. The browser exercise reopened and changed a saved selection without changing published content. An author without Shows access could preview their own block while the private Listing Builder remained unavailable.
 
 The five original criteria and four decisions remain satisfied. The earlier acceptance records remain tied to their own builds.
+
+## Recheck with Phase 20
+
+The original Phase 18 validator accepted the original 125 results at 9d7b62b. Two fresh builds reproduced the archived ZIP and manifest. The [Phase 20 rehearsal](../20-visitor-experience-and-accessibility/20-RESULTS.json) at 08ddb03 retained those jobs and all 119 earlier plugin paths.
+
+- **BUILD-01 through BUILD-04** — The builder exercised search, grouped limits, empty and stale results, editable filter IDs and copying with or without JavaScript. Nine public jobs now report 18 builder assertions each. The [installed comparison](../20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) matched both public renderers and verified that visitor choices leave author previews unchanged.
+- **BUILD-05** — The [browser checks](../../../tests/compat/listing-builder.cjs) reopened the selected filters and ID from a preset. Nine administration jobs now report 25 builder assertions each. Sixteen hardening jobs retain two preset assertions each. Existing permissions and per-user settings remain intact.
+
+All five original criteria and four decisions remain satisfied.

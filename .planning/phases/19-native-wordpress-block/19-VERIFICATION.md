@@ -1,6 +1,7 @@
 ---
 phase: 19-native-wordpress-block
-verified: "2026-12-25T17:59:27Z"
+verified: "2026-12-25T20:00:18Z"
+original_verification: "2026-12-25T17:59:27Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -27,6 +28,7 @@ covered_files:
   - blocks/shows/block.json
   - blocks/shows/editor.css
   - blocks/shows/editor.js
+  - css/gigpress.css
   - docs/releasing.md
   - gigpress.php
   - lib/calendar-selection.php
@@ -34,9 +36,13 @@ covered_files:
   - lib/listing-selection.php
   - lib/public-input.php
   - lib/shows-block.php
+  - lib/visitor-filters.php
   - output/gigpress_shows.php
   - readme.txt
   - templates/shows-artist-heading.php
+  - templates/shows-list-empty.php
+  - templates/shows-list-footer.php
+  - templates/shows-tour-heading.php
   - tests/compat/PUBLIC-BROWSER.md
   - tests/compat/browser-bootstrap.php
   - tests/compat/listing-builder.cjs
@@ -49,6 +55,8 @@ covered_files:
   - tests/compat/shows-block.php
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/site.php
+  - tests/compat/visitor-filters.cjs
+  - tests/compat/visitor-filters.php
   - tools/package-release.py
   - tools/release/baseline.json
   - tools/release/candidate.py
@@ -57,7 +65,7 @@ covered_files:
   - tools/release/setup-linux.sh
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:f3913050179997552eb0d0b523938f886a3c2b2c0e3acccdcedf21b71ae96025"
+covered_digest: "v2:sha256:ddef2d7294f36623150ae5ed5536e55216bed08c32420993d1142d9228f0c588"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -95,3 +103,12 @@ The [complete report](19-RESULTS.json) contains 127 passing jobs at `a61151f0d5e
 - All six standalone checks passed. Both installed browser flows also passed separately in Ubuntu Chromium. The integrated and standalone spreadsheets each preserved 23 fields across three sites, contained zero formulas and imported 5,000 selected rows. Both exports matched the baseline SHA-256 `b57416f5b6724e963c0d8e856a6327f2020bd66889da867c9ec30f7441c56132`.
 
 The [validation notes](19-VALIDATION.md) cover corrections and retests. This rehearsal used temporary 2.7.0 metadata. The published plugin and upgrade baseline remain 2.6.0. Visitor controls and integrated milestone verification remain in Phase 20.
+
+## Recheck with Phase 20
+
+The original Phase 19 validator accepted the original 127 results at a61151f. Two fresh builds reproduced the archived ZIP and manifest. The [Phase 20 rehearsal](../20-visitor-experience-and-accessibility/20-RESULTS.json) at 08ddb03 retained those jobs and all 123 earlier plugin paths, adding two installed visitor jobs and one PHP helper.
+
+- **BLOCK-01 and BLOCK-02** — The native editor and preview still passed on both WordPress lines. Nine publishing jobs repeated the 19 block and template checks. In [1,296 existing cases](../20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) the post-author REST preview, builder and public rows matched the expected order, limits and menu choices.
+- **BLOCK-03 and BLOCK-04** — Both installed editor jobs checked publication, reopening, mixed classic menus and live changes. With visitor filters enabled, the duplicated block received a distinct ID. After reordering, a shared link still selected the original block. The [visitor browser](../20-visitor-experience-and-accessibility/20-UI-REVIEW.md) retained the sibling choices while resetting one schedule. The changed date and cancellation also reached the calendar client.
+
+All five original criteria and four decisions remain satisfied. The occurrence-based date keys described above continue to apply to blocks without visitor filters.

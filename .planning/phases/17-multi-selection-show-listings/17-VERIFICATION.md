@@ -1,6 +1,6 @@
 ---
 phase: 17-multi-selection-show-listings
-verified: "2026-12-25T17:59:37Z"
+verified: "2026-12-25T20:00:18Z"
 original_verification: "2026-12-24T16:42:49Z"
 status: passed
 score: 5/5 must-haves verified
@@ -25,18 +25,22 @@ covered_files:
   - .planning/phases/18-show-listing-builder/18-RESULTS.json
   - .planning/phases/19-native-wordpress-block/19-RESULTS.json
   - README.md
+  - css/gigpress.css
   - docs/public-template-adoption.md
   - docs/releasing.md
   - lib/calendar-selection.php
+  - lib/listing-preview.php
   - lib/listing-selection.php
   - lib/public-input.php
   - lib/shows-block.php
+  - lib/visitor-filters.php
   - output/gigpress_shows.php
   - output/ical.php
   - readme.txt
   - templates/shows-artist-heading.php
   - templates/shows-list-empty.php
   - templates/shows-list-footer.php
+  - templates/shows-tour-heading.php
   - tests/compat/PUBLIC-BROWSER.md
   - tests/compat/browser-bootstrap.php
   - tests/compat/calendar-builder.cjs
@@ -45,17 +49,20 @@ covered_files:
   - tests/compat/public-layout.php
   - tests/compat/public-listings.cjs
   - tests/compat/public-listings.php
+  - tests/compat/run.sh
   - tests/compat/shows-block.cjs
   - tests/compat/shows-block.php
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/preferences.php
   - tests/compat/updates/site.php
+  - tests/compat/visitor-filters.cjs
+  - tests/compat/visitor-filters.php
   - tools/package-release.py
   - tools/release/baseline.json
   - tools/release/candidate.py
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:4f04c3974aec55dc2d1d6092090e4eeec9fb08e09dc4d8a3ce073dcf238b7a2c"
+covered_digest: "v2:sha256:d62ca83818e91efdb2e29b4746d0941b2f29bfcbc80ed512900c7518d7a7a3cf"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -118,3 +125,13 @@ On December 25, 2026 the original Phase 17 checkout reproduced both archived pac
 - **REL-10** — Local Ubuntu 24.04 Chromium passed the public listing, both builders and both installed editor tests. The read-only compatibility workflow uses the same Playwright dependency. All six standalone fixtures and 31 release-tool tests passed locally.
 
 All five criteria and four decisions remain satisfied. The new evidence is local to this integration.
+
+## Recheck with Phase 20
+
+The original Phase 17 validator accepted the original 125 results at ee345a6. Two fresh builds matched its recorded ZIP and manifest. The [Phase 20 rehearsal](../20-visitor-experience-and-accessibility/20-RESULTS.json) at 08ddb03 retained those jobs and every original plugin path. The earlier report and the published 2.6.0 baseline are unchanged.
+
+- **PUB-03 through PUB-06** — Nine publishing jobs repeated all 29 listing and override assertions alongside 26 visitor checks. The [installed comparisons](../20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) covered 1,296 existing configurations and 1,440 visitor configurations. Show IDs, ordering, menus, grouping, empty states and subscriptions matched the independently computed expectations on both WordPress versions.
+- **UPD-07** — The four single-site and network upgrades preserved 52 calendar identities per site, reused the CSV mapping and calendar preset, and completed the retry after the failed package.
+- **REL-10** — Local Ubuntu Chromium with the CI Playwright version passed the existing listing, Calendar Builder and Listing Builder workflows. The visitor browser also passed against both installed packages. All eight standalone fixtures and 32 release-tool tests passed. The existing Linux workflow runs both visitor jobs through the expanded inventory.
+
+All five original criteria and four decisions remain satisfied.
