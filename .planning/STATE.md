@@ -7,15 +7,15 @@ current_phase_name: Show Listing Builder
 status: executing
 last_updated: "2026-12-25T09:56:51.570Z"
 last_activity: 2026-12-25
-last_activity_desc: Phase 18 execution started
+last_activity_desc: Shared listing settings and preview verified.
 state_head: cf3f3076e7f3a63e858950c154cc178c81aa19c6
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 6
-  completed_plans: 3
+  completed_plans: 4
   percent: 25
-stopped_at: Phase 18 planned, ready for the shared preview
+stopped_at: 18-01 completed
 ---
 
 # Project State
@@ -31,9 +31,9 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 18 (Show Listing Builder) — EXECUTING
-Plan: 1 of 3
+Plan: 2 of 3
 Status: Executing Phase 18
-Last activity: 2026-12-25 — Phase 18 execution started
+Last activity: 2026-12-25 — Shared listing settings and preview verified.
 
 ## Accumulated Context
 
