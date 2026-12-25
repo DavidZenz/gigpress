@@ -66,10 +66,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **ICAL-07, ICAL-08 and FEED-05 through FEED-07** — Combine artists, tours and venues, save private presets and share matching calendar links and shortcodes. [Phase 16 passed all five criteria](milestones/v2.6.0-phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md).
 - ✓ **PUB-03 through PUB-06, UPD-07 and REL-10** — Combine filters in listings and menus, preserve publishing behavior and saved preferences, and run browser checks on Linux during development. [Phase 17 passed all five criteria](phases/17-multi-selection-show-listings/17-VERIFICATION.md).
 - ✓ **BUILD-01 through BUILD-05** — Select shows by name, preview the public order, copy a standalone shortcode and keep private presets. [Phase 18 passed all five criteria](phases/18-show-listing-builder/18-VERIFICATION.md).
+- ✓ **BLOCK-01 through BLOCK-04** — Insert and configure GigPress Shows in the WordPress editor. Preview and publish a live schedule alongside classic shortcodes. [Phase 19 passed all five criteria](phases/19-native-wordpress-block/19-VERIFICATION.md).
 
 ### Active
 
-- Phase 19 — Let editors insert and preview a native GigPress Shows block.
 - Phase 20 — Let visitors filter and share a listing, find subscription actions and use the controls on narrow screens and by keyboard.
 
 ### Out of Scope
@@ -142,10 +142,12 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Link the full multi-selection to an all-dates calendar. | A period or display limit may hide artists and dates from the visible sample. | Phase 17 verified the complete calendar link, single-ID feeds and custom footer behavior. |
 | Put Listing Builder beside Shows and share the public ordering rules. | Editors need to see what the page will display without managing site settings. | Phase 18 verified search, selection, grouped and total limits, preview recovery and copying with or without JavaScript. |
 | Keep presets private to each user and site. Publish the selected settings in the shortcode. | A saved configuration can change without altering a published page. | Phase 18 verified anonymous output after preset changes and deletion, isolation from other preferences and scoped uninstall. |
+| Allow name lookup and preview for editors of the specific post or page. | An author can publish a schedule even when another person manages shows. | Phase 19 verified post permissions, bounded lookups, live previews and separate access to private presets. |
+| Save the block’s choices and render live data with the shortcode renderer. | Existing templates and calendar links should work on pages with several listings. | Phase 19 verified independent date menus, owner templates, cancellation and rescheduling without editing the post. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-25 after verifying Phase 18 of v2.7.0.*
+*Last updated on 2026-12-25 after verifying Phase 19 of v2.7.0.*

@@ -16,7 +16,7 @@
     {
       "number": "19",
       "name": "Native WordPress Block",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "20",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 19 of 4 · 50% · executing"
+    "command": "/gsd:discuss-phase 20",
+    "label": "Discuss Phase 20 — Visitor Experience and Accessibility",
+    "reason": "Phase 19 is verified. Discuss visitor filters, shared URLs and reset, accessibility, subscriptions and the final integrated rehearsal."
   },
-  "updated_at": "2026-12-25T15:54:10.405Z"
+  "updated_at": "2026-12-25T18:00:38Z"
 }

@@ -18,7 +18,7 @@ Publish a schedule for groups of artists, tours and venues. Let authors configur
 
 - [x] **Phase 17: Multi-selection Show Listings** - Site owners can publish one listing for several artists, tours and venues with accurate date menus and consistent grouping. (completed 2026-12-24)
 - [x] **Phase 18: Show Listing Builder** - Site owners can preview a listing and generate a reusable shortcode without looking up IDs. (completed 2026-12-25)
-- [ ] **Phase 19: Native WordPress Block** - Editors can configure and publish GigPress Shows directly in the WordPress block editor.
+- [x] **Phase 19: Native WordPress Block** - Editors can configure and publish GigPress Shows directly in the WordPress block editor. (completed 2026-12-25)
 - [ ] **Phase 20: Visitor Experience and Accessibility** - Visitors can narrow and share a published schedule, find calendar links and use the listing on a phone or by keyboard.
 
 ## Phase Details
@@ -83,11 +83,13 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 **Canonical refs**: `gigpress.php`, `output/gigpress_shows.php`, `tools/package-release.py`, `tools/release/candidate.py`, `tests/compat/public-layout.php`, `tests/compat/updates/site.php`, `.planning/research/STACK.md`
 **UI hint**: yes
-**Plans**: 3/3 plans executed in 3 waves
+**Plans**: 3 complete
 
 - [x] [19-01](phases/19-native-wordpress-block/19-01-PLAN.md) — Dynamic block and shared public renderer
 - [x] [19-02](phases/19-native-wordpress-block/19-02-PLAN.md) — Post-scoped lookups and live editing
 - [x] [19-03](phases/19-native-wordpress-block/19-03-PLAN.md) — Installed ZIP and publishing verification
+
+[Phase 19 verification](phases/19-native-wordpress-block/19-VERIFICATION.md) covers all five criteria, the four approved decisions and the [127-job rehearsal](phases/19-native-wordpress-block/19-RESULTS.json). See the [visitor experience handoff](phases/20-visitor-experience-and-accessibility/20-HANDOFF.md) for the remaining work.
 
 ### Phase 20: Visitor Experience and Accessibility
 
@@ -111,5 +113,5 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 | --- | --- | --- | --- |
 | 17. Multi-selection Show Listings | 3/3 | Complete | 2026-12-24 |
 | 18. Show Listing Builder | 3/3 | Complete | 2026-12-25 |
-| 19. Native WordPress Block | 3/3 | In progress | — |
+| 19. Native WordPress Block | 3/3 | Complete | 2026-12-25 |
 | 20. Visitor Experience and Accessibility | 0/TBD | Not started | — |

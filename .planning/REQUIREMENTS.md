@@ -25,10 +25,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Native WordPress Block
 
-- [ ] **BLOCK-01**: An editor can insert the GigPress Shows block from a ZIP installation and configure its listing from the editor sidebar.
-- [ ] **BLOCK-02**: An editor can preview the selected shows and recover from an empty or unavailable selection before publishing.
-- [ ] **BLOCK-03**: An editor can save and reopen the block with its choices intact. Visitors see current show data after changes without a post edit.
-- [ ] **BLOCK-04**: A site owner can use blocks and classic shortcodes together with consistent server-rendered output and existing theme overrides.
+- [x] **BLOCK-01**: An editor can insert the GigPress Shows block from a ZIP installation and configure its listing from the editor sidebar.
+- [x] **BLOCK-02**: An editor can preview the selected shows and recover from an empty or unavailable selection before publishing.
+- [x] **BLOCK-03**: An editor can save and reopen the block with its choices intact. Visitors see current show data after changes without a post edit.
+- [x] **BLOCK-04**: A site owner can use blocks and classic shortcodes together with consistent server-rendered output and existing theme overrides.
 
 ### Visitor Experience and Accessibility
 
@@ -67,10 +67,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 | BUILD-03 | Phase 18 | Complete |
 | BUILD-04 | Phase 18 | Complete |
 | BUILD-05 | Phase 18 | Complete |
-| BLOCK-01 | Phase 19 | Pending |
-| BLOCK-02 | Phase 19 | Pending |
-| BLOCK-03 | Phase 19 | Pending |
-| BLOCK-04 | Phase 19 | Pending |
+| BLOCK-01 | Phase 19 | Complete |
+| BLOCK-02 | Phase 19 | Complete |
+| BLOCK-03 | Phase 19 | Complete |
+| BLOCK-04 | Phase 19 | Complete |
 | VISIT-01 | Phase 20 | Pending |
 | VISIT-02 | Phase 20 | Pending |
 | VISIT-03 | Phase 20 | Pending |
