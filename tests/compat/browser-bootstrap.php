@@ -523,6 +523,22 @@ if ($mode === 'seed') {
         $ids[] = (int) $wpdb->insert_id;
     }
     update_option('gigpress_browser_fixture', array('artist' => $artist, 'venue' => $venue, 'tour' => $tour, 'ids' => $ids));
+    if (getenv('COMPAT_BROWSER_CASE') === 'block') {
+        $writer = wp_insert_user(array('user_login' => 'browser-writer', 'user_pass' => getenv('COMPAT_BROWSER_PASSWORD'), 'role' => 'author'));
+        if (is_wp_error($writer)) throw new RuntimeException('Could not create the block author.');
+        $settings['user_level'] = 'edit_pages';
+        $settings['output_schema_json'] = 'y';
+        $settings['display_subscriptions'] = 1;
+        update_option('gigpress_settings', $settings);
+        $wpdb->insert(GIGPRESS_VENUES, array('venue_name' => 'Studio West', 'venue_city' => 'Graz', 'venue_country' => 'AT'));
+        $wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'Autumn residency', 'tour_status' => 'active'));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_artist_id' => $artist + 2, 'show_date' => '2033-06-02',
+            'show_expire' => '2033-06-02', 'show_status' => 'soldout'), array('show_id' => $ids[25]));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => $ids[1]));
+        if (!user_can($writer, 'publish_posts') || user_can($writer, $settings['user_level'])) {
+            throw new RuntimeException('Invalid permissions for the block author.');
+        }
+    }
     if (getenv('COMPAT_BROWSER_CASE') === 'entry') {
         $editor = wp_insert_user(array('user_login' => 'browser-editor', 'user_pass' => getenv('COMPAT_BROWSER_PASSWORD'), 'role' => 'editor'));
         if (is_wp_error($editor)) throw new RuntimeException('Could not create the listing editor.');

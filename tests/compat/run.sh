@@ -1372,7 +1372,7 @@ run_browser_fixture() {
     esac
   done
   [[ "$action" =~ ^(smoke|start|status|check|stop)$ ]] || fail "browser-fixture requires smoke, start, status, check or stop"
-  [[ "$browser_case" =~ ^(entry|settings|guards|csv|permanent|all)$ ]] || fail "unknown browser HTTP case"
+  [[ "$browser_case" =~ ^(entry|settings|guards|csv|permanent|block|all)$ ]] || fail "unknown browser HTTP case"
   if [[ "$action" == status || "$action" == check || "$action" == stop ]]; then
     # No eval/source: reconstruct only allowlisted fields after strict private-file checks.
     [[ -n "$session" && -f "$session" && ! -L "$session" && ! -L "$(dirname "$session")" ]] || fail "not an owned private browser session"

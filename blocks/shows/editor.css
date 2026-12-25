@@ -1,0 +1,112 @@
+/* Block editor only. The site uses the existing GigPress templates and styles. */
+.gp-shows-preview {
+	box-sizing: border-box;
+	container-type: inline-size;
+	padding: 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #fff;
+	color: #1e1e1e;
+	font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	overflow-wrap: anywhere;
+}
+.gp-shows-preview .gp-shows-heading,
+.gp-shows-preview .gp-shows-title,
+.gp-shows-preview .gp-shows-feedback {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.gp-shows-preview .gp-shows-heading {
+	justify-content: space-between;
+	padding-bottom: 12px;
+	border-bottom: 1px solid #dcdcde;
+}
+.gp-shows-preview .gp-shows-title {
+	font-size: 16px;
+	font-weight: 600;
+}
+.gp-shows-preview .gp-shows-meta {
+	color: #50575e;
+	font-size: 13px;
+}
+.gp-shows-preview .gp-shows-feedback {
+	padding-top: 12px;
+}
+.gp-shows-preview .gp-shows-rows {
+	margin: 4px 0 0;
+	padding: 0;
+	list-style: none;
+	font: inherit;
+}
+.gp-shows-preview .gp-shows-row {
+	display: grid;
+	grid-template-columns: minmax(0, 32%) minmax(0, 1fr) minmax(88px, 18%);
+	gap: 8px;
+	align-items: center;
+	margin: 0;
+	padding: 12px 0;
+}
+.gp-shows-preview .gp-shows-row + .gp-shows-row {
+	border-top: 1px solid #f0f0f1;
+}
+.gp-shows-preview .gp-shows-status {
+	justify-self: end;
+	padding: 2px 8px;
+	border-radius: 3px;
+	background: #f0f0f1;
+	font-size: 13px;
+	font-weight: 600;
+	max-width: 100%;
+	box-sizing: border-box;
+}
+@container (max-width: 440px) {
+	.gp-shows-preview .gp-shows-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+	.gp-shows-preview .gp-shows-status { justify-self: start; }
+}
+.gp-shows-panel .gp-shows-controls {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 16px;
+}
+.gp-shows-panel .gp-shows-help {
+	margin: 0;
+	color: #50575e;
+	font-size: 12px;
+	line-height: 1.5;
+}
+.gp-shows-panel .gp-shows-selected {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+.gp-shows-panel .gp-shows-selected li {
+	margin: 0;
+	min-width: 0;
+}
+.gp-shows-panel .gp-shows-remove.components-button {
+	height: auto;
+	min-height: 32px;
+	padding: 4px 8px;
+	background: #f0f0f1;
+	color: #1e1e1e;
+	white-space: normal;
+	text-align: start;
+	overflow-wrap: anywhere;
+	line-height: 1.4;
+	gap: 4px;
+}
+.gp-shows-panel .gp-shows-remove.components-button:hover {
+	color: #8a2424;
+	background: #fcf0f1;
+}
+.gp-shows-panel .gp-shows-remove .dashicon {
+	flex-shrink: 0;
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
