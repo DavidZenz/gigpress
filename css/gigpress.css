@@ -135,7 +135,8 @@ tr.gigpress-header th {
 }
 
 /* This is for the tour name header cells */
-th.gigpress-heading {
+th.gigpress-heading,
+.gigpress-layout-bundled td.gigpress-heading {
 	background-color: #EEE;
 	border-bottom: 1px solid #CCC;
 }
@@ -543,6 +544,25 @@ p.gigpress-subscribe a:hover {
 	padding: 0 0.15em;
 	background: none;
 	text-indent: 0;
+}
+
+p.gigpress-visitor-subscribe {
+	align-items: start;
+	flex-direction: column;
+	overflow-wrap: anywhere;
+}
+p.gigpress-visitor-subscribe a {
+	max-width: 100%;
+	min-height: 44px;
+	box-sizing: border-box;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: .15em;
+}
+p.gigpress-visitor-subscribe span {
+	max-width: 100%;
+	font-size: .9em;
+	line-height: 1.5;
 }
 
 .gigpress-layout-bundled a:focus-visible,

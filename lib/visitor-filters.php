@@ -93,7 +93,7 @@ function gigpress_visitor_selection($value, $id, array $filters, string $scope, 
 	$choices = gigpress_visitor_request($key, $fields);
 	$valid = $choices !== null;
 	$source = gigpress_listing_source($filters, $scope) . gigpress_listing_period_sql($period);
-	$options = array();
+	$options = $narrowed = array();
 	foreach (array_diff($fields, array('date')) as $field) {
 		$options[$field] = gigpress_visitor_options($field, $source);
 		if (!isset($choices[$field])) continue;
@@ -102,7 +102,7 @@ function gigpress_visitor_selection($value, $id, array $filters, string $scope, 
 			$valid = false;
 			continue;
 		}
-		$filters[$field] = array($selected);
+		$narrowed[$field] = array($selected);
 	}
 	$date_label = '';
 	if (in_array('date', $fields, true)) {
@@ -110,8 +110,7 @@ function gigpress_visitor_selection($value, $id, array $filters, string $scope, 
 		$counts = $menu['show_menu_count'] === 'yes';
 		$date_label = is_string($menu['menu_title']) ? trim(wp_strip_all_tags($menu['menu_title'])) : '';
 		if ($date_label === '') $date_label = $monthly ? __('Month', 'gigpress') : __('Year', 'gigpress');
-		$options['date'] = gigpress_listing_period_options(gigpress_listing_source($filters, $scope)
-			. gigpress_listing_period_sql($period), $monthly, $menu['menu_sort'], $counts);
+		$options['date'] = gigpress_listing_period_options($source, $monthly, $menu['menu_sort'], $counts, $narrowed);
 		if (isset($choices['date'])) {
 			$date = $choices['date'];
 			$selected = gigpress_visitor_period($date, $monthly, $period);
@@ -124,7 +123,29 @@ function gigpress_visitor_selection($value, $id, array $filters, string $scope, 
 			}
 		}
 	}
+	// Identical selections should have one calendar URL regardless of which group was fixed.
+	$filters = $narrowed + $filters;
+	ksort($filters);
 	return compact('key', 'options', 'choices', 'filters', 'valid', 'period', 'date_label');
+}
+
+/** A calendar follows the entities, even if the current period has no matching shows. */
+function gigpress_visitor_subscription(array $visitor): string {
+	if (!$visitor['valid']) return '';
+	$filters = $visitor['filters'];
+	$url = $filters ? gigpress_ical_filtered_url($filters) : gigpress_ical_all_url();
+	$text = $filters ? __('Subscribe to all dates for this selection', 'gigpress') : __('Subscribe to all shows', 'gigpress');
+	$cap = gigpress_ical_past_limit();
+	$history = $cap
+		/* translators: %s is the maximum number of past shows included in the calendar. */
+		? sprintf(_n('Includes ongoing and future shows and up to %s recent past show.',
+			'Includes ongoing and future shows and up to %s recent past shows.', $cap, 'gigpress'), number_format_i18n($cap))
+		: __('Includes past, ongoing and future shows.', 'gigpress');
+	$note = $history . ' ' . __('Date filters and show limits apply only to this page.', 'gigpress');
+	$id = $visitor['key'] . '_calendar';
+	return '<p class="gigpress-subscribe gigpress-visitor-subscribe">'
+		. '<a class="gigpress-ical" type="text/calendar" href="' . esc_url($url) . '" aria-describedby="' . esc_attr($id) . '">'
+		. esc_html($text) . '</a><span id="' . esc_attr($id) . '">' . esc_html($note) . '</span></p>';
 }
 
 function gigpress_visitor_form(array $visitor): void {

@@ -13,10 +13,22 @@
 
 ?>
 
+<?php
+// A tour labels a section in its own row group. Only the column names belong in header cells.
+$section_label = !empty($visitor) && !empty($gigpress_bundled_layout);
+?>
 <tbody>
 	<tr>
-		<th colspan="<?php echo $cols; ?>" class="gigpress-heading">
-			<?php if(isset($gpo['tour_label']) && !empty($gpo['tour_label'])) echo wptexturize($gpo['tour_label']) . ': '; echo $showdata['tour']; ?>
-		</th>
-	</tr>	
+		<?php if ($section_label) : ?>
+			<td colspan="<?php echo (int) $cols; ?>" class="gigpress-heading"><strong>
+		<?php else : ?>
+			<th colspan="<?php echo (int) $cols; ?>" class="gigpress-heading">
+		<?php endif; ?>
+		<?php if (!empty($gpo['tour_label'])) echo wptexturize($gpo['tour_label']) . ': '; echo $showdata['tour']; ?>
+		<?php if ($section_label) : ?>
+			</strong></td>
+		<?php else : ?>
+			</th>
+		<?php endif; ?>
+	</tr>
 </tbody>

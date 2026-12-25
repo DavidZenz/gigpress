@@ -55,10 +55,18 @@ function gigpress_listing_period_sql(array $period): string {
 }
 
 /** Count by start date from the same constrained source used by the listing. */
-function gigpress_listing_period_options(string $source, bool $monthly, $order, bool $counts): array {
+function gigpress_listing_period_options(string $source, bool $monthly, $order, bool $counts, array $narrowed = array()): array {
+	global $wpdb;
 	$sort = gigpress_public_sort($order, 'DESC');
+	$count = 'COUNT(*)';
+	if ($counts && $narrowed) {
+		// Keep every published month selectable, including after a zero-match combination.
+		$params = array();
+		$condition = gigpress_ical_filter_sql('s', $narrowed, $params);
+		$count = $wpdb->prepare("SUM(CASE WHEN 1 = 1 $condition THEN 1 ELSE 0 END)", $params);
+	}
 	$dates = gigpress_feed_rows('SELECT YEAR(s.show_date) AS year, ' . ($monthly ? 'MONTH(s.show_date) AS month, ' : '')
-		. 'COUNT(*) AS shows' . $source . ' GROUP BY YEAR(s.show_date)'
+		. $count . ' AS shows' . $source . ' GROUP BY YEAR(s.show_date)'
 		. ($monthly ? ', MONTH(s.show_date)' : '') . ' ORDER BY MIN(s.show_date) ' . $sort);
 	$options = array();
 	foreach ($dates as $date) {

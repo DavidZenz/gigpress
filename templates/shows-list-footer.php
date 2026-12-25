@@ -11,7 +11,9 @@
 
 ?>
 
-<?php if (!empty($gpo['display_subscriptions']) && !empty($listing_multi)) : ?>
+<?php if (!empty($gpo['display_subscriptions']) && !empty($visitor)) : ?>
+	<?php echo gigpress_visitor_subscription($visitor); ?>
+<?php elseif (!empty($gpo['display_subscriptions']) && !empty($listing_multi)) : ?>
 	<?php echo gigpress_listing_subscription($listing_filters); ?>
 <?php elseif (!empty($gpo['display_subscriptions'])) : ?>
 	<p class="gigpress-subscribe"><?php esc_html_e("Subscribe", "gigpress"); ?>:

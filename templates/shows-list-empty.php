@@ -10,4 +10,7 @@
 ?>
 
 <p class="gigpress-empty"<?php if (!empty($visitor)) echo ' role="status"'; ?>><?php echo $no_results_message; ?></p>
-<?php if (!empty($gpo['display_subscriptions']) && !empty($listing_multi)) echo gigpress_listing_subscription($listing_filters); ?>
+<?php if (!empty($gpo['display_subscriptions'])) {
+	if (!empty($visitor)) echo gigpress_visitor_subscription($visitor);
+	elseif (!empty($listing_multi)) echo gigpress_listing_subscription($listing_filters);
+} ?>

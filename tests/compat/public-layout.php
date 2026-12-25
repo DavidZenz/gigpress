@@ -160,6 +160,13 @@ function gigpress_public_layout_override_case() {
 		$multi = do_shortcode('[gigpress_shows artist="702,701" group_artists="no"]');
 		$single = do_shortcode('[gigpress_shows artist="701" group_artists="no"]');
 		$checks['block_owner_complete'] = str_contains(gigpress_test_shows_block(array('artist' => [702, 701], 'group_artists' => 'no')), $multi);
+		$before = $_GET;
+		$_GET = array('gpv_custom_artist' => '701');
+		$custom = do_shortcode('[gigpress_shows artist="702,701" group_artists="no" visitor_filters="artist" filter_id="custom"]');
+		$_GET = $before;
+		$checks['visitor_owner_templates'] = str_contains($custom, 'name="gpv_custom_artist"')
+			&& substr_count($custom, 'compat-wp-content-body') === 2 && !str_contains($custom, 'data-show-id="803"')
+			&& !str_contains($custom, 'gigpress-layout-bundled');
 		$checks['owner_selection_context'] = substr_count($multi, 'compat-wp-content-body') === 3
 			&& substr_count($multi, '&quot;artist&quot;:false') === 3 && !str_contains($multi, 'data-show-id="109"')
 			&& substr_count($single, '&quot;artist&quot;:701') === 2 && !str_contains($single, 'data-show-id="803"');
@@ -203,6 +210,9 @@ function gigpress_public_layout_override_case() {
 			&& strpos($html, 'compat-child-tour-heading') !== false && strpos($html, 'compat-child-footer') !== false;
 		$multi = do_shortcode('[gigpress_shows artist="701,702"]');
 		$checks['block_owner_footer'] = str_contains(gigpress_test_shows_block(array('artist' => [701, 702])), $multi);
+		$customFooter = gigpress_test_shows_block(array('artist' => [701, 702], 'visitor_filters' => 'artist,date', 'filter_id' => 'owned'));
+		$checks['visitor_owner_footer'] = str_contains($customFooter, 'name="gpv_owned_date"')
+			&& substr_count($customFooter, 'compat-child-footer') === 1 && !str_contains($customFooter, 'gigpress-visitor-subscribe');
 		$checks['owner_selection_footer'] = substr_count($multi, 'compat-child-artist-heading') === 2
 			&& substr_count($multi, 'compat-child-footer') === 1 && !str_contains($multi, 'gigpress-ical-filtered');
 		$pluginSource = file_get_contents(WP_PLUGIN_DIR . '/gigpress/gigpress.php');

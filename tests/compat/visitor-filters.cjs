@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { base, errors, login, editor, insert, preview, button, select, choose, sample, stored } = require('./shows-block.cjs');
+const { base, errors, login, editor, insert, preview, button, select, choose, sample, stored, changeShow } = require('./shows-block.cjs');
 const capture = async (page, name) => {
     if (process.argv[3]) await page.screenshot({ path: path.join(process.argv[3], 'visitor-' + name + '.png') });
 };
@@ -112,6 +112,8 @@ async function navigate(page, first, copy) {
     assert.equal(new Set(ids).size, 15);
     assert.deepEqual(await rows(original), [26]);
     assert.match(await original.locator('.gigpress-event-status').innerText(), /sold out/i);
+    assert.equal(await original.getByRole('columnheader', { name: /Tour:/ }).count(), 0);
+    assert.match(await original.locator('td.gigpress-heading').innerText(), /Browser Tour/);
     assert.deepEqual(await field(page, copy, 'artist').locator('option').evaluateAll(list => list.map(el => el.value)), ['', '1', '3']);
     for (const width of [320, 375, 640, 672, 673, 768, 1024]) await layout(page, copy, width);
     await layout(page, copy, 1280, 'wide');
@@ -174,6 +176,103 @@ async function navigate(page, first, copy) {
     return url;
 }
 
+async function subscription(parent, expected) {
+    const link = parent.locator('.gigpress-subscribe a');
+    assert.equal(await link.count(), 1);
+    assert.equal(await link.getAttribute('type'), 'text/calendar');
+    assert.ok(await link.evaluate(el => document.getElementById(el.getAttribute('aria-describedby'))?.textContent
+        .includes('up to 2 recent past shows. Date filters and show limits apply only to this page.')));
+    const url = new URL(await link.getAttribute('href'));
+    assert.equal(url.origin, base);
+    assert.deepEqual([...url.searchParams], [['feed', 'gigpress-ical-filtered'], ...Object.entries(expected)]);
+    return url.href;
+}
+
+async function events(page, url, expected) {
+    const response = await page.request.get(url);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['content-type'], /^text\/calendar/);
+    const ical = (await response.text()).replace(/\r\n[ \t]/g, '');
+    assert.match(ical, /^BEGIN:VCALENDAR\r\n/);
+    assert.ok(ical.endsWith('END:VCALENDAR\r\n'));
+    const records = new Map();
+    for (const match of ical.matchAll(/BEGIN:VEVENT\r\n([\s\S]*?)END:VEVENT\r\n/g)) {
+        const get = prop => match[1].match(new RegExp('^' + prop + '(?:;[^:]*)?:(.+)$', 'm'))?.[1];
+        const uid = get('UID');
+        assert.match(uid, /^show-\d+@127\.0\.0\.1$/);
+        const id = Number(uid.match(/^show-(\d+)@/)[1]);
+        assert.ok(!records.has(id), 'Each show occurs once');
+        records.set(id, { uid, status: get('STATUS'), start: get('DTSTART'), sequence: Number(get('SEQUENCE')) });
+    }
+    assert.deepEqual([...records.keys()].sort((a, b) => a - b), expected);
+    return records;
+}
+
+async function calendars(browser, page, first) {
+    const blocks = page.locator('.wp-block-gigpress-shows');
+    const original = blocks.last();
+    const duplicate = blocks.first();
+    await events(page, await subscription(duplicate, { artist: '1', tour: '2', venue: '2' }), [23]);
+    await field(page, first, 'venue').selectOption('2');
+    await apply(page, first);
+    assert.deepEqual(await rows(original), []);
+    await events(page, await subscription(original, { artist: '3', venue: '2' }), []);
+
+    assert.match(await field(page, first, 'date').locator('option[value="2032-05"]').innerText(), /May 2032 \(0\)/);
+    await field(page, first, 'artist').selectOption('1');
+    await field(page, first, 'venue').selectOption('1');
+    await field(page, first, 'tour').selectOption('1');
+    await field(page, first, 'date').selectOption('2032-05');
+    await apply(page, first);
+    assert.deepEqual(await rows(original), Array.from({ length: 20 }, (_, i) => 21 - i));
+    assert.match(await original.locator('.gigpress-event-status').innerText(), /cancelled/i);
+    assert.ok(await original.getByRole('link', { name: 'Download cancellation (iCalendar)' }).isVisible());
+    const all = await subscription(original, { artist: '1', tour: '1', venue: '1' });
+    // The published month hides the ongoing date, December 2031 and two retained past shows.
+    const expected = [...Array.from({ length: 22 }, (_, i) => i + 1), 28, 29];
+    const records = await events(page, all, expected);
+    assert.equal(records.get(2).status, 'CANCELLED');
+    assert.equal(records.get(22).start, '20311211');
+    assert.equal(records.get(28).start, '20220101');
+    assert.equal(records.get(29).start, '20230101');
+    await page.setViewportSize({ width: 320, height: 900 });
+    const cancel = original.getByRole('link', { name: 'Download cancellation (iCalendar)' });
+    await cancel.focus();
+    await page.keyboard.press('Tab');
+    const follow = original.locator('.gigpress-subscribe a');
+    assert.ok(await follow.evaluate(el => document.activeElement === el && getComputedStyle(el).outlineStyle !== 'none'));
+    await capture(page, 'subscribe');
+    await layout(page, first, 320, 'cancelled');
+
+    await reset(page, first);
+    assert.deepEqual(await rows(original), [26, 25]);
+    await subscription(original, { artist: '1,3' });
+    await field(page, first, 'artist').selectOption('3');
+    await field(page, first, 'venue').selectOption('1');
+    await field(page, first, 'date').selectOption('2033-06');
+    await apply(page, first);
+    assert.deepEqual(await rows(original), [26]);
+    const url = await subscription(original, { artist: '3', venue: '1' });
+    const before = (await events(page, url, [26])).get(26);
+    assert.equal(before.status, 'CONFIRMED');
+    assert.equal(before.start, '20330602');
+    await changeShow(browser);
+    await page.reload();
+    assert.deepEqual(await rows(original), []);
+    assert.match(await original.getByRole('status').innerText(), /No shows match/);
+    assert.equal(await subscription(original, { artist: '3', venue: '1' }), url);
+    const after = (await events(page, url, [26])).get(26);
+    assert.equal(after.uid, before.uid);
+    assert.equal(after.status, 'CANCELLED');
+    assert.equal(after.start, '20340714');
+    assert.ok(after.sequence > before.sequence, 'A changed event advances its sequence');
+    await field(page, first, 'date').selectOption('2034-07');
+    await apply(page, first);
+    assert.deepEqual(await rows(original), [26]);
+    assert.match(await original.locator('.gigpress-event-status').innerText(), /cancelled/i);
+    assert.equal(await subscription(original, { artist: '3', venue: '1' }), url);
+}
+
 async function main() {
     const browser = await chromium.launch();
     let page, visitor;
@@ -198,11 +297,15 @@ async function main() {
         assert.equal(await blocks.last().locator('tr.gigpress-row').count(), 1);
         const filtered = await navigate(visitor, first, copy);
         const reader = await browser.newPage({ javaScriptEnabled: false });
+        reader.setDefaultTimeout(12000);
         await reader.goto(filtered.href);
         assert.deepEqual(await rows(reader.locator('.wp-block-gigpress-shows').first()), [23]);
         assert.equal(await field(reader, 'club', 'tour').inputValue(), '2');
+        await visitor.close();
+        visitor = reader;
+        await calendars(browser, visitor, first);
         assert.deepEqual(errors, []);
-        console.log('PASS: visitor block identity after duplication, reopening and reordering');
+        console.log('PASS: visitor filters, stable shared links, keyboard recovery and exact calendar subscriptions');
     } catch (error) {
         if (page) await capture(page, 'failure');
         if (visitor) await capture(visitor, 'public-failure');
