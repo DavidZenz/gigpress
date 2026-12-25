@@ -1,6 +1,6 @@
 ---
 phase: 17-multi-selection-show-listings
-verified: "2026-12-25T15:24:29Z"
+verified: "2026-12-25T17:59:37Z"
 original_verification: "2026-12-24T16:42:49Z"
 status: passed
 score: 5/5 must-haves verified
@@ -23,11 +23,14 @@ covered_files:
   - .planning/phases/17-multi-selection-show-listings/17-UI-SPEC.md
   - .planning/phases/17-multi-selection-show-listings/17-VALIDATION.md
   - .planning/phases/18-show-listing-builder/18-RESULTS.json
+  - .planning/phases/19-native-wordpress-block/19-RESULTS.json
   - README.md
   - docs/public-template-adoption.md
   - docs/releasing.md
   - lib/calendar-selection.php
   - lib/listing-selection.php
+  - lib/public-input.php
+  - lib/shows-block.php
   - output/gigpress_shows.php
   - output/ical.php
   - readme.txt
@@ -42,14 +45,17 @@ covered_files:
   - tests/compat/public-layout.php
   - tests/compat/public-listings.cjs
   - tests/compat/public-listings.php
+  - tests/compat/shows-block.cjs
+  - tests/compat/shows-block.php
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/preferences.php
   - tests/compat/updates/site.php
+  - tools/package-release.py
   - tools/release/baseline.json
   - tools/release/candidate.py
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:fbf0d36135fb731804f3b5e7805694d27d2ef86913f8172f0591065a78138583"
+covered_digest: "v2:sha256:4f04c3974aec55dc2d1d6092090e4eeec9fb08e09dc4d8a3ce073dcf238b7a2c"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -102,3 +108,13 @@ The [new rehearsal](../18-show-listing-builder/18-RESULTS.json) passed all 125 j
 - **REL-10** — The workflow triggers and read-only job remain in place. Both workflows passed actionlint 1.7.9. Ubuntu Chromium passed the three browser scripts. All four standalone fixtures and the 30 offline tests passed locally.
 
 All five criteria and four original decisions remain satisfied. The new evidence is local to this integration.
+
+## Recheck with Phase 19
+
+On December 25, 2026 the original Phase 17 checkout reproduced both archived package digests. Its own validator accepted the original 125 results. The [Phase 19 rehearsal](../19-native-wordpress-block/19-RESULTS.json) at a61151f retains those 125 jobs and adds two installed block tests. The previous report and release baseline remain intact.
+
+- **PUB-03 through PUB-06** — Nine publishing jobs repeated the 29 existing listing assertions. Equivalent block and shortcode configurations produced the expected IDs, calendar links, menu choices and counts in [1,296 comparisons](../19-native-wordpress-block/19-ZIP-ACCEPTANCE.md). Existing invalid-selection, classic date, ongoing show, override and empty-state checks passed. Anonymous navigation and reset worked on a mixed post without JavaScript.
+- **UPD-07** — Single-site and network upgrades on both WordPress lines retained 52 calendar identifiers per site, the CSV mapping and the calendar preset after a failed package and successful retry.
+- **REL-10** — Local Ubuntu 24.04 Chromium passed the public listing, both builders and both installed editor tests. The read-only compatibility workflow uses the same Playwright dependency. All six standalone fixtures and 31 release-tool tests passed locally.
+
+All five criteria and four decisions remain satisfied. The new evidence is local to this integration.

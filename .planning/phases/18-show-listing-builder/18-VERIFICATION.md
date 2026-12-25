@@ -1,6 +1,7 @@
 ---
 phase: 18-show-listing-builder
-verified: "2026-12-25T15:24:28Z"
+verified: "2026-12-25T17:59:38Z"
+original_verification: "2026-12-25T15:24:28Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -23,6 +24,7 @@ covered_files:
   - .planning/phases/18-show-listing-builder/18-UI-SPEC.md
   - .planning/phases/18-show-listing-builder/18-VALIDATION.md
   - .planning/phases/18-show-listing-builder/18-ZIP-ACCEPTANCE.md
+  - .planning/phases/19-native-wordpress-block/19-RESULTS.json
   - README.md
   - admin/calendar-builder.php
   - admin/db.php
@@ -35,9 +37,11 @@ covered_files:
   - lib/listing-preview.php
   - lib/listing-selection.php
   - lib/public-input.php
+  - lib/shows-block.php
   - output/gigpress_shows.php
   - readme.txt
   - scripts/listing-builder.js
+  - templates/shows-artist-heading.php
   - tests/compat/ADMIN-BROWSER.md
   - tests/compat/administration-listing.php
   - tests/compat/administration-settings.php
@@ -50,6 +54,8 @@ covered_files:
   - tests/compat/public-listings.cjs
   - tests/compat/public-listings.php
   - tests/compat/run.sh
+  - tests/compat/shows-block.cjs
+  - tests/compat/shows-block.php
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/site.php
   - tools/package-release.py
@@ -58,7 +64,7 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:b7945a666f354a247859e5a95f101706658932e529060678cc47e331e041b539"
+covered_digest: "v2:sha256:ae283395ff69f17793cc8cdd0b5b06fbceadf75f88e776defb330572033c9144"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -101,3 +107,12 @@ The [complete report](18-RESULTS.json) contains all 125 jobs from `9d7b62b74e645
 | Manifest | `23341c0a571bf19169cf3bff317dad14a703c57704532cf5eac515b2f74511bd` |
 
 See the [validation notes](18-VALIDATION.md), [implementation review](18-REVIEW.md), [control checks](18-SECURITY.md) and [interface review](18-UI-REVIEW.md). This was a local rehearsal with synthetic version metadata. The published plugin and upgrade baseline remain at 2.6.0.
+
+## Recheck with Phase 19
+
+On December 25, 2026 the original Phase 18 checkout reproduced both archived package digests and its validator accepted all 125 original results. The [Phase 19 rehearsal](../19-native-wordpress-block/19-RESULTS.json) at a61151f retained that job inventory and added two installed block tests. All 119 original package paths are still present.
+
+- **BUILD-01 through BUILD-04** — The listing builder browser exercise passed in local Ubuntu Chromium and on macOS, including keyboard search, the clipboard fallback and publishing. Nine publishing jobs each reported 16 builder checks. Across [1,296 independent combinations](../19-native-wordpress-block/19-ZIP-ACCEPTANCE.md) the shared preview, block and shortcode agreed on counts, order and the limited results. Month and year choices, calendar links and event markup matched.
+- **BUILD-05** — Nine administration jobs each reported 24 builder assertions. Sixteen hardening jobs each reported two preset assertions. The browser exercise reopened and changed a saved selection without changing published content. An author without Shows access could preview their own block while the private Listing Builder remained unavailable.
+
+The five original criteria and four decisions remain satisfied. The earlier acceptance records remain tied to their own builds.
