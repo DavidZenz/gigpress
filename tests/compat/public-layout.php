@@ -66,6 +66,7 @@ function gigpress_public_layout_override_cleanup($fixture, $child, $parent, $rem
 }
 
 function gigpress_public_layout_override_case() {
+	require_once __DIR__ . '/shows-block.php';
 	global $gpo;
 	$fixturePath = WP_PLUGIN_DIR . '/gigpress/tests/compat/fixtures/public-publishing/overrides.php';
 	$fixture = is_readable($fixturePath) ? require $fixturePath : null;
@@ -158,6 +159,7 @@ function gigpress_public_layout_override_case() {
 		$checks['owner_context_and_hooks_preserved'] = $contextPass;
 		$multi = do_shortcode('[gigpress_shows artist="702,701" group_artists="no"]');
 		$single = do_shortcode('[gigpress_shows artist="701" group_artists="no"]');
+		$checks['block_owner_complete'] = str_contains(gigpress_test_shows_block(array('artist' => [702, 701], 'group_artists' => 'no')), $multi);
 		$checks['owner_selection_context'] = substr_count($multi, 'compat-wp-content-body') === 3
 			&& substr_count($multi, '&quot;artist&quot;:false') === 3 && !str_contains($multi, 'data-show-id="109"')
 			&& substr_count($single, '&quot;artist&quot;:701') === 2 && !str_contains($single, 'data-show-id="803"');
@@ -165,6 +167,7 @@ function gigpress_public_layout_override_case() {
 		$clear();
 		$put('parent', 'shows-list');
 		$html = do_shortcode('[gigpress_shows scope="upcoming" group_artists="no"]');
+		$checks['block_owner_partial'] = str_contains(gigpress_test_shows_block(array('group_artists' => 'no')), $html);
 		$checks['bundled_start_owner_body_is_unmarked'] = strpos($html, 'gigpress-layout-bundled') === false && strpos($html, 'compat-parent-body') !== false;
 
 		$clear();
@@ -199,6 +202,7 @@ function gigpress_public_layout_override_case() {
 		$checks['heading_and_footer_overrides_render'] = strpos($html, 'compat-child-artist-heading') !== false
 			&& strpos($html, 'compat-child-tour-heading') !== false && strpos($html, 'compat-child-footer') !== false;
 		$multi = do_shortcode('[gigpress_shows artist="701,702"]');
+		$checks['block_owner_footer'] = str_contains(gigpress_test_shows_block(array('artist' => [701, 702])), $multi);
 		$checks['owner_selection_footer'] = substr_count($multi, 'compat-child-artist-heading') === 2
 			&& substr_count($multi, 'compat-child-footer') === 1 && !str_contains($multi, 'gigpress-ical-filtered');
 		$pluginSource = file_get_contents(WP_PLUGIN_DIR . '/gigpress/gigpress.php');

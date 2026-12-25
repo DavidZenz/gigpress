@@ -19,7 +19,7 @@ function gigpress_shows($filter = null, $content = null) {
 }
 
 /** Shared public output for classic shortcodes and the dynamic block. */
-function gigpress_render_shows($filter, $content = null) {
+function gigpress_render_shows($filter, $content = null, ?string $instance = null) {
 
 	global $wpdb, $gpo;
 	$further_where = $limit = '';
@@ -61,7 +61,12 @@ function gigpress_render_shows($filter, $content = null) {
 	$total_artists = $wpdb->get_var("SELECT count(*) from " . GIGPRESS_ARTISTS);
 	
 	$source = gigpress_listing_source($listing_filters, $scope);
-	$date_filter = gigpress_public_dates($year, $month);
+	$date_key = $instance === null ? 'gigpress_date' : 'gigpress_date_' . $instance;
+	$request = null;
+	if ($instance !== null) {
+		$request = $show_menu && array_key_exists($date_key, $_GET) ? array('gigpress_date' => $_GET[$date_key]) : array();
+	}
+	$date_filter = gigpress_public_dates($year, $month, $request);
 	if ($date_filter['queried']) $no_limit = true;
 	if ($date_filter['from'] !== null) {
 		$further_where .= $wpdb->prepare(' AND s.show_date BETWEEN %s AND %s', $date_filter['from'], $date_filter['to']);
@@ -80,11 +85,12 @@ function gigpress_render_shows($filter, $content = null) {
 	ob_start();
 	if ($show_menu) {
 		$menu_options = array('scope' => $scope, 'type' => $show_menu) + gigpress_ical_filter_values($listing_filters);
+		if ($instance !== null) $menu_options['id'] = 'gigpress_menu_' . $instance;
 		if ($menu_title) $menu_options['title'] = $menu_title;
 		if ($show_menu_count) $menu_options['show_count'] = $show_menu_count;
 		if ($menu_sort) $menu_options['sort'] = $menu_sort;
 		include gigpress_template('before-menu');
-		echo gigpress_listing_menu($menu_options, $listing_filters, $date_filter);
+		echo gigpress_listing_menu($menu_options, $listing_filters, $date_filter, $date_key);
 		include gigpress_template('after-menu');
 	} else {
 		foreach ($date_filter['errors'] as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
@@ -177,8 +183,9 @@ function gigpress_menu($options = null) {
 }
 
 /** Embedded menus reuse the already resolved entities and period of their listing. */
-function gigpress_listing_menu(array $options, array $filters, array $selection): string {
+function gigpress_listing_menu(array $options, array $filters, array $selection, string $date_key = 'gigpress_date'): string {
 	global $wpdb, $wp_locale;
+	$local_menu = !isset($options['base']);
 	$options = shortcode_atts(array('type' => 'monthly', 'base' => get_permalink() ?: home_url('/'), 'scope' => 'upcoming', 'title' => false,
 		'id' => 'gigpress_menu', 'show_count' => false, 'sort' => 'desc'), $options);
 	$type = gigpress_public_choice($options['type'], array('monthly', 'yearly'), 'monthly');
@@ -203,6 +210,9 @@ function gigpress_listing_menu(array $options, array $filters, array $selection)
 		. ' GROUP BY YEAR(s.show_date)' . ($monthly ? ', MONTH(s.show_date)' : '') . ' ORDER BY MIN(s.show_date) ' . $sort);
 	$parts = wp_parse_url($base); $query = array();
 	if (!empty($parts['query'])) parse_str($parts['query'], $query);
+	// Only the site's own default menu should carry other listings' date choices.
+	if ($local_menu) $query += gigpress_sibling_dates($date_key);
+	unset($query[$date_key]);
 	$action = preg_replace('/[?#].*\z/', '', $base);
 	$current = $selection['year'] !== null ? sprintf('%04d', $selection['year']) : '';
 	if ($monthly) $current = $current !== '' && $selection['month'] !== null ? $current . sprintf('-%02d', $selection['month']) : '';
@@ -210,9 +220,9 @@ function gigpress_listing_menu(array $options, array $filters, array $selection)
 	foreach (array_unique($errors) as $error) echo '<p class="gigpress-filter-error" role="status">' . esc_html($error) . '</p>';
 	if ($dates) { ?>
 		<form class="gigpress-date-filter" method="get" action="<?php echo esc_url($action); ?>">
-			<?php gigpress_public_hidden_query($query); ?>
+			<?php gigpress_public_hidden_query($query, date_key: $date_key); ?>
 			<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($title); ?></label>
-			<select name="gigpress_date" class="gigpress_menu" id="<?php echo esc_attr($id); ?>">
+			<select name="<?php echo esc_attr($date_key); ?>" class="gigpress_menu" id="<?php echo esc_attr($id); ?>">
 				<option value=""><?php esc_html_e('All dates', 'gigpress'); ?></option>
 				<?php foreach ($dates as $date) {
 					$value = sprintf('%04d', (int) $date->year) . ($monthly ? sprintf('-%02d', (int) $date->month) : '');

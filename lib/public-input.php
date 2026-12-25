@@ -83,12 +83,27 @@ function gigpress_public_menu_base($value) {
 	return $clean !== '' ? $clean : false;
 }
 
-function gigpress_public_hidden_query(array $values, $prefix = '', $depth = 0) {
+/** Carry only other GigPress date selections. Never forward arbitrary request data. */
+function gigpress_sibling_dates(string $date_key): array {
+	$siblings = array();
+	foreach ($_GET as $key => $value) {
+		if ($key === $date_key || !is_string($value) || $value === '') continue;
+		if (preg_match('/\Agigpress_date(?:_[0-9]+_[0-9]+)?\z/', $key)) {
+			if (preg_match('/\A[1-9][0-9]{3}(?:-(?:0[1-9]|1[0-2]))?\z/', $value)) $siblings[$key] = $value;
+		} elseif ($date_key !== 'gigpress_date' && in_array($key, array('gpy', 'gpm'), true)
+			&& preg_match('/\A[a-zA-Z0-9]{1,9}\z/', $value)) {
+			$siblings[$key] = $value;
+		}
+	}
+	return $siblings;
+}
+
+function gigpress_public_hidden_query(array $values, $prefix = '', $depth = 0, $date_key = 'gigpress_date') {
 	if ($depth > 4) return;
 	foreach (array_slice($values, 0, 100, true) as $key => $value) {
-		if ($prefix === '' && in_array((string) $key, array('gpy', 'gpm', 'gigpress_date'), true)) continue;
+		if ($prefix === '' && $date_key === 'gigpress_date' && in_array((string) $key, array('gpy', 'gpm', 'gigpress_date'), true)) continue;
 		$name = $prefix === '' ? (string) $key : $prefix . '[' . $key . ']';
-		if (is_array($value)) gigpress_public_hidden_query($value, $name, $depth + 1);
+		if (is_array($value)) gigpress_public_hidden_query($value, $name, $depth + 1, $date_key);
 		elseif (is_scalar($value)) echo '<input type="hidden" name="' . esc_attr($name) . '" value="' . esc_attr((string) $value) . '" />';
 	}
 }
