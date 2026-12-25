@@ -17,6 +17,12 @@ function gigpress_listing_result($input): array|WP_Error {
 	$result['reviewed'] = wp_create_nonce(gigpress_listing_review_action($result['settings']));
 	$result['summary'] = sprintf(_n('%s matching show', '%s matching shows', $total, 'gigpress'), number_format_i18n($total))
 		. ' · ' . sprintf(__('%s displayed', 'gigpress'), number_format_i18n($shown));
+	if ($result['settings']['limit'] !== '') {
+		$limit = number_format_i18n((int) $result['settings']['limit']);
+		$result['summary'] .= ' · ' . ($result['settings']['group_artists'] === 'yes'
+			? sprintf(__('%s per artist', 'gigpress'), $limit)
+			: sprintf(__('Total limit of %s', 'gigpress'), $limit));
+	}
 	$result['note'] = $shown === 0
 		? __('No shows match yet. You can still copy this shortcode or change the filters.', 'gigpress')
 		: ($shown > count($result['sample'])
@@ -114,28 +120,28 @@ function gigpress_listing_filters_form(array $input, array $find): void {
 function gigpress_listing_display(array $input): void {
 	$defaults = gigpress_listing_defaults();
 	$selects = array(
-		'scope' => array(__('Dates', 'gigpress'), array(__('Upcoming', 'gigpress'), __('Past', 'gigpress'), __('Today', 'gigpress'), __('All dates', 'gigpress'))),
-		'sort' => array(__('Show order', 'gigpress'), array(__('Automatic', 'gigpress'), __('Oldest first', 'gigpress'), __('Newest first', 'gigpress'))),
-		'group_artists' => array(__('Grouping', 'gigpress'), array(__('Group by artist', 'gigpress'), __('One list', 'gigpress'))),
-		'artist_order' => array(__('Artist order', 'gigpress'), array(__('Custom order', 'gigpress'), __('Alphabetical', 'gigpress'))),
-		'show_menu' => array(__('Date menu', 'gigpress'), array(__('Off', 'gigpress'), __('Monthly', 'gigpress'), __('Yearly', 'gigpress'))),
-		'menu_sort' => array(__('Menu order', 'gigpress'), array(__('Newest first', 'gigpress'), __('Oldest first', 'gigpress'))),
-		'show_menu_count' => array(__('Show counts in menu', 'gigpress'), array(__('No', 'gigpress'), __('Yes', 'gigpress'))),
+		'scope' => __('Dates', 'gigpress'),
+		'sort' => __('Show order', 'gigpress'),
+		'group_artists' => __('Grouping', 'gigpress'),
+		'artist_order' => __('Artist order', 'gigpress'),
+		'show_menu' => __('Date menu', 'gigpress'),
+		'menu_sort' => __('Menu order', 'gigpress'),
+		'show_menu_count' => __('Show counts in menu', 'gigpress'),
 	);
 	$choices = gigpress_listing_choices();
 	?>
 	<section class="gp-listing-panel">
 		<h2><?php esc_html_e('Display options', 'gigpress'); ?></h2>
 		<div class="gp-listing-fields">
-			<?php foreach ($selects as $key => [$label, $texts]) {
+			<?php foreach ($selects as $key => $label) {
 				$id = 'gp-listing-' . $key;
 				$value = $input[$key] ?? $defaults[$key];
 				?>
 				<div data-option="<?php echo esc_attr($key); ?>">
 					<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
 					<select name="gp_listing[<?php echo esc_attr($key); ?>]" id="<?php echo esc_attr($id); ?>">
-						<?php foreach ($choices[$key] as $i => $option) { ?>
-							<option value="<?php echo esc_attr($option); ?>" <?php selected($value === $option); ?>><?php echo esc_html($texts[$i]); ?></option>
+						<?php foreach ($choices[$key] as $option => $text) { ?>
+							<option value="<?php echo esc_attr($option); ?>" <?php selected($value === $option); ?>><?php echo esc_html($text); ?></option>
 						<?php } ?>
 					</select>
 				</div>
@@ -220,6 +226,7 @@ function gigpress_listing_builder(): void {
 			</div>
 		<?php } ?>
 		<p><?php esc_html_e('Choose the shows to display, then paste the shortcode into a Shortcode block on a page or post.', 'gigpress'); ?></p>
+		<a class="gp-listing-jump" href="#gp-listing-preview"><?php esc_html_e('Jump to preview and shortcode', 'gigpress'); ?></a>
 		<div class="gp-listing-layout">
 			<form method="post" id="gp-listing-form" action="<?php echo esc_url($url); ?>">
 				<?php wp_nonce_field('gigpress-listing-preview', 'gp_listing_nonce', false); ?>

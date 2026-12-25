@@ -5,18 +5,19 @@ require_once __DIR__ . '/listing-selection.php';
 /** The first option in each set is the default when the shortcode omits an attribute. */
 function gigpress_listing_choices(): array {
 	return array(
-		'scope' => array('upcoming', 'past', 'today', 'all'),
-		'sort' => array('auto', 'asc', 'desc'),
-		'group_artists' => array('yes', 'no'),
-		'artist_order' => array('custom', 'alphabetical'),
-		'show_menu' => array('off', 'monthly', 'yearly'),
-		'show_menu_count' => array('no', 'yes'),
-		'menu_sort' => array('desc', 'asc'),
+		'scope' => array('upcoming' => __('Upcoming', 'gigpress'), 'past' => __('Past', 'gigpress'),
+			'today' => __('Today', 'gigpress'), 'all' => __('All dates', 'gigpress')),
+		'sort' => array('auto' => __('Automatic', 'gigpress'), 'asc' => __('Oldest first', 'gigpress'), 'desc' => __('Newest first', 'gigpress')),
+		'group_artists' => array('yes' => __('Group by artist', 'gigpress'), 'no' => __('One list', 'gigpress')),
+		'artist_order' => array('custom' => __('Custom order', 'gigpress'), 'alphabetical' => __('Alphabetical', 'gigpress')),
+		'show_menu' => array('off' => __('Off', 'gigpress'), 'monthly' => __('Monthly', 'gigpress'), 'yearly' => __('Yearly', 'gigpress')),
+		'show_menu_count' => array('no' => __('No', 'gigpress'), 'yes' => __('Yes', 'gigpress')),
+		'menu_sort' => array('desc' => __('Newest first', 'gigpress'), 'asc' => __('Oldest first', 'gigpress')),
 	);
 }
 
 function gigpress_listing_defaults(): array {
-	return array_map(static fn($choices) => $choices[0], gigpress_listing_choices())
+	return array_map('array_key_first', gigpress_listing_choices())
 		+ array('limit' => '', 'menu_title' => '');
 }
 
@@ -28,7 +29,7 @@ function gigpress_listing_settings($input): array|WP_Error {
 	$entities = array_diff_key($input, $settings);
 	foreach (gigpress_listing_choices() as $key => $choices) {
 		if (!array_key_exists($key, $input)) continue;
-		if (!in_array($input[$key], $choices, true)) return $error;
+		if (!is_string($input[$key]) || !isset($choices[$input[$key]])) return $error;
 		$settings[$key] = $input[$key];
 	}
 	if (array_key_exists('limit', $input) && $input['limit'] !== '') {

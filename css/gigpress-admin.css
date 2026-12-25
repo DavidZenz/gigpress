@@ -725,6 +725,9 @@ legend {
 }
 #gp-listing-copy { margin-top: 12px; }
 #gp-listing-copied:not(:empty) { display: block; margin-top: 8px; }
+@media screen and (min-width: 1181px) {
+	.gp-listing-jump:not(:focus) { position: absolute; clip-path: inset(50%); }
+}
 @media screen and (max-width: 1180px) {
 	.gp-listing-layout { grid-template-columns: minmax(0, 1fr); }
 }

@@ -58,7 +58,7 @@ async function native(browser) {
     await page.selectOption('#gp-listing-show_menu', 'yearly');
     await page.fill('#gp-listing-limit', '2');
     await submit(page, '#gp-listing-update');
-    assert.match(await page.textContent('#gp-listing-summary'), /26 matching shows · 2 displayed/);
+    assert.match(await page.textContent('#gp-listing-summary'), /26 matching shows · 2 displayed · Total limit of 2/);
     const code = await page.inputValue(shortcode);
     assert.match(code, /^\[gigpress_shows artist="1,3" group_artists="no" show_menu="yearly" limit="2"\]$/);
     assert.ok(await page.isHidden('#gp-listing-copy'));
@@ -140,6 +140,7 @@ async function testRequests(page) {
     await limit.fill('3');
     const expected = await ready(page);
     assert.match(expected, /limit="3"/);
+    assert.match(await page.textContent('#gp-listing-summary'), /Total limit of 3/);
     await page.evaluate(() => window.finishObsolete());
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     assert.equal(await page.inputValue(shortcode), expected);
@@ -289,6 +290,8 @@ async function live(browser) {
     await testRequests(page);
     await layout(page, 1440, 'desktop');
     await layout(page, 320, 'mobile');
+    await page.locator('.gp-listing-jump').press('Enter');
+    assert.ok(await page.locator('#gp-listing-preview').evaluate(el => el === document.activeElement));
     const text = await copyCode(page);
     const expected = await page.locator('#gp-listing-sample li').evaluateAll(list => list.map(el => el.dataset.showId));
     assert.deepEqual(expected, ['26', '25']);
