@@ -169,6 +169,14 @@ function gigpress_enqueue_admin_assets($hook) {
 	$page = is_string($_GET['page'] ?? null) ? wp_unslash($_GET['page']) : '';
 	if ($page === 'gigpress-listing-builder' && $hook === 'gigpress_page_gigpress-listing-builder') {
 		wp_enqueue_style('gigpress-admin-css', plugins_url('css/gigpress-admin.css', __FILE__), array(), filemtime(__DIR__ . '/css/gigpress-admin.css'));
+		wp_enqueue_script('gigpress-listing-builder', plugins_url('scripts/listing-builder.js', __FILE__), array(), filemtime(__DIR__ . '/scripts/listing-builder.js'), true);
+		wp_localize_script('gigpress-listing-builder', 'gigpressListing', array(
+			'remove' => __('Remove %s', 'gigpress'),
+			'updating' => __('Updating preview…', 'gigpress'),
+			'failed' => __('Could not load the listing. Update the preview to try again.', 'gigpress'),
+			'copied' => __('Shortcode copied.', 'gigpress'),
+			'manual' => __('The shortcode is selected. Copy it manually.', 'gigpress'),
+		));
 		add_filter('admin_footer_text', 'gigpress_admin_footer');
 		return;
 	}

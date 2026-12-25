@@ -64,6 +64,8 @@ async function native(browser) {
     assert.ok(await page.isHidden('#gp-listing-copy'));
     await page.locator(shortcode).selectText();
     assert.ok(await page.locator(shortcode).evaluate(el => el.readOnly && el.selectionEnd - el.selectionStart === el.value.length));
+    const nativeIds = await page.locator('#gp-listing-sample li').evaluateAll(list => list.map(el => el.dataset.showId));
+    assert.deepEqual(await publicRows(browser, await publish(page, code), 'Select Year'), nativeIds);
     await layout(page, 320, 'native');
     await page.fill('#gp-listing-limit', '0');
     await submit(page, '#gp-listing-update');
@@ -77,15 +79,166 @@ async function native(browser) {
     const denied = await login(browser, false, session.subscriber_user);
     assert.equal((await denied.goto(builder)).status(), 403);
     assert.equal(await denied.locator('#gp-listing-form').count(), 0);
+    const forbidden = await denied.request.post(session.url + '/wp-admin/admin-ajax.php', { form: { action: 'gigpress_listing_preview' } });
+    assert.equal(forbidden.status(), 403);
     await denied.close();
+}
+
+async function ready(page) {
+    await page.locator('#gp-listing-output:visible').waitFor();
+    assert.ok(await page.isEnabled('#gp-listing-copy'));
+    return page.inputValue(shortcode);
+}
+
+async function choose(page, kind, query, name) {
+    const search = page.locator('#gp-listing-' + kind + '-search');
+    await search.fill(query);
+    await search.press('Tab');
+    const box = page.getByRole('checkbox', { name, exact: true });
+    assert.ok(await box.evaluate(el => document.activeElement === el), 'Tab reaches ' + name);
+    await page.keyboard.press('Space');
+    assert.ok(await box.isChecked());
+    return ready(page);
+}
+
+async function testRequests(page) {
+    // Let an obsolete success finish after a newer response, even if the request was aborted.
+    await page.evaluate(() => {
+        const original = window.fetch;
+        window.fetch = async (url, init) => {
+            if (init?.body?.get?.('action') !== 'gigpress_listing_preview') return original(url, init);
+            window.fetch = original;
+            const response = await original(url, { ...init, signal: undefined });
+            return new Promise(resolve => {
+                window.finishObsolete = () => resolve(response);
+            });
+        };
+    });
+    const limit = page.locator('#gp-listing-limit');
+    await limit.fill('4');
+    assert.equal(await page.inputValue(shortcode), '');
+    assert.ok(await page.isHidden('#gp-listing-output') && await page.isDisabled('#gp-listing-copy'));
+    await page.waitForFunction(() => !!window.finishObsolete);
+    await limit.fill('3');
+    const expected = await ready(page);
+    assert.match(expected, /limit="3"/);
+    await page.evaluate(() => window.finishObsolete());
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.inputValue(shortcode), expected);
+    assert.equal(await page.locator('#gp-listing-sample li').count(), 3);
+
+    const failPreview = route => {
+        const action = new URLSearchParams(route.request().postData()).get('action');
+        if (action !== 'gigpress_listing_preview') return route.continue();
+        return route.fulfill({ status: 503, json: { success: false } });
+    };
+    const endpoint = '**/wp-admin/admin-ajax.php';
+    await page.route(endpoint, failPreview);
+    await limit.fill('2');
+    await page.locator('#gp-listing-retry').waitFor();
+    assert.ok(await page.isHidden('#gp-listing-output') && await page.isDisabled('#gp-listing-copy'));
+    assert.equal(await page.inputValue(shortcode), '');
+    assert.equal(await page.locator('#gp-listing-sample li').count(), 0);
+    await page.unroute(endpoint, failPreview);
+    await page.locator('#gp-listing-retry').press('Enter');
+    assert.match(await ready(page), /limit="2"/);
+}
+
+async function copyCode(page) {
+    const field = page.locator(shortcode);
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: session.url });
+    await field.focus();
+    await page.keyboard.press('Tab');
+    const copy = page.locator('#gp-listing-copy');
+    assert.ok(await copy.evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Enter');
+    await page.getByText('Shortcode copied.', { exact: true }).waitFor();
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    assert.equal(text, await field.inputValue());
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+            writeText() { return Promise.reject(new Error('Clipboard unavailable')); }
+        } });
+    });
+    await copy.press('Enter');
+    await page.locator('#gp-listing-copied').filter({ hasText: 'manually' }).waitFor();
+    assert.ok(await field.evaluate(el => document.activeElement === el && el.selectionStart === 0 && el.selectionEnd === el.value.length));
+    return text;
+}
+
+// Only the disposable editor publishes on the disposable localhost fixture.
+async function publish(page, text) {
+    const nonce = await page.request.get(session.url + '/wp-admin/admin-ajax.php?action=rest-nonce');
+    const response = await page.request.post(session.url + '/?rest_route=/wp/v2/pages', {
+        headers: { 'X-WP-Nonce': await nonce.text() },
+        data: { title: 'Preview parity', status: 'publish', content: '<!-- wp:shortcode -->\n' + text + '\n<!-- /wp:shortcode -->' }
+    });
+    assert.equal(response.status(), 201, 'Disposable editor can publish the copied shortcode');
+    const link = (await response.json()).link;
+    assert.equal(new URL(link).origin, session.url);
+    return link;
+}
+
+async function publicRows(browser, link, label = 'Choose a month') {
+    const visitor = await browser.newPage({ javaScriptEnabled: false });
+    assert.equal((await visitor.goto(link)).status(), 200);
+    assert.equal(await visitor.locator('#wpadminbar').count(), 0);
+    assert.equal(await visitor.locator('form.gigpress-date-filter label').textContent(), label);
+    const rows = await visitor.locator('tr.gigpress-row').evaluateAll(list => list.map(el => el.dataset.showId));
+    await visitor.close();
+    return rows;
+}
+
+async function live(browser) {
+    const page = await login(browser, true);
+    await page.goto(builder);
+    await page.locator('#gp-listing-copy').waitFor();
+    assert.equal(await ready(page), '[gigpress_shows]');
+    await choose(page, 'artist', 'band', 'Browser Band');
+    await choose(page, 'artist', 'order 72', 'Browser order 72');
+    await choose(page, 'venue', 'vienna', 'Browser Hall — Vienna');
+    await choose(page, 'venue', 'graz', 'Studio West — Graz');
+    await page.fill('#gp-listing-venue-search', 'nothing found');
+    const remove = page.getByRole('button', { name: 'Remove Studio West — Graz' });
+    assert.ok(await remove.isVisible());
+    await remove.press('Enter');
+    assert.match(await ready(page), /artist="1,3" venue="1"/);
+    assert.ok(await page.getByRole('button', { name: 'Remove Browser Hall — Vienna' }).evaluate(el => el === document.activeElement));
+    await page.fill('#gp-listing-venue-search', '');
+    await page.fill('#gp-listing-artist-search', '');
+    await choose(page, 'tour', 'residency', 'Autumn residency');
+    assert.match(await page.textContent('#gp-listing-note'), /No shows match/);
+    assert.match(await ready(page), /tour="2"/);
+    assert.equal(await page.locator('#gp-listing-sample li').count(), 0);
+    await page.getByRole('button', { name: 'Remove Autumn residency' }).press('Enter');
+    await ready(page);
+    await choose(page, 'tour', 'browser', 'Browser Tour');
+    await page.selectOption('#gp-listing-group_artists', 'no');
+    assert.ok(await page.getByText('Total limit', { exact: true }).isVisible());
+    assert.ok(await page.isHidden('#gp-listing-artist_order'));
+    await page.selectOption('#gp-listing-sort', 'desc');
+    await page.selectOption('#gp-listing-show_menu', 'monthly');
+    await page.selectOption('#gp-listing-show_menu_count', 'yes');
+    await page.fill('#gp-listing-menu_title', 'Choose a month');
+    await ready(page);
+    await testRequests(page);
+    await layout(page, 1440, 'desktop');
+    await layout(page, 320, 'mobile');
+    const text = await copyCode(page);
+    const expected = await page.locator('#gp-listing-sample li').evaluateAll(list => list.map(el => el.dataset.showId));
+    assert.deepEqual(expected, ['26', '25']);
+    const link = await publish(page, text);
+    assert.deepEqual(await publicRows(browser, link), expected);
+    await page.close();
 }
 
 (async () => {
     const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
     try {
         await native(browser);
+        await live(browser);
         assert.deepEqual(errors, []);
-        console.log('PASS: listing builder native form, editor access and manual copy');
+        console.log('PASS: listing builder editor access, native and live previews, keyboard selection and public shortcode parity');
     } finally {
         await browser.close();
     }

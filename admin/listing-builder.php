@@ -163,7 +163,7 @@ function gigpress_listing_output(array|WP_Error $result): void {
 	$error = is_wp_error($result);
 	$preview = $error ? array() : $result;
 	?>
-	<section class="gp-listing-panel gp-listing-preview">
+	<section class="gp-listing-panel" id="gp-listing-preview" tabindex="-1">
 		<h2><?php esc_html_e('Preview', 'gigpress'); ?></h2>
 		<div id="gp-listing-status" role="status" aria-atomic="true">
 			<strong id="gp-listing-summary"><?php echo esc_html($preview['summary'] ?? ''); ?></strong>
@@ -182,7 +182,7 @@ function gigpress_listing_output(array|WP_Error $result): void {
 		</ol>
 		<div id="gp-listing-output" <?php if ($error) echo 'hidden'; ?>>
 			<label for="gp-listing-shortcode"><?php esc_html_e('WordPress shortcode', 'gigpress'); ?></label>
-			<textarea id="gp-listing-shortcode" class="code" rows="3" spellcheck="false" readonly><?php echo esc_textarea($preview['shortcode'] ?? ''); ?></textarea>
+			<textarea id="gp-listing-shortcode" class="code" rows="5" spellcheck="false" readonly><?php echo esc_textarea($preview['shortcode'] ?? ''); ?></textarea>
 			<button class="button button-primary" type="button" id="gp-listing-copy" hidden><?php esc_html_e('Copy shortcode', 'gigpress'); ?></button>
 			<span id="gp-listing-copied" role="status"></span>
 		</div>
@@ -208,7 +208,7 @@ function gigpress_listing_builder(): void {
 				<?php gigpress_listing_display($input); ?>
 				<input type="hidden" name="gp_listing_complete" value="yes">
 				<div class="gp-listing-actions">
-					<button class="button" type="submit" id="gp-listing-update"><?php esc_html_e('Update preview', 'gigpress'); ?></button>
+					<button class="button" type="submit" id="gp-listing-update" formaction="<?php echo esc_url($url . '#gp-listing-preview'); ?>"><?php esc_html_e('Update preview', 'gigpress'); ?></button>
 					<a href="<?php echo esc_url($url); ?>"><?php esc_html_e('Reset listing', 'gigpress'); ?></a>
 				</div>
 				<p class="description gp-listing-native"><?php esc_html_e('After changing the form, choose Update preview before copying the displayed shortcode. A grouped limit applies to each artist. One list uses a single total limit.', 'gigpress'); ?></p>
