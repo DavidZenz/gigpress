@@ -34,6 +34,19 @@ function gigpress_listing_scope($scope): string {
 	return gigpress_public_choice($scope, array('upcoming', 'past', 'today', 'all'), 'upcoming');
 }
 
+/** Use identical defaults and tie breakers for published rows and a bounded author preview. */
+function gigpress_listing_order(string $scope, $sort, string $artist_order): array {
+	$sort = gigpress_public_sort($sort, in_array($scope, array('past', 'all'), true) ? 'DESC' : 'ASC');
+	$artist_sort = ($artist_order === 'custom' ? 'a.artist_order ASC, ' : '') . 'a.artist_alpha ASC, a.artist_id ASC';
+	$show_order = "s.show_date $sort, s.show_expire $sort, s.show_time $sort, s.show_id $sort";
+	return array($sort, $artist_sort, $show_order);
+}
+
+/** A single selected artist has the same limit and ordering as a flat listing. */
+function gigpress_listing_grouped(string $mode, array $filters): bool {
+	return $mode === 'yes' && count($filters['artist'] ?? array()) !== 1;
+}
+
 /** The eligible rows before any display period, ordering or limit is applied. */
 function gigpress_listing_source(array $filters, string $scope): string {
 	global $wpdb;

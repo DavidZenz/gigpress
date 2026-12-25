@@ -38,7 +38,6 @@ function gigpress_shows($filter = null, $content = null) {
 	);
 	
 	$scope = gigpress_listing_scope($scope);
-	$sort = gigpress_public_sort($sort, in_array($scope, array('past', 'all'), true) ? 'DESC' : 'ASC');
 	$listing_filters = gigpress_listing_filters(compact('artist', 'tour', 'venue'));
 	if ($listing_filters === null) return gigpress_listing_error();
 	$listing_multi = false;
@@ -64,7 +63,7 @@ function gigpress_shows($filter = null, $content = null) {
 	}
 
 	$limit = ($limit && !isset($no_limit)) ? ' LIMIT ' . $wpdb->prepare('%d', $limit) : '';
-	$artist_sort = ($artist_order === 'custom' ? 'a.artist_order ASC, ' : '') . 'a.artist_alpha ASC, a.artist_id ASC';
+	[$sort, $artist_sort, $show_order] = gigpress_listing_order($scope, $sort, $artist_order);
 	
 	$no_results_message = match ($scope) {
 		'upcoming' => wptexturize($gpo['noupcoming']),
@@ -72,7 +71,6 @@ function gigpress_shows($filter = null, $content = null) {
 		default => esc_html__('No shows match this selection.', 'gigpress'),
 	};
 	$rows_sql = 'SELECT *' . $source . $further_where;
-	$show_order = "s.show_date $sort, s.show_expire $sort, s.show_time $sort, s.show_id $sort";
 	
 	ob_start();
 	if ($show_menu) {
@@ -97,7 +95,7 @@ function gigpress_shows($filter = null, $content = null) {
 		&& realpath($gigpress_list_body_template) === realpath($gigpress_bundled_templates . 'shows-list.php')
 		&& realpath($gigpress_list_end_template) === realpath($gigpress_bundled_templates . 'shows-list-end.php');
 	
-	$grouped = $group_artists === 'yes' && !$artist && $total_artists > 1;
+	$grouped = $total_artists > 1 && gigpress_listing_grouped($group_artists, $listing_filters);
 	$grouped_shows = array();
 	if (!$grouped) {
 		$artists = array(null);
