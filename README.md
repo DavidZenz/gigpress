@@ -52,6 +52,19 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
 
+### Build a listing by name
+
+The 2.7.0 development version adds **GigPress → Listing Builder** below **Shows**. Anyone with permission to manage shows can use it.
+
+1. Search for artists, tours and venues. Choose up to 25 in each group. A show can match any selected name in a group and must match every group you use. Leave a group empty to include all. Use the removal buttons to change your selection without repeating a search.
+2. Choose upcoming, past, today or all dates. Set the order, grouping, limit and optional monthly or yearly menu. A blank limit displays every match.
+3. Check **Preview**. It shows the first five rows in page order and reports both matches and displayed shows. If one artist has 24 dates and another has one, a limit of two per artist displays three shows. **One list** with the same limit displays two.
+4. Choose **Copy shortcode** and paste it into a Shortcode block in a post or page. You can publish an empty schedule before announcing dates. If a selection is unavailable, remove or replace it and update the preview.
+
+Without JavaScript, choose **Search names** after typing, then **Update preview** after changing the form. Select the shortcode text and copy it manually. You can also use this field when your browser blocks clipboard access.
+
+Use **My listing presets** to save a preview under a name. Choose a saved listing and **Open preset** to reuse it. **Update from preview** replaces its settings. You can also rename or delete it. Presets are private to your account on this site and separate from calendar presets and CSV profiles. Each shortcode contains its own settings, so preset changes leave published pages alone. Editing a show still updates those pages.
+
 ### Publish a selection of shows
 
 In the development version for 2.7.0, use comma-separated IDs to publish several artists, tours or venues together. For example, this listing shows the next five dates for either artist 12 or 15 on tour 3 at venue 7 or 9.

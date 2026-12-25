@@ -117,6 +117,8 @@ GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
 
 Use `[gigpress_shows]` for upcoming shows, `[gigpress_shows scope="past"]` for an archive or `[gigpress_shows artist="12" limit="5"]` for one artist's next five dates. Replace 12 with the artist ID. A GigPress widget and PHP template functions are also available.
 
+In the 2.7.0 development version, open GigPress → Listing Builder to select artists, tours and venues by name. Set the dates, grouping, order, limit and optional date menu. Preview up to five rows and copy the shortcode into a post or page. With JavaScript off, choose Update preview and select the text to copy it. Named listing presets belong to your account on this site. Editing or deleting a preset leaves previously published listings unchanged.
+
 The 2.7.0 development version supports multiple IDs. For example, `[gigpress_shows artist="12,15" tour="3" venue="7,9" group_artists="no" limit="5"]` shows up to five dates for either artist on tour 3 at either venue. Use up to 25 comma-separated positive IDs per attribute without spaces. Omit unused attributes. A missing or invalid ID makes the selection unavailable.
 
 Grouped listings apply the limit per artist. Monthly and yearly counts include all matching start dates before the display limit. Ongoing shows count as upcoming and appear in `scope="today"`. Choosing a date shows all matches in that period. Choose All dates to restore the normal limit.

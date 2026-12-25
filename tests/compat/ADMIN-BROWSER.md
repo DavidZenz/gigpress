@@ -41,6 +41,16 @@ The separate offline checks run inside a repository-supported WordPress PHP imag
 rtk proxy docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD:/workspace:ro" -w /workspace wordpress:php8.3-apache php tests/compat/updates/contracts.php
 ```
 
+### Listing builder acceptance
+
+Start a fresh default browser fixture with WordPress 7.1.5 and PHP 8.3. It includes a synthetic editor and subscriber. With Playwright and Chromium available, run the following command using the private session path from the start command. The optional second argument is an existing screenshot directory.
+
+```
+rtk proxy node tests/compat/listing-builder.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/listing-screenshots
+```
+
+The test uses the disposable editor to publish real shortcode blocks on the loopback site. It checks keyboard search and removal, live preview ordering, delayed and failed responses, native form submission, clipboard access and refusal, private presets and unchanged anonymous pages. It checks 320 and 1440 pixel layouts. Stop the fixture after the test, including on failure. The compatibility matrix runs the listing test on the same site as the public listing and calendar builder tests.
+
 ### Calendar builder acceptance
 
 Start a fresh browser fixture with WordPress 7.1.5 and PHP 8.3 using the start command above with the updated version. Use its private session path. With Playwright and its Chromium browser available to Node, run
