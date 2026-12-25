@@ -12,13 +12,13 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed all 20 requirements. The [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) on December 24, 2026 at `b23efc7`. All 125 checks passed, including upgrades from 2.5.0. The public ZIP and manifest matched the reviewed files.
 
-The development checkout supports [multi-selection show listings](phases/17-multi-selection-show-listings/17-VERIFICATION.md) and the [Listing Builder](phases/18-show-listing-builder/18-VERIFICATION.md). All 125 local compatibility jobs passed with a temporary 2.7.0 build. The [native WordPress block](phases/19-native-wordpress-block/19-HANDOFF.md) is next.
+The development checkout supports [multi-selection listings](phases/17-multi-selection-show-listings/17-VERIFICATION.md), the [Listing Builder](phases/18-show-listing-builder/18-VERIFICATION.md), the [GigPress Shows block](phases/19-native-wordpress-block/19-VERIFICATION.md) and [opt-in visitor filters](phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md). The [2.7.0 rehearsal](phases/20-visitor-experience-and-accessibility/20-RESULTS.json) passed all 129 jobs. The published plugin remains 2.6.0.
 
 ## Current Milestone: v2.7.0 Public Show Listings and WordPress Integration
 
 Let site owners publish a schedule for several artists, tours and venues through a shortcode or native WordPress block. Visitors can narrow that schedule, share the view and subscribe to the selected artists, tours and venues.
 
-Preserve existing shortcodes, site data, template overrides and calendar identities. Test upgrades from the published 2.6.0 installation and exercise the Linux browser fixtures earlier in development.
+All four phases are complete. The [installed checks](phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) verified public publishing and subscription refresh. Single-site and multisite upgrades preserved site data, calendar identities, CSV mappings and calendar presets.
 
 <details>
 <summary>Previous milestones</summary>
@@ -67,10 +67,11 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **PUB-03 through PUB-06, UPD-07 and REL-10** — Combine filters in listings and menus, preserve publishing behavior and saved preferences, and run browser checks on Linux during development. [Phase 17 passed all five criteria](phases/17-multi-selection-show-listings/17-VERIFICATION.md).
 - ✓ **BUILD-01 through BUILD-05** — Select shows by name, preview the public order, copy a standalone shortcode and keep private presets. [Phase 18 passed all five criteria](phases/18-show-listing-builder/18-VERIFICATION.md).
 - ✓ **BLOCK-01 through BLOCK-04** — Insert and configure GigPress Shows in the WordPress editor. Preview and publish a live schedule alongside classic shortcodes. [Phase 19 passed all five criteria](phases/19-native-wordpress-block/19-VERIFICATION.md).
+- ✓ **VISIT-01 through VISIT-03, FEED-08 and REL-11** — Publish optional visitor filters, share or reset a single schedule, use the listing by keyboard on narrow screens and subscribe to the chosen artists, tours and venues. [Phase 20 passed all five criteria](phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md).
 
 ### Active
 
-- Phase 20 — Let visitors filter and share a listing, find subscription actions and use the controls on narrow screens and by keyboard.
+Audit the [v2.7.0 milestone](ROADMAP.md) before archiving it and preparing a release.
 
 ### Out of Scope
 
@@ -144,10 +145,13 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Keep presets private to each user and site. Publish the selected settings in the shortcode. | A saved configuration can change without altering a published page. | Phase 18 verified anonymous output after preset changes and deletion, isolation from other preferences and scoped uninstall. |
 | Allow name lookup and preview for editors of the specific post or page. | An author can publish a schedule even when another person manages shows. | Phase 19 verified post permissions, bounded lookups, live previews and separate access to private presets. |
 | Save the block’s choices and render live data with the shortcode renderer. | Existing templates and calendar links should work on pages with several listings. | Phase 19 verified independent date menus, owner templates, cancellation and rescheduling without editing the post. |
+| Enable visitor controls per listing and save a stable filter ID. | A reader must be able to share or reset one view on a page with several schedules. | Phase 20 verified duplication, reordering, history and independent reset for a mixed block and shortcode page. |
+| Use native controls and keep recovery and calendar actions readable. | A narrow screen or disabled scripts should still allow visitors to find a show. | Phase 20 verified keyboard use, long labels, explicit statuses and empty selections at eight widths. |
+| Subscribe to the effective artist, tour and venue combination across dates. | A page may show only one month or the next few rows. | Phase 20 verified the history explanation, matching events and a rescheduled cancellation in a calendar client. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-25 after verifying Phase 19 of v2.7.0.*
+*Last updated on 2026-12-25 after verifying Phase 20 of v2.7.0.*

@@ -21,13 +21,13 @@
     {
       "number": "20",
       "name": "Visitor Experience and Accessibility",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 20",
-    "label": "Discuss Phase 20 — Visitor Experience and Accessibility",
-    "reason": "Phase 19 is verified. Discuss visitor filters, shared URLs and reset, accessibility, subscriptions and the final integrated rehearsal."
+    "command": "/gsd:audit-milestone",
+    "label": "Audit v2.7.0 — Public Show Listings and WordPress Integration",
+    "reason": "All four phases, 13 plans and 20 requirements are verified. Audit the milestone before archiving it or preparing a release."
   },
-  "updated_at": "2026-12-25T18:00:38Z"
+  "updated_at": "2026-12-25T20:01:13Z"
 }

@@ -2,7 +2,7 @@
 
 Defined 2026-12-24 · Public Show Listings and WordPress Integration
 
-Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [research summary](research/SUMMARY.md) describes the evidence, implementation options and remaining decisions.
+Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [research summary](research/SUMMARY.md) describes the evidence and implementation options that informed this milestone.
 
 ## v2.7.0 Requirements
 
@@ -32,15 +32,15 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Visitor Experience and Accessibility
 
-- [ ] **VISIT-01**: A site owner can enable optional artist, tour, venue and date controls that let visitors narrow the published selection.
-- [ ] **VISIT-02**: A visitor can share or reload a filtered view and reset it to the publisher’s choices without changing another listing on the page.
-- [ ] **VISIT-03**: A visitor can read statuses, operate listing actions by keyboard and recover from no matches on desktop and narrow screens, including with JavaScript disabled.
-- [ ] **FEED-08**: A visitor can subscribe to the selected artists, tours and venues from a listing and understand which dates the calendar includes.
-- [ ] **REL-11**: A maintainer can verify the integrated 2.7.0 rehearsal against the full compatibility suite before requesting publication approval.
+- [x] **VISIT-01**: A site owner can enable optional artist, tour, venue and date controls that let visitors narrow the published selection.
+- [x] **VISIT-02**: A visitor can share or reload a filtered view and reset it to the publisher’s choices without changing another listing on the page.
+- [x] **VISIT-03**: A visitor can read statuses, operate listing actions by keyboard and recover from no matches on desktop and narrow screens, including with JavaScript disabled.
+- [x] **FEED-08**: A visitor can subscribe to the selected artists, tours and venues from a listing and understand which dates the calendar includes.
+- [x] **REL-11**: A maintainer can verify the integrated 2.7.0 rehearsal against the full compatibility suite before requesting publication approval.
 
 ## Future Requirements
 
-- **ICAL-02** — Record additional calendar-client observations where practical in Phase 20. Broader client certification remains optional. Apps determine refresh timing.
+- **ICAL-02** — The [Phase 20 client check](phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md#subscription-refresh-in-a-calendar-client) confirmed explicit refresh in khal with vdirsyncer. Broader client certification remains optional. Apps determine refresh timing.
 - **FUTURE-01** — Ticket sales, bookings, RSVPs, reminders and external synchronization need separate product decisions.
 
 ## Out of Scope
@@ -71,10 +71,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 | BLOCK-02 | Phase 19 | Complete |
 | BLOCK-03 | Phase 19 | Complete |
 | BLOCK-04 | Phase 19 | Complete |
-| VISIT-01 | Phase 20 | Pending |
-| VISIT-02 | Phase 20 | Pending |
-| VISIT-03 | Phase 20 | Pending |
-| FEED-08 | Phase 20 | Pending |
-| REL-11 | Phase 20 | Pending |
+| VISIT-01 | Phase 20 | Complete |
+| VISIT-02 | Phase 20 | Complete |
+| VISIT-03 | Phase 20 | Complete |
+| FEED-08 | Phase 20 | Complete |
+| REL-11 | Phase 20 | Complete |
 
-20 requirements mapped once each across four phases. None unmapped.
+All 20 requirements are mapped once each and verified across four phases. The milestone audit is next.
