@@ -67,6 +67,11 @@ function gigpress_visitor_checks(callable $ids): array {
 		$checks['visitor_valid_empty'] = !$ids($empty) && !$ids($stale) && str_contains($empty, 'gigpress-empty')
 			&& !str_contains($empty . $stale, 'gigpress-filter-error') && str_contains($stale, "June $year (0)")
 			&& str_contains($stale, 'value="' . $year . '-06" selected');
+		$checks['visitor_accessible_controls'] = substr_count($narrowed, '<label for="gpv_narrow_') === 4
+			&& substr_count($narrowed, '<select id="gpv_narrow_') === 4
+			&& str_contains($narrowed, 'aria-label="Filter shows, listing ') && str_contains($narrowed, '>Apply filters</button>')
+			&& !str_contains($narrowed, 'onchange=') && str_contains($narrowed, 'Applied filters')
+			&& str_contains($empty, 'role="status">No shows match these filters.') && str_contains($empty, 'Reset filters');
 		$checks['visitor_disabled_fields'] = $ids($view('single', array('tour' => '1702', 'date' => '1990', 'artist' => '1702'),
 			array('visitor_filters' => 'artist'))) === array(17025);
 		$invalid = true;

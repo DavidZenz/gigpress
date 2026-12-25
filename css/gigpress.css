@@ -21,6 +21,97 @@ span.gigpress-artist-subscriptions {
 	text-align: right;
 }
 
+/* Opt-in public controls. Keep the form usable inside a narrow column or a block. */
+form.gigpress-visitor {
+	box-sizing: border-box;
+	max-width: 100%;
+	margin: .75em 0;
+	padding: 1em;
+	text-align: start;
+	border: 1px solid #ccc;
+	border-color: color-mix(in srgb, currentColor 24%, transparent);
+	border-radius: .4em;
+	overflow-wrap: anywhere;
+	scroll-margin-top: 2em;
+}
+.gigpress-visitor fieldset {
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.gigpress-visitor legend {
+	padding: 0;
+	margin-bottom: .75em;
+	font-weight: 700;
+}
+.gigpress-visitor-fields {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 11em), 1fr));
+	align-items: end;
+	gap: .75em 1em;
+}
+.gigpress-visitor-fields > div { min-width: 0; }
+.gigpress-visitor label {
+	display: block;
+	margin-bottom: .25em;
+	font-size: .9em;
+	font-weight: 600;
+}
+.gigpress-visitor select,
+.gigpress-visitor button {
+	box-sizing: border-box;
+	max-width: 100%;
+	min-height: 44px;
+	margin: 0;
+	padding: .45em .65em;
+	font: inherit;
+	border: 1px solid;
+	border-radius: .25em;
+}
+.gigpress-visitor select {
+	width: 100%;
+	min-width: 0;
+	color: FieldText;
+	background-color: Field;
+	border-color: #767676;
+}
+.gigpress-visitor-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: .5em 1em;
+	margin-top: 1em;
+}
+.gigpress-visitor button {
+	background-color: #202020;
+	color: #fff;
+	border-color: transparent;
+	font-weight: 600;
+	cursor: pointer;
+	padding-inline: 1em;
+	white-space: normal;
+}
+.gigpress-visitor button:hover { background-color: #454545; }
+.gigpress-visitor-actions a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	text-decoration: underline;
+	text-underline-offset: .15em;
+}
+.gigpress-visitor-current, .gigpress-visitor .gigpress-filter-error {
+	margin: .85em 0 0;
+	font-size: .9em;
+	line-height: 1.5;
+}
+.gigpress-visitor-current strong { display: block; font-weight: 600; }
+.gigpress-visitor :is(select, button, a):focus-visible {
+	outline: 3px solid #1268a3;
+	outline-offset: 3px;
+	box-shadow: 0 0 0 3px #fff;
+}
+
 /* Meet the table that displays our shows */
 .gigpress-table {
 	width: 100%;
@@ -187,6 +278,11 @@ a.gigpress-address {
 	.gigpress-layout-bundled td.gigpress-date {
 		min-width: 8.5ch;
 		overflow-wrap: normal;
+	}
+
+	.gigpress-layout-bundled th.gigpress-artist,
+	.gigpress-layout-bundled td.gigpress-artist {
+		min-width: 7ch;
 	}
 
 	.gigpress-layout-bundled th.gigpress-city,

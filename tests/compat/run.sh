@@ -1379,10 +1379,10 @@ run_browser_fixture() {
     esac
   done
   [[ "$action" =~ ^(smoke|start|status|check|stop)$ ]] || fail "browser-fixture requires smoke, start, status, check or stop"
-  [[ "$browser_case" =~ ^(entry|settings|guards|csv|permanent|block|all)$ ]] || fail "unknown browser HTTP case"
+  [[ "$browser_case" =~ ^(entry|settings|guards|csv|permanent|block|visitor|all)$ ]] || fail "unknown browser HTTP case"
   # This must remain in scope when the EXIT trap runs after the function returns.
   BROWSER_PLUGIN_DIR="$ROOT"
-  if [[ "$action" == start && "$browser_case" == block && -n "${GIGPRESS_TARGET:-}" ]]; then
+  if [[ "$action" == start && "$browser_case" =~ ^(block|visitor)$ && -n "${GIGPRESS_TARGET:-}" ]]; then
     [[ -n "${GIGPRESS_CANDIDATE_DIR:-}" && -f "$GIGPRESS_CANDIDATE_DIR/gigpress-$GIGPRESS_TARGET.manifest.json" ]] || fail "missing block manifest"
     BROWSER_PLUGIN_DIR="$RESULT_DIR/installed/gigpress"
     [[ -f "$BROWSER_PLUGIN_DIR/blocks/shows/block.json" ]] || fail "missing installed block"

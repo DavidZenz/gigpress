@@ -523,7 +523,7 @@ if ($mode === 'seed') {
         $ids[] = (int) $wpdb->insert_id;
     }
     update_option('gigpress_browser_fixture', array('artist' => $artist, 'venue' => $venue, 'tour' => $tour, 'ids' => $ids));
-    if (getenv('COMPAT_BROWSER_CASE') === 'block') {
+    if (in_array(getenv('COMPAT_BROWSER_CASE'), array('block', 'visitor'), true)) {
         $writer = wp_insert_user(array('user_login' => 'browser-writer', 'user_pass' => getenv('COMPAT_BROWSER_PASSWORD'), 'role' => 'author'));
         if (is_wp_error($writer)) throw new RuntimeException('Could not create the block author.');
         $settings['user_level'] = 'edit_pages';
@@ -543,6 +543,25 @@ if ($mode === 'seed') {
         }
         if (!user_can($writer, 'publish_posts') || user_can($writer, $settings['user_level'])) {
             throw new RuntimeException('Invalid permissions for the block author.');
+        }
+    }
+    if (getenv('COMPAT_BROWSER_CASE') === 'visitor') {
+        // Keep the 26 upcoming shows for the two published artists. The remaining records
+        // distinguish calendar history, an excluded artist and a deleted show.
+        $settings['ical_all_past_limit'] = '2';
+        update_option('gigpress_settings', $settings);
+        $wpdb->update(GIGPRESS_VENUES, array('venue_name' => 'Studio West & ' . str_repeat('Künstlerhaus', 8)), array('venue_id' => $venue + 1));
+        $today = new DateTimeImmutable(GIGPRESS_NOW);
+        $wpdb->update(GIGPRESS_SHOWS, array('show_date' => $today->modify('-2 days')->format('Y-m-d'),
+            'show_expire' => $today->modify('+2 days')->format('Y-m-d'), 'show_multi' => 1), array('show_id' => $ids[0]));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_date' => '2031-12-11', 'show_expire' => '2031-12-11'), array('show_id' => $ids[21]));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_tour_id' => $tour + 1, 'show_venue_id' => $venue + 1), array('show_id' => $ids[22]));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_tour_id' => $tour + 1), array('show_id' => $ids[23]));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_venue_id' => $venue + 1), array('show_id' => $ids[24]));
+        foreach (array('2021-01-01', '2022-01-01', '2023-01-01', '2035-01-01', '2036-01-01') as $index => $date) {
+            if (!$wpdb->insert(GIGPRESS_SHOWS, array('show_date' => $date, 'show_expire' => $date, 'show_time' => '00:00:01',
+                'show_artist_id' => $index === 3 ? $artist + 1 : $artist, 'show_venue_id' => $venue, 'show_tour_id' => $tour,
+                'show_status' => $index === 4 ? 'deleted' : 'active'))) throw new RuntimeException('Could not seed visitor shows.');
         }
     }
     if (getenv('COMPAT_BROWSER_CASE') === 'entry') {

@@ -94,6 +94,9 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 		'past' => wptexturize($gpo['nopast']),
 		default => esc_html__('No shows match this selection.', 'gigpress'),
 	};
+	if (!empty($visitor['choices'])) {
+		$no_results_message = esc_html__('No shows match these filters. Change an option or reset the filters.', 'gigpress');
+	}
 	$rows_sql = 'SELECT *' . $source . $further_where;
 	
 	ob_start();

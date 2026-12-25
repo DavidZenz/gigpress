@@ -128,7 +128,10 @@ function gigpress_visitor_selection($value, $id, array $filters, string $scope, 
 }
 
 function gigpress_visitor_form(array $visitor): void {
+	static $number = 0;
 	$key = $visitor['key'];
+	/* translators: %d is the position of this filter form on the page. */
+	$title = sprintf(__('Filter shows, listing %d', 'gigpress'), ++$number);
 	$query = gigpress_visitor_query($key);
 	$labels = array(
 		'artist' => array(__('Artist', 'gigpress'), __('All artists', 'gigpress')),
@@ -136,9 +139,15 @@ function gigpress_visitor_form(array $visitor): void {
 		'venue' => array(__('Venue', 'gigpress'), __('All venues', 'gigpress')),
 		'date' => array($visitor['date_label'], __('All dates', 'gigpress')),
 	);
+	$current_labels = array();
+	foreach ($visitor['options'] as $field => $items) {
+		$current = $visitor['choices'][$field] ?? '';
+		if (isset($items[$current])) $current_labels[] = $items[$current];
+	}
 	$reset = '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . '#' . $key;
 	?>
-	<form class="gigpress-visitor" id="<?php echo esc_attr($key); ?>" method="get" action="#<?php echo esc_attr($key); ?>">
+	<form class="gigpress-visitor" id="<?php echo esc_attr($key); ?>" aria-label="<?php echo esc_attr($title); ?>"
+		method="get" action="#<?php echo esc_attr($key); ?>" tabindex="-1">
 		<?php gigpress_public_hidden_query($query, date_key: $key); ?>
 		<fieldset>
 			<legend><?php esc_html_e('Filter shows', 'gigpress'); ?></legend>
@@ -160,6 +169,9 @@ function gigpress_visitor_form(array $visitor): void {
 			</div>
 			<?php if (!$visitor['valid']) { ?>
 				<p class="gigpress-filter-error" role="status"><?php esc_html_e('A filter is unavailable. Choose another option or reset the filters.', 'gigpress'); ?></p>
+			<?php } elseif ($current_labels) { ?>
+				<p class="gigpress-visitor-current"><strong><?php esc_html_e('Applied filters', 'gigpress'); ?></strong>
+					<?php echo esc_html(implode(' · ', $current_labels)); ?></p>
 			<?php } ?>
 			<div class="gigpress-visitor-actions">
 				<button type="submit"><?php esc_html_e('Apply filters', 'gigpress'); ?></button>

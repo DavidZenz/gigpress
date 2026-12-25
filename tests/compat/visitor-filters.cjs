@@ -80,16 +80,113 @@ async function reorder(page, post, first, copy) {
     assert.ok(saved.content.includes(copy) && saved.content.indexOf(copy) < saved.content.indexOf(first));
 }
 
+const form = (page, id) => page.locator('#gpv_' + id);
+const field = (page, id, key) => page.locator('#gpv_' + id + '_' + key);
+const rows = parent => parent.locator('tr.gigpress-row').evaluateAll(list => list.map(el => Number(el.dataset.showId)));
+const apply = (page, id) => Promise.all([page.waitForNavigation(), button(form(page, id), 'Apply filters').press('Enter')]);
+const reset = (page, id) => Promise.all([page.waitForNavigation(), form(page, id).getByRole('link', { name: 'Reset filters' }).press('Enter')]);
+
+async function layout(page, id, width, name) {
+    await page.setViewportSize({ width, height: 900 });
+    const details = await page.evaluate(() => {
+        const controls = [...document.querySelectorAll('.gigpress-visitor, .gigpress-visitor :is(label, select, button, a, p), ' +
+            '.gigpress-table, .gigpress-event-status, .gigpress-subscribe, .gigpress-subscribe a, .gigpress-empty')];
+        return controls.filter(el => {
+            const box = el.getBoundingClientRect();
+            return box.left < -1 || box.right > innerWidth + 1 || (!el.matches('select') && el.scrollWidth > el.clientWidth + 1);
+        }).map(el => [el.tagName, el.className, el.scrollWidth, el.clientWidth]);
+    });
+    assert.deepEqual(details, [], 'Listings fit at ' + width + ' CSS pixels ' + JSON.stringify(details));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await form(page, id).evaluate(el => el.scrollIntoView());
+    if (name) await capture(page, name);
+}
+
+async function navigate(page, first, copy) {
+    const blocks = page.locator('.wp-block-gigpress-shows');
+    const original = blocks.last();
+    const duplicate = blocks.first();
+    assert.equal(await page.locator('#wpadminbar, [src*="/blocks/shows/editor"], [href*="/blocks/shows/editor"]').count(), 0);
+    assert.equal(await page.getByRole('form', { name: /Filter shows, listing/ }).count(), 3);
+    const ids = await page.locator('.gigpress-visitor [id], .gigpress-visitor').evaluateAll(list => list.map(el => el.id));
+    assert.equal(new Set(ids).size, 15);
+    assert.deepEqual(await rows(original), [26]);
+    assert.match(await original.locator('.gigpress-event-status').innerText(), /sold out/i);
+    assert.deepEqual(await field(page, copy, 'artist').locator('option').evaluateAll(list => list.map(el => el.value)), ['', '1', '3']);
+    for (const width of [320, 375, 640, 672, 673, 768, 1024]) await layout(page, copy, width);
+    await layout(page, copy, 1280, 'wide');
+
+    await field(page, 'club', 'tour').selectOption('2');
+    await apply(page, 'club');
+    assert.equal(await field(page, first, 'artist').inputValue(), '3');
+    await page.setViewportSize({ width: 320, height: 900 });
+    const artist = field(page, copy, 'artist');
+    await artist.focus();
+    await artist.press('b');
+    assert.equal(await artist.inputValue(), '1');
+    const controls = [field(page, copy, 'tour'), field(page, copy, 'venue'), field(page, copy, 'date'),
+        button(form(page, copy), 'Apply filters'), form(page, copy).getByRole('link', { name: 'Reset filters' })];
+    for (const [i, control] of controls.entries()) {
+        await page.keyboard.press('Tab');
+        assert.ok(await control.evaluate(el => document.activeElement === el && getComputedStyle(el).outlineStyle !== 'none'
+            && parseFloat(getComputedStyle(el).outlineWidth) >= 2), 'Keyboard focus at control ' + i);
+        if (i === 0) await control.pressSequentially('aut');
+        if (i === 1) await control.press('s');
+        if (i === 2) await control.selectOption('2032-05');
+    }
+    assert.deepEqual(await rows(duplicate), [26, 25], 'Changing a select does not submit');
+    await page.keyboard.press('Shift+Tab');
+    await Promise.all([page.waitForNavigation(), page.keyboard.press('Enter')]);
+    assert.deepEqual(await rows(duplicate), [23]);
+    assert.match(await form(page, copy).locator('.gigpress-visitor-current').innerText(), /Studio West & Künstlerhaus.*Graz/);
+    await layout(page, copy, 320, 'narrow');
+    const url = new URL(page.url());
+    assert.equal(url.searchParams.get('lang'), 'de');
+    assert.equal(url.searchParams.get('view[tab]'), 'music & dates');
+    assert.equal(url.searchParams.get('gpv_club_tour'), '2');
+    assert.equal(url.searchParams.get('gpv_' + first + '_artist'), '3');
+    await page.reload();
+    assert.deepEqual(await rows(duplicate), [23]);
+    await field(page, first, 'venue').selectOption('2');
+    await apply(page, first);
+    assert.deepEqual(await rows(original), []);
+    assert.match(await original.getByRole('status').innerText(), /No shows match these filters/);
+    await layout(page, first, 320, 'empty');
+    await page.goBack();
+    assert.deepEqual(await rows(original), [26]);
+    await page.goForward();
+    assert.deepEqual(await rows(original), []);
+    await reset(page, first);
+    assert.deepEqual(await rows(original), [26, 25]);
+    assert.deepEqual(await rows(duplicate), [23]);
+    assert.equal(await field(page, 'club', 'tour').inputValue(), '2');
+    const after = new URL(page.url());
+    assert.ok(![...after.searchParams.keys()].some(key => key.startsWith('gpv_' + first + '_')));
+    assert.equal(after.searchParams.get('lang'), 'de');
+    assert.equal(after.searchParams.get('view[tab]'), 'music & dates');
+    after.searchParams.set('gpv_' + first + '_artist', '2');
+    await page.goto(after.href);
+    assert.deepEqual(await rows(original), []);
+    assert.match(await original.getByRole('status').innerText(), /unavailable/);
+    assert.equal(await original.locator('.gigpress-subscribe, script[type="application/ld+json"]').count(), 0);
+    await reset(page, first);
+    assert.deepEqual(await rows(original), [26, 25]);
+    return url;
+}
+
 async function main() {
     const browser = await chromium.launch();
-    let page;
+    let page, visitor;
     try {
         page = await login(browser, 'browser-writer');
         const post = await editor(page);
         const { first, copy, link } = await publish(page, post);
-        const visitor = await browser.newPage({ javaScriptEnabled: false });
+        visitor = await browser.newPage({ javaScriptEnabled: false });
         const shared = new URL(link);
         shared.searchParams.set('gpv_' + first + '_artist', '3');
+        shared.searchParams.set('lang', 'de');
+        shared.searchParams.set('view[tab]', 'music & dates');
+        visitor.setDefaultTimeout(12000);
         assert.equal((await visitor.goto(shared.href)).status(), 200);
         const blocks = visitor.locator('.wp-block-gigpress-shows');
         const values = () => visitor.locator('.gigpress-visitor select[name$="_artist"]').evaluateAll(list => list.map(el => el.value));
@@ -99,10 +196,16 @@ async function main() {
         await visitor.reload();
         assert.deepEqual(await values(), ['', '3', '']);
         assert.equal(await blocks.last().locator('tr.gigpress-row').count(), 1);
+        const filtered = await navigate(visitor, first, copy);
+        const reader = await browser.newPage({ javaScriptEnabled: false });
+        await reader.goto(filtered.href);
+        assert.deepEqual(await rows(reader.locator('.wp-block-gigpress-shows').first()), [23]);
+        assert.equal(await field(reader, 'club', 'tour').inputValue(), '2');
         assert.deepEqual(errors, []);
         console.log('PASS: visitor block identity after duplication, reopening and reordering');
     } catch (error) {
         if (page) await capture(page, 'failure');
+        if (visitor) await capture(visitor, 'public-failure');
         throw error;
     } finally {
         await browser.close();
