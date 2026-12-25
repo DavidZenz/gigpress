@@ -4,18 +4,18 @@ milestone: v2.7.0
 milestone_name: Public Show Listings and WordPress Integration
 current_phase: 19
 current_phase_name: Native WordPress Block
-status: Ready to discuss Phase 19
-last_updated: "2026-12-25T15:24:56.333Z"
+status: Planning Phase 19
+stopped_at: Phase 19 context gathered
+last_updated: "2026-12-25T15:48:50.004Z"
 last_activity: 2026-12-25
 last_activity_desc: Refreshed Phase 17 and verified all five Phase 18 requirements with 125 compatibility jobs passing.
-state_head: 94dd4aaeff1cb22945a134e30f52447f6662fabd
+state_head: b361e08ecd167b6112129489b7a40ce0e074eb3d
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 6
   completed_plans: 6
   percent: 50
-stopped_at: Phase 18 verified, ready to discuss Phase 19
 ---
 
 # Project State
@@ -32,7 +32,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 19 (Native WordPress Block)
 Plan: Not started
-Status: Ready to discuss Phase 19
+Status: Planning Phase 19
 Last activity: 2026-12-25 — Refreshed Phase 17 and verified all five Phase 18 requirements with 125 compatibility jobs passing.
 
 ## Accumulated Context
@@ -43,4 +43,8 @@ No unresolved items carried over from the [previous audit](milestones/v2.6.0-MIL
 
 ## Session Continuity
 
-Discuss BLOCK-01 through BLOCK-04 using the [Phase 19 handoff](phases/19-native-wordpress-block/19-HANDOFF.md) and [milestone research](research/SUMMARY.md). Phase 19 decisions are open. Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
+**Last session:** 2026-12-25T15:48:49.928Z
+**Stopped at:** Phase 19 context gathered
+**Resume file:** .planning/phases/19-native-wordpress-block/19-CONTEXT.md
+
+Implement BLOCK-01 through BLOCK-04 according to the [approved decisions](phases/19-native-wordpress-block/19-CONTEXT.md) and [milestone research](research/SUMMARY.md). Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
