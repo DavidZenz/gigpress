@@ -78,6 +78,21 @@ Without JavaScript, choose **Search names** after typing, then **Update preview*
 
 Use **My listing presets** to save a preview under a name. Choose a saved listing and **Open preset** to reuse it. **Update from preview** replaces its settings. You can also rename or delete it. Presets are private to your account on this site and separate from calendar presets and CSV profiles. Each shortcode contains its own settings, so preset changes leave published pages alone. Editing a show still updates those pages.
 
+### Let visitors find a show
+
+In the **2.7.0 development version**, open **Visitor filters** in the GigPress Shows block or Listing Builder. Check any combination of **Artist**, **Tour**, **Venue** and **Date**. Leave them all unchecked to keep your current listing and date menu. When you enable filters, only the checked controls appear. **Date** uses months by default. Choose a yearly menu for a year picker.
+
+For example, this shortcode offers artist, venue and month filters above the next five shows. To include a tour picker, add `tour` to the comma-separated `visitor_filters` list.
+
+```text
+[gigpress_shows artist="12,15" venue="7,9" group_artists="no" limit="5" visitor_filters="artist,venue,date" filter_id="summer" show_menu_count="yes"]
+```
+
+- **Choose the scope.** Replace the IDs with your own. The choices come from eligible shows before the display limit. Visitors can narrow your selection. Choosing a month or year shows every match for that period. **All dates** restores the usual limit.
+- **Keep links working.** Give each filtered shortcode on a page a different `filter_id` and keep it when you move the listing. Use up to 40 lowercase letters, digits or hyphens, starting with a letter. The builder suggests an ID. Change it when reusing a preset on the same page. Duplicating a block creates a new ID automatically.
+- **Share a view.** Choose one or more options, select **Apply filters** and copy the page URL. Back and Forward work without JavaScript. **Reset filters** clears just that listing. If a date or name is no longer available, change the choice or reset.
+- **Subscribe.** With subscriptions enabled, the calendar follows the selected artists, tours and venues across dates, including new matches and cancellations. The note beside the link explains your site’s history limit. A month or row limit only changes the page.
+
 ### Publish a selection of shows
 
 In the development version for 2.7.0, use comma-separated IDs to publish several artists, tours or venues together. For example, this listing shows the next five dates for either artist 12 or 15 on tour 3 at venue 7 or 9.

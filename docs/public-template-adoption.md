@@ -29,6 +29,24 @@ if (!empty($gpo['display_subscriptions']) && !empty($listing_multi)) {
 }
 ```
 
+## Visitor filters and calendar links
+
+In the 2.7.0 development version, [visitor filters](../README.md#let-visitors-find-a-show) use the existing `before-menu.php` and `after-menu.php` hooks. The form appears above the listing, including when there are no matches. Keep both hooks outside any other form. With GigPress CSS disabled, give the controls room to wrap and retain a visible keyboard focus outline.
+
+For an enabled listing, `$visitor` holds the form state and `$listing_filters` contains the effective artist, tour and venue IDs. In an owner footer or empty template, handle this case **before** any existing subscription links. Suppress per-artist links in the heading as well. This gives visitors one calendar for their selection even when the displayed month is empty.
+
+```php
+if (!empty($visitor)) {
+    if (!empty($gpo['display_subscriptions'])) {
+        echo gigpress_visitor_subscription($visitor);
+    }
+} else {
+    // Keep the existing subscription logic for listings without visitor filters.
+}
+```
+
+The helper includes the history explanation and an accessible link. Keep the existing `$no_results_message` visible in an empty listing. Invalid visitor choices display a recovery message in the form before any listing template runs. If you customize the tour heading, use a spanning data cell for the tour label so screen readers can still associate shows with the original column headers.
+
 ## Existing custom templates
 
 Any owner-controlled start, body, or end partial prevents automatic bundled-layout opt-in for that listing. This applies to complete custom sets and mixed sets, such as a bundled start with an owner body or an owner start with a bundled body. Reusing legacy class names alone does not opt custom markup into the responsive rules. This keeps mixed partial combinations under owner control.
