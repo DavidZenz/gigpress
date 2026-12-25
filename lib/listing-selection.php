@@ -54,6 +54,26 @@ function gigpress_listing_period_sql(array $period): string {
 		: $wpdb->prepare(' AND s.show_date BETWEEN %s AND %s', $period['from'], $period['to']);
 }
 
+/** Count by start date from the same constrained source used by the listing. */
+function gigpress_listing_period_options(string $source, bool $monthly, $order, bool $counts): array {
+	$sort = gigpress_public_sort($order, 'DESC');
+	$dates = gigpress_feed_rows('SELECT YEAR(s.show_date) AS year, ' . ($monthly ? 'MONTH(s.show_date) AS month, ' : '')
+		. 'COUNT(*) AS shows' . $source . ' GROUP BY YEAR(s.show_date)'
+		. ($monthly ? ', MONTH(s.show_date)' : '') . ' ORDER BY MIN(s.show_date) ' . $sort);
+	$options = array();
+	foreach ($dates as $date) {
+		$value = sprintf('%04d', (int) $date->year) . ($monthly ? sprintf('-%02d', (int) $date->month) : '');
+		$options[$value] = gigpress_listing_period_label($value, $counts ? (int) $date->shows : null);
+	}
+	return $options;
+}
+
+function gigpress_listing_period_label(string $value, ?int $count): string {
+	global $wp_locale;
+	$label = strlen($value) === 7 ? $wp_locale->get_month((int) substr($value, 5)) . ' ' . substr($value, 0, 4) : $value;
+	return $count === null ? $label : $label . ' (' . $count . ')';
+}
+
 /** The eligible rows before any display period, ordering or limit is applied. */
 function gigpress_listing_source(array $filters, string $scope): string {
 	global $wpdb;

@@ -83,13 +83,16 @@ function gigpress_public_menu_base($value) {
 	return $clean !== '' ? $clean : false;
 }
 
-/** Carry only other GigPress date selections. Never forward arbitrary request data. */
+/** Legacy menus carry other GigPress controls. Never forward arbitrary request data. */
 function gigpress_sibling_dates(string $date_key): array {
 	$siblings = array();
 	foreach ($_GET as $key => $value) {
 		if ($key === $date_key || !is_string($value) || $value === '') continue;
 		if (preg_match('/\Agigpress_date(?:_[0-9]+_[0-9]+)?\z/', $key)) {
 			if (preg_match('/\A[1-9][0-9]{3}(?:-(?:0[1-9]|1[0-2]))?\z/', $value)) $siblings[$key] = $value;
+		} elseif (preg_match('/\Agpv_[a-z][a-z0-9-]{0,39}(?:_[0-9]+)?_(artist|tour|venue|date)\z/', $key, $matches)) {
+			if ($matches[1] === 'date' ? preg_match('/\A[1-9][0-9]{3}(?:-(?:0[1-9]|1[0-2]))?\z/', $value)
+				: gigpress_public_id($value)) $siblings[$key] = $value;
 		} elseif ($date_key !== 'gigpress_date' && in_array($key, array('gpy', 'gpm'), true)
 			&& preg_match('/\A[a-zA-Z0-9]{1,9}\z/', $value)) {
 			$siblings[$key] = $value;

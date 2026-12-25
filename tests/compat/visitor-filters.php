@@ -31,6 +31,61 @@ function gigpress_visitor_checks(callable $ids): array {
 		$outside = do_shortcode(str_replace('stage', 'other', $shortcode));
 		$checks['visitor_outside_scope'] = !$ids($outside) && str_contains($outside, 'Reset filters')
 			&& !str_contains($outside, 'gigpress-subscribe') && !str_contains($outside, 'application/ld+json');
+
+		$base = array('visitor_filters' => 'artist,tour,venue,date', 'artist' => '1701,1702', 'tour' => '1701,1702',
+			'venue' => '1701,1702', 'show_menu_count' => 'yes', 'group_artists' => 'no', 'limit' => '1');
+		$view = static function (string $key, array $choices, array $settings = array()) use ($base) {
+			$_GET = array();
+			foreach ($choices as $field => $value) $_GET["gpv_{$key}_{$field}"] = $value;
+			return gigpress_shows(array('filter_id' => $key) + $settings + $base);
+		};
+		$year = (string) ((int) substr(GIGPRESS_NOW, 0, 4) + 2);
+		$month = $year . '-05';
+		$active = array('artist' => '1701', 'tour' => '1702', 'venue' => '1701');
+		$narrowed = $view('narrow', $active);
+		$expected = array_values(array_diff(range(17002, 17024, 2), array(17004)));
+		$checks['visitor_intersection'] = $ids($narrowed) === array(17002)
+			&& substr_count($narrowed, '<select ') === 4 && str_contains($narrowed, "May $year (11)")
+			&& !str_contains($narrowed, 'Other Hall') && !str_contains($narrowed, 'Other Tour')
+			&& !str_contains($narrowed, 'Removed') && !str_contains($narrowed, 'value="1703"');
+		$checks['visitor_monthly'] = $ids($view('monthly', $active + array('date' => $month))) === $expected;
+		$annual = $view('annual', $active + array('date' => $year), array('show_menu' => 'yearly', 'menu_title' => 'Pick a year'));
+		$checks['visitor_yearly'] = $ids($annual) === $expected && str_contains($annual, '>Pick a year</label>')
+			&& str_contains($annual, 'value="' . $year . '" selected');
+		$ongoing = (new DateTimeImmutable(GIGPRESS_NOW))->modify('last day of last month')->format('Y-m');
+		$checks['visitor_date_scope'] = $ids($view('ongoing', array('date' => $ongoing), array('scope' => 'today'))) === array(17001)
+			&& $ids($view('archive', array(), array('scope' => 'past'))) === array(17027)
+			&& $ids($view('grouped', array(), array('group_artists' => 'yes'))) === array(17001, 17025);
+		$fixed = array('year' => $year, 'month' => 'May');
+		$checks['visitor_fixed_period'] = $ids($view('fixed', array('date' => ''), $fixed)) === array(17002)
+			&& !$ids($view('before', array('date' => $ongoing), $fixed))
+			&& !$ids($view('after', array('date' => $year . '-06'), $fixed))
+			&& !$ids($view('cross', array('date' => $year), array('show_menu' => 'yearly', 'year' => $year, 'month' => 'July')))
+			&& $ids($view('fixedyear', array('date' => $month), array('year' => $year))) === array_values(array_diff(range(17002, 17025), array(17003, 17004)));
+		$empty = $view('empty', array('artist' => '1702', 'venue' => '1701'));
+		$stale = $view('stale', $active + array('date' => $year . '-06'));
+		$checks['visitor_valid_empty'] = !$ids($empty) && !$ids($stale) && str_contains($empty, 'gigpress-empty')
+			&& !str_contains($empty . $stale, 'gigpress-filter-error') && str_contains($stale, "June $year (0)")
+			&& str_contains($stale, 'value="' . $year . '-06" selected');
+		$checks['visitor_disabled_fields'] = $ids($view('single', array('tour' => '1702', 'date' => '1990', 'artist' => '1702'),
+			array('visitor_filters' => 'artist'))) === array(17025);
+		$invalid = true;
+		foreach (array(array('venue' => '1703'), array('tour' => '1704'), array('artist' => '1702,1701'),
+			array('artist' => array('1701')), array('tour' => '0'), array('venue' => '9223372036854775808'),
+			array('date' => '2025-13'), array('date' => '2025'), array('date' => array('2026-02'))) as $i => $bad) {
+			$result = $view("bad-$i", $bad);
+			$invalid = $invalid && !$ids($result) && str_contains($result, 'gigpress-filter-error')
+				&& str_contains($result, 'Reset filters') && !str_contains($result, 'gigpress-subscribe');
+		}
+		$_SERVER['QUERY_STRING'] = 'gpv_repeat_artist=1703&gpv_repeat_artist=1701';
+		$checks['visitor_reject_invalid'] = $invalid && !$ids($view('repeat', array('artist' => '1701')));
+		$checks['visitor_invalid_settings'] = !$ids($view('', array())) && !$ids($view('!invalid', array()))
+			&& !$ids($view('unknown', array(), array('visitor_filters' => 'artist,other')))
+			&& !$ids($view('twice', array(), array('visitor_filters' => 'tour,tour')));
+		$_GET = array('gpv_left_artist' => '1701', 'gpv_left_date' => $month, 'gpv_right_2_tour' => '1702');
+		$legacy = gigpress_menu(array('artist' => '1701'));
+		$external = gigpress_menu(array('artist' => '1701', 'base' => 'https://example.test/'));
+		$checks['visitor_mixed_menus'] = substr_count($legacy, 'name="gpv_') === 3 && !str_contains($external, 'gpv_');
 	} finally {
 		$_GET = $previous;
 		if ($query === null) unset($_SERVER['QUERY_STRING']);

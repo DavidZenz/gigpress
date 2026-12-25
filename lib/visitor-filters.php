@@ -5,9 +5,9 @@ require_once __DIR__ . '/listing-selection.php';
 function gigpress_visitor_fields($value): ?array {
 	if ($value === '') return array();
 	$fields = is_string($value) ? explode(',', $value) : $value;
-	if (!is_array($fields) || !array_is_list($fields) || !$fields || count($fields) > 3) return null;
+	if (!is_array($fields) || !array_is_list($fields) || !$fields || count($fields) > 4) return null;
 	$enabled = array();
-	foreach (array('artist', 'tour', 'venue') as $field) {
+	foreach (array('artist', 'tour', 'venue', 'date') as $field) {
 		if (in_array($field, $fields, true)) $enabled[] = $field;
 	}
 	return count($enabled) === count($fields) ? $enabled : null;
@@ -73,7 +73,20 @@ function gigpress_visitor_options(string $field, string $source): array {
 	return $options;
 }
 
-function gigpress_visitor_selection($value, $id, array $filters, string $scope, array $period): ?array {
+/** A year choice must not remove a publisher's fixed month, even when choosing "All dates". */
+function gigpress_visitor_period(string $value, bool $monthly, array $published): ?array {
+	if (strlen($value) !== ($monthly ? 7 : 4)) return null;
+	$selection = gigpress_public_dates(false, false, array('gigpress_date' => $value));
+	if (!$selection['queried'] || $selection['errors']) return null;
+	if ($published['from'] !== null) {
+		$selection['from'] = max($published['from'], $selection['from']);
+		$selection['to'] = min($published['to'], $selection['to']);
+		if ($selection['from'] > $selection['to']) return null;
+	}
+	return $selection;
+}
+
+function gigpress_visitor_selection($value, $id, array $filters, string $scope, array $period, array $menu): ?array {
 	$fields = gigpress_visitor_fields($value);
 	if (!$fields || !gigpress_visitor_id_valid($id) || $period['errors']) return null;
 	$key = gigpress_visitor_instance($id);
@@ -81,7 +94,7 @@ function gigpress_visitor_selection($value, $id, array $filters, string $scope, 
 	$valid = $choices !== null;
 	$source = gigpress_listing_source($filters, $scope) . gigpress_listing_period_sql($period);
 	$options = array();
-	foreach ($fields as $field) {
+	foreach (array_diff($fields, array('date')) as $field) {
 		$options[$field] = gigpress_visitor_options($field, $source);
 		if (!isset($choices[$field])) continue;
 		$selected = gigpress_public_id($choices[$field]);
@@ -91,7 +104,27 @@ function gigpress_visitor_selection($value, $id, array $filters, string $scope, 
 		}
 		$filters[$field] = array($selected);
 	}
-	return compact('key', 'options', 'choices', 'filters', 'valid', 'period');
+	$date_label = '';
+	if (in_array('date', $fields, true)) {
+		$monthly = $menu['show_menu'] !== 'yearly';
+		$counts = $menu['show_menu_count'] === 'yes';
+		$date_label = is_string($menu['menu_title']) ? trim(wp_strip_all_tags($menu['menu_title'])) : '';
+		if ($date_label === '') $date_label = $monthly ? __('Month', 'gigpress') : __('Year', 'gigpress');
+		$options['date'] = gigpress_listing_period_options(gigpress_listing_source($filters, $scope)
+			. gigpress_listing_period_sql($period), $monthly, $menu['menu_sort'], $counts);
+		if (isset($choices['date'])) {
+			$date = $choices['date'];
+			$selected = gigpress_visitor_period($date, $monthly, $period);
+			if ($selected === null) {
+				$valid = false;
+			} else {
+				$period = $selected;
+				// Keep an empty month visible when a visitor changes the artist or a show moves.
+				$options['date'][$date] ??= gigpress_listing_period_label($date, $counts ? 0 : null);
+			}
+		}
+	}
+	return compact('key', 'options', 'choices', 'filters', 'valid', 'period', 'date_label');
 }
 
 function gigpress_visitor_form(array $visitor): void {
@@ -101,6 +134,7 @@ function gigpress_visitor_form(array $visitor): void {
 		'artist' => array(__('Artist', 'gigpress'), __('All artists', 'gigpress')),
 		'tour' => array(__('Tour', 'gigpress'), __('All tours', 'gigpress')),
 		'venue' => array(__('Venue', 'gigpress'), __('All venues', 'gigpress')),
+		'date' => array($visitor['date_label'], __('All dates', 'gigpress')),
 	);
 	$reset = '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . '#' . $key;
 	?>

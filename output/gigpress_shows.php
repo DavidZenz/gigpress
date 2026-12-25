@@ -22,7 +22,7 @@ function gigpress_shows($filter = null, $content = null) {
 function gigpress_render_shows($filter, $content = null, ?string $instance = null) {
 
 	global $wpdb, $gpo;
-	$further_where = $limit = '';
+	$limit = '';
 	
 	extract(shortcode_atts(array(
 			'tour' => FALSE,
@@ -51,7 +51,7 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	if ($visitor_filters !== '') {
 		try {
 			$visitor = gigpress_visitor_selection($visitor_filters, $filter_id, $listing_filters, $scope,
-				gigpress_public_dates($year, $month, array()));
+				gigpress_public_dates($year, $month, array()), compact('show_menu', 'menu_sort', 'show_menu_count', 'menu_title'));
 		} catch (RuntimeException $error) {
 			return gigpress_listing_error();
 		}
@@ -76,15 +76,17 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	
 	$source = gigpress_listing_source($listing_filters, $scope);
 	$date_key = $instance === null ? 'gigpress_date' : 'gigpress_date_' . $instance;
-	$request = null;
-	if ($instance !== null) {
-		$request = $show_menu && array_key_exists($date_key, $_GET) ? array('gigpress_date' => $_GET[$date_key]) : array();
+	if ($visitor) {
+		$date_filter = $visitor['period'];
+	} else {
+		$request = null;
+		if ($instance !== null) {
+			$request = $show_menu && array_key_exists($date_key, $_GET) ? array('gigpress_date' => $_GET[$date_key]) : array();
+		}
+		$date_filter = gigpress_public_dates($year, $month, $request);
 	}
-	$date_filter = $visitor['period'] ?? gigpress_public_dates($year, $month, $request);
-	if ($date_filter['queried']) $no_limit = true;
 	$further_where = gigpress_listing_period_sql($date_filter);
-
-	$limit = ($limit && !isset($no_limit)) ? ' LIMIT ' . $wpdb->prepare('%d', $limit) : '';
+	$limit = ($limit && !$date_filter['queried']) ? ' LIMIT ' . $wpdb->prepare('%d', $limit) : '';
 	[$sort, $artist_sort, $show_order] = gigpress_listing_order($scope, $sort, $artist_order);
 	
 	$no_results_message = match ($scope) {
@@ -201,13 +203,11 @@ function gigpress_menu($options = null) {
 
 /** Embedded menus reuse the already resolved entities and period of their listing. */
 function gigpress_listing_menu(array $options, array $filters, array $selection, string $date_key = 'gigpress_date'): string {
-	global $wpdb, $wp_locale;
 	$local_menu = !isset($options['base']);
 	$options = shortcode_atts(array('type' => 'monthly', 'base' => get_permalink() ?: home_url('/'), 'scope' => 'upcoming', 'title' => false,
 		'id' => 'gigpress_menu', 'show_count' => false, 'sort' => 'desc'), $options);
 	$type = gigpress_public_choice($options['type'], array('monthly', 'yearly'), 'monthly');
 	$scope = gigpress_listing_scope($options['scope']);
-	$sort = gigpress_public_sort($options['sort'], 'DESC');
 	$errors = $selection['errors'];
 	$id = is_scalar($options['id']) ? (string) $options['id'] : '';
 	if (!preg_match('/\A[A-Za-z0-9_.:-]{1,128}\z/', $id)) {
@@ -222,12 +222,15 @@ function gigpress_listing_menu(array $options, array $filters, array $selection,
 	$title = is_scalar($options['title']) && (string) $options['title'] !== '' ? wp_strip_all_tags((string) $options['title'])
 		: ($type === 'monthly' ? __('Select Month', 'gigpress') : __('Select Year', 'gigpress'));
 	$monthly = $type === 'monthly';
-	$dates = $wpdb->get_results('SELECT YEAR(s.show_date) AS year, ' . ($monthly ? 'MONTH(s.show_date) AS month, ' : '')
-		. 'COUNT(*) AS shows' . gigpress_listing_source($filters, $scope)
-		. ' GROUP BY YEAR(s.show_date)' . ($monthly ? ', MONTH(s.show_date)' : '') . ' ORDER BY MIN(s.show_date) ' . $sort);
+	try {
+		$dates = gigpress_listing_period_options(gigpress_listing_source($filters, $scope), $monthly, $options['sort'],
+			$options['show_count'] === 'yes');
+	} catch (RuntimeException $error) {
+		return gigpress_listing_error();
+	}
 	$parts = wp_parse_url($base); $query = array();
 	if (!empty($parts['query'])) parse_str($parts['query'], $query);
-	// Only the site's own default menu should carry other listings' date choices.
+	// Only the site's default menu should carry other listings' choices.
 	if ($local_menu) $query += gigpress_sibling_dates($date_key);
 	unset($query[$date_key]);
 	$action = preg_replace('/[?#].*\z/', '', $base);
@@ -241,10 +244,7 @@ function gigpress_listing_menu(array $options, array $filters, array $selection,
 			<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($title); ?></label>
 			<select name="<?php echo esc_attr($date_key); ?>" class="gigpress_menu" id="<?php echo esc_attr($id); ?>">
 				<option value=""><?php esc_html_e('All dates', 'gigpress'); ?></option>
-				<?php foreach ($dates as $date) {
-					$value = sprintf('%04d', (int) $date->year) . ($monthly ? sprintf('-%02d', (int) $date->month) : '');
-					$label = ($monthly ? $wp_locale->get_month((int) $date->month) . ' ' : '') . (int) $date->year;
-					if ($options['show_count'] === 'yes') $label .= ' (' . (int) $date->shows . ')'; ?>
+				<?php foreach ($dates as $value => $label) { ?>
 					<option value="<?php echo esc_attr($value); ?>"<?php selected($value, $current); ?>><?php echo esc_html($label); ?></option>
 				<?php } ?>
 			</select>
