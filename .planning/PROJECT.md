@@ -2,7 +2,7 @@
 
 ## What This Is
 
-GigPress is a WordPress plugin for managing artists, venues, tours, and shows, then publishing show information on a site. Site owners can import schedules with saved mappings, select shows for publication and share filtered calendar subscriptions alongside public listings and RSS feeds.
+GigPress is a WordPress plugin for managing artists, venues, tours, and shows, then publishing show information on a site. Site owners can import schedules with saved mappings and publish live listings using shortcodes or a WordPress block. Visitors can filter a schedule, share a view and subscribe to the selected artists, tours and venues.
 
 ## Core Value
 
@@ -10,18 +10,16 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed all 20 requirements. The [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) on December 24, 2026 at `b23efc7`. All 125 checks passed, including upgrades from 2.5.0. The public ZIP and manifest matched the reviewed files.
+The [v2.7.0 audit](milestones/v2.7.0-MILESTONE-AUDIT.md) verified all 20 requirements across Phases 17–20 on December 25, 2026. Multi-selection listings, the Listing Builder and the native GigPress Shows block share the public renderer. Visitor controls are optional. The [129-job rehearsal](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-RESULTS.json) and [installed checks](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) covered publishing, calendar refresh and upgrade continuity from 2.6.0. The [release workflow](../docs/releasing.md) requires validation and approval of the versioned commit.
 
-The development checkout supports [multi-selection listings](phases/17-multi-selection-show-listings/17-VERIFICATION.md), the [Listing Builder](phases/18-show-listing-builder/18-VERIFICATION.md), the [GigPress Shows block](phases/19-native-wordpress-block/19-VERIFICATION.md) and [opt-in visitor filters](phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md). The [2.7.0 rehearsal](phases/20-visitor-experience-and-accessibility/20-RESULTS.json) passed all 129 jobs. The published plugin remains 2.6.0.
+## Next Milestone Goals
 
-## Current Milestone: v2.7.0 Public Show Listings and WordPress Integration
-
-Let site owners publish a schedule for several artists, tours and venues through a shortcode or native WordPress block. Visitors can narrow that schedule, share the view and subscribe to the selected artists, tours and venues.
-
-All four phases are complete. The [installed checks](phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) verified public publishing and subscription refresh. Single-site and multisite upgrades preserved site data, calendar identities, CSV mappings and calendar presets.
+No new scope has been agreed. Review feedback on 2.7.0 before defining fresh requirements.
 
 <details>
 <summary>Previous milestones</summary>
+
+The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed all 20 requirements. The [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) on December 24, 2026 at `b23efc7`. All 125 checks passed, including upgrades from 2.5.0. The public ZIP and manifest matched the reviewed files.
 
 - [v2.6.0](milestones/v2.6.0-ROADMAP.md) delivered flexible CSV imports, reusable mappings, selective review, calendar presets and native upgrade verification in Phases 13–16.
 
@@ -64,14 +62,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **CSV-03 through CSV-07** — Import a third-party schedule with custom column mappings and explicit date interpretation while preserving native CSV. [Phase 14 passed all five criteria](milestones/v2.6.0-phases/14-flexible-csv-imports/14-VERIFICATION.md).
 - ✓ **CSV-08 through CSV-12** — Save personal mapping profiles, compare conflicts, select eligible shows and download correction reports. [Phase 15 passed all five criteria](milestones/v2.6.0-phases/15-import-profiles-and-conflict-management/15-VERIFICATION.md).
 - ✓ **ICAL-07, ICAL-08 and FEED-05 through FEED-07** — Combine artists, tours and venues, save private presets and share matching calendar links and shortcodes. [Phase 16 passed all five criteria](milestones/v2.6.0-phases/16-advanced-calendar-subscriptions/16-VERIFICATION.md).
-- ✓ **PUB-03 through PUB-06, UPD-07 and REL-10** — Combine filters in listings and menus, preserve publishing behavior and saved preferences, and run browser checks on Linux during development. [Phase 17 passed all five criteria](phases/17-multi-selection-show-listings/17-VERIFICATION.md).
-- ✓ **BUILD-01 through BUILD-05** — Select shows by name, preview the public order, copy a standalone shortcode and keep private presets. [Phase 18 passed all five criteria](phases/18-show-listing-builder/18-VERIFICATION.md).
-- ✓ **BLOCK-01 through BLOCK-04** — Insert and configure GigPress Shows in the WordPress editor. Preview and publish a live schedule alongside classic shortcodes. [Phase 19 passed all five criteria](phases/19-native-wordpress-block/19-VERIFICATION.md).
-- ✓ **VISIT-01 through VISIT-03, FEED-08 and REL-11** — Publish optional visitor filters, share or reset a single schedule, use the listing by keyboard on narrow screens and subscribe to the chosen artists, tours and venues. [Phase 20 passed all five criteria](phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md).
+- ✓ **PUB-03 through PUB-06, UPD-07 and REL-10** — Combine filters in listings and menus, preserve publishing behavior and saved preferences, and run browser checks on Linux during development. [Phase 17 passed all five criteria](milestones/v2.7.0-phases/17-multi-selection-show-listings/17-VERIFICATION.md).
+- ✓ **BUILD-01 through BUILD-05** — Select shows by name, preview the public order, copy a standalone shortcode and keep private presets. [Phase 18 passed all five criteria](milestones/v2.7.0-phases/18-show-listing-builder/18-VERIFICATION.md).
+- ✓ **BLOCK-01 through BLOCK-04** — Insert and configure GigPress Shows in the WordPress editor. Preview and publish a live schedule alongside classic shortcodes. [Phase 19 passed all five criteria](milestones/v2.7.0-phases/19-native-wordpress-block/19-VERIFICATION.md).
+- ✓ **VISIT-01 through VISIT-03, FEED-08 and REL-11** — Publish optional visitor filters, share or reset a single schedule, use the listing by keyboard on narrow screens and subscribe to the chosen artists, tours and venues. [Phase 20 passed all five criteria](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md).
 
 ### Active
 
-Audit the [v2.7.0 milestone](ROADMAP.md) before archiving it and preparing a release.
+No active requirements. The [v2.7.0 register](milestones/v2.7.0-REQUIREMENTS.md) is archived.
 
 ### Out of Scope
 
@@ -154,4 +152,4 @@ Audit the [v2.7.0 milestone](ROADMAP.md) before archiving it and preparing a rel
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-25 after verifying Phase 20 of v2.7.0.*
+*Last updated on 2026-12-25 after verifying and archiving v2.7.0.*

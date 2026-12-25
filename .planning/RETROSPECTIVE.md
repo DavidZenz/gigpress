@@ -1,5 +1,20 @@
 # Project retrospective
 
+## v2.7.0 Public Show Listings and WordPress Integration
+
+Four phases, 13 plans and 26 tasks covered multi-selection listings, the Listing Builder, a native block and visitor controls. The [audit](milestones/v2.7.0-MILESTONE-AUDIT.md) verified all 20 requirements.
+
+### What worked
+
+- Comparing the builder, block and shortcode with independently computed show IDs caught differences that counts alone could hide. The [installed checks](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) covered 2,736 combinations across both WordPress lines.
+- Opening a saved URL in a second signed-out browser after duplicating and reordering blocks tested which listing a visitor actually sees.
+- Refreshing the same subscription twice after moving and cancelling a show checked that the client removed the old date and retained one cancelled event.
+
+### What to carry forward
+
+- Keep the installed-package tests on both supported WordPress lines. Run Linux browser fixtures before release qualification and retain the full upgrade and spreadsheet checks.
+- Recheck earlier phase reports when shared files change. Verify archived paths, fingerprints and raw reports after moving them. The archive tool counted zero tasks here, while the 13 plans each recorded two.
+
 ## v2.6.0 Flexible Imports and Calendar Management
 
 Four phases, 12 plans and 24 tasks covered native updates, custom imports, selective confirmation and calendar presets. The [audit](milestones/v2.6.0-MILESTONE-AUDIT.md) verified all 20 requirements.
@@ -57,3 +72,4 @@ Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The 
 | Security Follow-up | 06–08 | 7 | Runtime matrix, real browser and spreadsheet exercises, and subscription checks across phases |
 | Calendar subscriptions, updates and releases | 09–12 | 11 | Calendar parity, installed-file checks, a 125-job inventory and controlled publication |
 | Flexible imports and calendar management | 13–16 | 12 | Four native upgrades, three matching CSV transfers, a 5,000-row import and anonymous calendar checks |
+| Public listings and WordPress integration | 17–20 | 13 | Shared previews, installed blocks, independent filtered links, calendar refresh and 129 rehearsal jobs |

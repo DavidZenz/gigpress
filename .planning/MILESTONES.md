@@ -1,5 +1,21 @@
 # GigPress milestones
 
+## v2.7.0 Public Show Listings and WordPress Integration (2026-12-25)
+
+**Verified and archived** · 4 phases · 13 plans · 26 tasks · 20 of 20 requirements satisfied
+
+- Published schedules for multiple artists, tours and venues with matching date menus and calendar links.
+- Added a Listing Builder with name search, previews, copyable shortcodes and private presets.
+- Added the native GigPress Shows block. Editors can preview a schedule and publish live show information alongside classic shortcodes.
+- Added optional visitor filters, shareable views, independent reset and keyboard access with JavaScript disabled.
+- Exercised upgrades from 2.6.0 and added Linux browser checks for the editor and public listings.
+
+The implementation spans 78 commits from `77c4978` through `197c9c9` on December 24–25. Outside planning, 54 files changed with 4,445 insertions and 297 deletions. The [compatibility run](https://github.com/DavidZenz/gigpress/actions/runs/51840922497) passed all ten jobs. The audit found no gaps or overrides. The published baseline at closeout was 2.6.0. Publication requires a separate review of the versioned candidate.
+
+[Audit](milestones/v2.7.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.7.0-ROADMAP.md) · [Requirements](milestones/v2.7.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.7.0-phases/) · [Research](milestones/v2.7.0-research/SUMMARY.md) · [Results](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-RESULTS.json)
+
+---
+
 ## v2.6.0 Flexible Imports and Calendar Management (2026-12-24)
 
 **Verified and archived** · 4 phases · 12 plans · 24 tasks · 20 of 20 requirements satisfied

@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:audit-milestone",
-    "label": "Audit v2.7.0 — Public Show Listings and WordPress Integration",
-    "reason": "All four phases, 13 plans and 20 requirements are verified. Audit the milestone before archiving it or preparing a release."
+    "command": "/gsd:new-milestone",
+    "label": "Define the next milestone",
+    "reason": "v2.7.0 verified and archived. No active phases."
   },
-  "updated_at": "2026-12-25T20:01:13Z"
+  "updated_at": "2026-12-25T20:12:20.907Z"
 }
