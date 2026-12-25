@@ -11,6 +11,16 @@
 		venue: __('Search venues', 'gigpress')
 	};
 
+	const visitorFields = {
+		artist: __('Artist', 'gigpress'),
+		tour: __('Tour', 'gigpress'),
+		venue: __('Venue', 'gigpress'),
+		date: __('Date', 'gigpress')
+	};
+	// Keep the stored key when a block moves or reopens. Only a new copy needs a new key.
+	const filterOwners = new Map();
+	const filterId = clientId => 'shows-' + clientId.replace(/-/g, '').slice(0, 12);
+
 	// Match each result to the complete request, including retries. Never display old preview rows.
 	function useListingRequest(postId, operation, data) {
 		const [attempt, setAttempt] = useState(0);
@@ -97,12 +107,21 @@
 	function Sidebar({ postId, listing, update }) {
 		const settings = { ...config.defaults, ...listing };
 		const grouped = settings.group_artists === 'yes';
+		const fields = String(settings.visitor_filters || '').split(',').filter(Boolean);
+		const hasDate = fields.includes('date');
+		if (hasDate && settings.show_menu === 'off') settings.show_menu = 'monthly';
+		function toggleFilter(key, checked) {
+			const chosen = Object.keys(visitorFields).filter(field => field === key ? checked : fields.includes(field));
+			update('visitor_filters', chosen.join(','));
+		}
 		const panel = (title, open, ...children) => el(PanelBody, {
 			title, initialOpen: open, className: 'gp-shows-panel'
 		}, el('div', { className: 'gp-shows-controls' }, ...children));
 		const select = (name, label) => el(SelectControl, {
 			...sizing, label, value: settings[name], onChange: value => update(name, value),
-			options: Object.entries(config.choices[name]).map(([value, label]) => ({ value, label }))
+			options: Object.entries(config.choices[name])
+				.filter(([value]) => name !== 'show_menu' || !hasDate || value !== 'off')
+				.map(([value, label]) => ({ value, label }))
 		});
 		return el(InspectorControls, null,
 			panel(__('Choose shows', 'gigpress'), true,
@@ -119,7 +138,14 @@
 					value: String(settings.limit), type: 'number', min: 1, step: 1,
 					help: __('Leave blank to show all matching dates.', 'gigpress'), onChange: value => update('limit', value)
 				})),
-			panel(__('Date menu', 'gigpress'), false,
+			panel(__('Visitor filters', 'gigpress'), false,
+				el('p', { className: 'gp-shows-help' },
+					__('Visitors can narrow this listing. When enabled, only the filters you check appear. Date uses the menu settings below and defaults to monthly.', 'gigpress')),
+				Object.entries(visitorFields).map(([field, label]) => el(ToggleControl, {
+					key: field, label, checked: fields.includes(field), __nextHasNoMarginBottom: true,
+					onChange: checked => toggleFilter(field, checked)
+				}))),
+			(!fields.length || hasDate) && panel(__('Date menu', 'gigpress'), false,
 				select('show_menu', __('Show date menu', 'gigpress')),
 				settings.show_menu !== 'off' && el(Fragment, null,
 					el(TextControl, {
@@ -140,7 +166,7 @@
 		if (loading) return el('div', { className: 'gp-shows-feedback', role: 'status' },
 			el(Spinner), __('Loading shows…', 'gigpress'));
 		if (error || !value) {
-			const message = ['unavailable', 'invalid_limit', 'invalid_title', 'invalid_listing', 'invalid_selection'].includes(error?.code)
+			const message = ['unavailable', 'invalid_limit', 'invalid_title', 'invalid_listing', 'invalid_selection', 'invalid_filter_id'].includes(error?.code)
 				? error.message : __('Could not load the preview. Check your connection or reload the editor.', 'gigpress');
 			return el('div', { className: 'gp-shows-feedback', role: 'alert' },
 				message, el(Button, { variant: 'secondary', onClick: retry }, __('Retry preview', 'gigpress')));
@@ -161,14 +187,31 @@
 				sprintf(__('First %d shows in listing order', 'gigpress'), sample.length)));
 	}
 
-	function Edit({ attributes, setAttributes }) {
+	function Edit({ attributes, setAttributes, clientId }) {
 		const postId = wp.data.useSelect(select => select('core/editor')?.getCurrentPostId(), []);
 		const listing = attributes.listing || {};
 		function update(name, value) {
 			const next = { ...listing, [name]: value };
 			if (value === undefined || value === config.defaults[name]) delete next[name];
+			if (name === 'visitor_filters') {
+				if (value) next.filter_id ||= filterId(clientId);
+				else delete next.filter_id;
+			}
 			setAttributes({ listing: Object.keys(next).length ? next : undefined });
 		}
+		useEffect(() => {
+			if (!listing.visitor_filters) return;
+			const id = listing.filter_id;
+			const owner = filterOwners.get(id);
+			if (!id || (owner && owner !== clientId)) {
+				update('filter_id', filterId(clientId));
+				return;
+			}
+			filterOwners.set(id, clientId);
+			return () => {
+				if (filterOwners.get(id) === clientId) filterOwners.delete(id);
+			};
+		}, [clientId, listing.filter_id, listing.visitor_filters]);
 		return el(Fragment, null,
 			el(Sidebar, { listing, postId, update }),
 			el('div', useBlockProps({ className: 'gp-shows-preview' }),

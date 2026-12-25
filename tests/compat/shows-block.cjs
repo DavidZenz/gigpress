@@ -357,4 +357,6 @@ async function main() {
     }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+// The visitor exercise uses the same isolated author, real inserter and saved post checks.
+module.exports = { base, errors, login, editor, insert, preview, button, select, choose, sample, stored, changeShow };
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

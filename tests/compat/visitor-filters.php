@@ -82,6 +82,14 @@ function gigpress_visitor_checks(callable $ids): array {
 		$checks['visitor_invalid_settings'] = !$ids($view('', array())) && !$ids($view('!invalid', array()))
 			&& !$ids($view('unknown', array(), array('visitor_filters' => 'artist,other')))
 			&& !$ids($view('twice', array(), array('visitor_filters' => 'tour,tour')));
+		$_GET = array('gpv_headline_artist' => '1702', 'gpv_support_venue' => '1702', 'gigpress_date' => '1990');
+		$support = gigpress_test_shows_block(array('filter_id' => 'support') + $base);
+		$headline = gigpress_test_shows_block(array('filter_id' => 'headline') + $base);
+		$checks['visitor_block_scoping'] = $ids($support) === array(17001) && $ids($headline) === array(17025)
+			&& str_contains($headline, 'name="gpv_support_venue" value="1702"')
+			&& str_contains($support, 'name="gpv_headline_artist" value="1702"')
+			&& !str_contains($headline, 'gigpress-date-filter') && !str_contains($support, 'gigpress-date-filter')
+			&& !$ids(gigpress_test_shows_block(array('filter_id' => 'invalid id') + $base));
 		$_GET = array('gpv_left_artist' => '1701', 'gpv_left_date' => $month, 'gpv_right_2_tour' => '1702');
 		$legacy = gigpress_menu(array('artist' => '1701'));
 		$external = gigpress_menu(array('artist' => '1701', 'base' => 'https://example.test/'));
