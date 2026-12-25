@@ -68,5 +68,73 @@ function gigpress_shows_block_checks(callable $ids): array {
 	} finally {
 		$_GET = $previous;
 	}
+	return $checks + gigpress_shows_editor_checks();
+}
+
+/** Route permissions must work for writers who cannot open the Listing Builder. */
+function gigpress_shows_editor_checks(): array {
+	$checks = array();
+	$old_user = get_current_user_id();
+	$old_get = $_GET;
+	$author = wp_insert_user(array('user_login' => 'block-author', 'user_pass' => wp_generate_password(), 'role' => 'author'));
+	if (is_wp_error($author)) return array('block_author_fixture' => false);
+	$restrict = static fn($options) => array('user_level' => 'edit_pages') + $options;
+	add_filter('option_gigpress_settings', $restrict);
+	$mine = wp_insert_post(array('post_title' => 'Writer post', 'post_author' => $author));
+	$other = wp_insert_post(array('post_title' => 'Another post', 'post_author' => 1));
+	$call = static function ($post, $operation, $body, $method = 'POST') {
+		$request = new WP_REST_Request($method, "/gigpress/v1/posts/$post/shows/$operation");
+		$request->set_header('content-type', 'application/json');
+		$request->set_body(wp_json_encode($body));
+		return rest_do_request($request);
+	};
+	try {
+		// In the CLI scenario the REST server may predate plugin activation.
+		if (!in_array('gigpress/v1', rest_get_server()->get_namespaces(), true)) {
+			gigpress_register_shows_routes();
+		}
+		wp_set_current_user($author);
+		$_GET = array('gigpress_date' => '1990');
+		$input = array('listing' => array('artist' => [1702, 1701], 'limit' => '2'));
+		$response = $call($mine, 'preview', $input);
+		$data = $response->get_data();
+		$checks['block_writer_preview'] = $mine && !gigpress_listing_allowed() && $response->get_status() === 200
+			&& array_keys($data) === array('total', 'displayed', 'sample')
+			&& $data['total'] === 25 && $data['displayed'] === 3 && array_column($data['sample'], 'id') === [17001, 17002, 17025]
+			&& array_keys($data['sample'][0]) === array('id', 'date', 'artist', 'venue', 'status');
+		$search = array('search' => 'Alpha', 'selected' => ['1701']);
+		$checks['block_writer_names'] = true;
+		foreach (array('artist', 'tour', 'venue') as $group) {
+			$names = $call($mine, $group, $search)->get_data();
+			if (array_column($names['options'] ?? array(), 'value') !== ['1702']
+				|| array_column($names['selected'] ?? array(), 'value') !== ['1701']
+				|| array_keys($names['options'][0]) !== ['value', 'label']) $checks['block_writer_names'] = false;
+		}
+		$inactive = $call($mine, 'tour', array('search' => 'Removed', 'selected' => [1704]))->get_data();
+		$checks['block_names_validation'] = $inactive === array('options' => [], 'more' => false, 'selected' => [])
+			&& $call($mine, 'artist', array('search' => []))->get_status() === 400
+			&& $call($mine, 'tour', array('search' => '', 'selected' => range(1, 26)))->get_status() === 400
+			&& $call($mine, 'venue', array('search' => str_repeat('x', 401)))->get_status() === 400
+			&& $call($mine, 'settings', $search)->get_status() === 404;
+		$empty = $call($mine, 'preview', array('listing' => array('tour' => [1705])))->get_data();
+		$checks['block_preview_validation'] = $empty === array('total' => 0, 'displayed' => 0, 'sample' => [])
+			&& $call($mine, 'preview', array('listing' => array('tour' => [1704])))->get_status() === 400
+			&& $call($mine, 'preview', array('listing' => array('artist' => [])))->get_status() === 400
+			&& $call($mine, 'preview', array())->get_status() === 400
+			&& $call($mine, 'preview', $input, 'GET')->get_status() === 404;
+		$checks['block_other_post_denied'] = $other && $call($other, 'preview', array('post_id' => $mine) + $input)->get_status() === 403
+			&& $call($other, 'artist', $search)->get_status() === 403 && $call(999999, 'preview', $input)->get_status() === 403;
+		wp_set_current_user(0);
+		$checks['block_anonymous_denied'] = $call($mine, 'preview', $input)->get_status() === 401
+			&& $call($mine, 'artist', $search)->get_status() === 401;
+	} finally {
+		$_GET = $old_get;
+		wp_set_current_user($old_user);
+		remove_filter('option_gigpress_settings', $restrict);
+		if ($mine) wp_delete_post($mine, true);
+		if ($other) wp_delete_post($other, true);
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user($author);
+	}
 	return $checks;
 }

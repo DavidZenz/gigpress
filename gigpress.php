@@ -849,6 +849,7 @@ register_activation_hook(__FILE__,'gigpress_install');
 register_uninstall_hook(__FILE__, 'gigpress_uninstall');
 
 add_action('init', 'gigpress_register_shows_block');
+add_action('rest_api_init', 'gigpress_register_shows_routes');
 add_action('init','add_gigpress_feeds');
 add_action('init', 'gigpress_calendar_initialize', 20);
 foreach (array('admin_email', 'timezone_string', 'gmt_offset', 'home', 'siteurl') as $calendar_option) {
