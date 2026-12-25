@@ -28,6 +28,26 @@ LISTING_CHECKS = (
 ) + tuple(f'listing_{period}_{scope}' for period in ('monthly', 'yearly')
           for scope in ('upcoming', 'past', 'today', 'all'))
 OVERRIDE_CHECKS = ('owner_selection_context', 'owner_selection_footer')
+BUILDER_CHECKS = {
+    'public-publishing': (
+        'builder_default_shortcode', 'builder_canonical_shortcode', 'builder_rejects_bad_options',
+        'builder_preview_group_limit', 'builder_preview_flat_limit', 'builder_preview_group_reverse',
+        'builder_preview_alphabetical', 'builder_preview_unlimited', 'builder_preview_single',
+        'builder_preview_combined', 'builder_preview_past', 'builder_preview_today', 'builder_preview_all',
+        'builder_preview_empty', 'builder_preview_status', 'builder_count_failure',
+    ),
+    'administration-workflows': (
+        'builder_editor_access', 'builder_preview_rejects_bad_nonce', 'builder_preview_rejects_partial_form',
+        'builder_native_shortcode', 'builder_native_labels', 'builder_native_retains_missing',
+        'builder_native_retains_excess', 'builder_preview_read_only', 'builder_preview_post_only',
+        'builder_rechecks_permission', 'builder_preset_rechecks_permission', 'builder_preset_post_only',
+        'builder_preset_nonce', 'builder_preset_settings_only', 'builder_preset_collision',
+        'builder_preset_user_isolation', 'builder_preset_reopens', 'builder_preset_stale', 'builder_preset_updates',
+        'builder_preset_renames', 'builder_preset_unavailable', 'builder_preset_confirm', 'builder_preset_deletes',
+        'builder_preset_other_preferences',
+    ),
+    'hardening': ('listing_presets_retained_by_default', 'listing_presets_cleanup_scoped_to_site'),
+}
 
 
 def command(args, **kwargs):
@@ -142,6 +162,12 @@ def execute(args, env, pins, commit, log):
         data = json.loads(run(*cmd))
         check_runtime(data, wp, pin, commit)
         row = dict(wordpress=wp, php=pin['php'])
+        if case == 'all' and scenario in BUILDER_CHECKS:
+            checks = BUILDER_CHECKS[scenario]
+            cases = data[scenario.replace('-', '_')]['cases']
+            require(any(all(c['checks'].get(key) is True for key in checks) for c in cases),
+                    'missing listing builder checks in ' + scenario)
+            row['builder_assertions'] = len(checks)
         if scenario == 'public-publishing' and case in ('all', 'ical-all-contract'):
             result = data['public_publishing']
             if case == 'all':
@@ -208,9 +234,12 @@ def execute(args, env, pins, commit, log):
                     'public listing browser checks')
             result = run('node', 'tests/compat/calendar-builder.cjs', session)
             require('PASS: calendar builder private presets, multi-selection previews' in result, 'calendar builder')
+            builder = run('node', 'tests/compat/listing-builder.cjs', session)
+            require('PASS: listing builder editor access, native and live previews, keyboard selection, '
+                    'public shortcode parity and private presets' in builder, 'listing builder')
         finally:
             run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session)
-        return dict(listing_browser=True)
+        return dict(listing_browser=True, builder_browser=True)
     elif kind == 'spreadsheet':
         return dict(csv=json.loads(run(sys.executable, '-B', 'tools/release/spreadsheet.py')))
     elif kind == 'upgrade':
@@ -249,6 +278,9 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
             require(row.get('mapping_assertions', 0) > 0, 'missing custom CSV checks')
         if kind == 'calendar':
             require(row.get('listing_browser') is True, 'missing public listing browser evidence')
+            require(row.get('builder_browser') is True, 'missing listing builder browser evidence')
+        if kind == 'cell' and params[3] == 'all' and params[2] in BUILDER_CHECKS:
+            require(row.get('builder_assertions') == len(BUILDER_CHECKS[params[2]]), 'missing listing builder evidence')
         if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
             require(row.get('listing_assertions') == len(LISTING_CHECKS) + len(OVERRIDE_CHECKS),
                     'missing public listing evidence')

@@ -115,6 +115,9 @@ def passing_report(commit, checksum, manifest_checksum):
             row['mapping_assertions'] = 61
         if kind == 'calendar':
             row['listing_browser'] = True
+            row['builder_browser'] = True
+        if kind == 'cell' and params[3] == 'all' and params[2] in matrix.BUILDER_CHECKS:
+            row['builder_assertions'] = len(matrix.BUILDER_CHECKS[params[2]])
         if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
             row['listing_assertions'] = len(matrix.LISTING_CHECKS) + len(matrix.OVERRIDE_CHECKS)
         if kind == 'spreadsheet':
@@ -237,6 +240,13 @@ class ReleaseTest(unittest.TestCase):
             data = deepcopy(self.report)
             del next(row for row in data['results'] if key in row)[key]
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'missing public listing'):
+                matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_builder_evidence(self):
+        for key in ('builder_assertions', 'builder_browser'):
+            data = deepcopy(self.report)
+            del next(row for row in data['results'] if key in row)[key]
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'missing listing builder'):
                 matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_missing_selection_capacity(self):
