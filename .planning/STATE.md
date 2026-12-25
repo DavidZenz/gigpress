@@ -4,18 +4,18 @@ milestone: v2.7.0
 milestone_name: Public Show Listings and WordPress Integration
 current_phase: 20
 current_phase_name: Visitor Experience and Accessibility
-status: Ready to implement Phase 20
-last_updated: "2026-12-25T18:40:18Z"
+status: Implementing Phase 20
+last_updated: "2026-12-25T18:46:46Z"
 last_activity: 2026-12-25
-last_activity_desc: Checked four sequential plans against five requirements and the approved visitor decisions.
-state_head: c114dc478ee04b3360d9722f1f10eb03b57c4dcb
+last_activity_desc: Verified 89 public layout checks including the four visitor choices, resets and fixed publisher dates.
+state_head: b602c7a8db79bff7c73630a93aa5a7d232aed347
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 13
-  completed_plans: 9
-  percent: 75
-stopped_at: Ready to implement Phase 20
+  completed_plans: 10
+  percent: 81
+stopped_at: Implementing Phase 20
 ---
 
 # Project State
@@ -31,9 +31,9 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 20 (Visitor Experience and Accessibility)
-Plan: 0 of 4
-Status: Ready to implement Phase 20
-Last activity: 2026-12-25 — Checked four sequential plans against five requirements and the approved visitor decisions.
+Plan: 1 of 4
+Status: Implementing Phase 20
+Last activity: 2026-12-25 — Verified 89 public layout checks including the four visitor choices, resets and fixed publisher dates.
 
 ## Accumulated Context
 
@@ -43,8 +43,8 @@ No unresolved items carried over from the [previous audit](milestones/v2.6.0-MIL
 
 ## Session Continuity
 
-**Last session:** 2026-12-25T18:40:18Z
-**Stopped at:** Ready to implement Phase 20
-**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-01-PLAN.md
+**Last session:** 2026-12-25T18:46:46Z
+**Stopped at:** Implementing Phase 20
+**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-02-PLAN.md
 
 Continue Phase 20 using the [approved decisions](phases/20-visitor-experience-and-accessibility/20-CONTEXT.md). Keep publication separate under the [release process](../docs/releasing.md).
