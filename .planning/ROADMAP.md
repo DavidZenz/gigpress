@@ -109,7 +109,7 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 
 - [x] [20-01](phases/20-visitor-experience-and-accessibility/20-01-PLAN.md) — Stable keys and scoped visitor queries
 - [x] [20-02](phases/20-visitor-experience-and-accessibility/20-02-PLAN.md) — Builder options and persistent block identities
-- [ ] [20-03](phases/20-visitor-experience-and-accessibility/20-03-PLAN.md) — Keyboard access and exact calendar subscriptions
+- [x] [20-03](phases/20-visitor-experience-and-accessibility/20-03-PLAN.md) — Keyboard access and exact calendar subscriptions
 - [ ] [20-04](phases/20-visitor-experience-and-accessibility/20-04-PLAN.md) — Installed browser coverage and release rehearsal
 
 ## Progress
@@ -119,4 +119,4 @@ The [Phase 17 baseline](phases/17-multi-selection-show-listings/17-BASELINE.md) 
 | 17. Multi-selection Show Listings | 3/3 | Complete | 2026-12-24 |
 | 18. Show Listing Builder | 3/3 | Complete | 2026-12-25 |
 | 19. Native WordPress Block | 3/3 | Complete | 2026-12-25 |
-| 20. Visitor Experience and Accessibility | 2/4 | In progress | — |
+| 20. Visitor Experience and Accessibility | 3/4 | In progress | — |
