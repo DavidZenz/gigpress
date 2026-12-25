@@ -4,18 +4,18 @@ milestone: v2.7.0
 milestone_name: Public Show Listings and WordPress Integration
 current_phase: 20
 current_phase_name: Visitor Experience and Accessibility
-status: Ready to discuss Phase 20
-last_updated: "2026-12-25T18:00:38Z"
+status: Phase 20 decisions approved
+last_updated: "2026-12-25T18:36:30Z"
 last_activity: 2026-12-25
-last_activity_desc: Refreshed Phases 17 and 18 and verified all four Phase 19 requirements with 127 compatibility jobs passing.
-state_head: 6b657629e9da9985ec88ac8fba8328cd3b01cab8
+last_activity_desc: Recorded visitor controls, stable links, keyboard access and subscription behavior.
+state_head: 7e8ab8b6416b72c23b107c8e84e307116ed1fe21
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 9
   completed_plans: 9
   percent: 75
-stopped_at: Phase 19 verified, ready to discuss Phase 20
+stopped_at: Phase 20 decisions approved
 ---
 
 # Project State
@@ -31,9 +31,9 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 ## Current Position
 
 Phase: 20 (Visitor Experience and Accessibility)
-Plan: Not started
-Status: Ready to discuss Phase 20
-Last activity: 2026-12-25 — Refreshed Phases 17 and 18 and verified all four Phase 19 requirements with 127 compatibility jobs passing.
+Plan: Preparing plans
+Status: Phase 20 decisions approved
+Last activity: 2026-12-25 — Recorded visitor controls, stable links, keyboard access and subscription behavior.
 
 ## Accumulated Context
 
@@ -43,8 +43,8 @@ No unresolved items carried over from the [previous audit](milestones/v2.6.0-MIL
 
 ## Session Continuity
 
-**Last session:** 2026-12-25T18:00:38Z
-**Stopped at:** Phase 19 verified, ready to discuss Phase 20
-**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-HANDOFF.md
+**Last session:** 2026-12-25T18:36:30Z
+**Stopped at:** Phase 20 decisions approved
+**Resume file:** .planning/phases/20-visitor-experience-and-accessibility/20-CONTEXT.md
 
-Discuss VISIT-01 through VISIT-03, FEED-08 and REL-11 using the [handoff](phases/20-visitor-experience-and-accessibility/20-HANDOFF.md) and [milestone research](research/SUMMARY.md). Preserve the [release process](../docs/releasing.md) for a future, explicitly approved publication.
+Continue Phase 20 using the [approved decisions](phases/20-visitor-experience-and-accessibility/20-CONTEXT.md). Keep publication separate under the [release process](../docs/releasing.md).
