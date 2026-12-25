@@ -1,6 +1,7 @@
 <?php
 /** Standalone authoring page. No options.php submission or permission to edit site settings. */
 require_once __DIR__ . '/../lib/listing-preview.php';
+require_once __DIR__ . '/listing-presets.php';
 
 function gigpress_listing_allowed(): bool {
 	$cap = get_option('gigpress_settings')['user_level'] ?? '';
@@ -13,6 +14,7 @@ function gigpress_listing_result($input): array|WP_Error {
 	if (is_wp_error($result)) return $result;
 	$total = $result['total'];
 	$shown = $result['displayed'];
+	$result['reviewed'] = wp_create_nonce(gigpress_listing_review_action($result['settings']));
 	$result['summary'] = sprintf(_n('%s matching show', '%s matching shows', $total, 'gigpress'), number_format_i18n($total))
 		. ' · ' . sprintf(__('%s displayed', 'gigpress'), number_format_i18n($shown));
 	$result['note'] = $shown === 0
@@ -196,10 +198,27 @@ function gigpress_listing_builder(): void {
 	$post = wp_unslash($_POST);
 	$input = is_array($post['gp_listing'] ?? null) ? $post['gp_listing'] : array();
 	$find = is_array($post['gp_find'] ?? null) ? $post['gp_find'] : array();
-	$result = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? gigpress_listing_request($post) : gigpress_listing_result(array());
+	$preset = isset($post['gp_listing_preset_action']) ? gigpress_listing_preset_action($post) : array();
+	$selected = $preset['id'] ?? $post['gp_listing_preset_id'] ?? '';
+	$name = $post['gp_listing_name'] ?? '';
+	if (isset($preset['settings'])) {
+		$input = $preset['settings'];
+		$find = array();
+		$result = gigpress_listing_result($input);
+	} elseif (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+		$result = $preset['preview'] ?? gigpress_listing_request($post);
+	} else {
+		$result = gigpress_listing_result(array());
+	}
+	if (isset($preset['message'])) $name = '';
 	?>
 	<div class="wrap" id="gp-listing-builder">
 		<h1><?php esc_html_e('Listing Builder', 'gigpress'); ?></h1>
+		<?php if (isset($preset['error']) || isset($preset['message'])) { ?>
+			<div class="notice inline <?php echo isset($preset['error']) ? 'notice-error' : 'notice-success'; ?>" role="status">
+				<p><?php echo esc_html($preset['error'] ?? $preset['message']); ?></p>
+			</div>
+		<?php } ?>
 		<p><?php esc_html_e('Choose the shows to display, then paste the shortcode into a Shortcode block on a page or post.', 'gigpress'); ?></p>
 		<div class="gp-listing-layout">
 			<form method="post" id="gp-listing-form" action="<?php echo esc_url($url); ?>">
@@ -215,6 +234,7 @@ function gigpress_listing_builder(): void {
 			</form>
 			<div class="gp-listing-results">
 				<?php gigpress_listing_output($result); ?>
+				<?php gigpress_listing_preset_controls($result, is_string($selected) ? $selected : '', is_string($name) ? $name : ''); ?>
 			</div>
 		</div>
 	</div>

@@ -37,6 +37,7 @@ function gigpress_administration_listing_checks(): array {
 		$checks['builder_native_retains_excess'] = $excess->query('//*[@id="gp-listing-artist"]//input[@checked]')->length === 26
 			&& $excess->query('//*[@id="gp-listing-output" and @hidden]')->length === 1;
 		$checks['builder_preview_read_only'] = get_option('gigpress_settings') === $original;
+		$checks += gigpress_listing_preset_checks($form, $old[2]);
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 		$checks['builder_preview_post_only'] = is_wp_error(gigpress_listing_request($form));
 		$_SERVER['REQUEST_METHOD'] = 'POST';
@@ -44,6 +45,10 @@ function gigpress_administration_listing_checks(): array {
 		add_filter('option_gigpress_settings', $restrict);
 		try {
 			$checks['builder_rechecks_permission'] = !gigpress_listing_allowed() && is_wp_error(gigpress_listing_request($form));
+			$denied = gigpress_listing_preset_action(array('gp_listing_preset_action' => 'save', 'gp_listing_name' => 'Restricted',
+				'gp_listing_preset_nonce' => wp_create_nonce(gigpress_listing_presets_key()),
+				'gp_listing_reviewed' => gigpress_listing_result($form['gp_listing'])['reviewed']) + $form);
+			$checks['builder_preset_rechecks_permission'] = isset($denied['error']) && !gigpress_listing_presets();
 		} finally {
 			remove_filter('option_gigpress_settings', $restrict);
 		}
@@ -52,6 +57,69 @@ function gigpress_administration_listing_checks(): array {
 		wp_set_current_user($user);
 		require_once ABSPATH . 'wp-admin/includes/user.php';
 		wp_delete_user($editor);
+	}
+	return $checks;
+}
+
+function gigpress_listing_preset_checks(array $form, int $other): array {
+	global $wpdb;
+	$user = get_current_user_id();
+	$key = gigpress_listing_presets_key();
+	$other_key = '_gigpress_listing_presets_' . (get_current_blog_id() + 1);
+	$checks = array();
+	$wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'Listing test', 'tour_status' => 'active'));
+	$tour = (int) $wpdb->insert_id;
+	try {
+		foreach (array($other_key, gigpress_calendar_presets_key(), gigpress_csv_profiles_key()) as $separate) {
+			update_user_meta($user, $separate, array('untouched'));
+		}
+		$form['gp_listing']['tour'] = array($tour);
+		$form['gp_listing']['limit'] = '4';
+		$preview = gigpress_listing_request($form);
+		$base = $form + array('gp_listing_reviewed' => $preview['reviewed'], 'gp_listing_name' => 'Summer dates',
+			'gp_listing_preset_nonce' => wp_create_nonce($key));
+		$change = static fn($action, $extra = array()) => gigpress_listing_preset_action(
+			array('gp_listing_preset_action' => $action) + $extra + $base);
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$checks['builder_preset_post_only'] = isset($change('save')['error']) && !gigpress_listing_presets();
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$checks['builder_preset_nonce'] = isset($change('save', ['gp_listing_preset_nonce' => 'bad'])['error'])
+			&& isset($change('save', ['gp_listing_reviewed' => 'bad'])['error']) && !gigpress_listing_presets();
+		$id = $change('save')['id'] ?? '';
+		$saved = gigpress_listing_presets();
+		$target = array('gp_listing_preset_id' => $id);
+		$checks['builder_preset_settings_only'] = $id !== '' && $saved === array(
+			$id => array('name' => 'Summer dates', 'settings' => $preview['settings']));
+		$checks['builder_preset_collision'] = isset($change('save', ['gp_listing_name' => 'summer dates'])['error'])
+			&& isset($change('save', ['gp_listing_name' => ' '])['error']) && gigpress_listing_presets() === $saved;
+		wp_set_current_user($other);
+		$checks['builder_preset_user_isolation'] = gigpress_listing_allowed() && !gigpress_listing_presets()
+			&& isset($change('open', $target + ['gp_listing_preset_nonce' => wp_create_nonce($key)])['error']);
+		wp_set_current_user($user);
+		$checks['builder_preset_reopens'] = ($change('open', $target)['settings'] ?? null) === $preview['settings'];
+		$new = array('limit' => '5', 'scope' => 'today') + $form['gp_listing'];
+		$update = $target + array('gp_listing' => $new);
+		$checks['builder_preset_stale'] = isset($change('update', $update)['error']) && gigpress_listing_presets() === $saved;
+		$updated = gigpress_listing_result($new);
+		$checks['builder_preset_updates'] = isset($change('update', $update + ['gp_listing_reviewed' => $updated['reviewed']])['message'])
+			&& ($change('open', $target)['settings'] ?? null) === $updated['settings'];
+		$checks['builder_preset_renames'] = isset($change('rename', $target + ['gp_listing_name' => 'Autumn'])['message'])
+			&& gigpress_listing_presets() === array($id => array('name' => 'Autumn', 'settings' => $updated['settings']));
+		$wpdb->update(GIGPRESS_TOURS, array('tour_status' => 'deleted'), array('tour_id' => $tour));
+		$stale = $change('open', $target)['settings'] ?? array();
+		$checks['builder_preset_unavailable'] = $stale === $updated['settings'] && is_wp_error(gigpress_listing_result($stale))
+			&& isset($change('update', $target)['error']) && gigpress_listing_presets()[$id]['settings'] === $stale;
+		$checks['builder_preset_confirm'] = isset($change('delete', $target)['error']) && isset(gigpress_listing_presets()[$id]);
+		$checks['builder_preset_deletes'] = isset($change('delete', $target + ['gp_listing_confirm' => 'yes'])['message'])
+			&& !metadata_exists('user', $user, $key);
+		$checks['builder_preset_other_preferences'] = get_user_meta($user, $other_key, true) === array('untouched')
+			&& gigpress_calendar_presets() === array('untouched') && gigpress_csv_profiles() === array('untouched');
+	} finally {
+		wp_set_current_user($user);
+		foreach (array($key, $other_key, gigpress_calendar_presets_key(), gigpress_csv_profiles_key()) as $remove) {
+			delete_user_meta($user, $remove);
+		}
+		$wpdb->delete(GIGPRESS_TOURS, array('tour_id' => $tour));
 	}
 	return $checks;
 }

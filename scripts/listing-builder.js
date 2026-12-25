@@ -13,6 +13,8 @@
 	const copy = byId('copy');
 	const status = byId('copied');
 	const retry = byId('retry');
+	const reviewed = byId('reviewed');
+	const saveButtons = document.querySelectorAll('.gp-listing-presets button[value="save"], .gp-listing-presets button[value="update"]');
 	let revision = 0;
 	let pending;
 	let timer;
@@ -92,6 +94,11 @@
 		retry.hidden = false;
 	}
 
+	function allowSave(token) {
+		reviewed.value = token;
+		saveButtons.forEach(button => { button.disabled = !token; });
+	}
+
 	async function request(current) {
 		const controller = new AbortController();
 		pending = controller;
@@ -104,7 +111,7 @@
 			if (revision !== current) return;
 			const data = result && result.data;
 			if (!response.ok || result.success !== true || !data || !Array.isArray(data.sample)
-				|| !data.summary || !data.shortcode || !data.settings) {
+				|| !data.summary || !data.shortcode || !data.reviewed) {
 				fail(data && data.message);
 				return;
 			}
@@ -114,6 +121,7 @@
 			code.value = data.shortcode;
 			output.hidden = false;
 			copy.disabled = false;
+			allowSave(data.reviewed);
 		} catch (error) {
 			if (revision === current) fail();
 		} finally {
@@ -129,6 +137,7 @@
 		if (pending) pending.abort();
 		output.hidden = true;
 		copy.disabled = true;
+		allowSave('');
 		code.value = status.textContent = summary.textContent = '';
 		sample.replaceChildren();
 		note.textContent = labels.updating;
@@ -163,6 +172,7 @@
 		if (event.target.matches('select, input[type="checkbox"]')) refresh(0);
 	});
 	form.addEventListener('submit', event => {
+		if (event.submitter && event.submitter.name === 'gp_listing_preset_action') return;
 		event.preventDefault();
 		refresh(0);
 	});

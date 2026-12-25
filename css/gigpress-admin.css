@@ -751,3 +751,9 @@ legend {
 @media screen and (max-width: 782px) {
 	.gp-listing-remove { min-height: 40px; }
 }
+
+.gp-listing-presets > label { margin-top: 16px; }
+.gp-listing-presets .gp-listing-actions { margin: 12px 0 0; }
+.gp-listing-presets .gp-listing-delete { padding-top: 16px; border-top: 1px solid #dcdcde; }
+.gp-listing-delete label { margin: 0; font-weight: normal; }
+.gp-listing-delete button { background: none; padding: 4px; border: 0; text-decoration: underline; cursor: pointer; }

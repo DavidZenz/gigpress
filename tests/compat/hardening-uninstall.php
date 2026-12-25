@@ -13,10 +13,14 @@ function gigpress_hardening_uninstall() {
 	$other_key = '_gigpress_calendar_presets_' . (get_current_blog_id() + 1);
 	update_user_meta($user, gigpress_calendar_presets_key(), array('local'));
 	update_user_meta($user, $other_key, array('other'));
+	$other_listing = '_gigpress_listing_presets_' . (get_current_blog_id() + 1);
+	update_user_meta($user, gigpress_listing_presets_key(), array('here'));
+	update_user_meta($user, $other_listing, array('elsewhere'));
 	$before = $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A);
 	$checks['default_retention_preserves_data_and_settings'] = gigpress_uninstall() === true && gigpress_db_tables_exist()
 		&& $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A) && get_option('gigpress_settings') === $settings;
 	$checks['calendar_presets_retained_by_default'] = gigpress_calendar_presets() === array('local');
+	$checks['listing_presets_retained_by_default'] = gigpress_listing_presets() === array('here');
 	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
 	$oldKeys = array(gigpress_trash_intent_key('external-cache-fixture'), gigpress_tour_conversion_intent_key('external-cache-fixture'));
 	$external = wp_using_ext_object_cache(); wp_using_ext_object_cache(true);
@@ -48,6 +52,9 @@ function gigpress_hardening_uninstall() {
 	$checks['calendar_presets_cleanup_scoped_to_site'] = !metadata_exists('user', $user, gigpress_calendar_presets_key())
 		&& get_user_meta($user, $other_key, true) === array('other');
 	delete_user_meta($user, $other_key);
+	$checks['listing_presets_cleanup_scoped_to_site'] = !metadata_exists('user', $user, gigpress_listing_presets_key())
+		&& get_user_meta($user, $other_listing, true) === array('elsewhere');
+	delete_user_meta($user, $other_listing);
 	$checks['owned_recovery_metadata_removed_and_unrelated_option_retained'] = get_option('gigpress_tour_restore_map', false) === false
 		&& get_option('gigpress_tour_conversion_journal', false) === false && get_option('gigpress_tour_conversion_lock', false) === false
 		&& get_transient('gigpress_tour_conversion_intent_fixture') === false && get_option('unrelated_hardening_option') === 'retained';
