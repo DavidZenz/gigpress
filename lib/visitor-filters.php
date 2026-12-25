@@ -1,0 +1,137 @@
+<?php
+/** A public form narrows the published listing. It never writes to the site or the visitor's session. */
+require_once __DIR__ . '/listing-selection.php';
+
+function gigpress_visitor_fields($value): ?array {
+	if ($value === '') return array();
+	$fields = is_string($value) ? explode(',', $value) : $value;
+	if (!is_array($fields) || !array_is_list($fields) || !$fields || count($fields) > 3) return null;
+	$enabled = array();
+	foreach (array('artist', 'tour', 'venue') as $field) {
+		if (in_array($field, $fields, true)) $enabled[] = $field;
+	}
+	return count($enabled) === count($fields) ? $enabled : null;
+}
+
+function gigpress_visitor_id_valid($value): bool {
+	return is_string($value) && preg_match('/\A[a-z][a-z0-9-]{0,39}\z/', $value);
+}
+
+/** Duplicating a shortcode verbatim must not couple two forms. An authored ID cannot contain "_". */
+function gigpress_visitor_instance(string $id): string {
+	static $copies = array();
+	$copies[$id] = ($copies[$id] ?? 0) + 1;
+	return 'gpv_' . $id . ($copies[$id] === 1 ? '' : '_' . $copies[$id]);
+}
+
+/** A form and its Reset link use the current page. Never forward the query to a supplied base URL. */
+function gigpress_visitor_query(string $key): array {
+	$query = wp_unslash($_GET);
+	foreach ($query as $name => $value) {
+		if (in_array($name, array('_wpnonce', '_wp_http_referer', 'preview_nonce', 'password', 'action'), true)
+			|| in_array($name, array($key . '_artist', $key . '_tour', $key . '_venue', $key . '_date'), true)) {
+			unset($query[$name]);
+		}
+	}
+	return $query;
+}
+
+/** Reject repeated or array fields even when PHP keeps only the last scalar value. */
+function gigpress_visitor_request(string $key, array $fields): ?array {
+	$names = array();
+	foreach ($fields as $field) $names[$key . '_' . $field] = $field;
+	$seen = array();
+	foreach (explode('&', $_SERVER['QUERY_STRING'] ?? '') as $part) {
+		$name = urldecode(explode('=', $part, 2)[0]);
+		$base = strtr(explode('[', $name, 2)[0], '. ', '__');
+		if (!isset($names[$base])) continue;
+		if ($base !== $name || isset($seen[$name]) || !isset($_GET[$name])) return null;
+		$seen[$name] = true;
+	}
+	$choices = array();
+	foreach ($names as $name => $field) {
+		if (!array_key_exists($name, $_GET) || $_GET[$name] === '') continue;
+		if (!is_string($_GET[$name])) return null;
+		$choices[$field] = $_GET[$name];
+	}
+	return $choices;
+}
+
+/** Offer only names on eligible shows, before any visitor choices or display limit. */
+function gigpress_visitor_options(string $field, string $source): array {
+	[$columns, $where] = match ($field) {
+		'artist' => array('a.artist_id AS id, a.artist_name AS name', ''),
+		'tour' => array('t.tour_id AS id, t.tour_name AS name', " AND t.tour_status = 'active'"),
+		'venue' => array('v.venue_id AS id, v.venue_name AS name, v.venue_city', ''),
+	};
+	$options = array();
+	foreach (gigpress_feed_rows("SELECT DISTINCT $columns" . $source . $where . ' ORDER BY name, id') as $row) {
+		$label = gigpress_calendar_plain_text($row->name);
+		if (!empty($row->venue_city)) $label .= ' — ' . gigpress_calendar_plain_text($row->venue_city);
+		$options[(int) $row->id] = $label;
+	}
+	return $options;
+}
+
+function gigpress_visitor_selection($value, $id, array $filters, string $scope, array $period): ?array {
+	$fields = gigpress_visitor_fields($value);
+	if (!$fields || !gigpress_visitor_id_valid($id) || $period['errors']) return null;
+	$key = gigpress_visitor_instance($id);
+	$choices = gigpress_visitor_request($key, $fields);
+	$valid = $choices !== null;
+	$source = gigpress_listing_source($filters, $scope) . gigpress_listing_period_sql($period);
+	$options = array();
+	foreach ($fields as $field) {
+		$options[$field] = gigpress_visitor_options($field, $source);
+		if (!isset($choices[$field])) continue;
+		$selected = gigpress_public_id($choices[$field]);
+		if (!$selected || !isset($options[$field][$selected])) {
+			$valid = false;
+			continue;
+		}
+		$filters[$field] = array($selected);
+	}
+	return compact('key', 'options', 'choices', 'filters', 'valid', 'period');
+}
+
+function gigpress_visitor_form(array $visitor): void {
+	$key = $visitor['key'];
+	$query = gigpress_visitor_query($key);
+	$labels = array(
+		'artist' => array(__('Artist', 'gigpress'), __('All artists', 'gigpress')),
+		'tour' => array(__('Tour', 'gigpress'), __('All tours', 'gigpress')),
+		'venue' => array(__('Venue', 'gigpress'), __('All venues', 'gigpress')),
+	);
+	$reset = '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . '#' . $key;
+	?>
+	<form class="gigpress-visitor" id="<?php echo esc_attr($key); ?>" method="get" action="#<?php echo esc_attr($key); ?>">
+		<?php gigpress_public_hidden_query($query, date_key: $key); ?>
+		<fieldset>
+			<legend><?php esc_html_e('Filter shows', 'gigpress'); ?></legend>
+			<div class="gigpress-visitor-fields">
+				<?php foreach ($visitor['options'] as $field => $items) {
+					$name = $key . '_' . $field;
+					$current = $visitor['choices'][$field] ?? '';
+					?>
+					<div>
+						<label for="<?php echo esc_attr($name); ?>"><?php echo esc_html($labels[$field][0]); ?></label>
+						<select id="<?php echo esc_attr($name); ?>" name="<?php echo esc_attr($name); ?>">
+							<option value=""><?php echo esc_html($labels[$field][1]); ?></option>
+							<?php foreach ($items as $value => $label) { ?>
+								<option value="<?php echo esc_attr($value); ?>"<?php selected($value, $current); ?>><?php echo esc_html($label); ?></option>
+							<?php } ?>
+						</select>
+					</div>
+				<?php } ?>
+			</div>
+			<?php if (!$visitor['valid']) { ?>
+				<p class="gigpress-filter-error" role="status"><?php esc_html_e('A filter is unavailable. Choose another option or reset the filters.', 'gigpress'); ?></p>
+			<?php } ?>
+			<div class="gigpress-visitor-actions">
+				<button type="submit"><?php esc_html_e('Apply filters', 'gigpress'); ?></button>
+				<a href="<?php echo esc_url($reset); ?>"><?php esc_html_e('Reset filters', 'gigpress'); ?></a>
+			</div>
+		</fieldset>
+	</form>
+	<?php
+}

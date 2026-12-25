@@ -47,6 +47,13 @@ function gigpress_listing_grouped(string $mode, array $filters): bool {
 	return $mode === 'yes' && count($filters['artist'] ?? array()) !== 1;
 }
 
+/** A publisher or menu period always refers to the start of the show. */
+function gigpress_listing_period_sql(array $period): string {
+	global $wpdb;
+	return $period['from'] === null ? ''
+		: $wpdb->prepare(' AND s.show_date BETWEEN %s AND %s', $period['from'], $period['to']);
+}
+
 /** The eligible rows before any display period, ordering or limit is applied. */
 function gigpress_listing_source(array $filters, string $scope): string {
 	global $wpdb;

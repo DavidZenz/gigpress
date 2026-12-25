@@ -146,6 +146,8 @@ function gigpress_public_listing_checks(): array {
 		$checks += gigpress_listing_builder_checks($ids);
 		require_once __DIR__ . '/shows-block.php';
 		$checks += gigpress_shows_block_checks($ids);
+		require_once __DIR__ . '/visitor-filters.php';
+		$checks += gigpress_visitor_checks($ids);
 
 		$target = home_url('/?feed=gigpress-ical-filtered&artist=1701,1702&tour=1701,1702&venue=1701,1702');
 		$href = static fn($html) => html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8');

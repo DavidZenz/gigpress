@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/../lib/listing-selection.php';
+require_once __DIR__ . '/../lib/visitor-filters.php';
 
 // These two functions are for backwards-compatibility the shortcodes used in GigPress < 2.0
 function gigpress_upcoming($filter = null, $content = null) {
@@ -33,6 +33,8 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 			'sort' => FALSE,
 			'group_artists' => 'yes',
 			'artist_order' => 'custom',
+			'visitor_filters' => '',
+			'filter_id' => '',
 			'show_menu' => FALSE,
 			'show_menu_count' => FALSE,
 			'menu_sort' => FALSE,
@@ -45,6 +47,18 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	$scope = gigpress_listing_scope($scope);
 	$listing_filters = gigpress_listing_filters(compact('artist', 'tour', 'venue'));
 	if ($listing_filters === null) return gigpress_listing_error();
+	$visitor = null;
+	if ($visitor_filters !== '') {
+		try {
+			$visitor = gigpress_visitor_selection($visitor_filters, $filter_id, $listing_filters, $scope,
+				gigpress_public_dates($year, $month, array()));
+		} catch (RuntimeException $error) {
+			return gigpress_listing_error();
+		}
+		if ($visitor === null) return gigpress_listing_error();
+		$instance = $visitor['key'];
+		$listing_filters = $visitor['filters'];
+	}
 	$listing_multi = false;
 	// Existing templates use these scalars to hide the column or heading for a single entity.
 	foreach (array('artist', 'tour', 'venue') as $key) {
@@ -66,11 +80,9 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	if ($instance !== null) {
 		$request = $show_menu && array_key_exists($date_key, $_GET) ? array('gigpress_date' => $_GET[$date_key]) : array();
 	}
-	$date_filter = gigpress_public_dates($year, $month, $request);
+	$date_filter = $visitor['period'] ?? gigpress_public_dates($year, $month, $request);
 	if ($date_filter['queried']) $no_limit = true;
-	if ($date_filter['from'] !== null) {
-		$further_where .= $wpdb->prepare(' AND s.show_date BETWEEN %s AND %s', $date_filter['from'], $date_filter['to']);
-	}
+	$further_where = gigpress_listing_period_sql($date_filter);
 
 	$limit = ($limit && !isset($no_limit)) ? ' LIMIT ' . $wpdb->prepare('%d', $limit) : '';
 	[$sort, $artist_sort, $show_order] = gigpress_listing_order($scope, $sort, $artist_order);
@@ -83,7 +95,12 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	$rows_sql = 'SELECT *' . $source . $further_where;
 	
 	ob_start();
-	if ($show_menu) {
+	if ($visitor) {
+		include gigpress_template('before-menu');
+		gigpress_visitor_form($visitor);
+		include gigpress_template('after-menu');
+		if (!$visitor['valid']) return ob_get_clean();
+	} elseif ($show_menu) {
 		$menu_options = array('scope' => $scope, 'type' => $show_menu) + gigpress_ical_filter_values($listing_filters);
 		if ($instance !== null) $menu_options['id'] = 'gigpress_menu_' . $instance;
 		if ($menu_title) $menu_options['title'] = $menu_title;
