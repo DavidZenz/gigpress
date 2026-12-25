@@ -1,5 +1,7 @@
 # Phase 20 · Visitor Experience and Accessibility
 
+This handoff records the starting point after Phase 19. The [approved decisions](20-CONTEXT.md) and [implementation plans](../../ROADMAP.md#phase-20-visitor-experience-and-accessibility) supersede the discussion prompts below.
+
 Start with the [five remaining requirements](../../REQUIREMENTS.md#visitor-experience-and-accessibility), [roadmap criteria](../../ROADMAP.md#phase-20-visitor-experience-and-accessibility) and [milestone research](../../research/ARCHITECTURE.md). The [Phase 19 verification](../19-native-wordpress-block/19-VERIFICATION.md) records the current publishing behavior.
 
 - **Visitor choices** — [Public listing output](../../../output/gigpress_shows.php) serves both shortcodes and blocks. Keep the publisher’s selection as the outer boundary. Discuss how to opt in and how to represent an empty intersection separately from an unrestricted group. The [selection helpers](../../../lib/listing-selection.php) and [calendar membership rules](../../../lib/calendar-selection.php) are shared with the builder.
@@ -7,4 +9,4 @@ Start with the [five remaining requirements](../../REQUIREMENTS.md#visitor-exper
 - **Accessible public output** — Review the [show rows](../../../templates/shows-list.php), [artist headings](../../../templates/shows-artist-heading.php), [footer](../../../templates/shows-list-footer.php) and [styles](../../../css/gigpress.css). Keep owner overrides working. Exercise long labels, cancelled and sold-out dates, empty results, keyboard navigation and 320 px layouts without JavaScript. Extend the [public browser exercise](../../../tests/compat/public-listings.cjs) and the [mixed publishing case](../../../tests/compat/shows-block.cjs).
 - **Subscriptions and release** — Compare the visible dates with the [calendar history policy](../../../output/ical.php). Preserve event IDs and cancellations while explaining what a subscription includes. The [current matrix](../../../tools/release/matrix.py) has 127 jobs, including installed editor checks on both WordPress lines. Run an integrated rehearsal after the remaining work. The [2.6.0 baseline](../../../tools/release/baseline.json) stays in place until the separate [release process](../../../docs/releasing.md).
 
-No Phase 20 implementation choices are locked in.
+The [discussion record](20-DISCUSSION-LOG.md) covers the four choices approved on December 25, 2026.
