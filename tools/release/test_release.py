@@ -113,6 +113,9 @@ def passing_report(commit, checksum, manifest_checksum):
         row = dict(commit=commit, name=name, status='PASS')
         if kind == 'lint':
             row['mapping_assertions'] = 61
+        if kind == 'block':
+            row.update(block_browser=True, wordpress=params[0], php=pins[params[1]]['php'],
+                       sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
             row['listing_browser'] = True
             row['builder_browser'] = True
@@ -120,6 +123,7 @@ def passing_report(commit, checksum, manifest_checksum):
             row['builder_assertions'] = len(matrix.BUILDER_CHECKS[params[2]])
         if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
             row['listing_assertions'] = len(matrix.LISTING_CHECKS) + len(matrix.OVERRIDE_CHECKS)
+            row['block_assertions'] = len(matrix.BLOCK_CHECKS) + len(matrix.BLOCK_OVERRIDES)
         if kind == 'spreadsheet':
             row['csv'] = dict(sites=3, fields=23, formulas=0, selection_rows=5000,
                               mapped_sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'],
@@ -149,7 +153,7 @@ class FixtureTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output, patch.object(matrix, 'resolve', return_value=pins), \
                 patch.object(matrix, 'execute', return_value={}) as run:
             matrix.run_matrix(Path(output), 'test', None, None, None, 2, fixtures_only=True)
-            self.assertEqual(run.call_count, 4)
+            self.assertEqual(run.call_count, 6)
             report = json.loads((Path(output) / 'compatibility.json').read_text())
             self.assertEqual(report['status'], 'FAIL')
             self.assertTrue(all(r['status'] == 'PASS' for r in report['results']))
@@ -228,7 +232,8 @@ class ReleaseTest(unittest.TestCase):
 
     def test_inventory(self):
         jobs = matrix.inventory()
-        self.assertEqual(len(jobs), 125)
+        self.assertEqual(len(jobs), 127)
+        self.assertEqual({name for name, row in jobs.items() if row[0] == 'block'}, {'block-7.0.9', 'block-7.1.5'})
         self.assertEqual(sum(row[0] == 'cell' for row in jobs.values()), 98)
         for wp in ('7.0.7', '7.1.3', '7.0.9', '7.1.5'):
             for branch in matrix.PHP:
@@ -248,6 +253,18 @@ class ReleaseTest(unittest.TestCase):
             del next(row for row in data['results'] if key in row)[key]
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'missing listing builder'):
                 matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_native_block_evidence(self):
+        for wp in matrix.FLOOR.values():
+            for key in ('block_browser', 'wordpress', 'php', 'sha256', 'manifest_sha256'):
+                data = deepcopy(self.report)
+                del next(r for r in data['results'] if r['name'] == 'block-' + wp)[key]
+                with self.subTest(wp=wp, key=key), self.assertRaisesRegex(ValueError, 'missing installed block'):
+                    matrix.validate(data, self.commit, self.checksum, self.manifest)
+        data = deepcopy(self.report)
+        del next(r for r in data['results'] if 'block_assertions' in r)['block_assertions']
+        with self.assertRaisesRegex(ValueError, 'missing native block'):
+            matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_missing_selection_capacity(self):
         data = deepcopy(self.report)
