@@ -1,6 +1,7 @@
 ---
 phase: 17-multi-selection-show-listings
-verified: "2026-12-24T16:42:49Z"
+verified: "2026-12-25T15:24:29Z"
+original_verification: "2026-12-24T16:42:49Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -21,6 +22,7 @@ covered_files:
   - .planning/phases/17-multi-selection-show-listings/17-UI-REVIEW.md
   - .planning/phases/17-multi-selection-show-listings/17-UI-SPEC.md
   - .planning/phases/17-multi-selection-show-listings/17-VALIDATION.md
+  - .planning/phases/18-show-listing-builder/18-RESULTS.json
   - README.md
   - docs/public-template-adoption.md
   - docs/releasing.md
@@ -36,6 +38,7 @@ covered_files:
   - tests/compat/browser-bootstrap.php
   - tests/compat/calendar-builder.cjs
   - tests/compat/custom-csv.cjs
+  - tests/compat/listing-preview.php
   - tests/compat/public-layout.php
   - tests/compat/public-listings.cjs
   - tests/compat/public-listings.php
@@ -46,7 +49,7 @@ covered_files:
   - tools/release/candidate.py
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:bb22dce0edbd175fd6f9ffbd9ec623721f0d5ac713f6dac4dc329aaf88842803"
+covered_digest: "v2:sha256:fbf0d36135fb731804f3b5e7805694d27d2ef86913f8172f0591065a78138583"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -75,7 +78,7 @@ human_verification: []
 - **D-03** — Use shared status and date eligibility, count by start period, and preserve the behavior of explicit date requests.
 - **D-04** — The bundled multi-selection footer and valid empty view offer one “All dates for this selection” link when enabled. Existing single-ID links and owner templates retain their behavior. The [template guide](../../../docs/public-template-adoption.md) shows how to adapt a copied footer.
 
-## Integrated rehearsal
+## Original integrated rehearsal
 
 The [complete report](17-RESULTS.json) contains 125 passing jobs from one clean checkout of `ee345a667d0cf34d7a89eead1ee12ea314b1a616`. Independent validation checked the full prior inventory, all result revisions, the [2.6.0 baseline](../../../tools/release/baseline.json) and each of the 115 packaged files. Both builds and the separate upgrade sample agreed byte for byte.
 
@@ -86,4 +89,16 @@ The [complete report](17-RESULTS.json) contains 125 passing jobs from one clean 
 
 See the [validation record](17-VALIDATION.md) for earlier failures and core notices, the [browser review](17-UI-REVIEW.md) for keyboard and viewport coverage, the [code review](17-REVIEW.md) for corrections, and the [control checks](17-SECURITY.md) for each plan.
 
-The hosted workflow will first run once these commits are pushed or submitted for review. The local rehearsal used synthetic 2.7.0 metadata. The plugin remains at 2.6.0. Phase 20 still requires verification of the full milestone before a release can be prepared and approved.
+The [hosted compatibility run](https://github.com/DavidZenz/gigpress/actions/runs/51697657828) passed after the Phase 17 push. The local rehearsal used synthetic 2.7.0 metadata. The plugin remains at 2.6.0. Phase 20 still requires verification of the full milestone before a release can be prepared and approved.
+
+## Recheck with Phase 18
+
+The December 25, 2026 recheck covers changes to the selection and ordering helpers. The two builders now share checkbox handling, and the listing preview uses the same ordering as the public renderer. The original report above remains tied to ee345a6. Its ZIP, manifest, 115 files and 125 results were revalidated in a separate checkout of that revision.
+
+The [new rehearsal](../18-show-listing-builder/18-RESULTS.json) passed all 125 jobs on 9d7b62b. It also passed the original Phase 17 report validator, with the same inventory, archive checksums and published baseline. The new package retained every original file and added four. The [builder review](../18-show-listing-builder/18-REVIEW.md) covers the shared implementation.
+
+- **PUB-03 through PUB-06** — Nine publishing jobs repeated the 29 membership, menu, subscription and template assertions. The public browser test exercised keyboard navigation and the complete calendar on Linux and macOS. The [independent comparison](../18-show-listing-builder/18-ZIP-ACCEPTANCE.md) also confirmed ordering and display counts on the new package.
+- **UPD-07** — Both single-site and network upgrades on WordPress 7.0.9 and 7.1.5 retained preferences, records and 52 calendar identifiers per site after the failed ZIP and retry.
+- **REL-10** — The workflow triggers and read-only job remain in place. Both workflows passed actionlint 1.7.9. Ubuntu Chromium passed the three browser scripts. All four standalone fixtures and the 30 offline tests passed locally.
+
+All five criteria and four original decisions remain satisfied. The new evidence is local to this integration.
