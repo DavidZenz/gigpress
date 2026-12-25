@@ -1,0 +1,222 @@
+<?php
+/** Standalone authoring page. No options.php submission or permission to edit site settings. */
+require_once __DIR__ . '/../lib/listing-preview.php';
+
+function gigpress_listing_allowed(): bool {
+	$cap = get_option('gigpress_settings')['user_level'] ?? '';
+	return is_string($cap) && $cap !== '' && current_user_can($cap);
+}
+
+/** Counts and copy are derived from the same validated snapshot for both submission modes. */
+function gigpress_listing_result($input): array|WP_Error {
+	$result = gigpress_listing_preview_data($input);
+	if (is_wp_error($result)) return $result;
+	$total = $result['total'];
+	$shown = $result['displayed'];
+	$result['summary'] = sprintf(_n('%s matching show', '%s matching shows', $total, 'gigpress'), number_format_i18n($total))
+		. ' · ' . sprintf(__('%s displayed', 'gigpress'), number_format_i18n($shown));
+	$result['note'] = $shown === 0
+		? __('No shows match yet. You can still copy this shortcode or change the filters.', 'gigpress')
+		: ($shown > count($result['sample'])
+			? sprintf(__('First %s shows in listing order', 'gigpress'), number_format_i18n(count($result['sample'])))
+			: __('All displayed shows in listing order', 'gigpress'));
+	return $result;
+}
+
+/** A missing end marker can indicate a truncated submission, which must not widen a listing. */
+function gigpress_listing_request(array $post): array|WP_Error {
+	$nonce = $post['gp_listing_nonce'] ?? null;
+	if (!gigpress_listing_allowed() || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST'
+		|| !is_string($nonce) || !wp_verify_nonce($nonce, 'gigpress-listing-preview')) {
+		return new WP_Error('denied', __('Your preview could not be verified. Reload the page and try again.', 'gigpress'));
+	}
+	$input = $post['gp_listing'] ?? null;
+	if (($post['gp_listing_complete'] ?? '') !== 'yes' || !is_array($input) || array_diff_key(gigpress_listing_defaults(), $input)) {
+		return new WP_Error('incomplete', __('The form was incomplete. Review your selection and update the preview.', 'gigpress'));
+	}
+	return gigpress_listing_result($input);
+}
+
+function gigpress_listing_preview(): void {
+	$result = gigpress_listing_request(wp_unslash($_POST));
+	if (is_wp_error($result)) {
+		$status = match ($result->get_error_code()) {
+			'denied' => 403, 'preview_failed' => 503, default => 400,
+		};
+		wp_send_json_error(array('message' => $result->get_error_message()), $status);
+	}
+	wp_send_json_success($result);
+}
+
+/** Each native search keeps checked choices available, even when their names no longer match. */
+function gigpress_listing_filter(string $key, array $labels, array $items, $value, $find): void {
+	[$title, $all, $search] = $labels;
+	$find = is_string($find) ? $find : '';
+	$selected = is_array($value) ? $value : (is_scalar($value) ? explode(',', (string) $value) : array());
+	$selected = array_filter(array_map('gigpress_public_id', $selected));
+	$names = array();
+	foreach ($items as $item) {
+		$name = gigpress_calendar_plain_text($item->{$key . '_name'});
+		if ($key === 'venue' && $item->venue_city !== '') $name .= ' — ' . gigpress_calendar_plain_text($item->venue_city);
+		$names[(int) $item->{$key . '_id'}] = $name;
+	}
+	foreach (array_diff($selected, array_keys($names)) as $missing) {
+		$names[$missing] = sprintf(__('Unavailable (#%d)', 'gigpress'), $missing);
+	}
+	$id = 'gp-listing-' . $key;
+	$matches = 0;
+	?>
+	<fieldset class="gp-listing-filter">
+		<legend><?php echo esc_html($title); ?></legend>
+		<label class="screen-reader-text" for="<?php echo esc_attr($id . '-search'); ?>"><?php echo esc_html($search); ?></label>
+		<input type="search" id="<?php echo esc_attr($id . '-search'); ?>" name="gp_find[<?php echo esc_attr($key); ?>]"
+			placeholder="<?php echo esc_attr($search); ?>" value="<?php echo esc_attr($find); ?>" autocomplete="off" aria-controls="<?php echo esc_attr($id); ?>">
+		<div id="<?php echo esc_attr($id); ?>" class="gp-listing-options">
+			<?php foreach ($names as $item_id => $name) {
+				$checked = in_array($item_id, $selected, true);
+				$match = $find === '' || stripos(remove_accents($name), remove_accents($find)) !== false;
+				if ($match) $matches++;
+				?>
+				<label <?php if (!$match && !$checked) echo 'hidden'; ?>>
+					<input type="checkbox" name="gp_listing[<?php echo esc_attr($key); ?>][]" value="<?php echo (int) $item_id; ?>" <?php checked($checked); ?>>
+					<span><?php echo esc_html($name); ?></span>
+				</label>
+			<?php } ?>
+			<span class="gp-listing-none description" role="status" <?php if ($matches) echo 'hidden'; ?>><?php esc_html_e('No matches', 'gigpress'); ?></span>
+		</div>
+		<div class="gp-listing-selected description" data-all="<?php echo esc_attr($all); ?>"><?php echo esc_html($selected ? implode(', ', array_intersect_key($names, array_flip($selected))) : $all); ?></div>
+	</fieldset>
+	<?php
+}
+
+function gigpress_listing_filters_form(array $input, array $find): void {
+	$groups = array(
+		'artist' => array(__('Artists', 'gigpress'), __('All artists', 'gigpress'), __('Search artists', 'gigpress'), fetch_gigpress_artists()),
+		'tour' => array(__('Tours', 'gigpress'), __('All tours', 'gigpress'), __('Search tours', 'gigpress'), fetch_gigpress_tours()),
+		'venue' => array(__('Venues', 'gigpress'), __('All venues', 'gigpress'), __('Search venues', 'gigpress'), fetch_gigpress_venues()),
+	);
+	?>
+	<section class="gp-listing-panel">
+		<h2><?php esc_html_e('Choose shows', 'gigpress'); ?></h2>
+		<p class="description"><?php printf(esc_html__('Choose up to %d items per group. Shows can match any item in a group and must match every group you use. Leave a group empty to include all.', 'gigpress'), GIGPRESS_ICAL_FILTER_LIMIT); ?></p>
+		<div class="gp-listing-filters">
+			<?php foreach ($groups as $key => [$title, $all, $search, $items]) {
+				gigpress_listing_filter($key, [$title, $all, $search], $items ?: array(), $input[$key] ?? null, $find[$key] ?? '');
+			} ?>
+		</div>
+		<button class="button gp-listing-find" type="submit"><?php esc_html_e('Search names', 'gigpress'); ?></button>
+	</section>
+	<?php
+}
+
+function gigpress_listing_display(array $input): void {
+	$defaults = gigpress_listing_defaults();
+	$selects = array(
+		'scope' => array(__('Dates', 'gigpress'), array(__('Upcoming', 'gigpress'), __('Past', 'gigpress'), __('Today', 'gigpress'), __('All dates', 'gigpress'))),
+		'sort' => array(__('Show order', 'gigpress'), array(__('Automatic', 'gigpress'), __('Oldest first', 'gigpress'), __('Newest first', 'gigpress'))),
+		'group_artists' => array(__('Grouping', 'gigpress'), array(__('Group by artist', 'gigpress'), __('One list', 'gigpress'))),
+		'artist_order' => array(__('Artist order', 'gigpress'), array(__('Custom order', 'gigpress'), __('Alphabetical', 'gigpress'))),
+		'show_menu' => array(__('Date menu', 'gigpress'), array(__('Off', 'gigpress'), __('Monthly', 'gigpress'), __('Yearly', 'gigpress'))),
+		'menu_sort' => array(__('Menu order', 'gigpress'), array(__('Newest first', 'gigpress'), __('Oldest first', 'gigpress'))),
+		'show_menu_count' => array(__('Show counts in menu', 'gigpress'), array(__('No', 'gigpress'), __('Yes', 'gigpress'))),
+	);
+	$choices = gigpress_listing_choices();
+	?>
+	<section class="gp-listing-panel">
+		<h2><?php esc_html_e('Display options', 'gigpress'); ?></h2>
+		<div class="gp-listing-fields">
+			<?php foreach ($selects as $key => [$label, $texts]) {
+				$id = 'gp-listing-' . $key;
+				$value = $input[$key] ?? $defaults[$key];
+				?>
+				<div data-option="<?php echo esc_attr($key); ?>">
+					<label for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
+					<select name="gp_listing[<?php echo esc_attr($key); ?>]" id="<?php echo esc_attr($id); ?>">
+						<?php foreach ($choices[$key] as $i => $option) { ?>
+							<option value="<?php echo esc_attr($option); ?>" <?php selected($value === $option); ?>><?php echo esc_html($texts[$i]); ?></option>
+						<?php } ?>
+					</select>
+				</div>
+				<?php if ($key === 'artist_order') { ?>
+					<div>
+						<label for="gp-listing-limit">
+							<span id="gp-listing-per-artist" <?php if (($input['group_artists'] ?? 'yes') === 'no') echo 'hidden'; ?>><?php esc_html_e('Limit per artist', 'gigpress'); ?></span>
+							<span id="gp-listing-total" <?php if (($input['group_artists'] ?? 'yes') !== 'no') echo 'hidden'; ?>><?php esc_html_e('Total limit', 'gigpress'); ?></span>
+						</label>
+						<input type="text" inputmode="numeric" name="gp_listing[limit]" id="gp-listing-limit"
+							value="<?php echo esc_attr(is_scalar($input['limit'] ?? null) ? $input['limit'] : ''); ?>" placeholder="<?php esc_attr_e('Unlimited', 'gigpress'); ?>">
+					</div>
+				<?php } ?>
+			<?php } ?>
+			<div data-option="menu_title">
+				<label for="gp-listing-menu_title"><?php esc_html_e('Date menu label', 'gigpress'); ?></label>
+				<input type="text" name="gp_listing[menu_title]" id="gp-listing-menu_title" maxlength="100"
+					value="<?php echo esc_attr(is_string($input['menu_title'] ?? null) ? $input['menu_title'] : ''); ?>" placeholder="<?php esc_attr_e('Default', 'gigpress'); ?>">
+			</div>
+		</div>
+		<p class="description"><?php esc_html_e('Automatic order shows upcoming and today’s shows oldest first, and past or all dates newest first. A visitor choosing a month or year sees every match for that period.', 'gigpress'); ?></p>
+	</section>
+	<?php
+}
+
+function gigpress_listing_output(array|WP_Error $result): void {
+	$error = is_wp_error($result);
+	$preview = $error ? array() : $result;
+	?>
+	<section class="gp-listing-panel gp-listing-preview">
+		<h2><?php esc_html_e('Preview', 'gigpress'); ?></h2>
+		<div id="gp-listing-status" role="status" aria-atomic="true">
+			<strong id="gp-listing-summary"><?php echo esc_html($preview['summary'] ?? ''); ?></strong>
+			<p class="description" id="gp-listing-note"><?php echo esc_html($error ? $result->get_error_message() : $preview['note']); ?></p>
+		</div>
+		<button class="button" type="submit" form="gp-listing-form" id="gp-listing-retry" <?php if (!$error) echo 'hidden'; ?>><?php esc_html_e('Retry preview', 'gigpress'); ?></button>
+		<ol id="gp-listing-sample">
+			<?php foreach ($preview['sample'] ?? array() as $row) { ?>
+				<li data-show-id="<?php echo (int) $row['id']; ?>">
+					<strong><?php echo esc_html($row['artist']); ?></strong>
+					<?php if ($row['status'] !== '') { ?><span class="gp-listing-badge"><?php echo esc_html($row['status']); ?></span><?php } ?>
+					<span><?php echo esc_html($row['date']); ?></span>
+					<span><?php echo esc_html($row['venue']); ?></span>
+				</li>
+			<?php } ?>
+		</ol>
+		<div id="gp-listing-output" <?php if ($error) echo 'hidden'; ?>>
+			<label for="gp-listing-shortcode"><?php esc_html_e('WordPress shortcode', 'gigpress'); ?></label>
+			<textarea id="gp-listing-shortcode" class="code" rows="3" spellcheck="false" readonly><?php echo esc_textarea($preview['shortcode'] ?? ''); ?></textarea>
+			<button class="button button-primary" type="button" id="gp-listing-copy" hidden><?php esc_html_e('Copy shortcode', 'gigpress'); ?></button>
+			<span id="gp-listing-copied" role="status"></span>
+		</div>
+	</section>
+	<?php
+}
+
+function gigpress_listing_builder(): void {
+	if (!gigpress_listing_allowed()) wp_die(esc_html__('You cannot manage shows on this site.', 'gigpress'), '', array('response' => 403));
+	$url = admin_url('admin.php?page=gigpress-listing-builder');
+	$post = wp_unslash($_POST);
+	$input = is_array($post['gp_listing'] ?? null) ? $post['gp_listing'] : array();
+	$find = is_array($post['gp_find'] ?? null) ? $post['gp_find'] : array();
+	$result = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? gigpress_listing_request($post) : gigpress_listing_result(array());
+	?>
+	<div class="wrap" id="gp-listing-builder">
+		<h1><?php esc_html_e('Listing Builder', 'gigpress'); ?></h1>
+		<p><?php esc_html_e('Choose the shows to display, then paste the shortcode into a Shortcode block on a page or post.', 'gigpress'); ?></p>
+		<div class="gp-listing-layout">
+			<form method="post" id="gp-listing-form" action="<?php echo esc_url($url); ?>">
+				<?php wp_nonce_field('gigpress-listing-preview', 'gp_listing_nonce', false); ?>
+				<?php gigpress_listing_filters_form($input, $find); ?>
+				<?php gigpress_listing_display($input); ?>
+				<input type="hidden" name="gp_listing_complete" value="yes">
+				<div class="gp-listing-actions">
+					<button class="button" type="submit" id="gp-listing-update"><?php esc_html_e('Update preview', 'gigpress'); ?></button>
+					<a href="<?php echo esc_url($url); ?>"><?php esc_html_e('Reset listing', 'gigpress'); ?></a>
+				</div>
+				<p class="description gp-listing-native"><?php esc_html_e('After changing the form, choose Update preview before copying the displayed shortcode. A grouped limit applies to each artist. One list uses a single total limit.', 'gigpress'); ?></p>
+			</form>
+			<div class="gp-listing-results">
+				<?php gigpress_listing_output($result); ?>
+			</div>
+		</div>
+	</div>
+	<?php
+}

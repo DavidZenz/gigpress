@@ -524,6 +524,10 @@ if ($mode === 'seed') {
     }
     update_option('gigpress_browser_fixture', array('artist' => $artist, 'venue' => $venue, 'tour' => $tour, 'ids' => $ids));
     if (getenv('COMPAT_BROWSER_CASE') === 'entry') {
+        $editor = wp_insert_user(array('user_login' => 'browser-editor', 'user_pass' => getenv('COMPAT_BROWSER_PASSWORD'), 'role' => 'editor'));
+        if (is_wp_error($editor)) throw new RuntimeException('Could not create the listing editor.');
+        $wpdb->insert(GIGPRESS_VENUES, array('venue_name' => 'Studio West', 'venue_city' => 'Graz', 'venue_country' => 'AT'));
+        $wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'Autumn residency', 'tour_status' => 'active'));
         $other = (int) $wpdb->get_var('SELECT MAX(artist_id) FROM ' . GIGPRESS_ARTISTS);
         $listing = sprintf('[gigpress_shows artist="%d,%d" tour="%d" venue="%d" group_artists="no" show_menu="monthly" show_menu_count="yes" limit="2"]',
             $other, $artist, $tour, $venue);

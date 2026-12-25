@@ -75,6 +75,7 @@ require('admin/venues.php');
 require('admin/tours.php');
 require('admin/settings.php');
 require_once __DIR__ . '/admin/calendar-builder.php';
+require_once __DIR__ . '/admin/listing-builder.php';
 require('admin/csv-export.php');
 require('admin/csv.php');
 require('admin/import-export.php');
@@ -96,6 +97,7 @@ function gigpress_admin_menu() {
 	
 	$add = __("Add a show", "gigpress");
 	$shows = __("Shows", "gigpress");
+	$builder = __('Listing Builder', 'gigpress');
 	$artists = __("Artists", "gigpress");
 	$venues = __("Venues", "gigpress");
 	$tours = __("Tours", "gigpress");
@@ -109,6 +111,7 @@ function gigpress_admin_menu() {
 	// we let it be the first page to load when the top-level menu item is clicked
 	add_submenu_page(__FILE__, "GigPress &rsaquo; $add", $add, $gpo['user_level'], __FILE__, "gigpress_add");
 	add_submenu_page(__FILE__, "GigPress &rsaquo; $shows", $shows, $gpo['user_level'], "gigpress-shows", "gigpress_admin_shows");
+	add_submenu_page(__FILE__, "GigPress &rsaquo; $builder", $builder, $gpo['user_level'], 'gigpress-listing-builder', 'gigpress_listing_builder');
 	add_submenu_page(__FILE__, "GigPress &rsaquo; $artists", $artists, $gpo['user_level'], "gigpress-artists", "gigpress_artists");
 	add_submenu_page(__FILE__, "GigPress &rsaquo; $venues", $venues, $gpo['user_level'], "gigpress-venues", "gigpress_venues");
 	add_submenu_page(__FILE__, "GigPress &rsaquo; $tours", $tours, $gpo['user_level'], "gigpress-tours", "gigpress_tours");
@@ -164,6 +167,11 @@ function gigpress_admin_head()	{
 
 function gigpress_enqueue_admin_assets($hook) {
 	$page = is_string($_GET['page'] ?? null) ? wp_unslash($_GET['page']) : '';
+	if ($page === 'gigpress-listing-builder' && $hook === 'gigpress_page_gigpress-listing-builder') {
+		wp_enqueue_style('gigpress-admin-css', plugins_url('css/gigpress-admin.css', __FILE__), array(), filemtime(__DIR__ . '/css/gigpress-admin.css'));
+		add_filter('admin_footer_text', 'gigpress_admin_footer');
+		return;
+	}
 	if (get_current_screen() && in_array($page, array(plugin_basename(__FILE__), 'gigpress/gigpress.php', 'gigpress-shows', 'gigpress-artists', 'gigpress-venues', 'gigpress-tours', 'gigpress-settings', 'gigpress-import-export', 'gigpress-debug'), true)
 		&& ($hook === 'toplevel_page_gigpress/gigpress' || strpos($hook, '_page_gigpress') !== false)) {
 		gigpress_admin_head();
@@ -856,6 +864,7 @@ add_action('admin_post_gigpress_move_artist', 'gigpress_move_artist');
 add_action('wp_ajax_gigpress_reorder_artists', 'gigpress_reorder_artists');
 add_action('wp_ajax_gigpress_export_preview', 'gigpress_export_preview');
 add_action('wp_ajax_gigpress_calendar_preview', 'gigpress_calendar_preview');
+add_action('wp_ajax_gigpress_listing_preview', 'gigpress_listing_preview');
 
 add_filter('custom_menu_order', '__return_true');
 add_filter('menu_order', 'custom_menu_order');

@@ -451,6 +451,8 @@ function gigpress_administration_settings_sections($baseline) {
     $checks = array_merge($checks, gigpress_administration_settings_all_dates_discovery_checks($baseline));
     require_once __DIR__ . '/administration-calendar.php';
     $checks += gigpress_administration_calendar_checks();
+    require_once __DIR__ . '/administration-listing.php';
+    $checks += gigpress_administration_listing_checks();
     return $checks;
 }
 
