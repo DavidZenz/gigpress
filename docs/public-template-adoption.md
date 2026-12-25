@@ -19,7 +19,7 @@ The show partial continues to receive `$showdata` and `$class`, along with `$art
 
 ## Multiple IDs in show listings
 
-In the 2.7.0 development version, `$artist`, `$tour` and `$venue` still contain a positive integer for one selected ID or `false` otherwise. Keep the artist column visible for a flat listing of multiple artists. Use `$listing_filters` for the complete selection. Its optional `artist`, `tour` and `venue` entries are sorted arrays of distinct IDs.
+In GigPress 2.7.0, `$artist`, `$tour` and `$venue` still contain a positive integer for one selected ID or `false` otherwise. Keep the artist column visible for a flat listing of multiple artists. Use `$listing_filters` for the complete selection. Its optional `artist`, `tour` and `venue` entries are sorted arrays of distinct IDs.
 
 If you copied the old footer, its last row cannot describe the complete selection. The bundled footer and empty template use the following branch when at least one group has several IDs. Keep your existing single-ID and site-wide links in the other branch. The bundled artist heading also omits individual subscription icons for these selections.
 
@@ -31,7 +31,7 @@ if (!empty($gpo['display_subscriptions']) && !empty($listing_multi)) {
 
 ## Visitor filters and calendar links
 
-In the 2.7.0 development version, [visitor filters](../README.md#let-visitors-find-a-show) use the existing `before-menu.php` and `after-menu.php` hooks. The form appears above the listing, including when there are no matches. Keep both hooks outside any other form. With GigPress CSS disabled, give the controls room to wrap and retain a visible keyboard focus outline.
+[Visitor filters](../README.md#let-visitors-find-a-show) use the existing `before-menu.php` and `after-menu.php` hooks. The form appears above the listing, including when there are no matches. Keep both hooks outside any other form. With GigPress CSS disabled, give the controls room to wrap and retain a visible keyboard focus outline.
 
 For an enabled listing, `$visitor` holds the form state and `$listing_filters` contains the effective artist, tour and venue IDs. In an owner footer or empty template, handle this case **before** any existing subscription links. Suppress per-artist links in the heading as well. This gives visitors one calendar for their selection even when the displayed month is empty.
 

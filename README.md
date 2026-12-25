@@ -54,7 +54,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 ### Use the GigPress Shows block
 
-In the **2.7.0 development version**, anyone who can edit a post or page can insert **GigPress Shows**. The block starts with upcoming dates. You can build a listing even when someone else manages the shows.
+Starting with GigPress 2.7.0, anyone who can edit a post or page can insert **GigPress Shows**. The block starts with upcoming dates. You can build a listing even when someone else manages the shows.
 
 1. Open the block inserter, search for **GigPress Shows** and select it.
 2. In **Choose shows**, search by artist, tour or venue name. You can also search by city. Choose up to 25 items per group. Leave a group empty to include all. Use the × beside a name to remove it.
@@ -67,7 +67,7 @@ The block saves your choices. Rescheduled and cancelled shows update on the site
 
 ### Build a listing by name
 
-The 2.7.0 development version adds **GigPress → Listing Builder** below **Shows**. Anyone with permission to manage shows can use it.
+If you have permission to manage shows, open **GigPress → Listing Builder** below **Shows**.
 
 1. Search for artists, tours and venues. Choose up to 25 in each group. A show can match any selected name in a group and must match every group you use. Leave a group empty to include all. Use the removal buttons to change your selection without repeating a search.
 2. Choose upcoming, past, today or all dates. Set the order, grouping, limit and optional monthly or yearly menu. A blank limit displays every match.
@@ -80,7 +80,7 @@ Use **My listing presets** to save a preview under a name. Choose a saved listin
 
 ### Let visitors find a show
 
-In the **2.7.0 development version**, open **Visitor filters** in the GigPress Shows block or Listing Builder. Check any combination of **Artist**, **Tour**, **Venue** and **Date**. Leave them all unchecked to keep your current listing and date menu. When you enable filters, only the checked controls appear. **Date** uses months by default. Choose a yearly menu for a year picker.
+Open **Visitor filters** in the GigPress Shows block or Listing Builder. Check any combination of **Artist**, **Tour**, **Venue** and **Date**. Leave them all unchecked to keep your current listing and date menu. When you enable filters, only the checked controls appear. **Date** uses months by default. Choose a yearly menu for a year picker.
 
 For example, this shortcode offers artist, venue and month filters above the next five shows. To include a tour picker, add `tour` to the comma-separated `visitor_filters` list.
 
@@ -95,7 +95,7 @@ For example, this shortcode offers artist, venue and month filters above the nex
 
 ### Publish a selection of shows
 
-In the development version for 2.7.0, use comma-separated IDs to publish several artists, tours or venues together. For example, this listing shows the next five dates for either artist 12 or 15 on tour 3 at venue 7 or 9.
+Use comma-separated IDs to publish several artists, tours or venues together. For example, this listing shows the next five dates for either artist 12 or 15 on tour 3 at venue 7 or 9.
 
 ```text
 [gigpress_shows artist="12,15" tour="3" venue="7,9" group_artists="no" limit="5" show_menu="monthly" show_menu_count="yes"]

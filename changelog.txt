@@ -2,6 +2,14 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.7.0 =
+
+* Combine artists, tours and venues in a show listing. Monthly and yearly menus count matching shows before the display limit.
+* Search by name in GigPress → Listing Builder, preview the results and copy a shortcode. Save private presets for reuse without changing published pages.
+* Insert the GigPress Shows block in a post or page. Preview your selection in the editor and see schedule changes on the live page without editing the post again.
+* Let visitors filter a listing, share a view and reset it independently, even without JavaScript. Calendar subscriptions follow the selected artists, tours and venues across dates.
+* Update from 2.6.0 under Plugins or Network Admin → Plugins. From 2.4.5, upload the 2.5.0 ZIP once before using the WordPress updater.
+
 = 2.6.0 =
 
 * Import a promoter’s CSV by matching columns, choosing a date format and reviewing sample rows. Save a private mapping profile for the next file.

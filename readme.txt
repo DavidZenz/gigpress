@@ -4,11 +4,11 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Manage and publish live performance schedules with WordPress shortcodes, widgets, feeds, and GigPress CSV tools.
+Manage live performance schedules in WordPress. Publish shows with a block, shortcodes, widgets and calendar feeds.
 
 == Description ==
 
@@ -18,7 +18,8 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 
 * Manage artists, venues, tours, and shows from the WordPress admin, then reuse those details for future events.
 * Record show dates and times, multi-day events, venue details, admission and price information, ticket links, and notes.
-* Publish combined, upcoming, past, or artist-specific listings with the `[gigpress_shows]` shortcode, a widget, or PHP template functions.
+* Publish listings with the GigPress Shows block, the `[gigpress_shows]` shortcode, a widget or PHP template functions.
+* Choose artists, tours and venues by name in the Listing Builder and let visitors filter and share a schedule.
 * Link a show to a WordPress post and display its details with the related-show tools.
 * Provide RSS and iCalendar feeds, show-specific Google Calendar and iCalendar links, and Schema.org/Event structured data.
 * Import and export GigPress CSV files using the established 23-column format. Filter exports by artist, tour, and date; matching shows are left unchanged during import.
@@ -27,6 +28,14 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.7.0 =
+
+* Combine artists, tours and venues in a show listing. Monthly and yearly menus count matching shows before the display limit.
+* Search by name in GigPress → Listing Builder, preview the results and copy a shortcode. Save private presets for reuse without changing published pages.
+* Insert the GigPress Shows block in a post or page. Preview your selection in the editor and see schedule changes on the live page without editing the post again.
+* Let visitors filter a listing, share a view and reset it independently, even without JavaScript. Calendar subscriptions follow the selected artists, tours and venues across dates.
+* Update from 2.6.0 under Plugins or Network Admin → Plugins. From 2.4.5, upload the 2.5.0 ZIP once before using the WordPress updater.
 
 = 2.6.0 =
 
@@ -117,15 +126,21 @@ GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
 
 Use `[gigpress_shows]` for upcoming shows, `[gigpress_shows scope="past"]` for an archive or `[gigpress_shows artist="12" limit="5"]` for one artist's next five dates. Replace 12 with the artist ID. A GigPress widget and PHP template functions are also available.
 
-In the 2.7.0 development version, insert the GigPress Shows block in a post or page. The default listing shows upcoming dates. Search artists, tours and venues by name in Choose shows. Use Display for the date range, order, grouping and limit. Date menu adds a monthly or yearly selector. The preview shows matching and displayed counts and up to five rows. Remove or replace any unavailable selections.
+Insert the GigPress Shows block in a post or page. The default listing shows upcoming dates. Search artists, tours and venues by name in Choose shows. Use Display for the date range, order, grouping and limit. Date menu adds a monthly or yearly selector. The preview shows matching and displayed counts and up to five rows. Remove or replace any unavailable selections.
 
 Anyone who can edit the post or page can use the block. The published listing uses the existing templates and reflects changed shows automatically. Blocks and shortcodes can share a page. Each block has an independent date menu.
 
-In the 2.7.0 development version, open GigPress → Listing Builder to select artists, tours and venues by name. Set the dates, grouping, order, limit and optional date menu. Preview up to five rows and copy the shortcode into a post or page. With JavaScript off, choose Update preview and select the text to copy it. Named listing presets belong to your account on this site. Editing or deleting a preset leaves previously published listings unchanged.
+If you manage shows, open GigPress → Listing Builder to select artists, tours and venues by name. Set the dates, grouping, order, limit and optional date menu. Preview up to five rows and copy the shortcode into a post or page. With JavaScript off, choose Update preview and select the text to copy it. Named listing presets belong to your account on this site. Editing or deleting a preset leaves previously published listings unchanged.
 
-The 2.7.0 development version supports multiple IDs. For example, `[gigpress_shows artist="12,15" tour="3" venue="7,9" group_artists="no" limit="5"]` shows up to five dates for either artist on tour 3 at either venue. Use up to 25 comma-separated positive IDs per attribute without spaces. Omit unused attributes. A missing or invalid ID makes the selection unavailable.
+A listing can include several artists, tours and venues. For example, `[gigpress_shows artist="12,15" tour="3" venue="7,9" group_artists="no" limit="5"]` shows up to five dates for either artist on tour 3 at either venue. Use up to 25 comma-separated positive IDs per attribute without spaces. Omit unused attributes. A missing or invalid ID makes the selection unavailable.
 
 Grouped listings apply the limit per artist. Monthly and yearly counts include all matching start dates before the display limit. Ongoing shows count as upcoming and appear in `scope="today"`. Choosing a date shows all matches in that period. Choose All dates to restore the normal limit.
+
+= Can visitors filter and share a listing? =
+
+Yes. Open **Visitor filters** in the block or Listing Builder and choose Artist, Tour, Venue or Date in any combination. Leave all four unchecked to keep the original listing. For a shortcode, try `[gigpress_shows visitor_filters="artist,venue,date" filter_id="summer"]`. Give each filtered shortcode on the page a different filter ID and keep that ID if you move the listing.
+
+Visitors can narrow your selection, choose Apply filters and share the resulting URL. Reset filters clears only that listing. With subscriptions enabled, the calendar follows the selected artists, tours and venues across dates, subject to your site's history limit.
 
 = Can I import shows from another GigPress site? =
 
@@ -151,7 +166,7 @@ Yes. Open **GigPress → Settings → Feeds** and leave the **Calendar subscript
 
 The all-dates calendar defaults to the current site title followed by “All dates”. “Past shows to include” limits the most recently ended shows in each selection. Blank or 0 includes all matching history. Future and ongoing shows are always included. RSS and the existing `/?feed=gigpress-ical` retain their upcoming-only limits and optional artist, tour, venue and single-show filters. The original `/?feed=gigpress-ical-all` stays site-wide.
 
-The default footer keeps the upcoming links. In the 2.7.0 development version, listings with several IDs in one attribute instead offer “All dates for this selection” when subscription links are enabled. That calendar follows the full selection across dates. `[gigpress_ical_all]` optionally adds a link labelled “Past and upcoming shows”; its `text` attribute changes that label. Manually placed links render regardless of the visible subscription-link setting. Feed discovery follows the RSS discovery setting.
+The default footer keeps the upcoming links. Listings with several IDs in one attribute instead offer “All dates for this selection” when subscription links are enabled. That calendar follows the full selection across dates. `[gigpress_ical_all]` optionally adds a link labelled “Past and upcoming shows”; its `text` attribute changes that label. Manually placed links render regardless of the visible subscription-link setting. Feed discovery follows the RSS discovery setting.
 
 All-dates events use stable IDs and mark cancelled shows with STATUS:CANCELLED. Calendar clients choose their own refresh and cancellation handling; a one-time import does not create an automatically refreshing subscription.
 
