@@ -7,6 +7,7 @@ function gigpress_visitor_checks(callable $ids): array {
 	$previous = $_GET;
 	$query = $_SERVER['QUERY_STRING'] ?? null;
 	try {
+		unset($_SERVER['QUERY_STRING']);
 		$_GET = array('gpv_stage_artist' => '1702', 'gpv_side_artist' => '1701', 'lang' => 'de',
 			'view' => array('tab' => 'x & y'), 'gigpress_date' => '1990', '_wpnonce' => 'private-test-field');
 		$shortcode = '[gigpress_shows artist="1701,1702" limit="1" group_artists="no" visitor_filters="artist" filter_id="stage"]';
@@ -91,6 +92,13 @@ function gigpress_visitor_checks(callable $ids): array {
 		}
 		$_SERVER['QUERY_STRING'] = 'gpv_repeat_artist=1703&gpv_repeat_artist=1701';
 		$checks['visitor_reject_invalid'] = $invalid && !$ids($view('repeat', array('artist' => '1701')));
+		$_SERVER['QUERY_STRING'] = 'gpv_repeat_artist=1703&gpv_repeat_artist=1701&tagset=a&tagset=b&display.mode=wide&_wpnonce=private';
+		parse_str($_SERVER['QUERY_STRING'], $_GET);
+		$other = gigpress_shows(array('filter_id' => 'sibling') + $base);
+		$checks['visitor_query'] = $checks['visitor_query'] && substr_count($other, 'name="gpv_repeat_artist"') === 2
+			&& substr_count($other, 'name="tagset"') === 2 && str_contains($other, 'name="display.mode" value="wide"')
+			&& !str_contains($other, '_wpnonce');
+		unset($_SERVER['QUERY_STRING']);
 		$checks['visitor_invalid_settings'] = !$ids($view('', array())) && !$ids($view('!invalid', array()))
 			&& !$ids($view('unknown', array(), array('visitor_filters' => 'artist,other')))
 			&& !$ids($view('twice', array(), array('visitor_filters' => 'tour,tour')));

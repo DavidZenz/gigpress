@@ -24,16 +24,31 @@ function gigpress_visitor_instance(string $id): string {
 	return 'gpv_' . $id . ($copies[$id] === 1 ? '' : '_' . $copies[$id]);
 }
 
-/** A form and its Reset link use the current page. Never forward the query to a supplied base URL. */
-function gigpress_visitor_query(string $key): array {
-	$query = wp_unslash($_GET);
-	foreach ($query as $name => $value) {
-		if (in_array($name, array('_wpnonce', '_wp_http_referer', 'preview_nonce', 'password', 'action'), true)
-			|| in_array($name, array($key . '_artist', $key . '_tour', $key . '_venue', $key . '_date'), true)) {
-			unset($query[$name]);
-		}
+/** PHP flattens repeated keys and changes dots to underscores. Keep each original pair for other listings. */
+function gigpress_visitor_query_parts(): Generator {
+	$query = wp_unslash($_SERVER['QUERY_STRING'] ?? '');
+	if ($query === '') $query = http_build_query(wp_unslash($_GET), '', '&', PHP_QUERY_RFC3986);
+	foreach (explode('&', $query) as $part) {
+		if ($part === '') continue;
+		[$name, $value] = array_pad(explode('=', $part, 2), 2, '');
+		$name = urldecode($name);
+		// Use PHP's top-level key for matching and the original spelling for round trips.
+		$base = strtr(ltrim(substr($name, 0, strcspn($name, "[\0")), ' '), '. ', '__');
+		yield array($base, $name, urldecode($value));
 	}
-	return $query;
+}
+
+/** Apply and Reset stay on this page and carry the same query, excluding action credentials and this form. */
+function gigpress_visitor_query(string $key): array {
+	$exclude = array('_wpnonce', '_wp_http_referer', 'preview_nonce', 'password', 'action',
+		$key . '_artist', $key . '_tour', $key . '_venue', $key . '_date');
+	$fields = $reset = array();
+	foreach (gigpress_visitor_query_parts() as [$base, $name, $value]) {
+		if (!array_key_exists($base, $_GET) || in_array($base, $exclude, true)) continue;
+		$fields[] = array($name, $value);
+		$reset[] = rawurlencode($name) . '=' . rawurlencode($value);
+	}
+	return array($fields, '?' . implode('&', $reset) . '#' . $key);
 }
 
 /** Reject repeated or array fields even when PHP keeps only the last scalar value. */
@@ -41,9 +56,7 @@ function gigpress_visitor_request(string $key, array $fields): ?array {
 	$names = array();
 	foreach ($fields as $field) $names[$key . '_' . $field] = $field;
 	$seen = array();
-	foreach (explode('&', $_SERVER['QUERY_STRING'] ?? '') as $part) {
-		$name = urldecode(explode('=', $part, 2)[0]);
-		$base = strtr(explode('[', $name, 2)[0], '. ', '__');
+	foreach (gigpress_visitor_query_parts() as [$base, $name]) {
 		if (!isset($names[$base])) continue;
 		if ($base !== $name || isset($seen[$name]) || !isset($_GET[$name])) return null;
 		$seen[$name] = true;
@@ -153,7 +166,7 @@ function gigpress_visitor_form(array $visitor): void {
 	$key = $visitor['key'];
 	/* translators: %d is the position of this filter form on the page. */
 	$title = sprintf(__('Filter shows, listing %d', 'gigpress'), ++$number);
-	$query = gigpress_visitor_query($key);
+	[$query, $reset] = gigpress_visitor_query($key);
 	$labels = array(
 		'artist' => array(__('Artist', 'gigpress'), __('All artists', 'gigpress')),
 		'tour' => array(__('Tour', 'gigpress'), __('All tours', 'gigpress')),
@@ -165,11 +178,14 @@ function gigpress_visitor_form(array $visitor): void {
 		$current = $visitor['choices'][$field] ?? '';
 		if (isset($items[$current])) $current_labels[] = $items[$current];
 	}
-	$reset = '?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986) . '#' . $key;
 	?>
 	<form class="gigpress-visitor" id="<?php echo esc_attr($key); ?>" aria-label="<?php echo esc_attr($title); ?>"
 		method="get" action="#<?php echo esc_attr($key); ?>" tabindex="-1">
-		<?php gigpress_public_hidden_query($query, date_key: $key); ?>
+		<?php foreach ($query as [$name, $value]) {
+			// These are literal query values. Preserve entity-like text through the browser's HTML parser.
+			?>
+			<input type="hidden" name="<?php echo esc_attr(str_replace('&', '&amp;', $name)); ?>" value="<?php echo esc_attr(str_replace('&', '&amp;', $value)); ?>" />
+		<?php } ?>
 		<fieldset>
 			<legend><?php esc_html_e('Filter shows', 'gigpress'); ?></legend>
 			<div class="gigpress-visitor-fields">

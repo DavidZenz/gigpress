@@ -102,6 +102,13 @@ async function layout(page, id, width, name) {
     if (name) await capture(page, name);
 }
 
+function pageArguments(url) {
+    assert.equal(url.searchParams.get('lang'), 'de');
+    assert.equal(url.searchParams.get('view[tab]'), 'music & dates');
+    assert.equal(url.searchParams.get('display.mode'), 'bands &amp; venues');
+    assert.deepEqual(url.searchParams.getAll('tagset'), ['jazz', 'funk']);
+}
+
 async function navigate(page, first, copy) {
     const blocks = page.locator('.wp-block-gigpress-shows');
     const original = blocks.last();
@@ -143,8 +150,7 @@ async function navigate(page, first, copy) {
     assert.match(await form(page, copy).locator('.gigpress-visitor-current').innerText(), /Studio West & Künstlerhaus.*Graz/);
     await layout(page, copy, 320, 'narrow');
     const url = new URL(page.url());
-    assert.equal(url.searchParams.get('lang'), 'de');
-    assert.equal(url.searchParams.get('view[tab]'), 'music & dates');
+    pageArguments(url);
     assert.equal(url.searchParams.get('gpv_club_tour'), '2');
     assert.equal(url.searchParams.get('gpv_' + first + '_artist'), '3');
     await page.reload();
@@ -164,13 +170,23 @@ async function navigate(page, first, copy) {
     assert.equal(await field(page, 'club', 'tour').inputValue(), '2');
     const after = new URL(page.url());
     assert.ok(![...after.searchParams.keys()].some(key => key.startsWith('gpv_' + first + '_')));
-    assert.equal(after.searchParams.get('lang'), 'de');
-    assert.equal(after.searchParams.get('view[tab]'), 'music & dates');
+    pageArguments(after);
     after.searchParams.set('gpv_' + first + '_artist', '2');
     await page.goto(after.href);
     assert.deepEqual(await rows(original), []);
     assert.match(await original.getByRole('status').innerText(), /unavailable/);
     assert.equal(await original.locator('.gigpress-subscribe, script[type="application/ld+json"]').count(), 0);
+    await reset(page, first);
+    assert.deepEqual(await rows(original), [26, 25]);
+    // Operating a sibling must not turn a rejected duplicate into an accepted selection.
+    const repeated = 'gpv_' + first + '_artist';
+    after.searchParams.append(repeated, '3');
+    await page.goto(after.href);
+    await apply(page, 'club');
+    assert.match(await original.getByRole('status').innerText(), /unavailable/);
+    await reset(page, 'club');
+    assert.match(await original.getByRole('status').innerText(), /unavailable/);
+    assert.deepEqual(new URL(page.url()).searchParams.getAll(repeated), ['2', '3']);
     await reset(page, first);
     assert.deepEqual(await rows(original), [26, 25]);
     return url;
@@ -285,6 +301,9 @@ async function main() {
         shared.searchParams.set('gpv_' + first + '_artist', '3');
         shared.searchParams.set('lang', 'de');
         shared.searchParams.set('view[tab]', 'music & dates');
+        shared.searchParams.set('display.mode', 'bands &amp; venues');
+        shared.searchParams.append('tagset', 'jazz');
+        shared.searchParams.append('tagset', 'funk');
         visitor.setDefaultTimeout(12000);
         assert.equal((await visitor.goto(shared.href)).status(), 200);
         const blocks = visitor.locator('.wp-block-gigpress-shows');
