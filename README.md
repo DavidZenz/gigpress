@@ -8,6 +8,8 @@ Under **Assets**, choose `gigpress-<version>.zip` for WordPress. The matching `.
 
 **Requires WordPress 7.0+ and PHP 8.3+.** Tested through WordPress 7.1.
 
+**New in 2.8.0** · [Find and select shows](#find-and-select-shows-in-the-admin-screen) · [Edit several shows](#edit-several-shows-at-once) · [Schedule multiple dates](#schedule-several-dates-at-once) · [Reschedule shows](#reschedule-existing-shows)
+
 ## About this fork
 
 Derek Hogue created GigPress. The original project was [discontinued](https://wordpress.org/support/topic/overkill-bring-back-gigpress/) and its [WordPress.org listing](https://wordpress.org/plugins/gigpress/) closed on December 27, 2022. [David Zenz](https://github.com/DavidZenz) maintains this independent fork for sites that want to keep their GigPress shows, shortcodes and theme customizations.

@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.7.1
+Stable tag: 2.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,6 +17,8 @@ GigPress lets musicians, venues and performers publish a live schedule from Word
 David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpress) of Derek Hogue's original plugin. The original project was discontinued and its [WordPress.org listing](https://wordpress.org/plugins/gigpress/) closed on December 27, 2022. Get updates from [GitHub Releases](https://github.com/DavidZenz/gigpress/releases/latest).
 
 * Manage artists, venues, tours, and shows from the WordPress admin, then reuse those details for future events.
+* Search across the schedule and review bulk edits or date changes for selected performances.
+* Schedule up to 100 independent performances from a list of dates or a weekly pattern.
 * Record show dates and times, multi-day events, venue details, admission and price information, ticket links, and notes.
 * Publish listings with the GigPress Shows block, the `[gigpress_shows]` shortcode, a widget or PHP template functions.
 * Choose artists, tours and venues by name in the Listing Builder and let visitors filter and share a schedule.
@@ -28,6 +30,15 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.8.0 =
+
+* Find shows by name, show number, date range, status, artist, tour or venue. Select performances across pages and review exactly which shows you checked.
+* Edit status, tour, venue, price and ticket details for several shows at once. Compare each change before saving and retry failed saves separately.
+* Create up to 100 independent shows from individual dates or a weekly schedule. Exclude dates, adjust individual times and venues, and check for duplicates before saving.
+* Move selected shows earlier or later by whole days while keeping their local times, links and calendar event IDs. Shows that need each other’s slots move together or stay in place.
+* Review results for 24 hours. Undo bulk edits and date moves without overwriting later changes. Bulk editing, multiple dates and rescheduling require InnoDB for the WordPress options and GigPress tables.
+* Back up your site, then update from 2.7.1 under Plugins or Network Admin → Plugins. From 2.4.5, upload the 2.5.0 ZIP once before using the WordPress updater.
 
 = 2.7.1 =
 
@@ -127,6 +138,14 @@ If the ZIP, checksum, plugin identity or requirements cannot be verified, the up
 = What versions of WordPress and PHP does GigPress require? =
 
 GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
+
+= How do I manage several shows at once? =
+
+In GigPress → Shows, apply filters and check the performances you want across pages. Choose Review selection, then Edit selected shows or Reschedule selected shows. To add new performances, use GigPress → Add a show → Multiple dates. You can adjust one date without changing the others.
+
+Confirm a review within 15 minutes. Your private results are available on this site for 24 hours. Use Bulk edit history or Rescheduling history under Shows to undo eligible changes. For new performances, check Schedule history under Add a show and edit each saved show separately.
+
+Bulk editing, multiple dates and rescheduling require InnoDB for the WordPress options and GigPress tables. See the [show management guide](https://github.com/DavidZenz/gigpress#find-and-select-shows-in-the-admin-screen) for details.
 
 = How do I display my shows? =
 

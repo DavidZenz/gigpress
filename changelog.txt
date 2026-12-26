@@ -2,6 +2,15 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.8.0 =
+
+* Find shows by name, show number, date range, status, artist, tour or venue. Select performances across pages and review exactly which shows you checked.
+* Edit status, tour, venue, price and ticket details for several shows at once. Compare each change before saving and retry failed saves separately.
+* Create up to 100 independent shows from individual dates or a weekly schedule. Exclude dates, adjust individual times and venues, and check for duplicates before saving.
+* Move selected shows earlier or later by whole days while keeping their local times, links and calendar event IDs. Shows that need each other’s slots move together or stay in place.
+* Review results for 24 hours. Undo bulk edits and date moves without overwriting later changes. Bulk editing, multiple dates and rescheduling require InnoDB for the WordPress options and GigPress tables.
+* Back up your site, then update from 2.7.1 under Plugins or Network Admin → Plugins. From 2.4.5, upload the 2.5.0 ZIP once before using the WordPress updater.
+
 = 2.7.1 =
 
 * Undo now restores each show to its original active, sold-out or cancelled status, including when you trash several shows together. Cancelled shows stay cancelled in calendar subscriptions.
