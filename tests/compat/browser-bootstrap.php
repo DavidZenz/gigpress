@@ -504,6 +504,25 @@ function browser_guards() {
     return $checks;
 }
 
+if ($mode === 'tour-snapshot') {
+    if (PHP_SAPI !== 'cli' || !get_option('gigpress_browser_fixture') || home_url() !== $base) exit(1);
+    $snapshot = browser_snapshot();
+    $pages = array();
+    foreach (array('block', 'shortcode') as $type) {
+        $page = get_page_by_path('tour-' . $type);
+        if (!$page || $page->post_status !== 'publish') throw new RuntimeException('Missing original tour page');
+        $pages[$type] = get_permalink($page);
+    }
+    $events = array();
+    foreach ($snapshot['shows'] as $row) {
+        $raw = get_option(gigpress_calendar_state_key((int) $row['show_id']), false);
+        if ($raw !== false) $events[$row['show_id']] = gigpress_calendar_decode_state($raw);
+    }
+    if ($errors || (is_file('/tmp/gigpress-browser-errors.log') && filesize('/tmp/gigpress-browser-errors.log'))) throw new RuntimeException('Tour fixture produced PHP diagnostics');
+    echo wp_json_encode(compact('snapshot', 'pages', 'events'));
+    exit;
+}
+
 if ($mode === 'seed') {
     if (is_blog_installed()) throw new RuntimeException('Seed requires a fresh disposable database');
     wp_install('Synthetic GigPress Browser Fixture', 'browser-admin', 'browser-admin@example.test', true, '', getenv('COMPAT_BROWSER_PASSWORD'));
@@ -560,6 +579,14 @@ if ($mode === 'seed') {
     if (getenv('COMPAT_BROWSER_CASE') === 'visitor') {
         // Keep the 26 upcoming shows for the two published artists. The remaining records
         // distinguish calendar history, an excluded artist and a deleted show.
+        update_option('timezone_string', 'Europe/Vienna');
+        $settings['date_format'] = 'Y-m-d';
+        foreach (array('block' => '<!-- wp:gigpress/shows {"listing":{"scope":"all","group_artists":"no"}} /-->',
+            'shortcode' => '[gigpress_shows scope="all" group_artists="no"]') as $type => $content) {
+            $page = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'tour-' . $type,
+                'post_title' => 'Tour ' . $type, 'post_content' => $content), true);
+            if (is_wp_error($page)) throw new RuntimeException('Could not publish tour listings.');
+        }
         $settings['ical_all_past_limit'] = '2';
         update_option('gigpress_settings', $settings);
         $wpdb->update(GIGPRESS_VENUES, array('venue_name' => 'Studio West & ' . str_repeat('Künstlerhaus', 8)), array('venue_id' => $venue + 1));

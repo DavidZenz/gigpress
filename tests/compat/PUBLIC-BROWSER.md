@@ -60,6 +60,12 @@ The test downloads the calendars anonymously. The May view has 20 rows, while it
 
 These commands use the checkout. The full rehearsal runs both visitor jobs against the installed ZIP. The release report must include the WordPress and PHP versions and both asset digests for each job.
 
+## Tour calendar subscription acceptance
+
+Run the [Shows administration sequence](ADMIN-BROWSER.md#shows-administration-acceptance) on a fresh visitor site. The block and shortcode pages must show the same show IDs before and after each change. Check the original upcoming, all-date, stable and artist-filtered URLs twice per stage. Moving three dates and restoring them should each advance just three revisions. On the final pass the three moves and one cancellation should advance four revisions. Both sold-out shows remain confirmed.
+
+For a separate subscription check install `vdirsyncer==0.21.0`, `khal==0.14.1` and `icalendar==7.3.3` together in an isolated Python environment. Set `GIGPRESS_CALENDAR_PYTHON` to that environment’s Python executable and `GIGPRESS_CALENDAR_DIR` to an existing private temporary directory before running `rescheduling.cjs`. Each tour gets its own read-only loopback subscription, local calendar and database. Inspect the two `tour-*/checks.json` files for twelve shows and two refreshes per stage. The HTTP adapter generates local identifiers, so the browser checks original UIDs directly on the feeds. Keep the temporary profiles outside the repository.
+
 ## Historical public template and calendar-client fixture
 
 This owned WordPress fixture is prepared for browser and calendar-client observation after the final public fixture and production source edits. It is not acceptance evidence by itself. HTTP assertions and the nine-case matrix are supporting evidence only.

@@ -50,20 +50,27 @@ rtk proxy node tests/compat/show-management.cjs /private/tmp/gigpress-browser-XX
 rtk proxy node tests/compat/bulk-editing.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/show-screenshots
 ```
 
-The test uses the keyboard with JavaScript off and on. It checks exact search results, dates, status, name groups, 320-pixel layout, cross-page review, return links, filter warnings and cancellation. The administrator cancels both Trash previews. The bulk test edits a cancelled and a sold-out show together. It checks validation, correction, cancellation, a long ticket URL, keyboard access, private history after a filter hides both rows and exact restoration of the original statuses. A second tab changes one price during review and verifies that the first tab skips that show. Set `GIGPRESS_BULK_AXE=1` with `axe-core` available for an additional automated accessibility check. The visitor test then completes a mixed-status Trash and Undo. Run the two remaining checks in this order on the same disposable site.
+The test uses the keyboard with JavaScript off and on. It checks exact search results, dates, status, name groups, 320-pixel layout, cross-page review, return links, filter warnings and cancellation. The administrator cancels both Trash previews. The bulk test edits a cancelled and a sold-out show together. It checks validation, correction, cancellation, a long ticket URL, keyboard access, private history after a filter hides both rows and exact restoration of the original statuses. A second tab changes one price during review and verifies that the first tab skips that show. Set `GIGPRESS_BULK_AXE=1` with `axe-core` available for an additional automated accessibility check. The visitor test then completes a mixed-status Trash and Undo. Run the three remaining checks in this order on the same disposable site.
 
 ```
 rtk proxy node tests/compat/visitor-filters.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 rtk proxy node tests/compat/multiple-date-scheduling.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
+rtk proxy node tests/compat/rescheduling.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 ```
 
 ### Multiple dates acceptance
 
-Scheduling goes last because it creates shows. The matrix requires all four browser tests on each installed ZIP. Stop the fixture after testing, including on failure. Start a fresh fixture before repeating the test.
+Scheduling creates the twelve shows used by rescheduling. The matrix requires all five browser tests on each installed ZIP. Stop the fixture after testing, including on failure. Start a fresh fixture before repeating the test.
 
-With JavaScript off and on, review a repeated date, change one time and cancel. Check the keyboard jump to the actions on a 100-date preview. Then schedule Fridays from 5 March through 28 May 2027, excluding 2 April, with a two-day length. Make the fourth performance untimed at a different venue. Verify twelve separate IDs, reopen the result from history, edit one price and check the next show. A second tab adds a match between review and confirmation.
+With JavaScript off and on, review a repeated date, change one time and cancel. Check the keyboard jump to the actions on a 100-date preview. Then schedule Fridays from 5 March through 28 May in the next matching year (2027 initially), excluding 2 April, with a two-day length. Make the fourth performance untimed at a different venue. Verify twelve separate IDs, reopen the result from history, edit one price and check the next show. A second tab adds a match between review and confirmation.
 
 For additional layout checks set `GIGPRESS_DATES_LAYOUT=1`. Set `GIGPRESS_DATES_AXE=1` with `axe-core` installed to scan the scheduling screens at 320 and 1280 pixels in the extended run. An existing screenshot directory can follow the session path. Keep local session files and screenshots out of Git.
+
+### Rescheduling acceptance
+
+Keep the same session and follow the twelve independent shows with scripts disabled and enabled. Check a blocked date, recovery from an invalid offset, correction, cancellation, confirmation across pages and Undo from private history. Confirm the ten-day move again, cancel a fourth show and mark two others sold out. Both original listings and all four calendar subscriptions are checked at each stage. The private `tour-snapshot` command reads the owned fixture directly and compares saved data with the original rows.
+
+Set `GIGPRESS_MOVE_LAYOUT=1` to check 13 widths from 320 to 1440 pixels. Set `GIGPRESS_MOVE_AXE=1` with `axe-core` installed to scan the seven rescheduling screens. See [calendar subscription acceptance](PUBLIC-BROWSER.md#tour-calendar-subscription-acceptance) for the additional calendar client check.
 
 ### Listing builder acceptance
 

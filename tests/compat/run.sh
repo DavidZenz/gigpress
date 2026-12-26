@@ -1383,7 +1383,7 @@ run_browser_fixture() {
       *) fail "unknown browser-fixture option $1" ;;
     esac
   done
-  [[ "$action" =~ ^(smoke|start|status|check|stop)$ ]] || fail "browser-fixture requires smoke, start, status, check or stop"
+  [[ "$action" =~ ^(smoke|start|status|check|tour-snapshot|stop)$ ]] || fail "browser-fixture requires smoke, start, status, check, tour-snapshot or stop"
   [[ "$browser_case" =~ ^(entry|settings|guards|csv|permanent|block|visitor|all)$ ]] || fail "unknown browser HTTP case"
   # This must remain in scope when the EXIT trap runs after the function returns.
   BROWSER_PLUGIN_DIR="$ROOT"
@@ -1392,7 +1392,7 @@ run_browser_fixture() {
     BROWSER_PLUGIN_DIR="$RESULT_DIR/installed/gigpress"
     [[ -f "$BROWSER_PLUGIN_DIR/blocks/shows/block.json" ]] || fail "missing installed block"
   fi
-  if [[ "$action" == status || "$action" == check || "$action" == stop ]]; then
+  if [[ "$action" == status || "$action" == check || "$action" == tour-snapshot || "$action" == stop ]]; then
     # No eval/source: reconstruct only allowlisted fields after strict private-file checks.
     [[ -n "$session" && -f "$session" && ! -L "$session" && ! -L "$(dirname "$session")" ]] || fail "not an owned private browser session"
     [[ "$(owner_mode "$session")" == "$(id -u):600" && "$(owner_mode "$(dirname "$session")")" == "$(id -u):700" ]] || fail "not an owned private browser session"
@@ -1447,7 +1447,7 @@ run_browser_fixture() {
     exit "$status"
   }
   BROWSER_RETAIN=false
-  if [[ "$action" == status || "$action" == stop ]]; then
+  if [[ "$action" == status || "$action" == tour-snapshot || "$action" == stop ]]; then
     local id found=0 owned_ids=''
     owned_ids=$(docker ps -aq --filter "label=com.docker.compose.project=$PROJECT") || fail "cannot inspect owned browser services"
     while IFS= read -r id; do
@@ -1462,6 +1462,10 @@ run_browser_fixture() {
       BROWSER_RETAIN=true
     else
       [[ "$found" == 2 ]] || fail "owned browser session must have exactly two services"
+      if [[ "$action" == tour-snapshot ]]; then
+        compose_env exec -T -e COMPAT_BROWSER_MODE=tour-snapshot -e COMPAT_BROWSER_URL="$BROWSER_URL" wordpress php /compat/browser-bootstrap.php
+        return 0
+      fi
       jq '{status:"PASS",session:$session,url,wordpress_version:.wp,php_branch:.php,source_revision,image_id,project}' --arg session "$session" "$session"
       return 0
     fi

@@ -13,8 +13,11 @@ const panel = page => page.locator('.gp-dates');
 const field = (page, name) => page.locator('#gp-dates-' + name);
 const rows = page => panel(page).locator('.gp-dates-rows li');
 const names = (page, name, role = 'button') => page.getByRole(role, { name, exact: true });
+// Keep the twelve Fridays in the upcoming calendar when this fixture runs in a later year.
+let tourYear = Math.max(2027, new Date().getUTCFullYear() + 1);
+while (new Date(Date.UTC(tourYear, 2, 5)).getUTCDay() !== 5) tourYear++;
 const weekly = ['03-05', '03-12', '03-19', '03-26', '04-09', '04-16', '04-23', '04-30', '05-07', '05-14', '05-21', '05-28']
-    .map(d => '2027-' + d);
+    .map(d => tourYear + '-' + d);
 
 async function go(page, name, role = 'button') {
     const control = names(page, name, role).first();
@@ -131,10 +134,10 @@ async function workflow(browser, js) {
     await go(page, 'Cancel');
     await field(page, 'individual').press('ArrowRight');
     assert.ok(await field(page, 'weekly').isChecked());
-    await field(page, 'from').fill('2027-03-05');
-    await field(page, 'through').fill('2027-05-28');
+    await field(page, 'from').fill(weekly[0]);
+    await field(page, 'through').fill(weekly.at(-1));
     await names(page, 'Friday', 'checkbox').press('Space');
-    await field(page, 'exclude').fill('2027-04-02');
+    await field(page, 'exclude').fill(tourYear + '-04-02');
     await field(page, 'length').fill('2');
     await panel(page).locator('summary').press('Enter');
     await field(page, 'show_price').fill('€35');
@@ -178,7 +181,7 @@ async function workflow(browser, js) {
     await page.goto(links[4]);
     assert.equal(await page.locator('#show_price').inputValue(), '€35');
     assert.equal(await page.locator('#show_date').inputValue(), weekly[4]);
-    assert.equal(await page.locator('#show_end_date').inputValue(), '2027-04-10');
+    assert.equal(await page.locator('#show_end_date').inputValue(), tourYear + '-04-10');
     assert.equal(await page.locator('#gp_hh').inputValue(), '19');
     assert.equal(await page.locator('#gp_min').inputValue(), '30');
     await competing(page, artist);
