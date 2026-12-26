@@ -26,7 +26,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 ### Multiple-date Scheduling
 
 - [ ] **DATE-01**: An administrator can enter shared show details once and provide several individual performance dates.
-- [ ] **DATE-02**: An administrator can generate weekly dates with a finite end and exclude specific occurrences.
+- [x] **DATE-02**: An administrator can generate weekly dates with a finite end and exclude specific occurrences.
 - [ ] **DATE-03**: An administrator can review the exact proposed dates, correct invalid entries and cancel without creating shows or related records.
 - [ ] **DATE-04**: An administrator can identify duplicates within the proposed schedule and against existing shows before saving, including matches added during review.
 - [ ] **DATE-05**: An administrator can save the confirmed dates as independent shows, open each one for editing and retry failed dates without creating extra copies.
@@ -70,7 +70,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 | BULK-04 | Phase 22 | Complete |
 | BULK-05 | Phase 22 | Complete |
 | DATE-01 | Phase 23 | Pending |
-| DATE-02 | Phase 23 | Pending |
+| DATE-02 | Phase 23 | Complete |
 | DATE-03 | Phase 23 | Pending |
 | DATE-04 | Phase 23 | Pending |
 | DATE-05 | Phase 23 | Pending |
