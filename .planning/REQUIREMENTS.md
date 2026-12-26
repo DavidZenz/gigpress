@@ -17,10 +17,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Bulk Editing
 
-- [ ] **BULK-01**: An administrator can set the status, tour, venue or ticket information of selected shows while preserving fields left untouched.
-- [ ] **BULK-02**: An administrator can review the proposed differences for each show and either confirm or cancel before anything is changed.
-- [ ] **BULK-03**: An administrator can identify conflicts when a show or destination changes during review without overwriting newer work.
-- [ ] **BULK-04**: An administrator can see the outcome for each selected show and recover from failures without repeating successful changes.
+- [x] **BULK-01**: An administrator can set the status, tour, venue or ticket information of selected shows while preserving fields left untouched.
+- [x] **BULK-02**: An administrator can review the proposed differences for each show and either confirm or cancel before anything is changed.
+- [x] **BULK-03**: An administrator can identify conflicts when a show or destination changes during review without overwriting newer work.
+- [x] **BULK-04**: An administrator can see the outcome for each selected show and recover from failures without repeating successful changes.
 - [ ] **BULK-05**: An administrator can undo verified bulk changes and recover each show's original values without reverting subsequent edits.
 
 ### Multiple-date Scheduling
@@ -64,10 +64,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 | FIND-04 | Phase 21 | Complete |
 | SEL-01 | Phase 21 | Complete |
 | SEL-02 | Phase 21 | Complete |
-| BULK-01 | Phase 22 | Pending |
-| BULK-02 | Phase 22 | Pending |
-| BULK-03 | Phase 22 | Pending |
-| BULK-04 | Phase 22 | Pending |
+| BULK-01 | Phase 22 | Complete |
+| BULK-02 | Phase 22 | Complete |
+| BULK-03 | Phase 22 | Complete |
+| BULK-04 | Phase 22 | Complete |
 | BULK-05 | Phase 22 | Pending |
 | DATE-01 | Phase 23 | Pending |
 | DATE-02 | Phase 23 | Pending |
