@@ -21,7 +21,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 - [x] **BULK-02**: An administrator can review the proposed differences for each show and either confirm or cancel before anything is changed.
 - [x] **BULK-03**: An administrator can identify conflicts when a show or destination changes during review without overwriting newer work.
 - [x] **BULK-04**: An administrator can see the outcome for each selected show and recover from failures without repeating successful changes.
-- [ ] **BULK-05**: An administrator can undo verified bulk changes and recover each show's original values without reverting subsequent edits.
+- [x] **BULK-05**: An administrator can undo verified bulk changes and recover each show's original values without reverting subsequent edits.
 
 ### Multiple-date Scheduling
 
@@ -68,7 +68,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 | BULK-02 | Phase 22 | Complete |
 | BULK-03 | Phase 22 | Complete |
 | BULK-04 | Phase 22 | Complete |
-| BULK-05 | Phase 22 | Pending |
+| BULK-05 | Phase 22 | Complete |
 | DATE-01 | Phase 23 | Pending |
 | DATE-02 | Phase 23 | Pending |
 | DATE-03 | Phase 23 | Pending |

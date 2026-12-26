@@ -68,7 +68,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Canonical refs**: `admin/handlers.php`, `admin/shows.php`, `admin/permanent-delete.php`, `admin/db.php`, `lib/mutation-lock.php`, `lib/calendar-state.php`, `tests/compat/administration-list.php`, `tests/compat/hardening-uninstall.php`
 **UI hint**: yes
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 **Wave 1**
 - [x] 22-01-PLAN.md — Review changes from the checked shows
@@ -77,7 +77,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 - [x] 22-02-PLAN.md — Apply reviewed changes and isolate failures
 
 **Wave 3**
-- [ ] 22-03-PLAN.md — Restore verified changes from private history
+- [x] 22-03-PLAN.md — Restore verified changes from private history
 
 **Wave 4**
 - [ ] 22-04-PLAN.md — Verify the installed workflow and compatibility
@@ -119,6 +119,6 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 21. Advanced Show Management | 4/4 | Complete | 2026-12-26 |
-| 22. Bulk Editing | 2/4 | In progress | — |
+| 22. Bulk Editing | 3/4 | In progress | — |
 | 23. Multiple-date Scheduling | 0/TBD | Not started | — |
 | 24. Rescheduling and Calendar Continuity | 0/TBD | Not started | — |
