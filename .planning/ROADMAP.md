@@ -128,7 +128,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Canonical refs**: `lib/event-time.php`, `lib/calendar-state.php`, `output/ical.php`, `output/gigpress_shows.php`, `tests/compat/hardening-time-calendar.php`, `tests/compat/hardening-calendar-identities.php`, `tests/compat/visitor-filters.cjs`, `tests/compat/updates/browser.cjs`, `tools/release/baseline.json`, `tools/release/matrix.py`, `docs/releasing.md`
 **UI hint**: yes
-**Plans**: 2/4 plans complete
+**Plans**: 3/4 plans complete
 
 **Wave 1**
 - [x] 24-01-PLAN.md — Review a calendar-day shift from Shows
@@ -137,7 +137,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 - [x] 24-02-PLAN.md — Confirm linked moves together and protect Undo
 
 **Wave 3**
-- [ ] 24-03-PLAN.md — Verify six tour changes and existing subscriptions
+- [x] 24-03-PLAN.md — Verify six tour changes and existing subscriptions
 
 **Wave 4**
 - [ ] 24-04-PLAN.md — Qualify the installed ZIP and upgrade paths
@@ -149,4 +149,4 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 | 21. Advanced Show Management | 4/4 | Complete | 2026-12-26 |
 | 22. Bulk Editing | 4/4 | Complete | 2026-12-26 |
 | 23. Multiple-date Scheduling | 4/4 | Complete | 2026-12-26 |
-| 24. Rescheduling and Calendar Continuity | 2/4 | In progress | — |
+| 24. Rescheduling and Calendar Continuity | 3/4 | In progress | — |

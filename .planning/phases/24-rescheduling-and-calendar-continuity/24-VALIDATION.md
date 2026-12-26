@@ -14,8 +14,8 @@ wave_0_complete: false
 | 01-02 | MOVE-01, MOVE-02 | Both clock changes, untimed and multi-day rows, exact duplicates and dependencies. | Pass |
 | 02-01 | MOVE-02, FEED-09 | Locked confirmation, preserved identities, group savepoints and accurate partial results. | Pass |
 | 02-02 | MOVE-02 | Private, expiring Undo skips later changes and occupied slots. Cleanup removes owned history. | Pass |
-| 03-01 | PUB-07, MOVE-01, MOVE-02 | Real cross-page forms, six intended changes and six controls, existing block and shortcode. | Planned |
-| 03-02 | FEED-09 | Refresh each existing URL after move and Undo. Verify eligibility, UID, revision, cancellation and repeat reads. | Planned |
+| 03-01 | PUB-07, MOVE-01, MOVE-02 | Real cross-page forms, six intended changes and six controls, existing block and shortcode. | Pass |
+| 03-02 | FEED-09 | Refresh each existing URL after move and Undo. Verify eligibility, UID, revision, cancellation and repeat reads. | Pass |
 | 04-01 | UPD-08 | Single and network upgrades on both supported lines preserve saved and published data after failure and retry. | Planned |
 | 04-02 | REL-12 | Reject incomplete proof, compare clean builds, run the full suite and review its evidence. | Planned |
 
