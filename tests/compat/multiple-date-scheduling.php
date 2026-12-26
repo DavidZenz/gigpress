@@ -304,8 +304,10 @@ function gigpress_dates_confirm_checks(array $input, array $weekly, string $othe
     }
     $expected = $before;
     $expected['shows'] = array_merge($expected['shows'], $created);
-    $checks['dates_related_unchanged'] = $expected === $after && $created[0]['show_tour_id'] === $tour
-        && $created[0]['show_related'] === (string) $post && $created[0]['show_notes'] === $weekly['show_notes'];
+    $checks['dates_related_unchanged'] = $expected === $after;
+    $checks['dates_existing_links'] = $created[0]['show_tour_id'] === $tour && $created[0]['show_related'] === (string) $post;
+    $checks['dates_notes_like_add'] = $created[0]['show_notes'] === "One &amp; two — O'Neil \\ concert"
+        && html_entity_decode($created[0]['show_notes'], ENT_QUOTES, 'UTF-8') === $weekly['show_notes'];
     $checks['dates_edit_links'] = count(array_filter($ids, static fn($id) => str_contains(html_entity_decode($response['html']),
         'gpaction=edit&show_id=' . $id))) === 12;
     $checks['dates_confirm_once'] = isset(gigpress_dates_send('confirm', $review)['error']) && $after === gigpress_administration_entry_snapshot();

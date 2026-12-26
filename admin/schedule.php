@@ -2,6 +2,7 @@
 /** Native Add a show → Multiple dates. Tokens and operations are separate from bulk edits. */
 require_once __DIR__ . '/schedule-dates.php';
 require_once __DIR__ . '/schedule-screen.php';
+require_once __DIR__ . '/schedule-save.php';
 
 function gigpress_schedule_defaults(): array {
 	$settings = get_option('gigpress_settings');
@@ -102,6 +103,7 @@ function gigpress_schedule_dispatch(string $command, array $record, array $input
 		if ($errors) return array('kind' => 'entry') + compact('errors', 'input', 'record');
 		return gigpress_schedule_open('review', $proposal, $record);
 	}
+	if ($stage === 'review' && $command === 'confirm') return gigpress_schedule_confirm($record);
 	if ($stage === 'review') return gigpress_schedule_change($command, $record, $input);
 	return gigpress_schedule_invalid();
 }

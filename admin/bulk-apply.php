@@ -2,6 +2,7 @@
 /** The review claim, show changes and final report commit together. Caller holds the site lock. */
 function gigpress_bulk_transaction(array $record, callable $operation): array|WP_Error {
 	global $wpdb;
+	$channel = $record['channel'] ?? 'edit';
 	ob_start();
 	try { $ready = gigpress_require_database_ready(); }
 	finally { ob_end_clean(); }
@@ -9,7 +10,9 @@ function gigpress_bulk_transaction(array $record, callable $operation): array|WP
 	foreach (array($wpdb->options, GIGPRESS_SHOWS, GIGPRESS_ARTISTS, GIGPRESS_VENUES, GIGPRESS_TOURS) as $table) {
 		$info = gigpress_permanent_rows($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
 		if (strcasecmp($info[0]['Engine'] ?? '', 'InnoDB') !== 0) {
-			return new WP_Error('storage', __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'));
+			return new WP_Error('storage', $channel === 'dates'
+				? __('Scheduling needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress')
+				: __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'));
 		}
 	}
 	$report = $record;
@@ -20,7 +23,9 @@ function gigpress_bulk_transaction(array $record, callable $operation): array|WP
 	gigpress_permanent_query('START TRANSACTION');
 	$committed = false;
 	try {
-		if (gigpress_bulk_read($record['token'], true) !== $record) return gigpress_bulk_invalid();
+		if (gigpress_bulk_read($record['token'], true, $channel) !== $record) {
+			return $channel === 'dates' ? gigpress_schedule_invalid() : gigpress_bulk_invalid();
+		}
 		$report = $operation($record, $report);
 		$report['complete'] = true;
 		gigpress_bulk_save($report);
@@ -32,8 +37,8 @@ function gigpress_bulk_transaction(array $record, callable $operation): array|WP
 	} finally {
 		if (!$committed) $wpdb->query('ROLLBACK');
 	}
-	if (gigpress_bulk_read($report['token']) !== $report) throw new RuntimeException('unverified_report');
-	return array('kind' => 'bulk', 'record' => $report);
+	if (gigpress_bulk_read($report['token'], false, $channel) !== $report) throw new RuntimeException('unverified_report');
+	return array('kind' => $channel === 'dates' ? 'report' : 'bulk', 'record' => $report);
 }
 
 /** The row was read FOR UPDATE. Verify the entire result, rolling back just this row on a mismatch. */
