@@ -118,6 +118,7 @@ def passing_report(commit, checksum, manifest_checksum):
             if kind == 'visitor':
                 row['show_management_browser'] = True
                 row['bulk_editing_browser'] = True
+                row['multiple_date_scheduling_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -125,8 +126,10 @@ def passing_report(commit, checksum, manifest_checksum):
             row['builder_browser'] = True
         if kind == 'cell' and params[3] == 'all' and params[2] in matrix.BUILDER_CHECKS:
             row['builder_assertions'] = len(matrix.BUILDER_CHECKS[params[2]])
-        if kind == 'cell' and params[3] == 'all' and params[2] in matrix.BULK_CHECKS:
-            row['bulk_editing'] = {case: len(keys) for case, keys in matrix.BULK_CHECKS[params[2]].items()}
+        if kind == 'cell' and params[3] == 'all':
+            for workflow, required in matrix.ADMIN_CHECKS.items():
+                if params[2] in required:
+                    row[workflow] = {case: len(keys) for case, keys in required[params[2]].items()}
         if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
             row['listing_assertions'] = len(matrix.LISTING_CHECKS) + len(matrix.OVERRIDE_CHECKS)
             row['block_assertions'] = len(matrix.BLOCK_CHECKS) + len(matrix.BLOCK_OVERRIDES)
@@ -275,39 +278,58 @@ class ReleaseTest(unittest.TestCase):
                 with self.subTest(wp=wp, value=value), self.assertRaisesRegex(ValueError, 'missing installed Shows'):
                     matrix.validate(data, self.commit, self.checksum, self.manifest)
 
-    def test_bulk_editing_requires_each_named_check(self):
-        for scenario, required in matrix.BULK_CHECKS.items():
-            cases = [dict(case=name, checks=dict.fromkeys(keys, True)) for name, keys in required.items()]
-            self.assertEqual(matrix.bulk_evidence(scenario, cases), {c: len(k) for c, k in required.items()})
-            for case in cases:
-                for key in case['checks']:
-                    case['checks'][key] = 1
-                    with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'missing bulk editing checks'):
-                        matrix.bulk_evidence(scenario, cases)
-                    case['checks'][key] = True
-            for broken in (cases[:-1], cases + [cases[0]]):
-                with self.assertRaisesRegex(ValueError, 'missing bulk editing checks'):
-                    matrix.bulk_evidence(scenario, broken)
+    def test_admin_workflows_require_each_named_check(self):
+        self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling'})
+        for workflow, scenarios in matrix.ADMIN_CHECKS.items():
+            error = 'missing ' + workflow.replace('_', ' ') + ' checks'
+            for scenario, required in scenarios.items():
+                cases = [dict(case=name, checks=dict.fromkeys(keys, True)) for name, keys in required.items()]
+                self.assertEqual(matrix.admin_evidence(workflow, scenario, cases), {c: len(k) for c, k in required.items()})
+                for case in cases:
+                    for key in list(case['checks']):
+                        for value in (None, False, 1):
+                            if value is None:
+                                del case['checks'][key]
+                            else:
+                                case['checks'][key] = value
+                            with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, error):
+                                matrix.admin_evidence(workflow, scenario, cases)
+                        case['checks'][key] = True
+                for broken in (cases[:-1], cases + [cases[0]]):
+                    with self.assertRaisesRegex(ValueError, error):
+                        matrix.admin_evidence(workflow, scenario, broken)
 
-    def test_requires_bulk_editing_on_both_lines(self):
+    def test_requires_admin_browsers_on_both_lines(self):
         for wp in matrix.FLOOR.values():
-            for value in (None, False, 'true', 1):
-                data = deepcopy(self.report)
-                row = next(r for r in data['results'] if r['name'] == 'visitor-' + wp)
-                row['bulk_editing_browser'] = value
-                with self.subTest(wp=wp, value=value), self.assertRaisesRegex(ValueError, 'missing installed bulk'):
-                    matrix.validate(data, self.commit, self.checksum, self.manifest)
-            for scenario in matrix.BULK_CHECKS:
-                data = deepcopy(self.report)
-                row = next(r for r in data['results'] if r['name'] == wp + '-8.3-' + scenario)
-                del row['bulk_editing']
-                with self.subTest(wp=wp, scenario=scenario), self.assertRaisesRegex(ValueError, 'missing bulk editing'):
-                    matrix.validate(data, self.commit, self.checksum, self.manifest)
-        data = deepcopy(self.report)
-        row = next(r for r in data['results'] if 'permanent-delete' in r.get('bulk_editing', {}))
-        row['bulk_editing']['permanent-delete'] = True
-        with self.assertRaisesRegex(ValueError, 'missing bulk editing'):
-            matrix.validate(data, self.commit, self.checksum, self.manifest)
+            for workflow in matrix.ADMIN_CHECKS:
+                error = 'missing installed ' + workflow.replace('_', ' ')
+                for value in (None, False, 'true', 1):
+                    data = deepcopy(self.report)
+                    row = next(r for r in data['results'] if r['name'] == 'visitor-' + wp)
+                    if value is None:
+                        del row[workflow + '_browser']
+                    else:
+                        row[workflow + '_browser'] = value
+                    with self.subTest(wp=wp, workflow=workflow, value=value), self.assertRaisesRegex(ValueError, error):
+                        matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_admin_evidence_on_both_lines(self):
+        for wp in matrix.FLOOR.values():
+            for workflow, scenarios in matrix.ADMIN_CHECKS.items():
+                error = 'missing ' + workflow.replace('_', ' ') + ' evidence'
+                for scenario in scenarios:
+                    for change in ('missing', 'count', 'boolean'):
+                        data = deepcopy(self.report)
+                        row = next(r for r in data['results'] if r['name'] == wp + '-8.3-' + scenario)
+                        if change == 'missing':
+                            del row[workflow]
+                        elif change == 'count':
+                            row[workflow][next(iter(row[workflow]))] -= 1
+                        else:
+                            # True compares equal to a single check in Python.
+                            row[workflow][next(reversed(row[workflow]))] = True
+                        with self.subTest(wp=wp, workflow=workflow, change=change), self.assertRaisesRegex(ValueError, error):
+                            matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_requires_visitor_evidence(self):
         for wp in matrix.FLOOR.values():

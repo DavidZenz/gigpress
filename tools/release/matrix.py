@@ -102,13 +102,50 @@ BULK_CHECKS = {
     },
 }
 
+SCHEDULE_CHECKS = {
+    'administration-workflows': {
+        'entry-create': (
+            'dates_entry_link', 'dates_separate_form', 'dates_individual_ordered', 'dates_private_review',
+            'dates_cancel_revokes', 'dates_twelve_fridays', 'dates_reject_empty', 'dates_reject_invalid',
+            'dates_reject_missing_end', 'dates_reject_backwards', 'dates_reject_days', 'dates_reject_excluded',
+            'dates_reject_oversize', 'dates_reject_new_artist', 'dates_reject_new_post', 'dates_reject_new_tour',
+            'dates_reject_new_venue', 'dates_reject_zero_length', 'dates_reject_overflow',
+            'dates_reject_reserved', 'dates_limit_and_leap', 'dates_clock_gaps_and_folds',
+            'dates_weekdays_and_autumn', 'dates_all_previews_read_only', 'dates_repeated_proposal',
+            'dates_override_editor', 'dates_matinee_and_evening', 'dates_separate_venues',
+            'dates_shared_correction', 'dates_override_by_occurrence', 'dates_reset_one_override',
+            'dates_correction_read_only', 'dates_existing_and_trash', 'dates_different_clock',
+            'dates_reject_truncated', 'dates_scope_command', 'dates_foreign_review', 'dates_permission',
+            'dates_expired_review', 'dates_clean_review', 'dates_explicit_confirm', 'dates_saved_twelve',
+            'dates_exact_overrides', 'dates_discard_completed_details', 'dates_shared_columns',
+            'dates_related_unchanged', 'dates_existing_links', 'dates_notes_like_add', 'dates_edit_links',
+            'dates_confirm_once', 'dates_copy_unchanged', 'dates_independent_edit', 'dates_retire_stale_link',
+            'dates_late_duplicate', 'dates_never_promote_skipped', 'dates_unavailable_destination',
+            'dates_keep_corrections_on_change', 'dates_reject_modified_confirmation', 'dates_busy_review',
+            'dates_transactional_storage', 'dates_timezone_recheck', 'dates_history_rollback_insert',
+            'dates_history_rollback_update', 'dates_match_read_failure', 'dates_partial_failure',
+            'dates_report_lifetime', 'dates_failed_readback', 'dates_history_open', 'dates_history_multiple',
+            'dates_private_results', 'dates_wrong_site_refused', 'dates_retry_cancel', 'dates_retry_only_failed',
+            'dates_retry_failed_claim_rollback', 'dates_retry_preserves_success', 'dates_retry_discards_details',
+            'dates_retry_claimed_once', 'dates_retry_rechecks', 'dates_retry_late_match', 'dates_history_expires',
+            'dates_expired_cleanup',
+        ),
+    },
+    'hardening': {
+        'uninstall': ('dates_history_retained_by_default', 'dates_owned_cleanup'),
+        'permanent-delete': ('dates_purge_preserves_survivors',),
+    },
+}
 
-def bulk_evidence(scenario, cases):
+ADMIN_CHECKS = {'bulk_editing': BULK_CHECKS, 'multiple_date_scheduling': SCHEDULE_CHECKS}
+
+
+def admin_evidence(workflow, scenario, cases):
     evidence = {}
-    for case, checks in BULK_CHECKS[scenario].items():
+    for case, checks in ADMIN_CHECKS[workflow][scenario].items():
         matches = [item['checks'] for item in cases if item['case'] == case]
         require(len(matches) == 1 and all(matches[0].get(key) is True for key in checks),
-                'missing bulk editing checks in ' + case)
+                'missing ' + workflow.replace('_', ' ') + ' checks in ' + case)
         evidence[case] = len(checks)
     return evidence
 
@@ -234,8 +271,10 @@ def execute(args, env, pins, commit, log):
             require(any(all(c['checks'].get(key) is True for key in checks) for c in cases),
                     'missing listing builder checks in ' + scenario)
             row['builder_assertions'] = len(checks)
-        if case == 'all' and scenario in BULK_CHECKS:
-            row['bulk_editing'] = bulk_evidence(scenario, data[scenario.replace('-', '_')]['cases'])
+        if case == 'all':
+            for workflow, required in ADMIN_CHECKS.items():
+                if scenario in required:
+                    row[workflow] = admin_evidence(workflow, scenario, data[scenario.replace('-', '_')]['cases'])
         if scenario == 'public-publishing' and case in ('all', 'ical-all-contract'):
             result = data['public_publishing']
             if case == 'all':
@@ -330,6 +369,12 @@ def execute(args, env, pins, commit, log):
                 evidence['bulk_editing_browser'] = True
             script, expected = INSTALLED_BROWSERS[kind]
             require(run('node', 'tests/compat/' + script, session) == expected, kind + ' browser checks')
+            if kind == 'visitor':
+                # Scheduling creates independent shows. Keep the public counts deterministic by running it last.
+                result = run('node', 'tests/compat/multiple-date-scheduling.cjs', session)
+                require(result == 'PASS: independent twelve-date tour, overrides, conflicts and history '
+                        'with and without scripts', 'installed multiple date scheduling browser checks')
+                evidence['multiple_date_scheduling_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -390,7 +435,9 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
             wp, branch = params
             if kind == 'visitor':
                 require(row.get('show_management_browser') is True, 'missing installed Shows browser evidence')
-                require(row.get('bulk_editing_browser') is True, 'missing installed bulk editing browser evidence')
+                for workflow in ADMIN_CHECKS:
+                    require(row.get(workflow + '_browser') is True,
+                            'missing installed ' + workflow.replace('_', ' ') + ' browser evidence')
             require(row.get(kind + '_browser') is True and row.get('wordpress') == wp
                     and row.get('php') == pins[branch]['php'] and row.get('sha256') == checksum
                     and row.get('manifest_sha256') == manifest_checksum, 'missing installed ' + kind + ' evidence')
@@ -399,11 +446,14 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
             require(row.get('builder_browser') is True, 'missing listing builder browser evidence')
         if kind == 'cell' and params[3] == 'all' and params[2] in BUILDER_CHECKS:
             require(row.get('builder_assertions') == len(BUILDER_CHECKS[params[2]]), 'missing listing builder evidence')
-        if kind == 'cell' and params[3] == 'all' and params[2] in BULK_CHECKS:
-            counts = {case: len(keys) for case, keys in BULK_CHECKS[params[2]].items()}
-            observed = row.get('bulk_editing')
-            require(observed == counts and all(type(value) is int for value in observed.values()),
-                    'missing bulk editing evidence')
+        if kind == 'cell' and params[3] == 'all':
+            for workflow, required in ADMIN_CHECKS.items():
+                if params[2] not in required:
+                    continue
+                counts = {case: len(keys) for case, keys in required[params[2]].items()}
+                observed = row.get(workflow)
+                require(observed == counts and all(type(value) is int for value in observed.values()),
+                        'missing ' + workflow.replace('_', ' ') + ' evidence')
         if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
             require(row.get('listing_assertions') == len(LISTING_CHECKS) + len(OVERRIDE_CHECKS),
                     'missing public listing evidence')
