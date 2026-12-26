@@ -231,6 +231,8 @@ async function undoShows(browser, visitor) {
     const before = await events(visitor, url, ids);
     assert.equal(before.get(2).status, 'CANCELLED');
     const owner = await login(browser, adminUser);
+    // WordPress animates admin navigations. Keep consecutive form posts deterministic and report every page error.
+    await owner.emulateMedia({ reducedMotion: 'reduce' });
     const submit = async control => {
         const [response] = await Promise.all([owner.waitForNavigation({ waitUntil: 'domcontentloaded' }), control.press('Enter')]);
         assert.equal(response.status(), 200);
