@@ -63,19 +63,28 @@ function gigpress_bulk_editor(array $record, array $input): void {
 
 function gigpress_bulk_rows(array $record): void {
 	$fields = gigpress_bulk_fields();
-	$statuses = array('pending' => __('Will change', 'gigpress'), 'unchanged' => __('Unchanged', 'gigpress'), 'conflict' => __('Conflict', 'gigpress'));
+	$statuses = array('pending' => __('Will change', 'gigpress'), 'changed' => __('Changed', 'gigpress'),
+		'failed' => __('Failed', 'gigpress'), 'unchanged' => __('Unchanged', 'gigpress'), 'conflict' => __('Conflict', 'gigpress'));
 	foreach ($record['rows'] as $id => $row) : ?>
 		<section class="gp-bulk-row">
 			<h2><?php echo esc_html($row['label']); ?></h2>
 			<p><strong><?php echo esc_html($statuses[$row['status']]); ?></strong>
-				<?php if (($row['reason'] ?? '') === 'missing') esc_html_e('This show is no longer available for editing.', 'gigpress'); ?>
+				<?php
+				echo esc_html(match ($row['reason'] ?? '') {
+					'missing' => __('This show is no longer available for editing.', 'gigpress'),
+					'stale' => __('The show or one of its details changed. Review it again from Shows.', 'gigpress'),
+					'destination' => __('The proposed venue or tour changed or is no longer available.', 'gigpress'),
+					'write' => __('The database could not verify this change. The show was left as it was.', 'gigpress'),
+					default => '',
+				});
+				?>
 			</p>
 			<?php foreach ($row['values'] ?? array() as $field => $values) : ?>
 				<div class="gp-bulk-difference">
 					<strong><?php echo esc_html($fields[$field]); ?></strong>
-					<span><?php echo esc_html(sprintf(__('Current value — %s', 'gigpress'), $values[0])); ?></span>
+					<span><?php echo esc_html(sprintf($record['stage'] === 'report' ? __('Before — %s', 'gigpress') : __('Current value — %s', 'gigpress'), $values[0])); ?></span>
 					<?php if (array_key_exists($field, $row['original'])) : ?>
-						<strong class="gp-bulk-new"><?php echo esc_html(sprintf(__('New value — %s', 'gigpress'), $values[1])); ?></strong>
+						<strong class="gp-bulk-new"><?php echo esc_html(sprintf(($record['stage'] === 'report' && $row['status'] !== 'changed') ? __('Proposed — %s', 'gigpress') : __('New value — %s', 'gigpress'), $values[1])); ?></strong>
 					<?php else : ?>
 						<span><?php esc_html_e('No change', 'gigpress'); ?></span>
 					<?php endif; ?>
@@ -90,18 +99,39 @@ function gigpress_bulk_preview(array $record): void {
 	<p><?php esc_html_e('Confirm within 15 minutes. Shows that have changed since this review will be skipped.', 'gigpress'); ?></p>
 	<?php gigpress_bulk_rows($record); ?>
 	<div class="gp-bulk-actions">
+		<?php gigpress_bulk_button($record, 'confirm', __('Confirm changes', 'gigpress'), true); ?>
 		<?php gigpress_bulk_button($record, 'correct', __('Edit choices', 'gigpress')); ?>
 		<?php gigpress_bulk_button($record, 'cancel', __('Cancel', 'gigpress')); ?>
 	</div>
 	<?php
 }
 
+function gigpress_bulk_summary(array $record): string {
+	$counts = array_count_values(array_column($record['rows'], 'status'));
+	return sprintf(__('Changed %1$d · Unchanged %2$d · Conflicts %3$d · Failed %4$d', 'gigpress'),
+		$counts['changed'] ?? 0, $counts['unchanged'] ?? 0, $counts['conflict'] ?? 0, $counts['failed'] ?? 0);
+}
+
+function gigpress_bulk_results(array $record): void {
+	?>
+	<p role="status"><?php echo esc_html(gigpress_bulk_summary($record)); ?></p>
+	<?php gigpress_bulk_rows($record); ?>
+	<div class="gp-bulk-actions">
+		<a class="button" href="<?php echo esc_url(gigpress_list_url($record['state'])); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
+	</div>
+	<?php
+}
+
 function gigpress_bulk_screen(array $page): void {
 	$record = $page['record'];
-	$draft = $record['stage'] === 'draft';
+	$title = match ($record['stage']) {
+		'draft' => __('Edit selected shows', 'gigpress'),
+		'review' => __('Review changes', 'gigpress'),
+		'report' => __('Bulk edit results', 'gigpress'),
+	};
 	?>
 	<div class="wrap gigpress gp-bulk">
-		<h1><?php echo esc_html($draft ? __('Edit selected shows', 'gigpress') : __('Review changes', 'gigpress')); ?></h1>
+		<h1><?php echo esc_html($title); ?></h1>
 		<?php if (isset($page['error'])) : ?>
 			<div class="notice notice-error inline" role="alert"><p><?php echo esc_html($page['error']->get_error_message()); ?></p></div>
 		<?php endif; ?>
@@ -109,7 +139,8 @@ function gigpress_bulk_screen(array $page): void {
 		<form action="<?php echo esc_url(gigpress_list_url($record['state'])); ?>" method="post">
 			<input type="hidden" name="gp_bulk" value="<?php echo esc_attr($record['token']); ?>" />
 			<?php
-			if ($draft) gigpress_bulk_editor($record, $page['input'] ?? array());
+			if ($record['stage'] === 'report') gigpress_bulk_results($record);
+			elseif ($record['stage'] === 'draft') gigpress_bulk_editor($record, $page['input'] ?? array());
 			else gigpress_bulk_preview($record);
 			?>
 			<input type="hidden" name="gp_complete" value="1" />

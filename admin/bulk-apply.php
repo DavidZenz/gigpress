@@ -1,0 +1,98 @@
+<?php
+/** The review claim, show changes and final report commit together. Caller holds the site lock. */
+function gigpress_bulk_transaction(array $record, callable $operation): array|WP_Error {
+	global $wpdb;
+	ob_start();
+	try { $ready = gigpress_require_database_ready(); }
+	finally { ob_end_clean(); }
+	if (!$ready) return new WP_Error('database', __('Resolve the GigPress database or calendar warning before editing shows.', 'gigpress'));
+	foreach (array($wpdb->options, GIGPRESS_SHOWS, GIGPRESS_ARTISTS, GIGPRESS_VENUES, GIGPRESS_TOURS) as $table) {
+		$info = gigpress_permanent_rows($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
+		if (strcasecmp($info[0]['Engine'] ?? '', 'InnoDB') !== 0) {
+			return new WP_Error('storage', __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'));
+		}
+	}
+	$report = $record;
+	if ($record['stage'] === 'review') {
+		$report = gigpress_bulk_record('report', $record);
+		gigpress_bulk_schedule($report);
+	}
+	gigpress_permanent_query('START TRANSACTION');
+	$committed = false;
+	try {
+		if (gigpress_bulk_read($record['token'], true) !== $record) return gigpress_bulk_invalid();
+		$report = $operation($record, $report);
+		$report['complete'] = true;
+		gigpress_bulk_save($report);
+		if (!gigpress_listing_allowed() || (int) $wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', gigpress_uninstall_lock_name())) !== 1) {
+			throw new RuntimeException('lost_lock');
+		}
+		gigpress_permanent_query('COMMIT');
+		$committed = true;
+	} finally {
+		if (!$committed) $wpdb->query('ROLLBACK');
+	}
+	if (gigpress_bulk_read($report['token']) !== $report) throw new RuntimeException('unverified_report');
+	return array('kind' => 'bulk', 'record' => $report);
+}
+
+/** The row was read FOR UPDATE. Verify the entire result, rolling back just this row on a mismatch. */
+function gigpress_bulk_write(int $id, array $show, array $changes): bool {
+	global $wpdb;
+	if (!$changes || array_diff_key($changes, gigpress_bulk_fields())) throw new RuntimeException('invalid_fields');
+	$set = $parameters = array();
+	foreach ($changes as $column => $value) {
+		$set[] = $value === null ? "`$column` = NULL" : "`$column` = %s";
+		if ($value !== null) $parameters[] = $value;
+	}
+	// A connection re-established by wpdb no longer owns either the transaction or the advisory lock.
+	$parameters[] = $id;
+	$parameters[] = gigpress_uninstall_lock_name();
+	$sql = 'UPDATE ' . GIGPRESS_SHOWS . ' SET ' . implode(', ', $set)
+		. ' WHERE `show_id` = %d AND IS_USED_LOCK(%s) = CONNECTION_ID()';
+	gigpress_permanent_query('SAVEPOINT gigpress_bulk_row');
+	$written = $wpdb->query($wpdb->prepare($sql, $parameters));
+	$ok = $written === 1 && $wpdb->last_error === ''
+		&& gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', array($id), true) === array($id => array_replace($show, $changes));
+	if (!$ok) {
+		gigpress_permanent_query('ROLLBACK TO SAVEPOINT gigpress_bulk_row');
+		if (gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', array($id), true) !== array($id => $show)) {
+			throw new RuntimeException('rollback_failed');
+		}
+	}
+	gigpress_permanent_query('RELEASE SAVEPOINT gigpress_bulk_row');
+	return $ok;
+}
+
+function gigpress_bulk_apply(array $review): array|WP_Error {
+	return gigpress_bulk_transaction($review, static function ($review, $report) {
+		gigpress_bulk_consume($review);
+		// Reserve the complete inverse before attempting even the first show update.
+		gigpress_bulk_save($report, true);
+		$data = gigpress_bulk_snapshot($review['ids'], $review['patch'], true);
+		$destination = gigpress_bulk_destination($review['patch'], $data);
+		foreach ($report['rows'] as $id => &$row) {
+			if ($row['status'] === 'conflict') continue;
+			$show = $data['shows'][$id] ?? null;
+			if (!$show || $row['before'] !== gigpress_bulk_fingerprint($show, $data)) {
+				$row['status'] = 'conflict';
+				$row['reason'] = 'stale';
+			} elseif (!$destination || $destination !== $review['destination']) {
+				$row['status'] = 'conflict';
+				$row['reason'] = 'destination';
+			} elseif ($row['status'] === 'pending') {
+				$changes = array_intersect_key($review['patch'], $row['original']);
+				if (gigpress_bulk_write($id, $show, $changes)) {
+					$row['status'] = 'changed';
+					$row['after'] = gigpress_bulk_fingerprint(array_replace($show, $changes), $data);
+					if (!$row['after']) throw new RuntimeException('invalid_result');
+				} else {
+					$row['status'] = 'failed';
+					$row['reason'] = 'write';
+				}
+			}
+		}
+		unset($row);
+		return $report;
+	});
+}

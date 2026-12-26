@@ -27,6 +27,7 @@ function gigpress_bulk_read(string $token, bool $lock = false): array {
 	$record = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
 	if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id()
 		|| ($record['owner'] ?? 0) !== get_current_user_id() || ($record['token'] ?? '') !== $token
+		|| ($parts[1] === 'report' && ($record['complete'] ?? false) !== true)
 		|| ($record['stage'] ?? '') !== $parts[1] || !is_int($record['expires'] ?? null) || $record['expires'] <= time()) return array();
 	return $record;
 }

@@ -68,6 +68,58 @@ function gigpress_bulk_review_checks() {
     return $checks;
 }
 
+function gigpress_bulk_storage_checks() {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed(3);
+    list($first, $second, $last) = $fixture['ids'];
+    $patch = array('show_price' => '60');
+    $review = gigpress_bulk_test_review($fixture, $patch);
+    $before = gigpress_bulk_test_snapshot();
+    $checks = array();
+    foreach (array('INSERT', 'UPDATE') as $operation) {
+        $writes = 0;
+        $filter = static function ($sql) use ($operation, &$writes) {
+            if (str_starts_with($sql, 'UPDATE ' . GIGPRESS_SHOWS . ' ')) $writes++;
+            if (str_starts_with($sql, $operation) && str_contains($sql, 'gigpress_bulk_edit_') && str_contains($sql, '_report_')
+                && !str_contains($sql, "'cron'")) {
+                return 'SELECT * FROM gigpress_missing_bulk_history_fixture';
+            }
+            return $sql;
+        };
+        $response = gigpress_bulk_test_fault($review, 'confirm', $filter);
+        $checks['bulk_history_failure_at_' . strtolower($operation)] = is_wp_error($response) && $writes === ($operation === 'INSERT' ? 0 : 3);
+        $checks['bulk_history_rollback_' . strtolower($operation)] = $before === gigpress_bulk_test_snapshot()
+            && gigpress_bulk_read($review['record']['token']) === $review['record'];
+    }
+    $filter = static function ($sql) use ($first, $last) {
+        if (!str_starts_with($sql, 'UPDATE ' . GIGPRESS_SHOWS . ' ')) return $sql;
+        if (str_contains($sql, "`show_id` = $first ")) return str_replace("'60'", "'mistake'", $sql);
+        if (str_contains($sql, "`show_id` = $last ")) return $sql . ' AND 0';
+        return $sql;
+    };
+    $report = gigpress_bulk_test_fault($review, 'confirm', $filter);
+    $expected = $before;
+    foreach ($expected['shows'] as &$row) if ((int) $row['show_id'] === $second) $row['show_price'] = '60';
+    unset($row);
+    $checks['bulk_readback_and_zero_writes'] = array_column($report['record']['rows'], 'status') === array('failed', 'changed', 'failed')
+        && $expected === gigpress_bulk_test_snapshot();
+    $target = gigpress_administration_list_seed(1)['state'];
+    foreach (array('venue', 'tour') as $type) {
+        $targetId = $target[$type . '_id'];
+        $review = gigpress_bulk_test_review($fixture, array('show_' . $type . '_id' => (string) $targetId, 'show_price' => '70'));
+        if ($type === 'venue') $wpdb->update(GIGPRESS_VENUES, array('venue_city' => 'Changed destination'), array('venue_id' => $targetId));
+        else $wpdb->update(GIGPRESS_TOURS, array('tour_status' => 'deleted'), array('tour_id' => $targetId));
+        $before = gigpress_bulk_test_snapshot();
+        $result = gigpress_bulk_test_send($review, 'confirm');
+        $checks['bulk_stale_' . $type] = array_column($result['record']['rows'], 'reason') === array_fill(0, 3, 'destination')
+            && $before === gigpress_bulk_test_snapshot();
+    }
+    $review = gigpress_bulk_test_review($fixture, array('show_status' => 'cancelled'));
+    gigpress_bulk_test_change_record($review, array('expires' => time()));
+    $checks['bulk_expired_confirm_denied'] = is_wp_error(gigpress_bulk_test_send($review, 'confirm')) && $before === gigpress_bulk_test_snapshot();
+    return $checks;
+}
+
 function gigpress_bulk_test_review($fixture, $patch, $ids = null) {
     $draft = gigpress_bulk_test_list(gigpress_list_state($fixture['state']), $ids ?? $fixture['ids']);
     return gigpress_bulk_test_send($draft, 'review', $patch);

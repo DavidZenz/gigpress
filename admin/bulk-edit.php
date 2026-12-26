@@ -1,6 +1,7 @@
 <?php
 /** Native Shows commands. All changes to the draft or review run under the site's data lock. */
 require_once __DIR__ . '/bulk-fields.php';
+require_once __DIR__ . '/bulk-apply.php';
 require_once __DIR__ . '/bulk-screen.php';
 
 function gigpress_bulk_action(string $command, string $token): string {
@@ -50,6 +51,7 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 		return array('kind' => 'navigate', 'state' => $record['state']);
 	}
 	if ($stage === 'draft' && $command === 'review') return gigpress_bulk_review($record, $post);
+	if ($stage === 'review' && $command === 'confirm') return gigpress_bulk_apply($record);
 	if ($stage === 'review' && $command === 'correct') {
 		return gigpress_bulk_open(gigpress_bulk_record('draft', array('state' => $record['state'],
 			'ids' => $record['ids'], 'patch' => $record['patch'])), $record);
