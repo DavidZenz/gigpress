@@ -68,6 +68,81 @@ function gigpress_bulk_review_checks() {
     return $checks;
 }
 
+function gigpress_bulk_test_review($fixture, $patch, $ids = null) {
+    $draft = gigpress_bulk_test_list(gigpress_list_state($fixture['state']), $ids ?? $fixture['ids']);
+    return gigpress_bulk_test_send($draft, 'review', $patch);
+}
+
+function gigpress_bulk_test_fault($page, $command, $filter) {
+    add_filter('query', $filter);
+    try { return gigpress_bulk_test_send($page, $command); }
+    finally { remove_filter('query', $filter); }
+}
+
+function gigpress_bulk_test_fail_show($id) {
+    return static function ($sql) use ($id) {
+        if (preg_match('/^UPDATE\s+' . preg_quote(GIGPRESS_SHOWS, '/') . '\s/i', $sql)
+            && preg_match('/\x60show_id\x60\s*=\s*\x27?' . $id . '\b/', $sql)) return 'SELECT * FROM gigpress_missing_bulk_fixture';
+        return $sql;
+    };
+}
+
+function gigpress_bulk_test_owner() {
+    $other = get_user_by('login', 'bulk-operator');
+    if ($other) return $other->ID;
+    $user = new WP_User(wp_create_user('bulk-operator', wp_generate_password(), 'bulk-operator@example.invalid'));
+    $user->set_role('administrator');
+    return $user->ID;
+}
+
+function gigpress_bulk_confirm_checks() {
+    global $wpdb;
+    $checks = array();
+    $fixture = gigpress_administration_list_seed(7);
+    list($ok, $same, $later, $gone, $failed, $trash, $neighbor) = $fixture['ids'];
+    $patch = array('show_status' => 'soldout', 'show_price' => '32');
+    $wpdb->update(GIGPRESS_SHOWS, $patch, array('show_id' => $same));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_tix_phone' => '+43 1'), array('show_id' => $ok));
+    $review = gigpress_bulk_test_review($fixture, $patch, array_slice($fixture['ids'], 0, 6));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_notes' => 'Independent edit'), array('show_id' => $later));
+    $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => $gone));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), array('show_id' => $trash));
+    $before = gigpress_bulk_test_snapshot();
+    $owner = get_current_user_id();
+    wp_set_current_user(gigpress_bulk_test_owner());
+    $checks['bulk_foreign_confirmation_denied'] = is_wp_error(gigpress_bulk_test_send($review, 'confirm'));
+    wp_set_current_user($owner);
+    $old = get_option('gigpress_settings');
+    update_option('gigpress_settings', array_replace($old, array('user_level' => 'gigpress_missing_capability')));
+    $checks['bulk_permission_rechecked'] = is_wp_error(gigpress_bulk_test_send($review, 'confirm'));
+    update_option('gigpress_settings', $old);
+    $GLOBALS['gigpress_db_bootstrap_result'] = array('status' => 'blocked', 'code' => 'unsafe_metadata');
+    $checks['bulk_database_guard'] = is_wp_error(gigpress_bulk_test_send($review, 'confirm'));
+    unset($GLOBALS['gigpress_db_bootstrap_result']);
+    $post = gigpress_bulk_test_post($review, 'confirm');
+    $checks['bulk_rejects_replaced_patch'] = is_wp_error(gigpress_bulk_submit($post + array('gp_values' => array('show_status' => 'active'))));
+    $checks['bulk_confirmation_guards_no_writes'] = gigpress_bulk_test_snapshot() === $before;
+    $report = gigpress_bulk_test_fault($review, 'confirm', gigpress_bulk_test_fail_show($failed));
+    $checks['bulk_report_saved'] = is_array($report) && ($report['record']['stage'] ?? '') === 'report';
+    if (!$checks['bulk_report_saved']) return $checks;
+    $rows = $report['record']['rows'];
+    $checks['bulk_mixed_outcomes'] = array_column($rows, 'status') === array('changed', 'unchanged', 'conflict', 'conflict', 'failed', 'conflict');
+    $checks['bulk_only_reviewed_rows'] = array_keys($rows) === array_slice($fixture['ids'], 0, 6) && !isset($rows[$neighbor]);
+    $expected = $before;
+    foreach ($expected['shows'] as &$row) if ((int) $row['show_id'] === $ok) $row = array_replace($row, $patch);
+    unset($row);
+    $checks['bulk_preserves_all_other_data'] = gigpress_bulk_test_snapshot() === $expected;
+    $checks['bulk_confirm_once'] = is_wp_error(gigpress_bulk_submit($post)) && gigpress_bulk_test_snapshot() === $expected;
+    $html = gigpress_bulk_test_html($report);
+    $checks['bulk_visible_outcomes'] = str_contains($html, 'Changed') && str_contains($html, 'Unchanged')
+        && str_contains($html, 'Conflict') && str_contains($html, 'Failed') && str_contains($html, '#' . $gone);
+    $checks['bulk_report_nonautoload'] = $wpdb->get_var($wpdb->prepare("SELECT autoload FROM {$wpdb->options} WHERE option_name = %s",
+        gigpress_bulk_prefix() . $report['record']['token'])) === 'no';
+    wp_cache_delete(gigpress_bulk_prefix() . $report['record']['token'], 'options');
+    $checks['bulk_report_reopens_after_cache_eviction'] = gigpress_bulk_read($report['record']['token']) === $report['record'];
+    return $checks;
+}
+
 function gigpress_bulk_test_change_record($page, $fields) {
     global $wpdb;
     $key = gigpress_bulk_prefix() . $page['record']['token'];
