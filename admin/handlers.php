@@ -386,6 +386,7 @@ function gigpress_error_checking($context) {
 
 
 require_once __DIR__ . '/show-list.php';
+require_once __DIR__ . '/show-selection.php';
 
 function gigpress_trash_selection($request, $preview = false) {
 	if ($preview && array_key_exists('trash_single_id', $request)) {

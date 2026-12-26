@@ -50,6 +50,14 @@ function gigpress_list_state($request, $persist = false, &$invalid = array()) {
 		gigpress_list_parse_filters($request, $state, $invalid);
 	}
 	if ($invalid || (isset($request['gp_invalid']) && ($request['reset_filters'] ?? '') !== '1')) $state['gp_invalid'] = 1;
+	if (isset($request['gp_selection']) && ($request['reset_filters'] ?? '') !== '1') {
+		$token = $request['gp_selection'];
+		if (is_string($token) && preg_match('/\A[A-Za-z0-9]{40}\z/', $token)) {
+			$state['gp_selection'] = $token;
+			if (in_array($request['gp_review'] ?? null, array(1, '1'), true)) $state['gp_review'] = 1;
+			if (isset($state['gp_review'])) $state['gp_origin'] = gigpress_list_positive_id($request['gp_origin'] ?? 1) ?: 1;
+		} else $state['gp_invalid'] = 1;
+	}
 	if ($persist && !isset($state['view_show_id']) && !isset($state['gp_invalid'])) {
 		update_user_meta($user, 'gigpress_scope', $state['scope']);
 		update_user_meta($user, 'gigpress_limit', $state['limit']);
@@ -146,7 +154,7 @@ function gigpress_list_source(array $state): string {
 	return $params ? $wpdb->prepare($sql, $params) : $sql;
 }
 
-function gigpress_list_query(&$state) {
+function gigpress_list_query(&$state, array $selected = array()) {
 	global $wpdb;
 	$empty = array('rows' => array(), 'count' => 0, 'total_pages' => 1, 'offset' => 0, 'records_per_page' => $state['limit']);
 	try {
@@ -155,6 +163,16 @@ function gigpress_list_query(&$state) {
 			$state['gp-page'] = 1;
 			return $empty + array('problem' => isset($state['gp_invalid']) ? 'invalid' : 'unavailable');
 		}
+		// Check only the saved IDs. A deleted or newly ineligible show must not be a hidden target.
+		$eligible = array();
+		if ($selected) {
+			$subset = $source . $wpdb->prepare(' AND s.show_id IN (' . gigpress_ical_placeholders($selected) . ')', $selected);
+			$eligible = array_map('intval', array_column(gigpress_feed_rows('SELECT s.show_id' . $subset . ' ORDER BY s.show_id'), 'show_id'));
+		}
+		if (isset($state['gp_review'])) {
+			if (!$eligible) return $empty;
+			$source = $subset;
+		}
 		$count = (int) gigpress_feed_rows('SELECT COUNT(*) AS matches' . $source)[0]->matches;
 		$pages = max(1, (int) ceil($count / $state['limit']));
 		$state['gp-page'] = min($pages, max(1, $state['gp-page']));
@@ -162,7 +180,7 @@ function gigpress_list_query(&$state) {
 		$sort = $state['sort'] === 'desc' ? 'DESC' : 'ASC';
 		$rows = gigpress_feed_rows('SELECT *' . $source . ' ORDER BY s.show_date ' . $sort . ', s.show_expire ' . $sort
 			. ', s.show_time ' . $sort . ', s.show_id ' . $sort . $wpdb->prepare(' LIMIT %d OFFSET %d', $state['limit'], $offset));
-		return array('rows' => $rows, 'count' => $count, 'total_pages' => $pages, 'offset' => $offset, 'records_per_page' => $state['limit']);
+		return array('rows' => $rows, 'count' => $count, 'selected' => $eligible, 'total_pages' => $pages, 'offset' => $offset, 'records_per_page' => $state['limit']);
 	} catch (RuntimeException $error) {
 		return $empty + array('problem' => 'database');
 	}

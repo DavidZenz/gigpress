@@ -3,10 +3,12 @@ function gigpress_hardening_uninstall() {
 	global $wpdb, $gpo, $gigpress_db_bootstrap_result;
 	$checks = array(); $settings = get_option('gigpress_settings');
 	require_once WP_PLUGIN_DIR . '/gigpress/admin/tour-conversion.php';
+	require_once WP_PLUGIN_DIR . '/gigpress/admin/show-selection.php';
 	$fixture = gigpress_hardening_seed();
 	$auxiliary = array('gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock', gigpress_show_undo_key(42));
 	foreach ($auxiliary as $name) update_option($name, 'cleanup fixture');
 	set_transient('gigpress_tour_conversion_intent_fixture', array('owner' => 1), 900);
+	set_transient('gigpress_show_selection_fixture', array('owner' => 1), 900);
 	update_option('unrelated_hardening_option', 'retained');
 	$post = wp_insert_post(array('post_title' => 'Unrelated content survives', 'post_status' => 'publish'));
 	$user = get_current_user_id();
@@ -23,7 +25,7 @@ function gigpress_hardening_uninstall() {
 	$checks['calendar_presets_retained_by_default'] = gigpress_calendar_presets() === array('local');
 	$checks['listing_presets_retained_by_default'] = gigpress_listing_presets() === array('here');
 	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
-	$oldKeys = array(gigpress_trash_intent_key('external-cache-fixture'), gigpress_tour_conversion_intent_key('external-cache-fixture'));
+	$oldKeys = array(gigpress_trash_intent_key('external-cache-fixture'), gigpress_tour_conversion_intent_key('external-cache-fixture'), gigpress_list_selection_key('external-cache-fixture'));
 	$external = wp_using_ext_object_cache(); wp_using_ext_object_cache(true);
 	foreach ($oldKeys as $key) set_transient($key, array('owner' => 1), 900);
 	wp_using_ext_object_cache($external);
@@ -48,6 +50,7 @@ function gigpress_hardening_uninstall() {
 	$checks['unrelated_post_survives_partial_cleanup'] = get_post_status($post) === 'publish';
 	wp_using_ext_object_cache(true);
 	$checks['external_cached_confirmations_cannot_target_reinstalled_data'] = get_transient($oldKeys[0]) !== false && get_transient($oldKeys[1]) !== false
+		&& get_transient($oldKeys[2]) !== false && get_transient(gigpress_list_selection_key('external-cache-fixture')) === false
 		&& get_transient(gigpress_trash_intent_key('external-cache-fixture')) === false && get_transient(gigpress_tour_conversion_intent_key('external-cache-fixture')) === false;
 	wp_using_ext_object_cache($external);
 	$checks['calendar_presets_cleanup_scoped_to_site'] = !metadata_exists('user', $user, gigpress_calendar_presets_key())
@@ -59,7 +62,7 @@ function gigpress_hardening_uninstall() {
 	$checks['owned_recovery_metadata_removed_and_unrelated_option_retained'] = get_option(gigpress_show_undo_key(42)) === false
 		&& get_option('gigpress_tour_restore_map', false) === false
 		&& get_option('gigpress_tour_conversion_journal', false) === false && get_option('gigpress_tour_conversion_lock', false) === false
-		&& get_transient('gigpress_tour_conversion_intent_fixture') === false && get_option('unrelated_hardening_option') === 'retained';
+		&& get_transient('gigpress_show_selection_fixture') === false && get_transient('gigpress_tour_conversion_intent_fixture') === false && get_option('unrelated_hardening_option') === 'retained';
 	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
 	$checks['intentional_cleanup_verified'] = gigpress_uninstall() === true && !gigpress_db_tables_exist() && get_option('gigpress_settings', false) === false;
 	unset($GLOBALS['gigpress_db_bootstrap_result']); $fresh = gigpress_db_bootstrap();

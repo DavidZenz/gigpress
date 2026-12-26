@@ -576,10 +576,13 @@ function gigpress_uninstall_auxiliary_cleanup() {
 	wp_clear_scheduled_hook('gigpress_permanent_expire');
 	$names = array('gigpress_upgrade_state', 'gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock', 'gigpress_calendar_identity_state');
 	$wpdb->last_error = '';
-	$temporary = $wpdb->get_col($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+	$prefixes = array(
 		$wpdb->esc_like('gigpress_show_undo_') . '%',
+		$wpdb->esc_like('_transient_gigpress_show_selection_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_show_selection_') . '%',
 		$wpdb->esc_like('_transient_gigpress_trash_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_trash_') . '%',
-		$wpdb->esc_like('_transient_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('gigpress_trash_claim_') . '%', $wpdb->esc_like('gigpress_calendar_event_') . '%', $wpdb->esc_like('gigpress_permanent_delete_') . '%'));
+		$wpdb->esc_like('_transient_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('gigpress_trash_claim_') . '%', $wpdb->esc_like('gigpress_calendar_event_') . '%', $wpdb->esc_like('gigpress_permanent_delete_') . '%');
+	$temporary = $wpdb->get_col($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE '
+		. implode(' OR ', array_fill(0, count($prefixes), 'option_name LIKE %s')), $prefixes));
 	if ($wpdb->last_error !== '' || !is_array($temporary)) return false;
 	foreach (array_merge($names, $temporary) as $name) {
 		if (strpos($name, '_transient_') === 0 && strpos($name, '_transient_timeout_') !== 0) delete_transient(substr($name, strlen('_transient_')));

@@ -82,7 +82,6 @@ function gigpress_management_filters() {
 /** Exercise the same native request boundary used before the admin list is rendered. */
 function gigpress_management_selection() {
     global $wpdb;
-    if (!function_exists('gigpress_list_submit')) return array('selection_handler' => false);
     $fixture = gigpress_administration_list_seed(26);
     $ids = $fixture['ids'];
     $start = array_replace($fixture['state'], array('sort' => 'asc'));
@@ -137,6 +136,16 @@ function gigpress_management_selection() {
     $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), array('show_id' => $ids[19]));
     $checks['shifted_page_rejected'] = is_wp_error(gigpress_list_submit($display, $bad)) && $selection($display) === $kept;
     $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'active'), array('show_id' => $ids[19]));
+    $miss = $send($start, 'review', array($ids[1]))['state'];
+    $key = gigpress_list_selection_key($miss['gp_selection']);
+    $record = get_transient($key);
+    set_transient($key, array_replace($record, array('site' => get_current_blog_id() + 1)), 60);
+    $checks['other_site_cannot_recall'] = !$selection($miss);
+    set_transient($key, array_replace($record, array('expires' => time() - 1)), 60);
+    $checks['expired_unavailable'] = !$selection($miss) && is_wp_error($send($miss, 'save'));
+    delete_transient($key);
+    $checks['cache_eviction'] = !$selection($miss) && is_wp_error($send($miss, 'save'));
+    $checks['missing_member_rechecked'] = !$selection(array_replace($display, array('scope' => 'past')));
     $checks['selection_only_no_writes'] = $snapshot === gigpress_administration_list_snapshot();
     $cleared = $send($display, 'clear', $kept)['state'];
     $checks['clear_invalidates_old_reference'] = !$selection($cleared) && !$selection($display) && is_wp_error(gigpress_list_submit($display, $bad));
