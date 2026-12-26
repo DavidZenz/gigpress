@@ -10,8 +10,8 @@ wave_0_complete: false
 
 | Task | Coverage | Observable result | Result |
 | --- | --- | --- | --- |
-| 01-01 | MOVE-01 | Signed list entry, strict day count, old and new dates, cancellation and correction. | Planned |
-| 01-02 | MOVE-01, MOVE-02 | Both clock changes, untimed and multi-day rows, exact duplicates and dependencies. | Planned |
+| 01-01 | MOVE-01 | Signed list entry, strict day count, old and new dates, cancellation and correction. | Pass |
+| 01-02 | MOVE-01, MOVE-02 | Both clock changes, untimed and multi-day rows, exact duplicates and dependencies. | Pass |
 | 02-01 | MOVE-02, FEED-09 | Locked confirmation, preserved identities, group savepoints and accurate partial results. | Planned |
 | 02-02 | MOVE-02 | Private, expiring Undo skips later changes and occupied slots. Cleanup removes owned history. | Planned |
 | 03-01 | PUB-07, MOVE-01, MOVE-02 | Real cross-page forms, six intended changes and six controls, existing block and shortcode. | Planned |
