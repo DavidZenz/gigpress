@@ -326,7 +326,7 @@ async function calendars(browser, page, first) {
 }
 
 async function main() {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
     let page, visitor;
     try {
         page = await login(browser, 'browser-writer');

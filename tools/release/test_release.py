@@ -200,6 +200,18 @@ class FixtureTest(unittest.TestCase):
             for excluded in (str(matrix.ROOT), 'private', 'popenargs', 'CalledProcessError'):
                 self.assertNotIn(excluded, detail)
 
+    def test_missing_browser_diagnostic_hides_executable_path(self):
+        with tempfile.NamedTemporaryFile() as log:
+            for message in ("Executable doesn't exist at", "Failed to launch chromium because executable doesn't exist at"):
+                log.seek(0)
+                log.truncate()
+                log.write(f"browserType.launch: {message} /private/cache/chromium-app\n".encode())
+                log.write(b"    at main (tests/compat/visitor-filters.cjs:329:36)\n")
+                detail = matrix.failure_detail(log, subprocess.CalledProcessError(1, ['node']))
+                self.assertIn('Playwright Chromium executable not found', detail)
+                self.assertIn('visitor-filters.cjs:329:36', detail)
+                self.assertNotIn('/private', detail)
+
     def test_fixture_failure_omits_private_data(self):
         with tempfile.NamedTemporaryFile() as log:
             log.write(b'error: token=private\nerror: /private/session.json\nwarning: unexpected\n')

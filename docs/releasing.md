@@ -90,7 +90,13 @@ The publish job creates or verifies a numeric Git tag on the tested commit. It v
 
 ## Rehearse locally
 
-Use a clean checkout, Python 3.10+, Docker with Compose, Node with Playwright and Chromium, LibreOffice Calc (`soffice`), curl, jq, openssl and Git. Install dependencies outside the checkout. The workflow pins the browser package. Set `NODE_PATH` to the external node_modules directory and optionally `CHROMIUM_PATH` to a compatible Chromium executable.
+Use a clean checkout, Python 3.10+, Docker with Compose, Node with Playwright and Chromium, LibreOffice Calc (`soffice`), curl, jq, openssl and Git. Install dependencies outside the checkout. The workflow pins the Playwright package. Set `NODE_PATH` to the external `node_modules` directory. By default, the fixtures use the Chromium build installed for that Playwright version. Set `CHROMIUM_PATH` to the absolute path of an existing compatible Chromium executable to use it for all fixtures.
+
+Check browser startup before a long rehearsal using the same shell and environment you will use for the suite.
+
+```sh
+node -e 'require("playwright").chromium.launch({ executablePath: process.env.CHROMIUM_PATH }).then(browser => browser.close())'
+```
 
 ```sh
 python3 -B -m unittest discover -s tools/release -v
@@ -98,7 +104,7 @@ python3 -B tools/release/matrix.py --list
 python3 -B tools/release/candidate.py --output dist/review-candidate --jobs 3
 ```
 
-The command above checks a deliberately bumped, committed candidate. To exercise a future version **before** bumping, use an explicit higher version, for example `python3 -B tools/release/candidate.py --rehearse 2.8.0 --output dist/rehearsal-2.8.0` on 2.7.1. Only temporary package snapshots receive synthetic metadata. The upgrade, native block and visitor jobs install those snapshots. Each visitor job first runs [Shows administration acceptance](../tests/compat/ADMIN-BROWSER.md#shows-administration-acceptance) with JavaScript off and on. Both WordPress lines must record `show_management_browser` as true. Other compatibility jobs use the clean checkout. The report is marked `rehearsal`, with no publication bundle or approval fingerprint. Never distribute these files.
+The command above checks a deliberately bumped, committed candidate. To exercise a future version **before** bumping, use an explicit higher version, for example `python3 -B tools/release/candidate.py --rehearse 2.8.0 --output dist/rehearsal-2.8.0` on 2.7.1. Only temporary package snapshots receive synthetic metadata. The upgrade, native block and visitor jobs install those snapshots. Each visitor job first runs [Shows administration acceptance](../tests/compat/ADMIN-BROWSER.md#shows-administration-acceptance) with JavaScript off and on. Both WordPress lines must record `show_management_browser`, `bulk_editing_browser` and `multiple_date_scheduling_browser` as true. Other compatibility jobs use the clean checkout. The report is marked `rehearsal`, with no publication bundle or approval fingerprint. Never distribute these files.
 
 Choose a new output directory for each run. The default fetches official core archives and resolves Docker tags once. For local reuse, `--cache DIRECTORY` expects the five exact WordPress tarballs and locally available images. Archive hashes are checked in both modes. Cache the 2.4.5 ZIP and both pinned previous assets under `dist/` or allow the test to download them. Cached files undergo the same digest checks. No local command above writes to GitHub.
 

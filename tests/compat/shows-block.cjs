@@ -335,7 +335,7 @@ async function published(browser, page, post, saved) {
 }
 
 async function main() {
-    const browser = await chromium.launch();
+    const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
     let page;
     try {
         page = await login(browser, 'browser-writer');

@@ -493,6 +493,9 @@ def failure_detail(log, error):
     messages, frames = [], []
     for line in Path(log.name).read_text(errors='replace').splitlines():
         line = line.strip()
+        if 'browserType.launch:' in line and "executable doesn't exist" in line.lower():
+            messages.append('Playwright Chromium executable not found')
+            continue
         if not re.search(r'error|failed|denied|timed? out|timeout|assertion|not found|unbound|'
                          r'no such|compat runner:|not ready|invalid|\.cjs:\d+|\.sh: line|'
                          r'cannot|mismatch|not an owned|unable to|recreate|exited', line, re.I):
