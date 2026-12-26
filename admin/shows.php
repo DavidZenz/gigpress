@@ -76,6 +76,10 @@ function gigpress_admin_shows() {
 		gigpress_bulk_screen($gigpress_show_submission);
 		return $gigpress_show_submission;
 	}
+	if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['gp_bulk_history'] ?? '') === '1' && gigpress_listing_allowed()) {
+		gigpress_bulk_history_screen(gigpress_list_state(wp_unslash($_GET)));
+		return array('status' => 'history');
+	}
 	$state = gigpress_list_state(wp_unslash($_GET), true);
 	ob_start();
 	$outcome = null;
@@ -111,6 +115,7 @@ function gigpress_admin_shows() {
 	<div class="wrap gigpress gp-admin-shows">
 		<h1><?php echo esc_html($review ? __('Selected shows', 'gigpress') : __('Shows', 'gigpress')); ?></h1>
 		<?php echo $feedback; ?>
+		<p><a href="<?php echo esc_url(gigpress_list_url($state, array('gp_bulk_history' => '1'))); ?>"><?php esc_html_e('Bulk edit history', 'gigpress'); ?></a></p>
 		<?php if (isset($state['view_show_id'])) : ?><div class="notice notice-info inline"><p><?php echo esc_html(sprintf(__('Showing show #%d.', 'gigpress'), $state['view_show_id'])); ?></p></div><?php endif; ?>
 		<?php if (isset($data['problem'])) : ?>
 			<div class="notice notice-warning inline" role="alert"><p><?php

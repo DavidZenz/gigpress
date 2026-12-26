@@ -79,6 +79,13 @@ function gigpress_bulk_rows(array $record): void {
 				});
 				?>
 			</p>
+			<?php if (isset($row['undo'])) : ?>
+				<p><strong><?php echo esc_html(match ($row['undo']) {
+					'restored' => __('Restored to the original values.', 'gigpress'),
+					'conflict' => __('Undo skipped. This show changed or its original details are no longer available.', 'gigpress'),
+					'failed' => __('Undo failed. You can try restoring this show again.', 'gigpress'),
+				}); ?></strong></p>
+			<?php endif; ?>
 			<?php foreach ($row['values'] ?? array() as $field => $values) : ?>
 				<div class="gp-bulk-difference">
 					<strong><?php echo esc_html($fields[$field]); ?></strong>
@@ -109,20 +116,70 @@ function gigpress_bulk_preview(array $record): void {
 	<?php
 }
 
-function gigpress_bulk_summary(array $record): string {
-	$counts = array_count_values(array_column($record['rows'], 'status'));
-	return sprintf(__('Changed %1$d · Unchanged %2$d · Conflicts %3$d · Failed %4$d', 'gigpress'),
+function gigpress_bulk_summary(array $counts, array $undo): string {
+	$summary = sprintf(__('Changed %1$d · Unchanged %2$d · Conflicts %3$d · Failed %4$d', 'gigpress'),
 		$counts['changed'] ?? 0, $counts['unchanged'] ?? 0, $counts['conflict'] ?? 0, $counts['failed'] ?? 0);
+	if ($undo) $summary .= ' — ' . sprintf(__('Restored %1$d · Undo skipped %2$d · Undo failed %3$d', 'gigpress'),
+		$undo['restored'] ?? 0, $undo['conflict'] ?? 0, $undo['failed'] ?? 0);
+	return $summary;
+}
+
+/** Recovery is independent of the two-hour selection. Keep the filters if that selection has gone. */
+function gigpress_bulk_return_state(array $state): array {
+	if (isset($state['gp_selection']) && !get_transient(gigpress_list_selection_key($state['gp_selection']))) {
+		if (isset($state['gp_review'])) $state['gp-page'] = $state['gp_origin'] ?? 1;
+		unset($state['gp_selection'], $state['gp_origin'], $state['gp_review']);
+	}
+	return $state;
+}
+
+function gigpress_bulk_history_screen(array $state): void {
+	global $wpdb;
+	$previous = $wpdb->suppress_errors(true);
+	try { $history = gigpress_bulk_history(); }
+	catch (Throwable $error) { $history = null; }
+	finally { $wpdb->suppress_errors($previous); }
+	?>
+	<div class="wrap gigpress gp-bulk">
+		<h1><?php esc_html_e('Bulk edit history', 'gigpress'); ?></h1>
+		<p><?php esc_html_e('Only you can see your bulk edits from the last 24 hours. Open a result to review failures or undo changes.', 'gigpress'); ?></p>
+		<a href="<?php echo esc_url(gigpress_list_url(gigpress_bulk_return_state($state))); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
+		<?php if ($history === null) : ?>
+			<p role="alert"><?php esc_html_e('Your bulk edit history could not be loaded. Try again.', 'gigpress'); ?></p>
+		<?php elseif (!$history) : ?>
+			<p><?php esc_html_e('You have no recent bulk edits.', 'gigpress'); ?></p>
+		<?php endif; ?>
+		<?php foreach ($history ?? array() as $item) : ?>
+			<form class="gp-bulk-row" action="<?php echo esc_url(gigpress_list_url($state)); ?>" method="post">
+				<h2><?php echo esc_html(wp_date('Y-m-d H:i:s T', $item['created'])); ?></h2>
+				<p><?php echo esc_html($item['first']); ?></p>
+				<p><?php echo esc_html(gigpress_bulk_summary($item['counts'], $item['undo'])); ?></p>
+				<input type="hidden" name="gp_bulk" value="<?php echo esc_attr($item['token']); ?>" />
+				<?php gigpress_bulk_button($item, 'view', __('View results', 'gigpress')); ?>
+				<input type="hidden" name="gp_complete" value="1" />
+			</form>
+		<?php endforeach; ?>
+	</div>
+	<?php
 }
 
 function gigpress_bulk_results(array $record): void {
+	$state = gigpress_bulk_return_state($record['state']);
+	$eligible = gigpress_bulk_restorable($record);
 	?>
-	<p role="status"><?php echo esc_html(gigpress_bulk_summary($record)); ?></p>
+	<p role="status"><?php echo esc_html(gigpress_bulk_summary(array_count_values(array_column($record['rows'], 'status')),
+		array_count_values(array_column($record['rows'], 'undo')))); ?></p>
+	<p><?php echo esc_html(sprintf(__('This result expires on %s.', 'gigpress'), wp_date('Y-m-d H:i:s T', $record['expires']))); ?></p>
+	<?php if ($eligible) : ?>
+		<p><?php esc_html_e('Undo restores only the verified changes below. Shows edited since then will be skipped.', 'gigpress'); ?></p>
+	<?php endif; ?>
 	<?php gigpress_bulk_rows($record); ?>
 	<div class="gp-bulk-actions">
 		<?php if (gigpress_bulk_failures($record)) gigpress_bulk_button($record, 'retry', __('Review failed shows', 'gigpress'), true); ?>
 		<?php if (isset($record['retried'])) : ?><span><?php esc_html_e('Failed shows were reviewed again. See the later result in your history.', 'gigpress'); ?></span><?php endif; ?>
-		<a class="button" href="<?php echo esc_url(gigpress_list_url($record['state'])); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
+		<?php if ($eligible) gigpress_bulk_button($record, 'undo', isset($record['undo_attempts']) ? __('Retry failed Undo', 'gigpress') : __('Undo changes', 'gigpress')); ?>
+		<a class="button" href="<?php echo esc_url(gigpress_list_url($state)); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
+		<a href="<?php echo esc_url(gigpress_list_url($state, array('gp_bulk_history' => '1'))); ?>"><?php esc_html_e('Bulk edit history', 'gigpress'); ?></a>
 	</div>
 	<?php
 }

@@ -66,11 +66,13 @@ function gigpress_bulk_records(string $table, string $column, array $ids, bool $
 	return $records;
 }
 
-function gigpress_bulk_snapshot(array $ids, array $patch, bool $lock = false): array {
+function gigpress_bulk_snapshot(array $ids, array $patch, bool $lock = false, array $originals = array()): array {
 	$shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, $lock);
 	$artists = gigpress_bulk_records(GIGPRESS_ARTISTS, 'artist_id', array_column($shows, 'show_artist_id'), $lock);
-	$venues = gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array_merge(array_column($shows, 'show_venue_id'), array($patch['show_venue_id'] ?? 0)), $lock);
-	$tours = gigpress_bulk_records(GIGPRESS_TOURS, 'tour_id', array_merge(array_column($shows, 'show_tour_id'), array($patch['show_tour_id'] ?? 0)), $lock);
+	$venues = gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array_merge(array_column($shows, 'show_venue_id'),
+		array_column($originals, 'show_venue_id'), array($patch['show_venue_id'] ?? 0)), $lock);
+	$tours = gigpress_bulk_records(GIGPRESS_TOURS, 'tour_id', array_merge(array_column($shows, 'show_tour_id'),
+		array_column($originals, 'show_tour_id'), array($patch['show_tour_id'] ?? 0)), $lock);
 	return compact('shows', 'artists', 'venues', 'tours');
 }
 

@@ -105,3 +105,29 @@ function gigpress_bulk_apply(array $review): array|WP_Error {
 		return $report;
 	});
 }
+
+function gigpress_bulk_restorable(array $report): array {
+	return array_filter($report['rows'], static fn($row) => $row['status'] === 'changed'
+		&& (!isset($row['undo']) || $row['undo'] === 'failed'));
+}
+
+/** Both the verified result and the restored source relationships must still match. */
+function gigpress_bulk_undo(array $record): array|WP_Error {
+	$eligible = gigpress_bulk_restorable($record);
+	if (!$eligible) return gigpress_bulk_invalid();
+	return gigpress_bulk_transaction($record, static function ($record, $report) use ($eligible) {
+		$data = gigpress_bulk_snapshot(array_keys($eligible), array(), true, array_column($eligible, 'original'));
+		foreach ($eligible as $id => $row) {
+			$show = $data['shows'][$id] ?? null;
+			if (!$show || $row['after'] !== gigpress_bulk_fingerprint($show, $data)
+				|| $row['before'] !== gigpress_bulk_fingerprint(array_replace($show, $row['original']), $data)) {
+				$undo = 'conflict';
+			} else {
+				$undo = gigpress_bulk_write($id, $show, $row['original']) ? 'restored' : 'failed';
+			}
+			$report['rows'][$id]['undo'] = $undo;
+		}
+		$report['undo_attempts'] = ($record['undo_attempts'] ?? 0) + 1;
+		return $report;
+	});
+}

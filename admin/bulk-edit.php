@@ -80,6 +80,8 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 	}
 	if ($stage === 'draft' && $command === 'review') return gigpress_bulk_review($record, $post);
 	if ($stage === 'review' && $command === 'confirm') return gigpress_bulk_apply($record);
+	if ($stage === 'report' && $command === 'view') return array('kind' => 'bulk', 'record' => $record);
+	if ($stage === 'report' && $command === 'undo') return gigpress_bulk_undo($record);
 	if ($stage === 'report' && $command === 'retry') return gigpress_bulk_retry($record);
 	if ($stage === 'review' && $command === 'correct' && !isset($record['parent'])) {
 		return gigpress_bulk_open(gigpress_bulk_record('draft', array('state' => $record['state'],

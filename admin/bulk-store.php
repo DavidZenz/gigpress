@@ -6,10 +6,11 @@ function gigpress_bulk_prefix(): string {
 }
 
 function gigpress_bulk_record(string $stage, array $data): array {
+	$created = time();
 	return array(
 		'version' => 1, 'stage' => $stage, 'token' => $stage . '_' . wp_generate_password(40, false, false),
-		'owner' => get_current_user_id(), 'site' => get_current_blog_id(), 'created' => time(),
-		'expires' => time() + ($stage === 'report' ? DAY_IN_SECONDS : 15 * MINUTE_IN_SECONDS),
+		'owner' => get_current_user_id(), 'site' => get_current_blog_id(), 'created' => $created,
+		'expires' => $created + ($stage === 'report' ? DAY_IN_SECONDS : 15 * MINUTE_IN_SECONDS),
 	) + $data;
 }
 
@@ -67,4 +68,23 @@ function gigpress_bulk_expire(string $key): void {
 		// Expiry is enforced synchronously even if cleanup has to be retried.
 		wp_schedule_single_event(time() + HOUR_IN_SECONDS, 'gigpress_bulk_expire', array($key));
 	} finally { $wpdb->suppress_errors($previous); }
+}
+
+/** Collect small summaries for this owner only. Load one report at a time, newest first. */
+function gigpress_bulk_history(): array {
+	global $wpdb;
+	if (!gigpress_listing_allowed()) return array();
+	$prefix = gigpress_bulk_prefix();
+	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_id DESC",
+		$wpdb->esc_like($prefix . 'report_') . '%'));
+	$history = array();
+	foreach ($names as $item) {
+		$token = substr($item['option_name'], strlen($prefix));
+		$record = gigpress_bulk_read($token);
+		if (!$record) continue;
+		$history[$token] = array('token' => $token, 'created' => $record['created'], 'expires' => $record['expires'],
+			'first' => $record['rows'][$record['ids'][0]]['label'], 'counts' => array_count_values(array_column($record['rows'], 'status')),
+			'undo' => array_count_values(array_column($record['rows'], 'undo')));
+	}
+	return $history;
 }
