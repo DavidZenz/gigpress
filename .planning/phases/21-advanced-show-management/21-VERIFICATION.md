@@ -1,6 +1,6 @@
 ---
 phase: 21-advanced-show-management
-verified: "2026-12-26T14:03:43Z"
+verified: "2026-12-26T16:07:09Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -73,7 +73,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:8104717a850cd1c9bc14638d5e01bf3450ad30c229b303a1c17f5d5b259d5cd6"
+covered_digest: "v2:sha256:ced8a600b822c018883affa4aa7ccca8e3fa1787fd367656ce86e80b3101bbc6"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -102,3 +102,11 @@ The [query](../../../admin/show-list.php), [selection store](../../../admin/show
 The [implementation review](21-REVIEW.md), [control checks](21-SECURITY.md) and [validation](21-VALIDATION.md) found no remaining blocker. At `d8622aa`, all 33 release tool tests and [129 compatibility jobs](21-RESULTS.json) passed. The [ZIP rehearsal](21-ZIP-ACCEPTANCE.md) exercised the verified 2.7.1 baseline, four upgrade paths and the unchanged spreadsheet workflow. The WordPress 7.0 PHP 8.6 notices match the archived evidence. Browser evidence covers Chromium. No screen-reader speech or production timing claim is made.
 
 All four plans and eight tasks are complete. The four planned artifacts and their integration points passed the independent file and link checks. Bulk field changes and their Undo belong to [Phase 22](../../ROADMAP.md#phase-22-bulk-editing). The published plugin stays at 2.7.1.
+
+## Rechecked with Phase 22
+
+On December 26 the shared Shows code, administration cases, styles and package checks changed. The [Phase 22 run](../22-bulk-editing/22-RESULTS.json) verified the same five Phase 21 criteria on `0b55b27`. The original [Phase 21 report](21-RESULTS.json) and [package exercise](21-ZIP-ACCEPTANCE.md) remain available for comparison.
+
+- All four original plans, their integration checks and the four recorded decisions were rechecked. The nine administration jobs retained all 358 navigation and 34 single-show checks per job, including the two-artist example, exact page membership, date boundaries and mixed-status recovery.
+- Both installed sites passed the existing keyboard, no-script, 320-pixel, filter, selection, return and Trash checks. The [bulk workflow](../../../tests/compat/bulk-editing.cjs) also verified the new action on results and review, including a return to the same selection after cancel.
+- The [archive rerun](../22-bulk-editing/22-VALIDATION.md#archive-and-selection) passed 31 checks. At 50,000 shows, text search, combined filters and selected review used two, four and five queries respectively. The exact-ID regression edited and restored 301 selected shows without changing two unchecked neighbors.
