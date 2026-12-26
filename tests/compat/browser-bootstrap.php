@@ -581,6 +581,7 @@ if ($mode === 'seed') {
         // distinguish calendar history, an excluded artist and a deleted show.
         update_option('timezone_string', 'Europe/Vienna');
         $settings['date_format'] = 'Y-m-d';
+        $settings['time_format'] = 'H:i:s';
         foreach (array('block' => '<!-- wp:gigpress/shows {"listing":{"scope":"all","group_artists":"no"}} /-->',
             'shortcode' => '[gigpress_shows scope="all" group_artists="no"]') as $type => $content) {
             $page = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'tour-' . $type,

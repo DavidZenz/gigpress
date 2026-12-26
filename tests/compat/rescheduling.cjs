@@ -98,6 +98,8 @@ async function move(page, url, moved, js, first) {
         await days.fill('-2');
         await go(page, 'Preview dates');
         assert.match(await root(page).getByRole('alert').innerText(), /positive whole number/);
+        assert.equal(await days.getAttribute('aria-invalid'), 'true');
+        assert.equal(await days.getAttribute('aria-describedby'), await root(page).getByRole('alert').getAttribute('id'));
         await screen(page, 'Reschedule selected shows', 'invalid', js);
         await page.getByLabel('Direction').selectOption('earlier');
         await days.fill('2');
@@ -141,10 +143,16 @@ async function listings(page, pages, shows) {
             label: el.querySelector('.gigpress-event-status')?.textContent.trim() || ''
         })));
         assert.deepEqual(actual.map(r => r.id).sort(), shows.filter(r => r.show_status !== 'deleted').map(r => r.show_id).sort());
+        const times = await page.locator('tr.gigpress-info').evaluateAll(list => Object.fromEntries(list.map(el => {
+            const time = [...el.querySelectorAll('.gigpress-info-item')].find(item =>
+                item.querySelector('.gigpress-info-label')?.textContent.trim() === 'Time:');
+            return [el.dataset.showId, time?.textContent.trim() || ''];
+        })));
         for (const row of shows.filter(r => r.show_notes === 'Tour — twelve independent performances')) {
             const visible = actual.find(r => r.id === row.show_id);
             assert.ok(visible.date.includes(row.show_date + ' - ' + row.show_expire), type + ' #' + row.show_id + ' ' + visible.date);
             assert.equal(visible.label, { cancelled: 'Cancelled', soldout: 'Sold Out', active: '' }[row.show_status]);
+            assert.equal(times[row.show_id], row.show_time === '00:00:01' ? '' : 'Time: ' + row.show_time + '.');
         }
     }
 }
@@ -173,7 +181,8 @@ async function workflow(browser, js) {
     const year = tour[0].show_date.slice(0, 4);
     const url = session.url + '/wp-admin/admin.php?page=gigpress-shows&scope=all&sort=asc&limit=10&artist_id=' + artist
         + '&gp_from=' + year + '-03-01&gp_through=' + year + '-06-30';
-    const refresh = observeCalendars(visitor, session.url, artist, ids, snapshot);
+    const performer = original.artists.find(row => row.artist_id === artist).artist_name;
+    const refresh = observeCalendars(visitor, session.url, artist, ids, snapshot, { wp: session.wp, js, performer });
     async function verify(stage) {
         const expected = structuredClone(original);
         const changed = [];
@@ -205,7 +214,7 @@ async function workflow(browser, js) {
     await page.getByLabel('Number of days').fill('7');
     await go(page, 'Preview dates');
     await screen(page, 'Review new dates', 'conflict', js);
-    assert.ok((await root(page).innerText()).includes('Show #' + ids[1] + ' already'));
+    assert.ok((await root(page).innerText()).includes('Show #' + ids[1] + ' matched'));
     assert.match(await root(page).innerText(), /No shows can move/);
     assert.doesNotMatch(await root(page).innerText(), /Confirm within/);
     assert.equal(await root(page).locator('[name="gp_command[confirm]"]').count(), 0);
@@ -215,6 +224,10 @@ async function workflow(browser, js) {
     await go(page, 'Back to Shows', 'link');
     await go(page, 'Rescheduling history', 'link');
     await screen(page, 'Rescheduling history', 'history', js);
+    const descriptions = await root(page).getByRole('button', { name: 'View results' }).evaluateAll(buttons =>
+        buttons.map(button => button.getAttribute('aria-describedby').split(' ')
+            .map(id => button.form.querySelector('#' + id).textContent.trim()).join(' ')));
+    assert.ok(descriptions[0].includes('#' + moved[0]) && descriptions[0].includes('10 days later'));
     await go(page, 'View results');
     await go(page, 'Undo rescheduling');
     await screen(page, 'Rescheduling results', 'restored', js);

@@ -68,7 +68,7 @@ For additional layout checks set `GIGPRESS_DATES_LAYOUT=1`. Set `GIGPRESS_DATES_
 
 ### Rescheduling acceptance
 
-Keep the same session and follow the twelve independent shows with scripts disabled and enabled. Check a blocked date, recovery from an invalid offset, correction, cancellation, confirmation across pages and Undo from private history. Confirm the ten-day move again, cancel a fourth show and mark two others sold out. Both original listings and all four calendar subscriptions are checked at each stage. The private `tour-snapshot` command reads the owned fixture directly and compares saved data with the original rows.
+Keep the same session and follow the twelve independent shows with scripts disabled and enabled. Check a blocked date, recovery from an invalid offset, correction, cancellation, confirmation across pages and Undo from private history. Confirm the ten-day move again, cancel a fourth show and mark two others sold out. Both original listings and all four calendar subscriptions are checked at each stage. Check the original local times, the absence of a time on the fourth performance and each public status. Each history button describes its own move. The private `tour-snapshot` command reads the owned fixture directly and compares saved data with the original rows.
 
 Set `GIGPRESS_MOVE_LAYOUT=1` to check 13 widths from 320 to 1440 pixels. Set `GIGPRESS_MOVE_AXE=1` with `axe-core` installed to scan the seven rescheduling screens. See [calendar subscription acceptance](PUBLIC-BROWSER.md#tour-calendar-subscription-acceptance) for the additional calendar client check.
 

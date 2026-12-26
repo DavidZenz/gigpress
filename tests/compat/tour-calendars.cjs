@@ -58,13 +58,21 @@ function eligible(shows, name, artist) {
     return upcoming.concat(past.slice(0, 2));
 }
 
-function observeCalendars(page, base, artist, ids, snapshot) {
+function observeCalendars(page, base, artist, ids, snapshot, { wp, js, performer }) {
     const urls = { regular: base + '/?feed=gigpress-ical', all: base + '/?feed=gigpress-ical-all',
         stable: base + '/?feed=gigpress-ical-stable', filtered: base + '/?feed=gigpress-ical-filtered&artist=' + artist };
     const previous = {};
     let identities;
     const python = process.env.GIGPRESS_CALENDAR_PYTHON;
-    const client = python && fs.mkdtempSync(path.join(process.env.GIGPRESS_CALENDAR_DIR, 'tour-'));
+    const clients = {};
+    if (python) {
+        assert.match(wp, /^\d+\.\d+\.\d+$/);
+        assert.ok(process.env.GIGPRESS_CALENDAR_DIR, 'Provide a private folder for the isolated calendar profiles');
+        for (const name of Object.keys(urls)) {
+            const prefix = 'tour-' + wp + '-' + (js ? 'js' : 'native') + '-' + name + '-';
+            clients[name] = fs.mkdtempSync(path.join(process.env.GIGPRESS_CALENDAR_DIR, prefix));
+        }
+    }
     return async (stage, shows) => {
         for (const [name, url] of Object.entries(urls)) {
             const events = await read(page, url);
@@ -95,15 +103,15 @@ function observeCalendars(page, base, artist, ids, snapshot) {
             }
             assert.deepEqual(await read(page, url), events, name + ' unchanged refresh at ' + stage);
             previous[name] = events;
-        }
-        if (client) {
-            const rows = shows.filter(r => ids.includes(r.show_id)).map(row => ({
-                date: row.show_date, end: row.show_expire, time: row.show_time === '00:00:01' ? '' : row.show_time.slice(0, 5),
-                status: row.show_status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED',
-                sequence: previous.filtered.get(identities[row.show_id].all_uid).sequence
-            }));
-            execFileSync(python, [path.join(__dirname, 'tour-client.py'), client], { encoding: 'utf8',
-                input: JSON.stringify({ url: urls.filtered, stage, rows }), timeout: 90000 });
+            if (python) {
+                const rows = shows.filter(r => ids.includes(r.show_id)).map(row => ({
+                    date: row.show_date, end: row.show_expire, time: row.show_time === '00:00:01' ? '' : row.show_time.slice(0, 5),
+                    status: row.show_status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED',
+                    sequence: events.get(identities[row.show_id][key]).sequence
+                }));
+                execFileSync(python, [path.join(__dirname, 'tour-client.py'), clients[name]], { encoding: 'utf8',
+                    input: JSON.stringify({ url, performer, stage, rows }), timeout: 90000 });
+            }
         }
     };
 }

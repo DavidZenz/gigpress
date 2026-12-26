@@ -54,13 +54,18 @@ timeformat = %H:%M
     command('vdirsyncer', 'discover')
 
 
+def matches(description, summary):
+    # Both tours have the same dates and note on unfiltered subscriptions.
+    return marker in description and summary.startswith(performer)
+
+
 def check(expected):
     command('vdirsyncer', 'sync')
     # The HTTP adapter assigns local IDs from content. The browser checks the original UIDs.
     imported = []
     for path in local.glob('*.ics'):
         for event in Calendar.from_ical(path.read_bytes()).walk('VEVENT'):
-            if marker not in str(event.get('description', '')):
+            if not matches(str(event.get('description', '')), str(event.get('summary', ''))):
                 continue
             start = event.decoded('dtstart')
             if getattr(start, 'tzinfo', None):
@@ -68,11 +73,12 @@ def check(expected):
             imported.append((start.strftime('%Y-%m-%d'), int(event['sequence'])))
     require(sorted(imported) == sorted((r['date'], r['sequence']) for r in expected), 'Synced event or revision mismatch')
     year = expected[0]['date'][:4]
-    fields = ['description', 'start-date', 'end-date', 'start-time', 'end-time', 'status']
+    fields = ['description', 'title', 'start-date', 'end-date', 'start-time', 'end-time', 'status']
     result = command('khal', 'list', '--once', *(arg for key in fields for arg in ('--json', key)),
                      year + '-03-01', year + '-06-30')
-    events = [row for line in result.splitlines() if line for row in json.loads(line) if marker in row['description']]
-    actual = sorted(tuple(e[field] for field in fields[1:]) for e in events)
+    events = [row for line in result.splitlines() if line for row in json.loads(line)
+              if matches(row['description'], row['title'])]
+    actual = sorted(tuple(e[field] for field in fields[2:]) for e in events)
     wanted = sorted((r['date'], r['end'], r['time'], r['time'], r['status']) for r in expected)
     require(actual == wanted, 'khal dates, times or cancellation differ from the twelve-show tour')
     return actual
@@ -84,8 +90,10 @@ if __name__ == '__main__':
     local = root / 'local'
     marker = 'Tour — twelve independent performances'
     data = json.load(sys.stdin)
-    url = data['url']
-    require(re.fullmatch(r'http://127\.0\.0\.1:\d+/\?feed=gigpress-ical-filtered&artist=[13]', url), 'Loopback subscriptions only')
+    url, performer = data['url'], data['performer']
+    require(performer, 'An exact tour artist is required')
+    require(re.fullmatch(r'http://127\.0\.0\.1:\d+/\?feed=gigpress-ical(?:-all|-stable|-filtered&artist=[13])?', url),
+            'Loopback subscriptions only')
     history = root / 'checks.json'
     checks = json.loads(history.read_text()) if history.exists() else []
     require(data['stage'] == ['original', 'moved', 'restored', 'final'][len(checks)], 'Unexpected calendar stage')

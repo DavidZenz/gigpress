@@ -1,5 +1,5 @@
 'use strict';
-// Run last on a disposable visitor site. Both script modes create and independently edit real shows.
+// Run after the visitor counts and before rescheduling. Each script mode creates its own tour.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
