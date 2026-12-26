@@ -63,7 +63,8 @@ function gigpress_bulk_submit(array $post): array|WP_Error {
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !gigpress_listing_allowed() || ($post['gp_complete'] ?? '') !== '1'
 		|| !is_array($commands) || count($commands) !== 1 || !is_string($token) || strlen($token) > 48) return gigpress_bulk_invalid();
 	$command = array_key_first($commands);
-	if (!is_string($command) || !is_string($commands[$command])
+	if (!is_string($command) || !is_string($commands[$command]) || isset($post['show_id']) || isset($post['gp_list'])
+		|| (!in_array($command, array('review', 'cancel'), true) && (isset($post['gp_modes']) || isset($post['gp_values'])))
 		|| !wp_verify_nonce($commands[$command], gigpress_bulk_action($command, $token))) return gigpress_bulk_invalid();
 
 	return gigpress_with_data_lock(static function () use ($token, $command, $post) {

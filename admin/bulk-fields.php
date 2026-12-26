@@ -17,11 +17,12 @@ function gigpress_bulk_modes(string $field): array {
 function gigpress_bulk_patch($modes, $values): array|WP_Error {
 	$fields = gigpress_bulk_fields();
 	$invalid = new WP_Error('invalid', __('Check all six field choices and try again.', 'gigpress'));
-	if (!is_array($modes) || !is_array($values) || array_diff_key($modes, $fields) || array_diff_key($values, $fields)) return $invalid;
+	if (!is_array($modes) || !is_array($values) || array_diff_key($modes, $fields) || array_diff_key($values, $fields)
+		|| array_diff_key($fields, $values)) return $invalid;
 	$patch = array();
 	foreach ($fields as $field => $label) {
 		$mode = $modes[$field] ?? null;
-		$value = $values[$field] ?? '';
+		$value = $values[$field];
 		if (!is_string($mode) || !isset(gigpress_bulk_modes($field)[$mode]) || !is_string($value)) return $invalid;
 		if ($mode === 'keep') continue;
 		if ($mode === 'clear') {

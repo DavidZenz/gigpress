@@ -67,3 +67,66 @@ function gigpress_bulk_review_checks() {
     $checks['bulk_cancel_consumes_review'] = is_wp_error(gigpress_bulk_test_send($review, 'cancel')) && $before === gigpress_bulk_test_snapshot();
     return $checks;
 }
+
+function gigpress_bulk_test_change_record($page, $fields) {
+    global $wpdb;
+    $key = gigpress_bulk_prefix() . $page['record']['token'];
+    $wpdb->update($wpdb->options, array('option_value' => json_encode(array_replace($page['record'], $fields))), array('option_name' => $key));
+}
+
+function gigpress_bulk_field_checks() {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed();
+    $state = gigpress_list_state($fixture['state']);
+    $dest = gigpress_administration_list_seed(1)['state'];
+    $wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'Unavailable tour', 'tour_status' => 'deleted'));
+    $inactive = (string) $wpdb->insert_id;
+    $before = gigpress_bulk_test_snapshot();
+    $draft = gigpress_bulk_test_list($state, $fixture['ids']);
+    $checks = array();
+    $changes = array('show_status' => 'soldout', 'show_tour_id' => (string) $dest['tour_id'], 'show_venue_id' => (string) $dest['venue_id'],
+        'show_price' => '0', 'show_tix_url' => 'https://tickets.example.org/1?a=1&b=2', 'show_tix_phone' => '+43 1234');
+    $valid = gigpress_bulk_test_post($draft, 'review', $changes);
+    foreach (array('empty' => array(), 'blank' => array('show_price' => '  '), 'blank_phone' => array('show_tix_phone' => ''),
+        'too_long' => array('show_price' => str_repeat('å', 256)), 'venue_required' => array('show_venue_id' => null),
+        'missing_venue' => array('show_venue_id' => '2147483647'), 'inactive_tour' => array('show_tour_id' => $inactive),
+        'bad_id' => array('show_tour_id' => '01'), 'wrong_status' => array('show_status' => 'deleted'),
+        'status_required' => array('show_status' => null), 'nested' => array('show_price' => array('12')),
+        'unknown' => array('show_date' => '2030-01-01'), 'url_scheme' => array('show_tix_url' => 'ftp://example.org/'),
+        'url_relative' => array('show_tix_url' => '/tickets/'), 'url_credentials' => array('show_tix_url' => 'https://a:b@example.org')) as $name => $patch) {
+        $response = gigpress_bulk_test_send($draft, 'review', $patch);
+        $checks['bulk_invalid_' . $name] = is_wp_error($response['error'] ?? null) && $response['record'] === $draft['record'];
+    }
+    foreach (array('missing_mode', 'missing_value', 'invalid_mode', 'nested_mode', 'nested_values', 'unknown_mode') as $case) {
+        $post = $valid;
+        if ($case === 'missing_mode') unset($post['gp_modes']['show_status']);
+        if ($case === 'missing_value') unset($post['gp_values']['show_status']);
+        if ($case === 'invalid_mode') $post['gp_modes']['show_price'] = 'delete';
+        if ($case === 'nested_mode') $post['gp_modes']['show_price'] = array('keep');
+        if ($case === 'nested_values') $post['gp_values'] = 'bad';
+        if ($case === 'unknown_mode') $post['gp_modes']['show_related'] = 'set';
+        $checks['bulk_' . $case] = is_wp_error(gigpress_bulk_submit($post)['error'] ?? null);
+    }
+    $checks['bulk_refuses_partial_and_forged'] = is_wp_error(gigpress_bulk_submit(array_replace($valid, array('gp_complete' => ''))))
+        && is_wp_error(gigpress_bulk_submit(array_replace($valid, array('show_id' => $fixture['ids']))))
+        && is_wp_error(gigpress_bulk_submit(array_replace($valid, array('gp_command' => array('review' => 'bad')))));
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $checks['bulk_post_only'] = is_wp_error(gigpress_bulk_submit($valid));
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $review = gigpress_bulk_submit($valid);
+    $checks['bulk_six_choices'] = $review['record']['stage'] === 'review' && $review['record']['patch'] === $changes
+        && count($review['record']['rows'][$fixture['ids'][0]]['original']) === 6 && is_wp_error(gigpress_bulk_submit($valid));
+    $edit = gigpress_bulk_test_send($review, 'correct');
+    $checks['bulk_correct_revokes_old_review'] = $edit['record']['patch'] === $changes && is_wp_error(gigpress_bulk_test_send($review, 'cancel'));
+    $html = gigpress_bulk_test_html($edit);
+    $checks['bulk_correct_keeps_fields'] = gigpress_administration_list_document($html)->query('//select/option[@value="set" and @selected]')->length === 6
+        && str_contains($html, 'tickets.example.org/1?a=1&amp;b=2');
+    $clear = gigpress_bulk_test_send($edit, 'review', array('show_tour_id' => null, 'show_price' => null, 'show_tix_url' => null, 'show_tix_phone' => null));
+    $checks['bulk_explicit_clears'] = $clear['record']['patch'] === array('show_tour_id' => '0', 'show_price' => '', 'show_tix_url' => '', 'show_tix_phone' => '');
+    gigpress_bulk_test_change_record($clear, array('site' => get_current_blog_id() + 1));
+    $checks['bulk_site_boundary'] = is_wp_error(gigpress_bulk_test_send($clear, 'correct'));
+    gigpress_bulk_test_change_record($clear, array('expires' => time() - 1));
+    $checks['bulk_review_expiry'] = is_wp_error(gigpress_bulk_test_send($clear, 'correct'));
+    $checks['bulk_correction_abandonment_read_only'] = gigpress_bulk_test_snapshot() === $before;
+    return $checks;
+}
