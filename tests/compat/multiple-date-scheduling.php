@@ -183,6 +183,72 @@ function gigpress_dates_comparison_checks(array $input, string $otherVenue): arr
     return $checks;
 }
 
+function gigpress_dates_recovery_checks(array $report, array $another): array {
+    global $wpdb;
+    $checks = array();
+    $opened = gigpress_dates_send('view', $report);
+    $checks['dates_history_open'] = ($opened['record'] ?? null) === $report && str_contains($opened['html'], 'gp_dates[retry]');
+    if (!$checks['dates_history_open']) return $checks;
+    $history = gigpress_schedule_history();
+    $checks['dates_history_multiple'] = isset($history[$report['token']], $history[$another['token']])
+        && !isset(gigpress_bulk_history()[$report['token']]) && !isset($history[$report['token']]['shared']);
+    $admin = get_current_user_id();
+    $other = get_user_by('login', 'dates-editor');
+    wp_set_current_user($other->ID);
+    $checks['dates_private_results'] = !gigpress_schedule_history() && isset(gigpress_dates_send('retry', $report)['error'])
+        && isset(gigpress_dates_send('view', $report)['error']);
+    wp_set_current_user($admin);
+    $crossSite = $report;
+    $crossSite['site']++;
+    gigpress_bulk_save($crossSite);
+    $checks['dates_wrong_site_refused'] = !gigpress_bulk_read($report['token'], false, 'dates') && isset(gigpress_dates_send('view', $report)['error']);
+    gigpress_bulk_save($report);
+    $before = gigpress_administration_entry_snapshot();
+    $first = gigpress_dates_send('retry', $report)['record'];
+    $cancelled = gigpress_dates_send('cancel', $first);
+    $checks['dates_retry_cancel'] = ($cancelled['record'] ?? null) === $report
+        && isset(gigpress_dates_send('confirm', $first)['error']) && $before === gigpress_administration_entry_snapshot();
+    $first = gigpress_dates_send('retry', $report)['record'];
+    $second = gigpress_dates_send('retry', $report)['record'];
+    $checks['dates_retry_only_failed'] = array_column($first['rows'], 'date') === array('2036-02-02')
+        && $report['shared'] === $first['shared'] && $first['parent'] === $report['token']
+        && isset(gigpress_dates_send('change_0', $first)['error']) && isset(gigpress_dates_send('correct', $first)['error']);
+    // Move a previous success away. A retry derived from the initial range would recreate it.
+    $success = $report['rows'][0]['show_id'];
+    $wpdb->update(GIGPRESS_SHOWS, array('show_date' => '2036-03-01', 'show_expire' => '2036-03-01'), array('show_id' => $success));
+    $before = gigpress_administration_entry_snapshot();
+    $rollback = gigpress_dates_fault($first, static fn($sql) => str_starts_with($sql, 'INSERT') && str_contains($sql, 'gigpress_bulk_dates_')
+        && str_contains($sql, '_report_') && !str_contains($sql, "'cron'") ? 'SELECT * FROM gigpress_missing_date_result' : $sql);
+    $checks['dates_retry_failed_claim_rollback'] = isset($rollback['error']) && gigpress_bulk_read($report['token'], false, 'dates') === $report
+        && $before === gigpress_administration_entry_snapshot();
+    $result = gigpress_dates_send('confirm', $first);
+    $after = gigpress_administration_entry_snapshot();
+    $new = array_pop($after['shows']);
+    $checks['dates_retry_preserves_success'] = ($result['record']['rows'][0]['state'] ?? '') === 'saved'
+        && $before === $after && $new['show_date'] === '2036-02-02'
+        && $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_SHOWS . " WHERE show_date='2036-02-01'") === '0';
+    $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => $new['show_id']));
+    $before = gigpress_administration_entry_snapshot();
+    $checks['dates_retry_claimed_once'] = isset(gigpress_dates_send('confirm', $second)['error'])
+        && isset(gigpress_dates_send('retry', $report)['error']) && $before === gigpress_administration_entry_snapshot();
+    $match = gigpress_dates_show('2036-02-11', $another['shared'] + array('show_venue_id' => $another['rows'][0]['venue']));
+    $third = gigpress_dates_send('retry', $another)['record'];
+    $checks['dates_retry_rechecks'] = array_column($third['rows'], 'state') === array('existing', 'ready') && $third['rows'][0]['match'] === $match;
+    $match2 = gigpress_dates_show('2036-02-12', $another['shared'] + array('show_venue_id' => $another['rows'][1]['venue']));
+    $before = gigpress_administration_entry_snapshot();
+    $final = gigpress_dates_send('confirm', $third);
+    $checks['dates_retry_late_match'] = array_column($final['record']['rows'] ?? array(), 'match') === array($match, $match2)
+        && $before === gigpress_administration_entry_snapshot();
+    $expired = $final['record'];
+    $expired['expires'] = time() - 1;
+    gigpress_bulk_save($expired);
+    $checks['dates_history_expires'] = !isset(gigpress_schedule_history()[$expired['token']]) && isset(gigpress_dates_send('view', $expired)['error']);
+    $key = gigpress_bulk_prefix('dates') . $expired['token'];
+    gigpress_bulk_expire($key);
+    $checks['dates_expired_cleanup'] = gigpress_bulk_raw($key) === null;
+    return $checks;
+}
+
 function gigpress_dates_transaction_checks(array $input): array {
     global $wpdb;
     $checks = array();
@@ -250,6 +316,7 @@ function gigpress_dates_transaction_checks(array $input): array {
     });
     $checks['dates_failed_readback'] = $writes === 4 && array_column($verify['record']['rows'] ?? array(), 'state') === array('failed', 'failed', 'saved')
         && (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_SHOWS . " WHERE show_date IN ('2036-02-11','2036-02-12')") === 0;
+    if ($checks['dates_failed_readback']) $checks = array_merge($checks, gigpress_dates_recovery_checks($report, $verify['record']));
     return $checks;
 }
 
