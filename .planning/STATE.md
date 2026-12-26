@@ -4,16 +4,16 @@ milestone: v2.8.0
 milestone_name: Show Management and Tour Scheduling
 current_phase: 24
 current_phase_name: Rescheduling and Calendar Continuity
-status: Ready to discuss Phase 24
-stopped_at: Phase 23 verified and complete
-last_updated: "2026-12-26T18:20:58Z"
+status: Executing Phase 24
+stopped_at: Phase 24 decisions and four plans verified
+last_updated: "2026-12-26T19:23:11Z"
 last_activity: 2026-12-26
-last_activity_desc: Verified all five Phase 23 requirements and passed the 129-job rehearsal at 3769115.
-state_head: 3558513350d38995a2396d011a3d2c42033a0208
+last_activity_desc: Planned all six Phase 24 requirements and checked all four approved decisions.
+state_head: 295b2896191d1d6b1c21fc4c13d7f5a938d2840b
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 12
+  total_plans: 16
   completed_plans: 12
   percent: 75
 ---
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 24 — Rescheduling and Calendar Continuity
 Total Phases: 4
-Plan: Not started
+Plan: 1 of 4
 Progress: [████████░░] 75%
-Status: Ready to discuss Phase 24
-Last activity: 2026-12-26 — Verified all five Phase 23 requirements and passed the 129-job rehearsal at 3769115.
+Status: Executing Phase 24
+Last activity: 2026-12-26 — Planned all six Phase 24 requirements and checked all four approved decisions.
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ No open Phase 23 blocker. Bulk editing and multiple-date scheduling require Inno
 
 ## Session Continuity
 
-Last Date: 2026-12-26T18:20:58Z
-Stopped At: Phase 23 verified and complete
-Resume File: .planning/phases/24-rescheduling-and-calendar-continuity/24-HANDOFF.md
+Last Date: 2026-12-26T19:23:11Z
+Stopped At: Phase 24 decisions and four plans verified
+Resume File: .planning/phases/24-rescheduling-and-calendar-continuity/24-01-PLAN.md
 
-Discuss MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12 using the [rescheduling handoff](phases/24-rescheduling-and-calendar-continuity/24-HANDOFF.md) and [milestone research](research/SUMMARY.md). Keep [publication](../docs/releasing.md) separate from the rehearsal.
+[Phase 24 decisions](phases/24-rescheduling-and-calendar-continuity/24-CONTEXT.md) and [validation](phases/24-rescheduling-and-calendar-continuity/24-VALIDATION.md) cover the remaining six requirements. Keep publication separate from the rehearsal.
