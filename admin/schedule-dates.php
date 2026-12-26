@@ -128,29 +128,111 @@ function gigpress_schedule_shared(array $input, string $first, array &$errors): 
 	return $shared;
 }
 
-function gigpress_schedule_review(array $input, array &$errors): array {
+/** Artist is common to the batch. The remaining CSV identity includes the exact local second. */
+function gigpress_schedule_identity(string $venue, string $date, string $time): string {
+	return $venue . '/' . $date . '/' . $time;
+}
+
+/** One bounded set of lookups for the review or its locked recheck. A failed read is never an empty set. */
+function gigpress_schedule_snapshot(array $shared, array $rows, bool $lock = false): array {
+	global $wpdb;
+	$suffix = $lock ? ' FOR UPDATE' : '';
+	$artists = gigpress_bulk_records(GIGPRESS_ARTISTS, 'artist_id', array($shared['show_artist_id']), $lock);
+	$venues = gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array_column($rows, 'venue'), $lock);
+	$tours = gigpress_bulk_records(GIGPRESS_TOURS, 'tour_id', array($shared['show_tour_id']), $lock);
+	$artist = $artists[$shared['show_artist_id']] ?? null;
+	$tour = $tours[$shared['show_tour_id']] ?? null;
+	$post = null;
+	if ($shared['show_related']) {
+		$posts = gigpress_permanent_rows($wpdb->prepare("SELECT ID, post_type, post_status, post_author, post_title FROM {$wpdb->posts} WHERE ID = %d",
+			$shared['show_related']) . $suffix);
+		$post = $posts[0] ?? null;
+	}
+	$available = $artist && (!$shared['show_tour_id'] || ($tour['tour_status'] ?? '') === 'active')
+		&& (!$shared['show_related'] || ($post && $post['post_type'] === 'post' && current_user_can('edit_post', (int) $post['ID'])
+			&& in_array($post['post_status'], array('publish', 'future', 'pending', 'draft', 'private'), true)));
+	$signature = $available ? hash('sha256', serialize(array($artist, $tour, $post))) : '';
+	$names = array('artist' => $artist['artist_name'] ?? '', 'tour' => $tour['tour_name'] ?? '', 'post' => $post['post_title'] ?? '');
+
+	$matches = $tuples = array();
+	$values = array($shared['show_artist_id']);
+	foreach ($rows as $row) {
+		$tuples[] = '(%d,%s,%s)';
+		array_push($values, $row['venue'], $row['date'], $row['time']);
+	}
+	$sql = 'SELECT show_id, show_venue_id, show_date, show_time FROM ' . GIGPRESS_SHOWS
+		. " WHERE show_artist_id = %d AND show_status != 'deleted' AND (show_venue_id, show_date, show_time) IN ("
+		. implode(',', $tuples) . ') ORDER BY show_id' . $suffix;
+	foreach (gigpress_permanent_rows($wpdb->prepare($sql, $values)) as $show) {
+		$key = gigpress_schedule_identity($show['show_venue_id'], $show['show_date'], $show['show_time']);
+		$matches[$key] ??= (int) $show['show_id'];
+	}
+	return compact('venues', 'signature', 'names', 'matches');
+}
+
+/** Classify the full proposal. Rechecks may only reduce the reviewed set of ready dates. */
+function gigpress_schedule_compare(array $rows, array $data, string $signature): array {
+	$seen = array();
+	foreach ($rows as &$row) {
+		if ($row['state'] !== 'ready') continue;
+		$venue = $data['venues'][$row['venue']] ?? null;
+		$stamp = $venue ? hash('sha256', serialize($venue)) : '';
+		$key = gigpress_schedule_identity($row['venue'], $row['date'], $row['time']);
+		if ($signature === '' || $signature !== $data['signature'] || !$stamp || (isset($row['stamp']) && $row['stamp'] !== $stamp)) {
+			$row['state'] = 'unavailable';
+			$row['problem'] = __('A shared choice or venue changed. Review it again.', 'gigpress');
+		} elseif (isset($data['matches'][$key])) {
+			$row['state'] = 'existing';
+			$row['match'] = $data['matches'][$key];
+			$row['problem'] = __('Matching show already exists.', 'gigpress');
+		} elseif (isset($seen[$key])) {
+			$row['state'] = 'duplicate';
+			$row['problem'] = __('Repeated performance. Change its venue or time to add it.', 'gigpress');
+		} else {
+			$row['stamp'] = $stamp;
+			$seen[$key] = true;
+		}
+	}
+	unset($row);
+	return $rows;
+}
+
+function gigpress_schedule_review(array $input, array &$errors, array $overrides = array()): array {
 	$dates = gigpress_schedule_expand($input, $errors);
-	$time = gigpress_schedule_clock($input['clock']);
-	if ($time === null) $errors['clock'] = __('Enter a time as HH:MM or HH:MM:SS. Leave it empty for an unspecified time. 00:00:01 is reserved.', 'gigpress');
+	$sharedTime = gigpress_schedule_clock($input['clock']);
+	if ($sharedTime === null) $errors['clock'] = __('Enter a time as HH:MM or HH:MM:SS. Leave it empty for an unspecified time. 00:00:01 is reserved.', 'gigpress');
 	if (!preg_match('/\A[1-9]\d{0,6}\z/', $input['length'])) $errors['length'] = __('Enter a positive number of days.', 'gigpress');
 	if ($errors) return array();
 	$shared = gigpress_schedule_shared($input, $dates[0], $errors);
 	if ($errors) return array();
 	$offset = (int) $input['length'] - 1;
-	$rows = array();
-	$venue = $input['show_venue_id'];
-	$venues = gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array($venue), false);
+	$rows = $counts = array();
 	foreach ($dates as $date) {
 		$end = gigpress_event_date($date)->modify("+$offset days")->format('Y-m-d');
 		if (!gigpress_schedule_date($end)) {
 			$errors['length'] = __('Choose a shorter length so every show ends by 9999-12-31.', 'gigpress');
 			return array();
 		}
+		// Corrections stay with this occurrence after sorting, including two starts on one day.
+		$counts[$date] = ($counts[$date] ?? 0) + 1;
+		$key = $date . '/' . $counts[$date];
+		$time = $overrides[$key]['time'] ?? $sharedTime;
+		$venue = $overrides[$key]['venue'] ?? $input['show_venue_id'];
 		$problem = gigpress_schedule_time_problem($date, $time);
 		if (!$problem && $end !== $date) $problem = gigpress_schedule_time_problem($end, $time);
 		$state = $problem ? 'invalid' : 'ready';
-		$label = gigpress_bulk_value('show_venue_id', $venue, compact('venues'));
-		$rows[] = compact('date', 'end', 'time', 'venue', 'label', 'state', 'problem');
+		$rows[] = compact('date', 'end', 'time', 'venue', 'state', 'problem', 'key');
 	}
-	return compact('input', 'shared', 'rows') + array('timezone' => wp_timezone_string());
+	usort($rows, static fn($a, $b) => array($a['date'], $a['time']) <=> array($b['date'], $b['time']));
+	$overrides = array_intersect_key($overrides, array_flip(array_column($rows, 'key')));
+	$data = gigpress_schedule_snapshot($shared, $rows);
+	$signature = $data['signature'];
+	$names = $data['names'];
+	foreach ($rows as &$row) {
+		$row['label'] = isset($data['venues'][$row['venue']]) ? gigpress_bulk_value('show_venue_id', $row['venue'], $data)
+			: sprintf(__('Unavailable venue #%d', 'gigpress'), $row['venue']);
+	}
+	unset($row);
+	$rows = gigpress_schedule_compare($rows, $data, $signature);
+	return compact('input', 'shared', 'rows', 'overrides', 'signature', 'names') + array('timezone' => wp_timezone_string());
 }

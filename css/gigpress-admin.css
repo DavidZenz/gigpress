@@ -893,3 +893,17 @@ legend {
 	.gp-dates-pair, .gp-dates-rows li { grid-template-columns: minmax(0, 1fr); }
 	.gp-dates-rows li { gap: 8px; }
 }
+
+.gp-dates-counts { font-weight: 600; }
+.gp-dates-details { display: grid; grid-template-columns: minmax(7em, 20%) minmax(0, 1fr); gap: 6px 12px; }
+.gp-dates-details dt { font-weight: 600; }
+.gp-dates-details dd { margin: 0; white-space: pre-line; }
+.gp-dates-rows [data-state="invalid"] { padding-left: 12px; border-left: 4px solid #b32d2e; }
+.gp-dates-rows :is([data-state="duplicate"], [data-state="existing"], [data-state="unavailable"]) {
+	padding-left: 12px;
+	border-left: 4px solid #dba617;
+}
+@media screen and (max-width: 480px) {
+	.gp-dates-details { display: block; }
+	.gp-dates-details dd { margin: 0 0 8px; }
+}

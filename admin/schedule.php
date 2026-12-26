@@ -45,6 +45,49 @@ function gigpress_schedule_input(array $input): bool {
 	return true;
 }
 
+/** Index addresses a row of this immutable review only. Changes mint a new preview. */
+function gigpress_schedule_change(string $command, array $record, array $input): array|WP_Error {
+	if (isset($record['parent'])) return gigpress_schedule_invalid();
+	if ($command === 'correct') {
+		$draft = gigpress_schedule_open('draft', array_intersect_key($record, array('input' => true, 'overrides' => true)), $record);
+		return array('kind' => 'entry', 'input' => $record['input'], 'record' => $draft['record']);
+	}
+	if ($command === 'back') return array('kind' => 'review', 'record' => $record);
+	if (!preg_match('/\A(change|update|reset)_(0|[1-9]\d?)\z/', $command, $parts)) return gigpress_schedule_invalid();
+	$index = (int) $parts[2];
+	$row = $record['rows'][$index] ?? null;
+	if (!$row) return gigpress_schedule_invalid();
+	$errors = array();
+	$overrides = $record['overrides'];
+	$key = $row['key'];
+	if ($parts[1] === 'change') {
+		$input = array('venue' => $row['venue'], 'clock' => gigpress_time_is_unspecified($row['time']) ? '' : $row['time']);
+		return array('kind' => 'change') + compact('record', 'index', 'input');
+	}
+	if ($parts[1] === 'reset') {
+		unset($overrides[$key]);
+	} else {
+		if (count($input) !== 2 || !is_string($input['venue'] ?? null) || !is_string($input['clock'] ?? null)) return gigpress_schedule_invalid();
+		$venue = $input['venue'];
+		if (!gigpress_list_positive_id($venue) || !gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array($venue), false)) {
+			$errors['venue'] = __('Choose an existing venue.', 'gigpress');
+		}
+		$time = gigpress_schedule_clock($input['clock']);
+		if ($time === null) $errors['clock'] = __('Choose a valid time or leave it empty.', 'gigpress');
+		else {
+			$problem = gigpress_schedule_time_problem($row['date'], $time) ?: gigpress_schedule_time_problem($row['end'], $time);
+			if ($problem) $errors['clock'] = $problem;
+		}
+		if ($errors) return array('kind' => 'change') + compact('record', 'index', 'input', 'errors');
+		$overrides[$key] = array_diff_assoc(compact('venue', 'time'), array(
+			'venue' => $record['input']['show_venue_id'], 'time' => gigpress_schedule_clock($record['input']['clock'])));
+		if (!$overrides[$key]) unset($overrides[$key]);
+	}
+	$proposal = gigpress_schedule_review($record['input'], $errors, $overrides);
+	if ($errors) return new WP_Error('changed', __('Shared details changed. Edit the schedule and review it again.', 'gigpress'));
+	return gigpress_schedule_open('review', $proposal, $record);
+}
+
 function gigpress_schedule_dispatch(string $command, array $record, array $input): array|WP_Error {
 	$stage = $record['stage'] ?? 'entry';
 	if ($command === 'cancel' && in_array($stage, array('review', 'draft'), true)) {
@@ -55,10 +98,11 @@ function gigpress_schedule_dispatch(string $command, array $record, array $input
 		$input += array('weekdays' => array());
 		if (!gigpress_schedule_input($input)) return gigpress_schedule_invalid();
 		$errors = array();
-		$proposal = gigpress_schedule_review($input, $errors);
+		$proposal = gigpress_schedule_review($input, $errors, $record['overrides'] ?? array());
 		if ($errors) return array('kind' => 'entry') + compact('errors', 'input', 'record');
 		return gigpress_schedule_open('review', $proposal, $record);
 	}
+	if ($stage === 'review') return gigpress_schedule_change($command, $record, $input);
 	return gigpress_schedule_invalid();
 }
 
@@ -70,7 +114,7 @@ function gigpress_schedule_submit(array $post): array|WP_Error {
 		|| !is_array($commands) || count($commands) !== 1 || !is_string($token) || strlen($token) > 48 || !is_array($input)
 		|| isset($post['gpaction']) || isset($post['show_id']) || isset($post['gp_bulk'])) return gigpress_schedule_invalid();
 	$command = array_key_first($commands);
-	if (!is_string($command) || !is_string($commands[$command]) || ($input && !in_array($command, array('review', 'cancel'), true))
+	if (!is_string($command) || !is_string($commands[$command]) || ($input && !preg_match('/\A(review|cancel|back|(?:reset|update)_\d{1,2})\z/', $command))
 		|| !wp_verify_nonce($commands[$command], gigpress_schedule_action($command, $token))) return gigpress_schedule_invalid();
 	return gigpress_with_data_lock(static function () use ($token, $command, $input) {
 		$record = $token === '' ? array() : gigpress_bulk_read($token, false, 'dates');

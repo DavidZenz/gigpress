@@ -130,27 +130,79 @@ function gigpress_schedule_entry(array $form): void {
 	gigpress_schedule_close();
 }
 
+function gigpress_schedule_edit_link(int $id): void {
+	$url = add_query_arg(array('page' => 'gigpress/gigpress.php', 'gpaction' => 'edit', 'show_id' => $id), admin_url('admin.php'));
+	echo '<a href="' . esc_url($url) . '">' . esc_html(sprintf(__('Edit show #%d', 'gigpress'), $id)) . '</a>';
+}
+
+function gigpress_schedule_change_form(array $result): void {
+	$record = $result['record'];
+	$index = $result['index'];
+	$row = $record['rows'][$index];
+	gigpress_schedule_form($record);
+	echo '<div class="gp-dates-panel"><h2>' . esc_html(sprintf(__('Performance on %s', 'gigpress'), $row['date'])) . '</h2>';
+	echo '<p>' . esc_html($row['label'] . ' · ' . $record['timezone']) . '</p><div class="gp-dates-pair">';
+	gigpress_schedule_field($result, 'venue', __('Venue for this show', 'gigpress'), gigpress_schedule_venues());
+	gigpress_schedule_field($result, 'clock', __('Time for this show', 'gigpress'), 'time', __('Leave blank for an unspecified time.', 'gigpress'));
+	echo '</div><div class="gp-bulk-actions">';
+	gigpress_schedule_button('update_' . $index, __('Update review', 'gigpress'), $record, true);
+	if (isset($record['overrides'][$row['key']])) gigpress_schedule_button('reset_' . $index, __('Use shared details', 'gigpress'), $record);
+	gigpress_schedule_button('back', __('Back to review', 'gigpress'), $record);
+	echo '</div></div>';
+	gigpress_schedule_close();
+}
+
 function gigpress_schedule_rows(array $record): void {
+	$editable = $record['stage'] === 'review' && !isset($record['parent']);
 	echo '<ol class="gp-dates-rows">';
-	foreach ($record['rows'] as $row) {
+	foreach ($record['rows'] as $index => $row) {
 		$range = $row['date'] === $row['end'] ? $row['date'] : $row['date'] . ' – ' . $row['end'];
 		$time = gigpress_time_is_unspecified($row['time']) ? __('Time not specified', 'gigpress') : $row['time'];
-		echo '<li><span><strong>' . esc_html($range) . '</strong> · ' . esc_html($time) . '<br />' . esc_html($row['label']) . '</span>';
-		echo '<span>' . esc_html($row['problem'] ?: __('Ready', 'gigpress')) . '</span></li>';
+		echo '<li data-state="' . esc_attr($row['state']) . '"><span><strong>' . esc_html($range) . '</strong> · ' . esc_html($time) . '<br />' . esc_html($row['label']);
+		if ($editable && isset($record['overrides'][$row['key']])) echo '<br /><em>' . esc_html__('Individual details', 'gigpress') . '</em>';
+		echo '</span><span>' . esc_html($row['problem'] ?: __('Ready', 'gigpress'));
+		if (isset($row['match'])) {
+			echo '<br />';
+			gigpress_schedule_edit_link($row['match']);
+		}
+		echo '</span>';
+		if ($editable) gigpress_schedule_button('change_' . $index, sprintf(__('Change #%d', 'gigpress'), $index + 1), $record);
+		echo '</li>';
 	}
 	echo '</ol>';
 }
 
 function gigpress_schedule_comparison(array $record): void {
-	echo '<p>' . esc_html(sprintf(__('%1$d performances in %2$s. Review expires in 15 minutes. No shows have been saved.', 'gigpress'),
-		count($record['rows']), $record['timezone'])) . '</p>';
-	echo '<div class="gp-dates-panel">';
-	foreach (array('show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_notes') as $key) {
-		if ($record['shared'][$key] !== '') echo '<p>' . esc_html($record['shared'][$key]) . '</p>';
+	$counts = array_count_values(array_column($record['rows'], 'state'));
+	$ready = $counts['ready'] ?? 0;
+	$invalid = $counts['invalid'] ?? 0;
+	$total = count($record['rows']);
+	echo '<p class="gp-dates-counts">' . esc_html(sprintf(__('Total %1$d · Ready %2$d · Skipped %3$d · Needs correction %4$d', 'gigpress'),
+		$total, $ready, $total - $ready - $invalid, $invalid)) . '</p>';
+	echo '<p>' . esc_html(sprintf(__('Site time in %1$s. Confirm by %2$s. No shows have been saved.', 'gigpress'),
+		$record['timezone'], wp_date('H:i:s', $record['expires']))) . '</p>';
+	if ($invalid) echo '<p class="gigpress-field-error">' . esc_html__('Correct the highlighted times before saving.', 'gigpress') . '</p>';
+	if (!$ready && !$invalid) echo '<p>' . esc_html__('There are no new dates to save.', 'gigpress') . '</p>';
+	$s = $record['shared'];
+	$names = $record['names'];
+	echo '<div class="gp-dates-panel"><h2>' . esc_html(sprintf('%s (#%d)', $names['artist'], $s['show_artist_id'])) . '</h2>';
+	$details = array(
+		__('Status', 'gigpress') => gigpress_list_statuses()[$s['show_status']],
+		__('Tour', 'gigpress') => $s['show_tour_id'] ? sprintf('%s (#%d)', $names['tour'], $s['show_tour_id']) : '',
+		__('Related post', 'gigpress') => $s['show_related'] ? sprintf('%s (#%d)', $names['post'], $s['show_related']) : '',
+		__('Admittance', 'gigpress') => $s['show_ages'], __('Price', 'gigpress') => $s['show_price'],
+		__('Ticket URL', 'gigpress') => $s['show_tix_url'], __('Ticket phone', 'gigpress') => $s['show_tix_phone'],
+		__('External URL', 'gigpress') => $s['show_external_url'], __('Notes', 'gigpress') => $s['show_notes'],
+	);
+	echo '<dl class="gp-dates-details">';
+	foreach ($details as $label => $value) {
+		if ($value !== '') echo '<dt>' . esc_html($label) . '</dt><dd>' . esc_html($value) . '</dd>';
 	}
+	echo '</dl>';
 	gigpress_schedule_form($record);
 	gigpress_schedule_rows($record);
 	echo '<div class="gp-bulk-actions">';
+	if (!isset($record['parent'])) gigpress_schedule_button('correct', __('Edit schedule', 'gigpress'), $record);
 	gigpress_schedule_button('cancel', __('Cancel', 'gigpress'), $record);
 	echo '</div>';
 	gigpress_schedule_close();
@@ -169,7 +221,7 @@ function gigpress_schedule_screen(): array|WP_Error {
 	try {
 		$result = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? gigpress_schedule_submit(wp_unslash($_POST)) : array('kind' => 'entry');
 		$kind = is_wp_error($result) ? 'error' : $result['kind'];
-		$headings = array('entry' => __('Multiple dates', 'gigpress'), 'review' => __('Review dates', 'gigpress'), 'error' => __('Multiple dates', 'gigpress'));
+		$headings = array('entry' => __('Multiple dates', 'gigpress'), 'review' => __('Review dates', 'gigpress'), 'change' => __('Change performance', 'gigpress'), 'error' => __('Multiple dates', 'gigpress'));
 		echo '<div class="wrap gigpress gigpress-entry gp-dates"><h1>' . esc_html($headings[$kind]) . '</h1>';
 		echo '<p class="gp-schedule-links"><a href="' . esc_url(admin_url('admin.php?page=gigpress/gigpress.php')) . '">' . esc_html__('Add a show', 'gigpress')
 			. '</a><a href="' . esc_url(admin_url('admin.php?page=gigpress-shows')) . '">' . esc_html__('Shows', 'gigpress') . '</a></p>';
@@ -184,6 +236,7 @@ function gigpress_schedule_screen(): array|WP_Error {
 				echo '</ul></div>';
 			}
 			if ($kind === 'entry') gigpress_schedule_entry($result);
+			if ($kind === 'change') gigpress_schedule_change_form($result);
 			if ($kind === 'review') gigpress_schedule_comparison($result['record']);
 		}
 		echo '</div>';
