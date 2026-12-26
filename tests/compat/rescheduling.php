@@ -110,3 +110,113 @@ function gigpress_move_preview_checks() {
         return $checks;
     } finally { update_option('timezone_string', $previous); }
 }
+
+function gigpress_move_test_fault($page, $command, $filter) {
+    add_filter('query', $filter);
+    try { return gigpress_move_test_send($page, $command); }
+    finally { remove_filter('query', $filter); }
+}
+
+function gigpress_move_test_dates($ids) {
+    return array_map(static fn($id) => gigpress_trash_row($id)['show_date'], $ids);
+}
+
+function gigpress_move_confirm_checks() {
+    global $wpdb;
+    $owner = get_current_user_id();
+    $previous = get_option('timezone_string');
+    update_option('timezone_string', 'Europe/Vienna');
+    try {
+        $fixture = gigpress_move_test_seed(array(array('2027-03-26', '19:30:12', '2027-03-28'),
+            array('2027-03-28', '19:30:12'), array('2027-10-30', '00:00:01', '2027-11-01'),
+            array('2027-10-30', '00:00:00'), array('2027-10-29', '02:30:00'), array('2027-11-10')));
+        [$a, $b, $c, $d, $e, $other] = $fixture['ids'];
+        $post = wp_insert_post(array('post_title' => 'Original dates', 'post_status' => 'publish'));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_related' => $post, 'show_multi' => 1, 'show_status' => 'soldout'), array('show_id' => $a));
+        $wpdb->update(GIGPRESS_SHOWS, array('show_multi' => 1, 'show_status' => 'cancelled'), array('show_id' => $c));
+        $before = gigpress_bulk_test_snapshot();
+        $review = gigpress_move_test_review($fixture, 2, array($a, $b, $c, $d, $e));
+        $state = gigpress_list_state(array('view_show_id' => $a));
+        $old = gigpress_list_page($state)['rows'][0];
+        $uid = gigpress_calendar_legacy_uid($old);
+        $checks = array();
+        $checks['move_reject_changed_request'] = is_wp_error(gigpress_move_test_send($review, 'confirm', array('gp_days' => '7')))
+            && is_wp_error(gigpress_move_test_send($review, 'confirm', array('show_id' => array($other))))
+            && is_wp_error(gigpress_move_test_send($review, 'confirm', array('gp_complete' => '0')))
+            && is_wp_error(gigpress_move_test_send($review, 'confirm', array('gp_command' => array('confirm' => 'bad'))));
+        wp_set_current_user(gigpress_bulk_test_owner());
+        $checks['move_owner_only'] = is_wp_error(gigpress_move_test_send($review, 'confirm'));
+        wp_set_current_user($owner);
+        update_option('timezone_string', 'UTC');
+        $denied = gigpress_move_test_send($review, 'confirm');
+        $checks['move_changed_timezone'] = is_wp_error($denied) && $denied->get_error_code() === 'timezone'
+            && $before === gigpress_bulk_test_snapshot();
+        update_option('timezone_string', 'Europe/Vienna');
+        $report = gigpress_move_test_send($review, 'confirm');
+        $checks['move_confirm'] = is_array($report) && array_column($report['record']['rows'], 'status')
+            === array('changed', 'changed', 'changed', 'changed', 'conflict');
+        if (!$checks['move_confirm']) return $checks;
+        $changed = $before;
+        $expected = array($a => array('2027-03-28', '2027-03-30'), $b => array('2027-03-30', '2027-03-30'),
+            $c => array('2027-11-01', '2027-11-03'), $d => array('2027-11-01', '2027-11-01'));
+        foreach ($changed['shows'] as &$row) {
+            if (isset($expected[$row['show_id']])) [$row['show_date'], $row['show_expire']] = $expected[$row['show_id']];
+        }
+        unset($row);
+        $checks['move_exact_dates_only'] = $changed === gigpress_bulk_test_snapshot() && is_wp_error(gigpress_move_test_send($review, 'confirm'));
+        $identity = gigpress_calendar_decode_state(get_option(gigpress_calendar_state_key($a)));
+        $checks['move_cold_calendar_identity'] = $identity['regular_uid'] === $uid
+            && $identity['fingerprint'] === gigpress_calendar_fingerprint(gigpress_calendar_payload($old));
+        $checks['move_visible_results'] = str_contains(gigpress_move_test_html($report), 'Moved 4 · Skipped 1 · Failed 0')
+            && $report['record']['expires'] <= time() + DAY_IN_SECONDS && $report['record']['expires'] > time() + DAY_IN_SECONDS - 60;
+        $restored = gigpress_move_test_send($report, 'undo');
+        $checks['move_full_undo'] = array_column($restored['record']['rows'], 'undo') === array_fill(0, 4, 'restored')
+            && $before === gigpress_bulk_test_snapshot() && is_wp_error(gigpress_move_test_send($report, 'undo'));
+        return $checks;
+    } finally { update_option('timezone_string', $previous); }
+}
+
+function gigpress_move_group_checks() {
+    global $wpdb;
+    $checks = array();
+    foreach (array('late', 'changed', 'write', 'undo-write', 'undo-late', 'undo-changed') as $case) {
+        $fixture = gigpress_move_test_seed(array(array('2032-03-04'), array('2032-03-03'), array('2032-03-02'),
+            array('2032-03-10'), array('2032-03-19')));
+        [$a, $b, $c, $d, $other] = $fixture['ids'];
+        $review = gigpress_move_test_review($fixture, -1, array($a, $b, $c, $d));
+        $undo = str_starts_with($case, 'undo');
+        $page = $undo ? gigpress_move_test_send($review, 'confirm') : $review;
+        if (str_ends_with($case, 'late')) {
+            $date = $undo ? '2032-03-04' : '2032-03-01';
+            $wpdb->update(GIGPRESS_SHOWS, array('show_date' => $date, 'show_expire' => $date), array('show_id' => $other));
+        }
+        if (str_ends_with($case, 'changed')) $wpdb->update(GIGPRESS_SHOWS, array('show_notes' => 'Later work'), array('show_id' => $b));
+        $snapshot = gigpress_bulk_test_snapshot();
+        foreach ($snapshot['shows'] as &$row) {
+            if ((int) $row['show_id'] === $d) $row['show_expire'] = $row['show_date'] = $undo ? '2032-03-10' : '2032-03-09';
+        }
+        unset($row);
+        $command = $undo ? 'undo' : 'confirm';
+        $fault = str_ends_with($case, 'write');
+        $result = $fault ? gigpress_move_test_fault($page, $command, gigpress_bulk_test_fail_show($b))
+            : gigpress_move_test_send($page, $command);
+        $expected = array_fill(0, 3, $fault ? 'failed' : 'conflict');
+        $expected[] = $undo ? 'restored' : 'changed';
+        $checks['move_group_' . str_replace('-', '_', $case)] = is_array($result) && $snapshot === gigpress_bulk_test_snapshot()
+            && array_column($result['record']['rows'], $undo ? 'undo' : 'status') === $expected;
+        if ($case === 'undo-write') {
+            $retry = gigpress_move_test_send($result, 'undo');
+            $checks['move_retry_failed_undo'] = array_column($retry['record']['rows'], 'undo') === array_fill(0, 4, 'restored')
+                && gigpress_move_test_dates($fixture['ids']) === array('2032-03-04', '2032-03-03', '2032-03-02', '2032-03-10', '2032-03-19');
+        }
+    }
+
+    $fixture = gigpress_move_test_seed(array(array('2033-01-02'), array('2033-01-03'), array('2033-01-10')));
+    [$a, $b, $c] = $fixture['ids'];
+    $review = gigpress_move_test_review($fixture, 1, array($a, $c));
+    $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => $b));
+    $report = gigpress_move_test_send($review, 'confirm');
+    $checks['move_never_promotes_conflict'] = array_column($report['record']['rows'], 'status') === array('conflict', 'changed')
+        && gigpress_move_test_dates(array($a, $c)) === array('2033-01-02', '2033-01-11');
+    return $checks;
+}
