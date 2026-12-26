@@ -17,7 +17,8 @@ const site = task => execFileSync('docker', ['compose', 'exec', '-T', '-e', 'COM
     'wordpress', 'php', '/compat/updates/site.php', task], { encoding: 'utf8' });
 const snapshot = () => JSON.parse(site('snapshot'));
 async function login(browser, username) {
-    const page = await browser.newPage();
+    // Keep successive admin navigations stable while exercising the real upload and overwrite controls.
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
     page.setDefaultTimeout(45000);
     await page.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
     await page.goto(base + '/wp-login.php');

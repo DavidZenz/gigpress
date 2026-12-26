@@ -12,7 +12,8 @@ const shortcode = '#gp-listing-shortcode';
 const errors = [];
 
 async function login(browser, js, user = 'browser-editor') {
-    const page = await browser.newPage({ javaScriptEnabled: js, viewport: { width: 1440, height: 980 } });
+    // Native form submissions can outpace WordPress view transitions. Keep every page error actionable.
+    const page = await browser.newPage({ javaScriptEnabled: js, reducedMotion: 'reduce', viewport: { width: 1440, height: 980 } });
     page.setDefaultTimeout(12000);
     page.on('pageerror', err => errors.push(err.message));
     await page.goto(session.url + '/wp-login.php');

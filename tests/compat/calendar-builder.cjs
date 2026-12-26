@@ -15,7 +15,8 @@ const shortcode = '#gp-calendar-shortcode';
 const errors = [];
 
 async function login(browser, js = true) {
-    const page = await browser.newPage({ javaScriptEnabled: js, viewport: { width: 1440, height: 980 } });
+    // Five real artist submissions follow in quick succession. Avoid overlapping WordPress view transitions.
+    const page = await browser.newPage({ javaScriptEnabled: js, reducedMotion: 'reduce', viewport: { width: 1440, height: 980 } });
     page.setDefaultTimeout(10000);
     page.on('pageerror', err => errors.push(err.message));
     await page.goto(session.url + '/wp-login.php');
