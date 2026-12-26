@@ -229,6 +229,9 @@ function gigpress_dates_recovery_checks(array $report, array $another): array {
         && $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_SHOWS . " WHERE show_date='2036-02-01'") === '0';
     $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => $new['show_id']));
     $before = gigpress_administration_entry_snapshot();
+    $claimed = gigpress_bulk_read($report['token'], false, 'dates');
+    $checks['dates_retry_discards_details'] = !empty($claimed['retried']) && !isset($claimed['shared'])
+        && !isset($result['record']['shared']) && isset(gigpress_dates_send('view', $report)['record']);
     $checks['dates_retry_claimed_once'] = isset(gigpress_dates_send('confirm', $second)['error'])
         && isset(gigpress_dates_send('retry', $report)['error']) && $before === gigpress_administration_entry_snapshot();
     $match = gigpress_dates_show('2036-02-11', $another['shared'] + array('show_venue_id' => $another['rows'][0]['venue']));
@@ -365,6 +368,9 @@ function gigpress_dates_confirm_checks(array $input, array $weekly, string $othe
     $checks['dates_exact_overrides'] = array_column($created, 'show_venue_id') === array_column($review['rows'], 'venue')
         && array_column($created, 'show_time') === array_column($review['rows'], 'time')
         && $created[3]['show_time'] === '00:00:00' && $created[4]['show_time'] === '00:00:01';
+    $checks['dates_discard_completed_details'] = !isset($report['shared']) && !isset($report['input'])
+        && !isset($report['overrides']) && !isset($report['names']['post'])
+        && gigpress_dates_send('view', $report)['record'] === $report;
     $checks['dates_shared_columns'] = true;
     foreach ($review['shared'] as $name => $value) {
         if (array_column($created, $name) !== array_fill(0, 12, $value)) $checks['dates_shared_columns'] = false;
@@ -395,6 +401,8 @@ function gigpress_dates_confirm_checks(array $input, array $weekly, string $othe
     $snapshot = gigpress_administration_entry_snapshot();
     $result = gigpress_dates_send('confirm', $review);
     $rows = $result['record']['rows'];
+    $checks['dates_retire_stale_link'] = !isset($rows[0]['match']) && !str_contains($result['html'], 'Edit show #' . $match . '<')
+        && str_contains($rows[0]['problem'], 'review');
     $checks['dates_late_duplicate'] = array_column($rows, 'state') === array('existing', 'saved', 'duplicate', 'existing')
         && $rows[3]['match'] === $new && count(array_column($rows, 'show_id')) === 1;
     $after = gigpress_administration_entry_snapshot();
@@ -403,11 +411,21 @@ function gigpress_dates_confirm_checks(array $input, array $weekly, string $othe
         && !str_contains($result['html'], 'gp_dates[retry]') && str_contains($result['html'], 'Skipped 3');
     $checks['dates_unavailable_destination'] = false;
     $review = gigpress_dates_send('review', array(), array_replace($input, array('dates' => '2035-06-07', 'show_tour_id' => $tour)))['record'];
+    $editing = gigpress_dates_send('review', array(), array_replace($input, array('show_tour_id' => $tour)))['record'];
     $wpdb->update(GIGPRESS_TOURS, array('tour_status' => 'deleted'), array('tour_id' => $tour));
     $before = gigpress_administration_entry_snapshot();
     $response = gigpress_dates_send('confirm', $review);
     $checks['dates_unavailable_destination'] = ($response['record']['rows'][0]['state'] ?? '') === 'unavailable'
         && $before === gigpress_administration_entry_snapshot();
+    $draft = gigpress_dates_send('update_0', $editing, array('venue' => $otherVenue, 'clock' => '15:45'));
+    $checks['dates_keep_corrections_on_change'] = ($draft['kind'] ?? '') === 'entry' && isset($draft['errors']['show_tour_id'])
+        && $draft['input'] === $editing['input'] && ($draft['record']['stage'] ?? '') === 'draft'
+        && isset(gigpress_dates_send('confirm', $editing)['error']);
+    if ($checks['dates_keep_corrections_on_change']) {
+        $updated = gigpress_dates_send('review', $draft['record'], $input);
+        $checks['dates_keep_corrections_on_change'] = ($updated['record']['rows'][0]['venue'] ?? '') === $otherVenue
+            && $updated['record']['rows'][0]['time'] === '15:45:00' && $before === gigpress_administration_entry_snapshot();
+    }
     $wpdb->update(GIGPRESS_TOURS, array('tour_status' => 'active'), array('tour_id' => $tour));
     return $checks;
 }

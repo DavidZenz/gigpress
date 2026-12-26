@@ -47,13 +47,17 @@ function gigpress_schedule_input(array $input): bool {
 	return true;
 }
 
+/** Keep the proposed corrections even if a shared destination disappeared while editing one row. */
+function gigpress_schedule_draft(array $record, array $overrides, array $errors = array()): array {
+	$input = $record['input'];
+	$draft = gigpress_schedule_open('draft', compact('input', 'overrides'), $record);
+	return array('kind' => 'entry', 'record' => $draft['record']) + compact('input', 'errors');
+}
+
 /** Index addresses a row of this immutable review only. Changes mint a new preview. */
 function gigpress_schedule_change(string $command, array $record, array $input): array|WP_Error {
 	if (isset($record['parent'])) return gigpress_schedule_invalid();
-	if ($command === 'correct') {
-		$draft = gigpress_schedule_open('draft', array_intersect_key($record, array('input' => true, 'overrides' => true)), $record);
-		return array('kind' => 'entry', 'input' => $record['input'], 'record' => $draft['record']);
-	}
+	if ($command === 'correct') return gigpress_schedule_draft($record, $record['overrides']);
 	if ($command === 'back') return array('kind' => 'review', 'record' => $record);
 	if (!preg_match('/\A(change|update|reset)_(0|[1-9]\d?)\z/', $command, $parts)) return gigpress_schedule_invalid();
 	$index = (int) $parts[2];
@@ -86,7 +90,7 @@ function gigpress_schedule_change(string $command, array $record, array $input):
 		if (!$overrides[$key]) unset($overrides[$key]);
 	}
 	$proposal = gigpress_schedule_review($record['input'], $errors, $overrides);
-	if ($errors) return new WP_Error('changed', __('Shared details changed. Edit the schedule and review it again.', 'gigpress'));
+	if ($errors) return gigpress_schedule_draft($record, $overrides, $errors);
 	return gigpress_schedule_open('review', $proposal, $record);
 }
 

@@ -63,13 +63,22 @@ function gigpress_schedule_confirm(array $record): array|WP_Error {
 			}
 		}
 		unset($row);
-		return $report;
+		return gigpress_schedule_compact_report($report);
 	});
 }
 
 function gigpress_schedule_failures(array $report): array {
 	if (!empty($report['retried'])) return array();
 	return array_values(array_filter($report['rows'], static fn($row) => $row['state'] === 'failed'));
+}
+
+/** Once a retry is no longer possible, history needs only the artist label and row outcomes. */
+function gigpress_schedule_compact_report(array $report): array {
+	if (!gigpress_schedule_failures($report)) {
+		unset($report['shared'], $report['signature'], $report['timezone']);
+		$report['names'] = array('artist' => $report['names']['artist']);
+	}
+	return $report;
 }
 
 /** Only failed occurrences from this report can enter a second review. */
@@ -89,12 +98,12 @@ function gigpress_schedule_retry(array $report): array|WP_Error {
 
 function gigpress_schedule_claim_retry(array $review, string $next): void {
 	$parent = gigpress_bulk_read($review['parent'], true, 'dates');
-	if (!$parent || $parent['stage'] !== 'report' || $parent['shared'] !== $review['shared']
+	if (!$parent || $parent['stage'] !== 'report' || ($parent['shared'] ?? null) !== $review['shared']
 		|| array_column(gigpress_schedule_failures($parent), 'key') !== array_column($review['rows'], 'key')) {
 		throw new RuntimeException('retry_unavailable');
 	}
 	$parent['retried'] = $next;
-	gigpress_bulk_save($parent);
+	gigpress_bulk_save(gigpress_schedule_compact_report($parent));
 }
 
 /** Load summaries one report at a time. Never expose a token through a URL. */

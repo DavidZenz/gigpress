@@ -174,6 +174,15 @@ function gigpress_schedule_snapshot(array $shared, array $rows, bool $lock = fal
 function gigpress_schedule_compare(array $rows, array $data, string $signature): array {
 	$seen = array();
 	foreach ($rows as &$row) {
+		if ($row['state'] === 'existing') {
+			// A match may have moved or been trashed. Never promote a previously skipped performance.
+			$key = gigpress_schedule_identity($row['venue'], $row['date'], $row['time']);
+			if (isset($data['matches'][$key])) $row['match'] = $data['matches'][$key];
+			else {
+				unset($row['match']);
+				$row['problem'] = __('Skipped during review. The previous match is no longer available.', 'gigpress');
+			}
+		}
 		if ($row['state'] !== 'ready') continue;
 		$venue = $data['venues'][$row['venue']] ?? null;
 		$stamp = $venue ? hash('sha256', serialize($venue)) : '';
