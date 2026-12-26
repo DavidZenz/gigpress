@@ -26,8 +26,8 @@
   ],
   "next": {
     "command": "/gsd:execute-phase 21",
-    "label": "Execute Phase 21",
-    "reason": "Four plans cover all six requirements and all four decisions."
+    "label": "Continue Phase 21",
+    "reason": "Plan 01 passed. Next implement cross-page show selection."
   },
-  "updated_at": "2026-12-26T11:02:40.234Z"
+  "updated_at": "2026-12-26T11:08:40Z"
 }

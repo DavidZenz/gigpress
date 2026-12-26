@@ -8,9 +8,9 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Advanced Show Management
 
-- [ ] **FIND-01**: An administrator can search the Shows screen by text and identify the matching performances.
-- [ ] **FIND-02**: An administrator can narrow the list by date range and show status, including shows that span more than one day.
-- [ ] **FIND-03**: An administrator can combine multiple artists, tours and venues without seeing unrelated shows when a choice is invalid or unavailable.
+- [x] **FIND-01**: An administrator can search the Shows screen by text and identify the matching performances.
+- [x] **FIND-02**: An administrator can narrow the list by date range and show status, including shows that span more than one day.
+- [x] **FIND-03**: An administrator can combine multiple artists, tours and venues without seeing unrelated shows when a choice is invalid or unavailable.
 - [ ] **FIND-04**: An administrator can sort, page through and reset a filtered list with accurate counts and predictable return links from existing show actions.
 - [ ] **SEL-01**: An administrator can select and deselect individual shows across pages without adding unchecked results.
 - [ ] **SEL-02**: An administrator can see the exact selection count, review the selected shows and clear the selection by keyboard or without JavaScript.
@@ -58,9 +58,9 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| FIND-01 | Phase 21 | Pending |
-| FIND-02 | Phase 21 | Pending |
-| FIND-03 | Phase 21 | Pending |
+| FIND-01 | Phase 21 | Complete |
+| FIND-02 | Phase 21 | Complete |
+| FIND-03 | Phase 21 | Complete |
 | FIND-04 | Phase 21 | Pending |
 | SEL-01 | Phase 21 | Pending |
 | SEL-02 | Phase 21 | Pending |
