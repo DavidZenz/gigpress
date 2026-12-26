@@ -1,9 +1,10 @@
 <?php
 /** Each submit button signs only its own command. No editable row IDs or proposed values on confirmation. */
-function gigpress_bulk_button(array $record, string $command, string $label, bool $primary = false): void {
+function gigpress_bulk_button(array $record, string $command, string $label, bool $primary = false, string $description = ''): void {
 	$nonce = wp_create_nonce(gigpress_bulk_action($command, $record['token'], $record['channel'] ?? 'edit'));
 	echo '<button type="submit" class="button' . ($primary ? ' button-primary' : '') . '" name="gp_command['
-		. esc_attr($command) . ']" value="' . esc_attr($nonce) . '">' . esc_html($label) . '</button>';
+		. esc_attr($command) . ']" value="' . esc_attr($nonce) . '"'
+		. ($description ? ' aria-describedby="' . esc_attr($description) . '"' : '') . '>' . esc_html($label) . '</button>';
 }
 
 function gigpress_bulk_choices(): array {
@@ -174,12 +175,15 @@ function gigpress_bulk_history_screen(array $state, bool $move = false): void {
 		<?php endif; ?>
 		<?php foreach ($history ?? array() as $item) : ?>
 			<form class="gp-bulk-row" action="<?php echo esc_url(gigpress_list_url($state)); ?>" method="post">
-				<h2><?php echo esc_html(wp_date('Y-m-d H:i:s T', $item['created'])); ?></h2>
-				<p><?php echo esc_html($item['first']); ?></p>
-				<p><?php echo esc_html($item['fields']); ?></p>
-				<p><?php echo esc_html(gigpress_bulk_summary($item['counts'], $item['undo'], $move)); ?></p>
+				<?php $description = wp_unique_id('gp-history-'); ?>
+				<div id="<?php echo esc_attr($description); ?>">
+					<h2><?php echo esc_html(wp_date('Y-m-d H:i:s T', $item['created'])); ?></h2>
+					<p><?php echo esc_html($item['first']); ?></p>
+					<p><?php echo esc_html($item['fields']); ?></p>
+					<p><?php echo esc_html(gigpress_bulk_summary($item['counts'], $item['undo'], $move)); ?></p>
+				</div>
 				<input type="hidden" name="<?php echo $move ? 'gp_move' : 'gp_bulk'; ?>" value="<?php echo esc_attr($item['token']); ?>" />
-				<?php gigpress_bulk_button($item, 'view', __('View results', 'gigpress')); ?>
+				<?php gigpress_bulk_button($item, 'view', __('View results', 'gigpress'), false, $description); ?>
 				<input type="hidden" name="gp_complete" value="1" />
 			</form>
 		<?php endforeach; ?>

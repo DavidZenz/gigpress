@@ -10,9 +10,11 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 	foreach (array($wpdb->options, GIGPRESS_SHOWS, GIGPRESS_ARTISTS, GIGPRESS_VENUES, GIGPRESS_TOURS) as $table) {
 		$info = gigpress_permanent_rows($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
 		if (strcasecmp($info[0]['Engine'] ?? '', 'InnoDB') !== 0) {
-			return new WP_Error('storage', $channel === 'dates'
-				? __('Scheduling needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress')
-				: __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'));
+			return new WP_Error('storage', match ($channel) {
+				'dates' => __('Scheduling needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress'),
+				'move' => __('Rescheduling needs InnoDB for the site options and GigPress tables so dates and Undo data can be saved together.', 'gigpress'),
+				default => __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'),
+			});
 		}
 	}
 	// Calendar state is also cached by WordPress. Prime it outside the rollback boundary.

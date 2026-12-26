@@ -24,12 +24,17 @@ function gigpress_move_occupants(array $slots, bool $lock): array {
 }
 
 /** Check both ends, including the end of a multi-day performance on a transition date. */
-function gigpress_move_time_problem(array $dates, string $time): string {
+function gigpress_move_date_problem(array $dates, string $time): array {
 	foreach (array_unique($dates) as $date) {
 		$problem = gigpress_schedule_time_problem($date, $time);
-		if ($problem !== '') return $problem;
+		if ($problem !== '') return array('reason' => 'clock', 'problem' => $problem);
 	}
-	return '';
+	// The calendar needs a four-digit year after exclusive all-day ends and UTC conversion.
+	if ($dates['show_expire'] === '9999-12-31' && (gigpress_time_is_unspecified($time)
+		|| gigpress_event_datetime($dates['show_expire'], $time)->setTimezone(new DateTimeZone('UTC'))->format('Y') !== '9999')) {
+		return array('reason' => 'range');
+	}
+	return array();
 }
 
 function gigpress_move_proposal(int $id, int $offset, array $data): array {
@@ -52,9 +57,7 @@ function gigpress_move_proposal(int $id, int $offset, array $data): array {
 		$target[$column] = $new;
 	}
 	$row['target'] = $target;
-	$problem = gigpress_move_time_problem($original, $time) ?: gigpress_move_time_problem($target, $time);
-	if ($problem !== '') return $row + array('reason' => 'clock', 'problem' => $problem);
-	return $row;
+	return $row + (gigpress_move_date_problem($original, $time) ?: gigpress_move_date_problem($target, $time));
 }
 
 /** Connect selected occupants and proposals before deciding whether any one date can move.
@@ -121,8 +124,8 @@ function gigpress_move_conflicts(array $rows, array $data, bool $undo, bool $loc
 			$problems[$id] = array('reason' => 'stale');
 			continue;
 		}
-		if ($lock && ($problem = gigpress_move_time_problem($dates, $show['show_time'])) !== '') {
-			$problems[$id] = array('reason' => 'clock', 'problem' => $problem);
+		if ($lock && ($problem = gigpress_move_date_problem($dates, $show['show_time']))) {
+			$problems[$id] = $problem;
 			continue;
 		}
 		$key = $keys[$id] = gigpress_move_slot($show, $dates['show_date']);

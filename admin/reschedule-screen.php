@@ -1,6 +1,6 @@
 <?php
 /** Native form controls keep review and confirmation usable without JavaScript. */
-function gigpress_move_editor(array $record, array $input): void {
+function gigpress_move_editor(array $record, array $input, ?WP_Error $error): void {
 	$offset = $record['offset'] ?? 1;
 	$direction = $input['gp_direction'] ?? ($offset < 0 ? 'earlier' : 'later');
 	$days = $input['gp_days'] ?? (string) abs($offset);
@@ -8,13 +8,15 @@ function gigpress_move_editor(array $record, array $input): void {
 	<p><?php echo esc_html(sprintf(__('Move the start and end by the same number of calendar days. Times stay local to %s. Shows without a time stay untimed.', 'gigpress'), wp_timezone_string())); ?></p>
 	<div class="gp-bulk-fields gp-bulk-inputs">
 		<label><?php esc_html_e('Direction', 'gigpress'); ?>
-			<select name="gp_direction">
+			<select name="gp_direction"<?php if ($error?->get_error_code() === 'direction') : ?> aria-invalid="true" aria-describedby="gp-move-error"<?php endif; ?>>
 				<option value="later" <?php selected($direction === 'later'); ?>><?php esc_html_e('Later', 'gigpress'); ?></option>
 				<option value="earlier" <?php selected($direction === 'earlier'); ?>><?php esc_html_e('Earlier', 'gigpress'); ?></option>
 			</select>
 		</label>
 		<label><?php esc_html_e('Number of days', 'gigpress'); ?>
-			<input name="gp_days" type="text" inputmode="numeric" maxlength="7" value="<?php echo esc_attr(is_string($days) ? $days : ''); ?>" />
+			<input name="gp_days" type="text" inputmode="numeric" maxlength="7"
+				value="<?php echo esc_attr(is_string($days) ? $days : ''); ?>"
+				<?php if ($error?->get_error_code() === 'days') : ?>aria-invalid="true" aria-describedby="gp-move-error"<?php endif; ?> />
 		</label>
 	</div>
 	<div class="gp-bulk-actions">
@@ -30,7 +32,7 @@ function gigpress_move_reason(array $row): string {
 		'range' => __('The dates are outside the supported range or the end precedes the start.', 'gigpress'),
 		'clock' => $row['problem'],
 		'duplicate' => __('Another selected show has the same artist, venue, date and time.', 'gigpress'),
-		'occupied' => sprintf(__('Show #%d already has this artist, venue, date and time.', 'gigpress'), $row['match']),
+		'occupied' => sprintf(__('Show #%d matched this artist, venue, date and time.', 'gigpress'), $row['match']),
 		'linked' => __('Another show in this group cannot move.', 'gigpress'),
 		'stale' => __('This show or its details changed. Review it again from Shows.', 'gigpress'),
 		'write' => __('The dates could not be saved and were left unchanged.', 'gigpress'),
@@ -140,13 +142,13 @@ function gigpress_move_screen(array $page): void {
 	<div class="wrap gigpress gp-bulk gp-move">
 		<h1><?php echo esc_html($title); ?></h1>
 		<?php if (isset($page['error'])) : ?>
-			<div class="notice notice-error inline" role="alert"><p><?php echo esc_html($page['error']->get_error_message()); ?></p></div>
+			<div id="gp-move-error" class="notice notice-error inline" role="alert"><p><?php echo esc_html($page['error']->get_error_message()); ?></p></div>
 		<?php endif; ?>
 		<p><strong><?php echo esc_html(sprintf(_n('%s selected show', '%s selected shows', count($record['ids']), 'gigpress'), number_format_i18n(count($record['ids'])))); ?></strong></p>
 		<form action="<?php echo esc_url(gigpress_list_url(gigpress_bulk_return_state($record['state']))); ?>" method="post">
 			<input type="hidden" name="gp_move" value="<?php echo esc_attr($record['token']); ?>" />
 			<?php
-			if ($record['stage'] === 'draft') gigpress_move_editor($record, $page['input'] ?? array());
+			if ($record['stage'] === 'draft') gigpress_move_editor($record, $page['input'] ?? array(), $page['error'] ?? null);
 			elseif ($record['stage'] === 'review') gigpress_move_preview($record);
 			else gigpress_move_results($record);
 			?>
