@@ -142,8 +142,10 @@ RESCHEDULING_CHECKS = {
         'list-bulk': (
             'move_checked_pages', 'move_native_entry', 'move_strict_offset', 'move_duplicate_proposals',
             'move_scoped_review', 'move_correction', 'move_cancel', 'move_clock_boundaries', 'move_local_dates',
-            'move_compact_confirmation', 'move_dependency_chain', 'move_exact_occupants',
+            'move_compact_confirmation', 'move_calendar_limits', 'move_dependency_chain', 'move_exact_occupants',
             'move_reject_changed_request', 'move_owner_only', 'move_changed_timezone', 'move_confirm',
+            'move_labelled_errors', 'move_post_only', 'move_permission_rechecked', 'move_site_boundary',
+            'move_unverified_rollback', 'move_transactional_storage', 'move_transactional_undo',
             'move_exact_dates_only', 'move_cold_calendar_identity', 'move_visible_results', 'move_full_undo',
             'move_group_late', 'move_group_changed', 'move_group_write', 'move_group_undo_write',
             'move_retry_failed_undo', 'move_group_undo_late', 'move_group_undo_changed',
