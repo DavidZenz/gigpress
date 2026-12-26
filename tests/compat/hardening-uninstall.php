@@ -4,7 +4,7 @@ function gigpress_hardening_uninstall() {
 	$checks = array(); $settings = get_option('gigpress_settings');
 	require_once WP_PLUGIN_DIR . '/gigpress/admin/tour-conversion.php';
 	$fixture = gigpress_hardening_seed();
-	$auxiliary = array('gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock');
+	$auxiliary = array('gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock', gigpress_show_undo_key(42));
 	foreach ($auxiliary as $name) update_option($name, 'cleanup fixture');
 	set_transient('gigpress_tour_conversion_intent_fixture', array('owner' => 1), 900);
 	update_option('unrelated_hardening_option', 'retained');
@@ -19,6 +19,7 @@ function gigpress_hardening_uninstall() {
 	$before = $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A);
 	$checks['default_retention_preserves_data_and_settings'] = gigpress_uninstall() === true && gigpress_db_tables_exist()
 		&& $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A) && get_option('gigpress_settings') === $settings;
+	$checks['show_undo_retained_by_default'] = get_option(gigpress_show_undo_key(42)) === 'cleanup fixture';
 	$checks['calendar_presets_retained_by_default'] = gigpress_calendar_presets() === array('local');
 	$checks['listing_presets_retained_by_default'] = gigpress_listing_presets() === array('here');
 	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));
@@ -55,7 +56,8 @@ function gigpress_hardening_uninstall() {
 	$checks['listing_presets_cleanup_scoped_to_site'] = !metadata_exists('user', $user, gigpress_listing_presets_key())
 		&& get_user_meta($user, $other_listing, true) === array('elsewhere');
 	delete_user_meta($user, $other_listing);
-	$checks['owned_recovery_metadata_removed_and_unrelated_option_retained'] = get_option('gigpress_tour_restore_map', false) === false
+	$checks['owned_recovery_metadata_removed_and_unrelated_option_retained'] = get_option(gigpress_show_undo_key(42)) === false
+		&& get_option('gigpress_tour_restore_map', false) === false
 		&& get_option('gigpress_tour_conversion_journal', false) === false && get_option('gigpress_tour_conversion_lock', false) === false
 		&& get_transient('gigpress_tour_conversion_intent_fixture') === false && get_option('unrelated_hardening_option') === 'retained';
 	update_option('gigpress_settings', array_replace($settings, array('uninstall_remove_data' => 1)));

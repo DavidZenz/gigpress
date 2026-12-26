@@ -540,6 +540,10 @@ function gigpress_trash_intent_key($token) {
 	return 'gigpress_trash_' . $token . ($epoch ? '_' . substr(hash('sha256', (string) $epoch), 0, 16) : '');
 }
 
+function gigpress_show_undo_key(int $id): string {
+	return 'gigpress_show_undo_' . $id;
+}
+
 function gigpress_uninstall_lock_name() {
 	global $wpdb;
 	return 'gigpress-uninstall-' . substr(hash('sha256', $wpdb->dbname . ':' . $wpdb->prefix), 0, 40);
@@ -572,7 +576,8 @@ function gigpress_uninstall_auxiliary_cleanup() {
 	wp_clear_scheduled_hook('gigpress_permanent_expire');
 	$names = array('gigpress_upgrade_state', 'gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock', 'gigpress_calendar_identity_state');
 	$wpdb->last_error = '';
-	$temporary = $wpdb->get_col($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+	$temporary = $wpdb->get_col($wpdb->prepare('SELECT option_name FROM ' . $wpdb->options . ' WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+		$wpdb->esc_like('gigpress_show_undo_') . '%',
 		$wpdb->esc_like('_transient_gigpress_trash_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_trash_') . '%',
 		$wpdb->esc_like('_transient_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('gigpress_trash_claim_') . '%', $wpdb->esc_like('gigpress_calendar_event_') . '%', $wpdb->esc_like('gigpress_permanent_delete_') . '%'));
 	if ($wpdb->last_error !== '' || !is_array($temporary)) return false;

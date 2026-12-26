@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
-const { base, errors, login, editor, insert, preview, button, select, choose, sample, stored, changeShow } = require('./shows-block.cjs');
+const { base, errors, login, editor, insert, preview, button, select, choose, sample, stored, changeShow, adminUser } = require('./shows-block.cjs');
 const capture = async (page, name) => {
     if (process.argv[3]) await page.screenshot({ path: path.join(process.argv[3], 'visitor-' + name + '.png') });
 };
@@ -224,6 +224,35 @@ async function events(page, url, expected) {
     return records;
 }
 
+// Exercise the installed ZIP as an administrator while the signed-out visitor follows the same feed.
+async function undoShows(browser, visitor) {
+    const url = base + '/?feed=gigpress-ical-all';
+    const ids = [...Array.from({ length: 26 }, (_, i) => i + 1), 28, 29, 30];
+    const before = await events(visitor, url, ids);
+    assert.equal(before.get(2).status, 'CANCELLED');
+    const owner = await login(browser, adminUser);
+    const submit = async control => {
+        const [response] = await Promise.all([owner.waitForNavigation({ waitUntil: 'domcontentloaded' }), control.press('Enter')]);
+        assert.equal(response.status(), 200);
+    };
+    const selected = [2, 3, 26];
+    try {
+        await owner.goto(base + '/wp-admin/admin.php?page=gigpress-shows&scope=all&limit=100');
+        for (const id of selected) await owner.locator('#gp-select-show-' + id).press('Space');
+        await submit(button(owner, 'Trash selected shows'));
+        const reviewed = await owner.locator('input[name="show_id[]"]').evaluateAll(list => list.map(el => Number(el.value)));
+        assert.deepEqual(reviewed.sort((a, b) => a - b), selected);
+        await submit(owner.locator('button[name="trash_stage"][value="confirm"]'));
+        await events(visitor, url, ids.filter(id => !selected.includes(id)));
+        await submit(owner.getByRole('link', { name: 'Undo', exact: true }));
+        for (const [id, status] of [[2, 'cancelled'], [3, 'active'], [26, 'soldout']]) {
+            await owner.goto(base + '/wp-admin/admin.php?page=gigpress/gigpress.php&gpaction=edit&show_id=' + id);
+            assert.equal(await owner.inputValue('#show_status'), status);
+        }
+    } finally { await owner.close(); }
+    assert.deepEqual(await events(visitor, url, ids), before, 'Undo preserves status, dates, event IDs and sequences');
+}
+
 async function calendars(browser, page, first) {
     const blocks = page.locator('.wp-block-gigpress-shows');
     const original = blocks.last();
@@ -260,8 +289,13 @@ async function calendars(browser, page, first) {
     await capture(page, 'subscribe');
     await layout(page, first, 320, 'cancelled');
 
+    await undoShows(browser, page);
+    await page.reload();
+    assert.match(await original.locator('tr[data-show-id="2"] .gigpress-event-status').innerText(), /cancelled/i);
+    assert.deepEqual(await events(page, all, expected), records);
     await reset(page, first);
     assert.deepEqual(await rows(original), [26, 25]);
+    assert.match(await original.locator('tr[data-show-id="26"] .gigpress-event-status').innerText(), /sold out/i);
     await subscription(original, { artist: '1,3' });
     await field(page, first, 'artist').selectOption('3');
     await field(page, first, 'venue').selectOption('1');

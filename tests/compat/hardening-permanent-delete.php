@@ -155,8 +155,11 @@ function gigpress_hardening_permanent_delete() {
 			return $sql;
 		};
 		add_filter('query', $race);
+		$undoKey = gigpress_show_undo_key($fixture['shows'][0]);
+		add_option($undoKey, 'undo fixture', '', false);
 		$done = $confirm($r);
 		remove_filter('query', $race); $otherDb->close();
+		$checks['purge_forgets_deleted_show_status'] = get_option($undoKey) === false;
 		$checks['concurrent_csv_cannot_create_new_dependencies_during_delete'] = !$raceArmed && ($racingImport['group'] ?? '') === 'failed' && strpos($racingImport['reason'] ?? '', 'Another GigPress data change') !== false;
 		$checks['concurrent_entry_keeps_values_and_rejects_without_writes'] = ($racingSave['status'] ?? '') === 'blocked' && ($racingSave['raw_state']['artist_name'] ?? '') === 'Concurrent entry kept';
 		$checks['confirmed_purge_exact_counts_and_survivors'] = $done['result']['status'] === 'completed' && $done['result']['counts'] === array('shows' => 2, 'tours' => 1)

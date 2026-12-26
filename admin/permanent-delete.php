@@ -257,6 +257,8 @@ function gigpress_permanent_delete(string $kind): array {
 					if (gigpress_permanent_rows('SELECT ' . $spec[1] . ' FROM ' . $spec[0] . ' WHERE ' . $spec[1] . ' IN (' . implode(',', $ids) . ')')) throw new RuntimeException('commit_readback');
 				}
 			}
+			// Keep Undo available through rollback. Only forget shows whose removal was verified.
+			foreach ($fresh['groups']['shows']['ids'] ?? array() as $id) delete_option(gigpress_show_undo_key($id));
 			return gigpress_permanent_notice($kind, $state, sprintf(__('Permanently deleted and verified: %s. These records cannot be restored in GigPress.', 'gigpress'), gigpress_permanent_count_text(gigpress_permanent_counts($fresh))), 'completed', gigpress_permanent_counts($fresh));
 		} catch (Throwable $error) {
 			$reason = $error->getMessage(); $verified = !$delete_attempted;

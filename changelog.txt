@@ -2,6 +2,12 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.7.1 =
+
+* Undo now restores each show to its original active, sold-out or cancelled status, including when you trash several shows together. Cancelled shows stay cancelled in calendar subscriptions.
+* Undo links created before this update cannot recover the original status. If you already used Undo on a cancelled or sold-out show, check its status under GigPress → Shows and correct it if needed.
+* Update from 2.7.0 under Plugins or Network Admin → Plugins.
+
 = 2.7.0 =
 
 * Combine artists, tours and venues in a show listing. Monthly and yearly menus count matching shows before the display limit.

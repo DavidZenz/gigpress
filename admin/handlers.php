@@ -478,6 +478,13 @@ function gigpress_trash_row($id) {
 	return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id), ARRAY_A);
 }
 
+// Keep one non-autoloaded record per trashed show. A later trash gets a different review token.
+function gigpress_save_show_undo(int $id, string $status, string $token): bool {
+	$key = gigpress_show_undo_key($id);
+	$undo = array('owner' => get_current_user_id(), 'token' => $token, 'status' => $status);
+	return update_option($key, $undo, false) && get_option($key) === $undo;
+}
+
 function gigpress_trash_identity($id, $row) {
 	global $wpdb;
 	if (!$row) return sprintf(__('Show #%d (no longer available)', 'gigpress'), $id);
@@ -556,8 +563,10 @@ function gigpress_trash_show_operation() {
 			elseif ($row['show_status'] === 'deleted') { $result = 'already_trashed'; $reason = __('This show is already in trash; it was not changed.', 'gigpress'); }
 			elseif (!in_array($row['show_status'], array('active', 'soldout', 'cancelled'), true)) { $result = 'stale'; $reason = __('This show cannot be moved to trash in its current status. Open it and review the details.', 'gigpress'); }
 			elseif ($row !== $intent['rows'][$id]) { $result = 'stale'; $reason = __('This show changed since review. Open it and review the current details before retrying.', 'gigpress'); }
+			elseif (!gigpress_save_show_undo($id, $row['show_status'], $token)) { $result = 'failed'; $reason = __('The original show status could not be saved. The show was left unchanged.', 'gigpress'); }
 			else {
 				$write = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), $row, array('%s'));
+				if ($write !== 1) delete_option(gigpress_show_undo_key($id));
 				$expected = $row; $expected['show_status'] = 'deleted';
 				if ($write === 1 && gigpress_trash_row($id) === $expected) { $result = 'changed'; $reason = __('Moved to trash.', 'gigpress'); $changed[] = $id; }
 				elseif ($write === 0) { $result = 'stale'; $reason = __('This show did not match the reviewed state when the change was attempted. Review it again before retrying.', 'gigpress'); }
@@ -575,7 +584,7 @@ function gigpress_trash_show_operation() {
 		}
 		unset($item);
 		echo '<div class="notice ' . (count($changed) === count($ids) ? 'notice-success' : 'notice-warning') . '" role="status"><p>' . esc_html(sprintf(__('%1$d shows moved to trash; %2$d could not be changed.', 'gigpress'), count($changed), count($ids) - count($changed))) . ' ';
-		if ($changed) echo '<a href="' . esc_url(wp_nonce_url(gigpress_list_url($state, array('gpaction' => 'undo', 'show_id' => implode(',', $changed))), 'gigpress-action')) . '">' . esc_html__('Undo', 'gigpress') . '</a> ';
+		if ($changed) echo '<a href="' . esc_url(wp_nonce_url(gigpress_list_url($state, array('gpaction' => 'undo', 'show_id' => implode(',', $changed), 'undo_token' => $token)), 'gigpress-action')) . '">' . esc_html__('Undo', 'gigpress') . '</a> ';
 		echo '<a href="' . esc_url(gigpress_list_url($state)) . '">' . esc_html__('View list', 'gigpress') . '</a></p><ul>';
 		foreach ($results as $item) echo '<li>' . esc_html($item['identity'] . ': ' . $item['reason']) . ' <a href="' . esc_url($item['url']) . '">' . esc_html($item['link_text']) . '</a></li>';
 		echo '</ul></div>';
@@ -949,13 +958,22 @@ function gigpress_undo_operation($type) {
 		$value = $_REQUEST['show_id'] ?? '';
 		$ids = is_string($value) ? gigpress_trash_selection(array('show_id' => explode(',', $value))) : false;
 		if (!$ids) return gigpress_trash_blocked($state, __('The restore selection is invalid. Return to the list and retry.', 'gigpress'));
+		$token = $_REQUEST['undo_token'] ?? '';
+		if (!is_string($token) || !preg_match('/\A[A-Za-z0-9]{40}\z/', $token)) return gigpress_trash_blocked($state, __('This Undo link cannot verify the original show status. No shows were restored.', 'gigpress'));
 		$restored = 0; $skipped = 0;
 		foreach ($ids as $id) {
 			$row = gigpress_trash_row($id);
 			if (!$row || $row['show_status'] !== 'deleted') { $skipped++; continue; }
-			$write = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'active'), array('show_id' => $id, 'show_status' => 'deleted'), array('%s'), array('%d', '%s'));
-			$expected = $row; $expected['show_status'] = 'active';
-			if ($write === 1 && gigpress_trash_row($id) === $expected) $restored++;
+			$key = gigpress_show_undo_key($id);
+			$undo = get_option($key);
+			if (!is_array($undo) || ($undo['owner'] ?? null) !== get_current_user_id() || ($undo['token'] ?? null) !== $token
+				|| !in_array($undo['status'] ?? null, array('active', 'soldout', 'cancelled'), true)) { $skipped++; continue; }
+			$write = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => $undo['status']), array('show_id' => $id, 'show_status' => 'deleted'), array('%s'), array('%d', '%s'));
+			$expected = $row; $expected['show_status'] = $undo['status'];
+			if ($write === 1 && gigpress_trash_row($id) === $expected) {
+				delete_option($key);
+				$restored++;
+			}
 			else $skipped++;
 		}
 		gigpress_list_query($state);

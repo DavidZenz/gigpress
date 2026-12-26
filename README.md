@@ -37,6 +37,8 @@ Before installation, GigPress checks the release, manifest, ZIP size and SHA-256
 
 Open **GigPress → Add a show**. Select or create an artist and venue, choose a future date and save. You can also add a tour, ticket link, price, admission details, notes or a related WordPress post.
 
+If you move shows to Trash by mistake, choose **Undo** in the confirmation notice. Each show returns with its original status, including sold out or cancelled. Undo links from before 2.7.1 lack that history. If you used one before updating, check the affected shows in **GigPress → Shows**.
+
 Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the page. The listing updates when you edit a show.
 
 | What to display | Shortcode |

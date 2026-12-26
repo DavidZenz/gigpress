@@ -60,6 +60,14 @@ function gigpress_administration_list_confirmation($preview, $ids, $state, $stag
     return $post;
 }
 
+function gigpress_administration_list_undo_args($html) {
+    foreach (gigpress_administration_list_document($html)->query('//a[@href]') as $node) {
+        parse_str((string) parse_url($node->getAttribute('href'), PHP_URL_QUERY), $args);
+        if (($args['gpaction'] ?? '') === 'undo') return $args;
+    }
+    return array();
+}
+
 function gigpress_administration_list_case($case) {
     require_once WP_PLUGIN_DIR . '/gigpress/admin/handlers.php';
     require_once WP_PLUGIN_DIR . '/gigpress/admin/shows.php';
@@ -87,6 +95,8 @@ function gigpress_administration_list_bulk() {
         $response = gigpress_administration_list_preview(array($b), $state, $single);
         $checks['malformed_clicked_row_' . $kind] = $before === gigpress_administration_list_snapshot() && ($response['outcome']['status'] ?? '') === 'blocked';
     }
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => $a));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'soldout'), array('show_id' => $b));
     $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), array('show_id' => $already));
     $missing = 999999;
     $selection = array($a, $b, $already, $stale, $failed, $zero, $gone, $missing);
@@ -128,20 +138,33 @@ function gigpress_administration_list_bulk() {
             $checks['missing_uses_list_' . $id] = $row['result'] !== 'missing' || (($args['page'] ?? '') === 'gigpress-shows' && !isset($args['show_id']));
         }
     }
-    $links = gigpress_administration_list_document($result['html']); $undo = null;
-    foreach ($links->query('//a[@href]') as $node) {
-        parse_str((string) parse_url($node->getAttribute('href'), PHP_URL_QUERY), $args);
-        if (($args['gpaction'] ?? '') === 'undo') $undo = $args;
-    }
+    $undo = gigpress_administration_list_undo_args($result['html']);
+    $checks['failed_writes_leave_no_undo'] = get_option(gigpress_show_undo_key($failed)) === false
+        && get_option(gigpress_show_undo_key($zero)) === false;
     $checks['undo_exact_successes'] = ($undo['show_id'] ?? '') === $a . ',' . $b;
     foreach ($state as $key => $value) $checks['undo_retains_' . $key] = isset($undo[$key]) && (string) $undo[$key] === (string) $value;
     gigpress_administration_list_request($confirm);
     $checks['bulk_replay_no_changes'] = gigpress_administration_list_snapshot() === $expected;
     if ($undo) {
+        $legacy = $undo;
+        unset($legacy['undo_token']);
+        $legacyResult = gigpress_administration_list_request(array(), $legacy, true, 'GET');
+        $checks['legacy_undo_does_not_guess_active'] = gigpress_administration_list_snapshot() === $expected
+            && str_contains($legacyResult['html'], 'cannot verify the original show status');
+        foreach (array('wrong_token' => array('undo_token' => str_repeat('a', 40)), 'bad_nonce' => array('_wpnonce' => 'invalid'),
+            'no_record' => array('show_id' => (string) $already, 'show_status' => 'active')) as $bad => $args) {
+            gigpress_administration_list_request(array(), array_merge($undo, $args), true, 'GET');
+            $checks['undo_unchanged_' . $bad] = gigpress_administration_list_snapshot() === $expected;
+        }
+        $undo['show_status'] = 'active'; // Status must come from the server, even for an authorized request.
         $_SERVER['REQUEST_METHOD'] = 'GET'; $_GET = $undo; $_POST = array(); $_REQUEST = $undo;
         ob_start(); gigpress_undo('show'); $restoreHtml = ob_get_clean();
         $restored = $baseline;
         $checks['undo_only_successes_snapshot'] = gigpress_administration_list_snapshot() === $restored;
+        $checks['undo_restores_cancelled_and_soldout'] = gigpress_trash_row($a)['show_status'] === 'cancelled'
+            && gigpress_trash_row($b)['show_status'] === 'soldout' && strpos($restoreHtml, '2 shows restored') !== false;
+        $checks['undo_forgets_restored_shows'] = get_option(gigpress_show_undo_key($a)) === false
+            && get_option(gigpress_show_undo_key($b)) === false;
         ob_start(); gigpress_undo('show'); $repeatHtml = ob_get_clean();
         $checks['already_restored_undo_no_changes'] = gigpress_administration_list_snapshot() === $restored;
         $checks['already_restored_undo_truthful_text'] = strpos($repeatHtml, '0 shows restored') !== false;
@@ -156,6 +179,14 @@ function gigpress_administration_list_bulk() {
         gigpress_administration_list_request(array(), $undo, true, 'GET');
         unset($GLOBALS['gigpress_db_bootstrap_result']);
         $checks['undo_readiness_no_changes'] = gigpress_administration_list_snapshot() === $restored;
+        $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'soldout'), array('show_id' => $a));
+        $newPreview = gigpress_administration_list_preview(array(), $state, $a);
+        $newResult = gigpress_administration_list_request(gigpress_administration_list_confirmation($newPreview, array($a), $state));
+        $newUndo = gigpress_administration_list_undo_args($newResult['html']);
+        gigpress_administration_list_request(array(), $undo, true, 'GET');
+        $checks['old_undo_cannot_restore_later_trash'] = gigpress_trash_row($a)['show_status'] === 'deleted';
+        gigpress_administration_list_request(array(), $newUndo, true, 'GET');
+        $checks['single_undo_restores_latest_status'] = gigpress_trash_row($a)['show_status'] === 'soldout';
     }
     $ineligible = gigpress_administration_list_seed(1); $ineligibleId = $ineligible['ids'][0];
     $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'unsupported'), array('show_id' => $ineligibleId));
@@ -177,13 +208,13 @@ function gigpress_administration_list_bulk() {
     $checks['no_header_selection_ids'] = gigpress_administration_list_document($lastResult['html'])->query('//thead//input[@name] | //tfoot//input[@name]')->length === 0;
     $uri = $_SERVER['REQUEST_URI'] ?? null;
     $nav = gigpress_administration_list_seed(23);
-    $undoState = array_merge($nav['state'], array('gpaction' => 'undo', 'show_id' => (string) $nav['ids'][0], '_wpnonce' => wp_create_nonce('gigpress-action')));
+    $undoState = array_merge($nav['state'], array('gpaction' => 'undo', 'show_id' => (string) $nav['ids'][0], 'undo_token' => str_repeat('b', 40), '_wpnonce' => wp_create_nonce('gigpress-action')));
     $_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?' . http_build_query($undoState);
     $afterUndo = gigpress_administration_list_request(array(), $undoState, true, 'GET');
     if ($uri === null) unset($_SERVER['REQUEST_URI']); else $_SERVER['REQUEST_URI'] = $uri;
     foreach (gigpress_administration_list_document($afterUndo['html'])->query('//a[contains(@class,"page-numbers")]') as $i => $node) {
         parse_str((string) parse_url($node->getAttribute('href'), PHP_URL_QUERY), $args);
-        $checks['pagination_after_action_has_no_mutation_' . $i] = !isset($args['gpaction']) && !isset($args['show_id']) && !isset($args['_wpnonce']);
+        $checks['pagination_after_action_has_no_mutation_' . $i] = !isset($args['gpaction']) && !isset($args['show_id']) && !isset($args['undo_token']) && !isset($args['_wpnonce']);
     }
     return $checks;
 }
@@ -367,6 +398,18 @@ function gigpress_administration_list_single() {
         $checks['undo_only_actual_id'] = strpos(html_entity_decode($result['html'], ENT_QUOTES, 'UTF-8'), 'show_id=' . $id . '&') !== false;
         $replay = gigpress_administration_list_request($confirm);
         $checks['replay_no_changes'] = $changed === gigpress_administration_list_snapshot() && empty($replay['outcome']['changed_ids']);
+        $undo = gigpress_administration_list_undo_args($result['html']);
+        wp_set_current_user($foreign);
+        gigpress_administration_list_request(array(), array_merge($undo, array('_wpnonce' => wp_create_nonce('gigpress-action'))), true, 'GET');
+        wp_set_current_user($owner);
+        $checks['foreign_admin_cannot_reuse_undo'] = gigpress_administration_list_snapshot() === $changed;
+        $noSave = gigpress_administration_list_preview(array($other), $state);
+        $filter = 'pre_update_option_' . gigpress_show_undo_key($other);
+        add_filter($filter, '__return_false');
+        try { $blocked = gigpress_administration_list_request(gigpress_administration_list_confirmation($noSave, array($other), $state)); }
+        finally { remove_filter($filter, '__return_false'); }
+        $checks['undo_storage_failure_keeps_show'] = gigpress_administration_list_snapshot() === $changed
+            && ($blocked['outcome']['results'][0]['result'] ?? null) === 'failed' && !gigpress_administration_list_undo_args($blocked['html']);
         $render = gigpress_administration_list_request(array(), $state, true, 'GET');
         $checks['row_trash_button'] = strpos($render['html'], 'name="trash_single_id" value="' . $other . '"') !== false;
         preg_match_all('/<\/?form\b[^>]*>/i', $render['html'], $formTags);

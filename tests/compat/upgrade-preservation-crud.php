@@ -228,7 +228,7 @@ function gigpress_upgrade_preservation_run_show_lifecycle() {
 		&& (int) $copy['show_tour_id'] === (int) $source['show_tour_id']
 		&& (int) $copy['show_related'] === (int) $source['show_related'];
 
-	gigpress_upgrade_preservation_request('gigpress_delete_show', array('show_id' => array($createdId, $copyId)));
+	$trashHtml = gigpress_upgrade_preservation_request('gigpress_delete_show', array('show_id' => array($createdId, $copyId)));
 	$trashedCreated = gigpress_upgrade_preservation_show_row($createdId);
 	$trashedCopy = gigpress_upgrade_preservation_show_row($copyId);
 	$sourceAfterTrash = gigpress_upgrade_preservation_show_row(109);
@@ -236,7 +236,10 @@ function gigpress_upgrade_preservation_run_show_lifecycle() {
 	$ok = $ok && $trashedCreated['show_status'] === 'deleted' && $trashedCopy['show_status'] === 'deleted'
 		&& $sourceAfterTrash === $source && $unselectedTrash === $untouchedTrash;
 
-	gigpress_upgrade_preservation_request(function () { gigpress_undo('show'); }, array('show_id' => $createdId . ',' . $copyId));
+	require_once __DIR__ . '/administration-list.php';
+	$undo = gigpress_administration_list_undo_args($trashHtml);
+	$ok = $ok && ($undo['show_id'] ?? '') === $createdId . ',' . $copyId;
+	gigpress_upgrade_preservation_request(function () { gigpress_undo('show'); }, $undo);
 	$restoredCreated = gigpress_upgrade_preservation_show_row($createdId);
 	$restoredCopy = gigpress_upgrade_preservation_show_row($copyId);
 	$ok = $ok && $restoredCreated['show_status'] === 'active' && $restoredCopy['show_status'] === 'active'

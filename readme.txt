@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.7.0
+Stable tag: 2.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,12 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.7.1 =
+
+* Undo now restores each show to its original active, sold-out or cancelled status, including when you trash several shows together. Cancelled shows stay cancelled in calendar subscriptions.
+* Undo links created before this update cannot recover the original status. If you already used Undo on a cancelled or sold-out show, check its status under GigPress → Shows and correct it if needed.
+* Update from 2.7.0 under Plugins or Network Admin → Plugins.
 
 = 2.7.0 =
 
