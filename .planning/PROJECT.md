@@ -73,10 +73,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **BLOCK-01 through BLOCK-04** — Insert and configure GigPress Shows in the WordPress editor. Preview and publish a live schedule alongside classic shortcodes. [Phase 19 passed all five criteria](milestones/v2.7.0-phases/19-native-wordpress-block/19-VERIFICATION.md).
 - ✓ **VISIT-01 through VISIT-03, FEED-08 and REL-11** — Publish optional visitor filters, share or reset a single schedule, use the listing by keyboard on narrow screens and subscribe to the chosen artists, tours and venues. [Phase 20 passed all five criteria](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md).
 - ✓ [2.7.1 Undo](../admin/handlers.php) — Restore active, cancelled and sold-out shows from the same Trash operation and leave unverified statuses alone. [Installed checks](../tests/compat/visitor-filters.cjs) compare edit forms, public labels and calendar revisions.
+- ✓ **FIND-01 through FIND-04, SEL-01 and SEL-02** — Find shows by name, number, overlapping dates, status and groups. Review the exact checked shows across pages. Keep individual actions, reviewed Trash and status-aware Undo available with or without scripts. [Phase 21 passed all five criteria](phases/21-advanced-show-management/21-VERIFICATION.md).
 
 ### Active
 
-- Phase 21 — Find shows using text, dates, status and multiple artists, tours or venues. Select exact shows across pages and review the count.
 - Phase 22 — Preview status, tour, venue and ticket changes. Protect concurrent edits, report results per show and undo the verified changes.
 - Phase 23 — Create a finite set of independent performances from one form with weekly dates, exceptions and duplicate review.
 - Phase 24 — Reschedule selected shows while preserving local times and calendar identities. Verify public changes and upgrades from 2.7.1.
@@ -156,10 +156,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Enable visitor controls per listing and save a stable filter ID. | A reader must be able to share or reset one view on a page with several schedules. | Phase 20 verified duplication, reordering, history and independent reset for a mixed block and shortcode page. |
 | Use native controls and keep recovery and calendar actions readable. | A narrow screen or disabled scripts should still allow visitors to find a show. | Phase 20 verified keyboard use, long labels, explicit statuses and empty selections at eight widths. |
 | Subscribe to the effective artist, tour and venue combination across dates. | A page may show only one month or the next few rows. | Phase 20 verified the history explanation, matching events and a rescheduled cancellation in a calendar client. |
+| Match show names literally and reserve a number such as `#123` for exact lookup. | Administrators need to distinguish a particular performance from other dates with the same names. | Phase 21 verified artist, venue, city and tour search, with notes excluded. |
+| Combine overlapping dates, scope and status while excluding Trash. | A performance can start before the filter dates and still be running. | Phase 21 verified either date bound, inclusive overlap and correctable invalid ranges. |
+| Accept up to 25 names per group, match any choice within a group and require every populated group. | Bad or removed choices must never include unrelated performances. | Phase 21 verified the exact 24 IDs for two artists and narrower intersections with tours and venues. |
+| Store exact checked IDs privately and verify each page before merging its checks. | A match count alone cannot identify the intended rows. | Phase 21 verified cross-page review, cancellation, stale submissions, user and site isolation and a 301-show restore. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-26 when opening v2.8.0.*
+*Last updated on 2026-12-26 after verifying Phase 21 of v2.8.0.*

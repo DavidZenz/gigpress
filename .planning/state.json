@@ -6,7 +6,7 @@
     {
       "number": "21",
       "name": "Advanced Show Management",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "22",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:verify-work 21",
-    "label": "Verify Phase 21",
-    "reason": "Plan 04 passed all 129 compatibility jobs. Verify the phase and its six requirements."
+    "command": "/gsd:discuss-phase 22",
+    "label": "Discuss Phase 22 — Bulk Editing",
+    "reason": "Phase 21 is verified. Discuss field choices, review, conflict handling and Undo for the selected shows."
   },
-  "updated_at": "2026-12-26T14:02:14Z"
+  "updated_at": "2026-12-26T14:04:18Z"
 }

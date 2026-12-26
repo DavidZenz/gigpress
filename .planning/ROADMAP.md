@@ -17,7 +17,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 ## Phases
 
-- [ ] **Phase 21: Advanced Show Management** - Administrators can find the right shows and review an exact selection across pages.
+- [x] **Phase 21: Advanced Show Management** - Administrators can find the right shows and review an exact selection across pages. (completed 2026-12-26)
 - [ ] **Phase 22: Bulk Editing** - Administrators can review, apply and safely undo changes to selected shows.
 - [ ] **Phase 23: Multiple-date Scheduling** - Administrators can create independent performances from one form and spot duplicate dates before saving.
 - [ ] **Phase 24: Rescheduling and Calendar Continuity** - Administrators can move selected shows together while visitors and subscribers continue to see the correct dates.
@@ -38,7 +38,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Canonical refs**: `admin/shows.php`, `admin/handlers.php`, `admin/listing-builder.php`, `lib/calendar-selection.php`, `admin/csv-selection.php`, `scripts/gigpress-admin.js`, `css/gigpress-admin.css`, `tests/compat/administration-list.php`, `tests/compat/hardening-archive-bench.php`
 **UI hint**: yes
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 
 **Wave 1**
 - [x] 21-01-PLAN.md — Search and filter live shows
@@ -51,6 +51,8 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Wave 4**
 - [x] 21-04-PLAN.md — Verify the installed workflow and archive behavior
+
+[Verification](phases/21-advanced-show-management/21-VERIFICATION.md) · [Compatibility report](phases/21-advanced-show-management/21-RESULTS.json) · [Bulk editing handoff](phases/22-bulk-editing/22-HANDOFF.md)
 
 ### Phase 22: Bulk Editing
 
@@ -104,7 +106,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 21. Advanced Show Management | 4/4 | In Progress | — |
+| 21. Advanced Show Management | 4/4 | Complete | 2026-12-26 |
 | 22. Bulk Editing | 0/TBD | Not started | — |
 | 23. Multiple-date Scheduling | 0/TBD | Not started | — |
 | 24. Rescheduling and Calendar Continuity | 0/TBD | Not started | — |
