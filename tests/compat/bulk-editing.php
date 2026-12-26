@@ -68,6 +68,36 @@ function gigpress_bulk_review_checks() {
     return $checks;
 }
 
+function gigpress_bulk_large_checks() {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed(303);
+    $ids = $fixture['ids'];
+    $start = gigpress_list_state(array_replace($fixture['state'], array('limit' => 300, 'sort' => 'asc')));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'soldout', 'show_price' => '14'), array('show_id' => $ids[0]));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled', 'show_price' => '18'), array('show_id' => $ids[301]));
+    $first = array_slice($ids, 0, 300);
+    $checked = array_merge($first, array($ids[301]));
+    $before = gigpress_bulk_test_snapshot();
+    $second = gigpress_bulk_test_list($start, $first, 'page-2')['state'];
+    $draft = gigpress_bulk_test_list($second, array($ids[301]));
+    $patch = array('show_status' => 'active', 'show_price' => '20.50', 'show_tix_url' => 'https://tickets.example.org/' . str_repeat('a', 200));
+    $review = gigpress_bulk_test_send($draft, 'review', $patch);
+    $page = gigpress_administration_list_document(gigpress_bulk_test_html($review));
+    $checks = array();
+    $checks['bulk_large_preview_compact'] = $page->query('//form//input')->length === 2 && $page->query('//section/h2')->length === 301
+        && array_keys($review['record']['rows']) === $checked && $before === gigpress_bulk_test_snapshot();
+    $result = gigpress_bulk_test_send($review, 'confirm');
+    $expected = $before;
+    foreach ($expected['shows'] as &$row) if (in_array((int) $row['show_id'], $checked, true)) $row = array_replace($row, $patch);
+    unset($row);
+    $checks['bulk_large_exact_ids'] = $expected === gigpress_bulk_test_snapshot() && array_keys($result['record']['rows']) === $checked
+        && array_count_values(array_column($result['record']['rows'], 'status')) === array('changed' => 301);
+    $undo = gigpress_bulk_test_send($result, 'undo');
+    $checks['bulk_large_undo'] = $before === gigpress_bulk_test_snapshot()
+        && array_count_values(array_column($undo['record']['rows'], 'undo')) === array('restored' => 301);
+    return $checks;
+}
+
 function gigpress_bulk_lifetime_checks() {
     global $wpdb;
     $fixture = gigpress_administration_list_seed(3);
