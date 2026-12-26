@@ -1,12 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.8.0",
-  "phases": [],
+  "milestone": "v2.8.0 — Show Management and Tour Scheduling",
+  "phases": [
+    {
+      "number": "21",
+      "name": "Advanced Show Management",
+      "status": "in_progress"
+    },
+    {
+      "number": "22",
+      "name": "Bulk Editing",
+      "status": "pending"
+    },
+    {
+      "number": "23",
+      "name": "Multiple-date Scheduling",
+      "status": "pending"
+    },
+    {
+      "number": "24",
+      "name": "Rescheduling and Calendar Continuity",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd:discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd:discuss-phase 21",
+    "label": "Discuss Phase 21",
+    "reason": "The four-phase research and baseline checks are complete. Settle the four Shows decisions before planning."
   },
-  "updated_at": "2026-12-26T10:26:20.153Z"
+  "updated_at": "2026-12-26T10:40:37Z"
 }
