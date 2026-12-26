@@ -16,7 +16,7 @@
     {
       "number": "23",
       "name": "Multiple-date Scheduling",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "24",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 23 of 4 · 50% · executing"
+    "command": "/gsd:discuss-phase 24",
+    "label": "Discuss Phase 24 — Rescheduling and Calendar Continuity",
+    "reason": "Phase 23 is verified. Discuss moving selected performances, public listings, calendar identity, upgrade checks and final release qualification."
   },
-  "updated_at": "2026-12-26T16:48:26.079Z"
+  "updated_at": "2026-12-26T18:20:58Z"
 }

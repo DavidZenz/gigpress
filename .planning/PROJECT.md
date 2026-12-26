@@ -75,10 +75,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ [2.7.1 Undo](../admin/handlers.php) — Restore active, cancelled and sold-out shows from the same Trash operation and leave unverified statuses alone. [Installed checks](../tests/compat/visitor-filters.cjs) compare edit forms, public labels and calendar revisions.
 - ✓ **FIND-01 through FIND-04, SEL-01 and SEL-02** — Find shows by name, number, overlapping dates, status and groups. Review the exact checked shows across pages. Keep individual actions, reviewed Trash and status-aware Undo available with or without scripts. [Phase 21 passed all five criteria](phases/21-advanced-show-management/21-VERIFICATION.md).
 - ✓ **BULK-01 through BULK-05** — Review status, tour, venue and ticket changes for each checked show. Protect later edits, retry failed rows and restore verified changes from private history. [Phase 22 passed all five criteria](phases/22-bulk-editing/22-VERIFICATION.md).
+- ✓ **DATE-01 through DATE-05** — Create up to 100 independent shows from a finite schedule. Review each performance, correct local times, skip conflicts and retry failed dates from private results. [Phase 23 passed all five criteria](phases/23-multiple-date-scheduling/23-VERIFICATION.md).
 
 ### Active
 
-- Phase 23 — Create a finite set of independent performances from one form with weekly dates, exceptions and duplicate review.
 - Phase 24 — Reschedule selected shows while preserving local times and calendar identities. Verify public changes and upgrades from 2.7.1.
 
 ### Out of Scope
@@ -164,10 +164,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Show the differences for each performance and allow 15 minutes to confirm. | Administrators can check their work before saving and return to the same selection if they cancel. | Phase 22 verified correction, cancellation, expiry and keyboard use with scripts disabled. |
 | Skip conflicts, report every outcome and review only failures for retry. | A second editor's changes and earlier successes must survive another attempt. | Phase 22 verified changes in two tabs, partial failures, rollback and duplicate submissions. |
 | Keep private Undo history for 24 hours per operation, separate from Trash. | Each show needs its own original values, and subsequent edits must survive recovery. | Phase 22 verified mixed statuses, later changes, expiry and independent recovery after a failed restore. |
+| Offer Multiple dates from Add a show, with shared details and venue or time changes for individual performances. | A short tour should need one set of ticket and artist details. | Phase 23 verified existing choices, preserved Add and Copy, and created no related records. |
+| Support individual dates and finite weekly ranges with exclusions, up to 100 performances. | A precise end and an explicit limit keep the schedule reviewable. | Phase 23 verified the inclusive end, leap days, exclusions, untimed shows and both clock changes. |
+| Review exact dates and match artist, venue, date and time again on confirmation. | A valid second time on the same day should remain possible even when another performance is present. | Phase 23 verified repeated entries, existing matches and competing submissions without overwriting a show. |
+| Give each saved show an ID and keep private results for 24 hours, with retries for failed dates only. | A partial database failure must preserve earlier successes and subsequent edits. | Phase 23 verified independent edits, replay protection, transaction rollback, expiry and cleanup. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-26 after verifying Phase 22 of v2.8.0.*
+*Last updated on 2026-12-26 after verifying Phase 23 of v2.8.0.*
