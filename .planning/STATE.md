@@ -5,11 +5,11 @@ milestone_name: Show Management and Tour Scheduling
 current_phase: 23
 current_phase_name: Multiple-date Scheduling
 status: Ready to discuss Phase 23
-stopped_at: Phase 22 verified and complete
-last_updated: "2026-12-26T16:09:55.252Z"
+stopped_at: Phase 23 context gathered
+last_updated: "2026-12-26T16:43:26.393Z"
 last_activity: 2026-12-26
 last_activity_desc: Verified all five Phase 22 requirements and passed the 129-job rehearsal at 0b55b27.
-state_head: 5ec744c56de34ad5c9d0733e69ce85c3c3bbbeaf
+state_head: 99d29e606821821efc7797b720f53dd55aaa34fc
 progress:
   total_phases: 4
   completed_phases: 2
@@ -45,8 +45,8 @@ No open Phase 22 blocker. Bulk writes require InnoDB for the site options and Gi
 
 ## Session Continuity
 
-Last Date: 2026-12-26T16:09:55.222Z
-Stopped At: Phase 22 verified and complete
-Resume File: .planning/phases/23-multiple-date-scheduling/23-HANDOFF.md
+Last Date: 2026-12-26T16:43:26.341Z
+Stopped At: Phase 23 context gathered
+Resume File: .planning/phases/23-multiple-date-scheduling/23-CONTEXT.md
 
 Discuss DATE-01 through DATE-05 using the [scheduling handoff](phases/23-multiple-date-scheduling/23-HANDOFF.md) and [milestone research](research/SUMMARY.md). Preserve the [release process](../docs/releasing.md) for explicitly approved publication.
