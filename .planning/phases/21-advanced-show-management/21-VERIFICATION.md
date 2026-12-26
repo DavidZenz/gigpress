@@ -1,6 +1,6 @@
 ---
 phase: 21-advanced-show-management
-verified: "2026-12-26T16:07:09Z"
+verified: "2026-12-26T18:20:02Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -73,7 +73,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:ced8a600b822c018883affa4aa7ccca8e3fa1787fd367656ce86e80b3101bbc6"
+covered_digest: "v2:sha256:614349495e6a21b5fffa4ac960894361c379df2b6171a9ae40002f9b4a002153"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -110,3 +110,10 @@ On December 26 the shared Shows code, administration cases, styles and package c
 - All four original plans, their integration checks and the four recorded decisions were rechecked. The nine administration jobs retained all 358 navigation and 34 single-show checks per job, including the two-artist example, exact page membership, date boundaries and mixed-status recovery.
 - Both installed sites passed the existing keyboard, no-script, 320-pixel, filter, selection, return and Trash checks. The [bulk workflow](../../../tests/compat/bulk-editing.cjs) also verified the new action on results and review, including a return to the same selection after cancel.
 - The [archive rerun](../22-bulk-editing/22-VALIDATION.md#archive-and-selection) passed 31 checks. At 50,000 shows, text search, combined filters and selected review used two, four and five queries respectively. The exact-ID regression edited and restored 301 selected shows without changing two unchecked neighbors.
+
+## Rechecked with Phase 23
+
+On December 26 the shared files were rechecked against `3769115` in the [Phase 23 rehearsal](../23-multiple-date-scheduling/23-ZIP-ACCEPTANCE.md). The [129-job report](../23-multiple-date-scheduling/23-RESULTS.json) passed on both installed WordPress lines. The original findings and evidence above describe the earlier build.
+
+- The [search and selection test](../../../tests/compat/show-management.cjs) ran first on each installed visitor site. It covered search, date and status filters, exact cross-page selection, row return and reviewed Trash with and without scripts. The [bulk check](../../../tests/compat/bulk-editing.cjs) returned to the selection after cancellation. The [visitor check](../../../tests/compat/visitor-filters.cjs) still verified mixed-status Trash and restoration before scheduling added any new shows.
+- The [archive benchmark](../../../tests/compat/hardening-archive-bench.php) passed. The [administration rerun](../23-multiple-date-scheduling/23-VALIDATION.md#results) included 34 single-action checks, 360 list-navigation checks and 257 bulk checks. Existing edit links, Copy and saved selections remained available alongside Multiple dates.

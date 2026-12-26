@@ -1,6 +1,6 @@
 ---
 phase: 22-bulk-editing
-verified: "2026-12-26T16:09:31Z"
+verified: "2026-12-26T18:20:03Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -66,7 +66,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:4c93bf19b0660ed4861ecedac41786c98367ecd2d2272d9eb6c6a14a6c273e11"
+covered_digest: "v2:sha256:51c59a6164c328e47ddfe36fa4065759be51aac6a5390550299f2e95c379d304"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -93,3 +93,10 @@ human_verification: []
 All four plans and eight tasks passed. The [code review](22-REVIEW.md), [control review](22-SECURITY.md), [interface review](22-UI-REVIEW.md) and [validation](22-VALIDATION.md) have no open blocker. At `0b55b27` all 35 offline release tests and [129 compatibility jobs](22-RESULTS.json) passed. The [installed ZIP exercise](22-ZIP-ACCEPTANCE.md) uses the verified 2.7.1 baseline. The shared [Phase 21 verification](../21-advanced-show-management/21-VERIFICATION.md) was rechecked after the list changes.
 
 Bulk writes require InnoDB. Expiration is immediate even when scheduled cleanup runs later. Browser evidence covers Chromium and automated accessibility checks. Neither the published version nor the public release changed. [Multiple-date scheduling](../23-multiple-date-scheduling/23-HANDOFF.md) is next.
+
+## Rechecked with Phase 23
+
+On December 26 the shared files were rechecked against `3769115` in the [Phase 23 rehearsal](../23-multiple-date-scheduling/23-ZIP-ACCEPTANCE.md). The [129-job report](../23-multiple-date-scheduling/23-RESULTS.json) passed on both installed WordPress lines. The original findings and evidence above describe the earlier build.
+
+- All nine administration jobs reported the 48 required bulk checks. All 16 full hardening jobs reported the two bulk uninstall checks and the permanent-deletion check. The [detailed reruns](../23-multiple-date-scheduling/23-VALIDATION.md#results) passed all 257 list-bulk checks and 320 hardening checks.
+- [Edit history](../../../admin/bulk-store.php) and scheduling history use distinct namespaces. Confirmation and Undo retained their verified transaction, retry and expiry behavior. The [installed bulk check](../../../tests/compat/bulk-editing.cjs) passed with both script modes on WordPress 7.0.9 and 7.1.5 before the visitor and [scheduling checks](../../../tests/compat/multiple-date-scheduling.cjs) ran.
