@@ -1,8 +1,9 @@
 <?php
 /** Private, non-autoloaded site options. Read from the database, including inside the edit transaction. */
-function gigpress_bulk_prefix(): string {
+function gigpress_bulk_prefix(string $channel = 'edit'): string {
+	if (!in_array($channel, array('edit', 'dates'), true)) throw new InvalidArgumentException('invalid_channel');
 	$scope = array(get_current_blog_id(), get_current_user_id(), (string) get_option('gigpress_confirmation_epoch', ''));
-	return 'gigpress_bulk_edit_' . hash('sha256', serialize($scope)) . '_';
+	return 'gigpress_bulk_' . $channel . '_' . hash('sha256', serialize($scope)) . '_';
 }
 
 function gigpress_bulk_record(string $stage, array $data): array {
@@ -21,12 +22,12 @@ function gigpress_bulk_raw(string $key, bool $lock = false): ?string {
 	return $rows[0]['option_value'] ?? null;
 }
 
-function gigpress_bulk_read(string $token, bool $lock = false): array {
+function gigpress_bulk_read(string $token, bool $lock = false, string $channel = 'edit'): array {
 	if (!gigpress_listing_allowed() || !preg_match('/\A(draft|review|report)_[a-zA-Z0-9]{40}\z/', $token, $parts)) return array();
-	$raw = gigpress_bulk_raw(gigpress_bulk_prefix() . $token, $lock);
+	$raw = gigpress_bulk_raw(gigpress_bulk_prefix($channel) . $token, $lock);
 	if ($raw === null) return array();
 	$record = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
-	if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id()
+	if (($record['version'] ?? 0) !== 1 || ($record['channel'] ?? 'edit') !== $channel || ($record['site'] ?? 0) !== get_current_blog_id()
 		|| ($record['owner'] ?? 0) !== get_current_user_id() || ($record['token'] ?? '') !== $token
 		|| ($parts[1] === 'report' && ($record['complete'] ?? false) !== true)
 		|| ($record['stage'] ?? '') !== $parts[1] || !is_int($record['expires'] ?? null) || $record['expires'] <= time()) return array();
@@ -34,13 +35,13 @@ function gigpress_bulk_read(string $token, bool $lock = false): array {
 }
 
 function gigpress_bulk_schedule(array $record): void {
-	$key = gigpress_bulk_prefix() . $record['token'];
+	$key = gigpress_bulk_prefix($record['channel'] ?? 'edit') . $record['token'];
 	if (!wp_schedule_single_event($record['expires'], 'gigpress_bulk_expire', array($key))) throw new RuntimeException('schedule_failed');
 }
 
 function gigpress_bulk_save(array $record, bool $create = false): void {
 	global $wpdb;
-	$key = gigpress_bulk_prefix() . $record['token'];
+	$key = gigpress_bulk_prefix($record['channel'] ?? 'edit') . $record['token'];
 	$value = json_encode($record, JSON_THROW_ON_ERROR);
 	$written = $create
 		? $wpdb->insert($wpdb->options, array('option_name' => $key, 'option_value' => $value, 'autoload' => 'no'))
@@ -50,13 +51,13 @@ function gigpress_bulk_save(array $record, bool $create = false): void {
 }
 
 function gigpress_bulk_consume(array $record): void {
-	if (!gigpress_permanent_consume(gigpress_bulk_prefix() . $record['token'], json_encode($record, JSON_THROW_ON_ERROR))) {
+	if (!gigpress_permanent_consume(gigpress_bulk_prefix($record['channel'] ?? 'edit') . $record['token'], json_encode($record, JSON_THROW_ON_ERROR))) {
 		throw new RuntimeException('already_consumed');
 	}
 }
 
 function gigpress_bulk_expire(string $key): void {
-	if (!preg_match('/\Agigpress_bulk_edit_[0-9a-f]{64}_(draft|review|report)_[a-zA-Z0-9]{40}\z/', $key)) return;
+	if (!preg_match('/\Agigpress_bulk_(edit|dates)_[0-9a-f]{64}_(draft|review|report)_[a-zA-Z0-9]{40}\z/', $key)) return;
 	global $wpdb;
 	$previous = $wpdb->suppress_errors(true);
 	try {

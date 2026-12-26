@@ -76,6 +76,17 @@ function gigpress_dates_checks(array $request): array {
             && array_unique(array_column($hundred['rows'], 'time')) === array('00:00:01')
             && !empty(gigpress_dates_send('review', array(), array_replace($boundary, array('through' => '2028-04-10')))['errors']);
         gigpress_dates_send('cancel', $hundred);
+        $clocks = gigpress_dates_send('review', array(), array_replace($input, array('clock' => '02:30',
+            'dates' => "2027-03-27\n2027-10-31\n2027-11-07", 'length' => '2')))['record'];
+        $checks['dates_clock_gaps_and_folds'] = array_column($clocks['rows'], 'state') === array('invalid', 'invalid', 'ready')
+            && str_contains($clocks['rows'][0]['problem'], '2027-03-28') && str_contains($clocks['rows'][1]['problem'], '2027-10-31');
+        gigpress_dates_send('cancel', $clocks);
+        $autumn = gigpress_dates_send('review', array(), array_replace($weekly, array('from' => '2027-10-29',
+            'through' => '2027-11-05', 'weekdays' => array('5', '7'), 'exclude' => '', 'length' => '3')))['record'];
+        $checks['dates_weekdays_and_autumn'] = array_column($autumn['rows'], 'date') === array('2027-10-29', '2027-10-31', '2027-11-05')
+            && array_column($autumn['rows'], 'end') === array('2027-10-31', '2027-11-02', '2027-11-07')
+            && array_column($autumn['rows'], 'time') === array_fill(0, 3, '19:30:00');
+        gigpress_dates_send('cancel', $autumn);
         $checks['dates_all_previews_read_only'] = $before === gigpress_administration_entry_snapshot();
         return $checks;
     } finally {

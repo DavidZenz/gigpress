@@ -49,6 +49,10 @@ function gigpress_entry_date($key, $value, $state, $errors) {
 function gigpress_add() {
 	global $wpdb, $gp_countries;
 	require_once __DIR__ . '/handlers.php';
+	if (isset($_GET['gp_schedule']) || isset($_POST['gp_dates'])) {
+		require_once __DIR__ . '/schedule.php';
+		return gigpress_schedule_screen();
+	}
 	// Rebuild the destination from known list fields. Never follow a caller-supplied return URL.
 	$return = ($_GET['gp_return'] ?? '') === '1' ? gigpress_list_state(wp_unslash($_GET)) : null;
 	$form_url = $return ? gigpress_list_url($return, array('page' => 'gigpress/gigpress.php', 'gp_return' => '1'))
@@ -138,6 +142,12 @@ function gigpress_add() {
 	?>
 	<div class="wrap gigpress gigpress-entry">
 	<h1 id="gigpress-entry-heading"><?php echo esc_html($mode === 'update' ? __('Edit this show', 'gigpress') : __('Add a show', 'gigpress')); ?></h1>
+	<?php if ($mode === 'add' && !isset($_GET['gpaction'])) : ?>
+		<p class="gp-schedule-links">
+			<a href="<?php echo esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gp_schedule=dates')); ?>"><?php esc_html_e('Multiple dates', 'gigpress'); ?></a>
+			<a href="<?php echo esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gp_schedule=history')); ?>"><?php esc_html_e('Schedule history', 'gigpress'); ?></a>
+		</p>
+	<?php endif; ?>
 	<?php if ($return) : ?>
 		<p><a class="gp-back-to-shows" href="<?php echo esc_url(gigpress_list_url($return)); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a></p>
 	<?php endif; ?>
