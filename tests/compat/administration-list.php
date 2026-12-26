@@ -80,7 +80,7 @@ function gigpress_administration_list_case($case) {
     if ($case === 'list-bulk') {
         require_once __DIR__ . '/bulk-editing.php';
         $checks = gigpress_administration_list_bulk() + gigpress_bulk_review_checks() + gigpress_bulk_field_checks()
-            + gigpress_bulk_confirm_checks() + gigpress_bulk_storage_checks();
+            + gigpress_bulk_confirm_checks() + gigpress_bulk_storage_checks() + gigpress_bulk_undo_checks();
     }
     return array('case' => $case, 'checks' => $checks);
 }

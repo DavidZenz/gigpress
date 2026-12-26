@@ -68,6 +68,65 @@ function gigpress_bulk_review_checks() {
     return $checks;
 }
 
+function gigpress_bulk_undo_checks() {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed(6);
+    $target = gigpress_administration_list_seed(1)['state'];
+    list($active, $sold, $cancelled, $changed, $failed, $neighbor) = $fixture['ids'];
+    $patch = array('show_status' => 'active', 'show_tour_id' => (string) $target['tour_id'], 'show_venue_id' => (string) $target['venue_id'],
+        'show_price' => 'CHF 26', 'show_tix_url' => 'https://tickets.example.org/bulk', 'show_tix_phone' => '+41 123');
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'soldout', 'show_price' => '0', 'show_tix_phone' => 'Call', 'show_tix_url' => ''), array('show_id' => $sold));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled', 'show_price' => '15', 'show_tix_url' => 'https://old.example.org'), array('show_id' => $cancelled));
+    $before = gigpress_bulk_test_snapshot();
+    $ids = array_slice($fixture['ids'], 0, 5);
+    $review = gigpress_bulk_test_review($fixture, $patch, $ids);
+    delete_transient(gigpress_list_selection_key($review['record']['state']['gp_selection']));
+    $result = gigpress_bulk_test_send($review, 'confirm');
+    $token = $result['record']['token'];
+    $expected = $before;
+    foreach ($expected['shows'] as &$row) if (in_array((int) $row['show_id'], $ids, true)) $row = array_replace($row, $patch);
+    unset($row);
+    $checks = array('bulk_all_fields_after_selection_eviction' => $expected === gigpress_bulk_test_snapshot());
+    $checks['bulk_history_entry_point'] = str_contains(gigpress_bulk_test_html($result), 'Undo changes');
+    if (!$checks['bulk_history_entry_point']) return $checks;
+    $other = gigpress_bulk_test_send(gigpress_bulk_test_review($fixture, array('show_price' => '10'), array($neighbor)), 'confirm');
+    $owned = gigpress_bulk_history();
+    $checks['bulk_history_multiple_operations'] = isset($owned[$token], $owned[$other['record']['token']])
+        && $owned[$token]['expires'] - $owned[$token]['created'] === DAY_IN_SECONDS
+        && gigpress_bulk_test_send($result, 'view')['record'] === $result['record'];
+    $owner = get_current_user_id();
+    wp_set_current_user(gigpress_bulk_test_owner());
+    $checks['bulk_private_history'] = gigpress_bulk_history() === array() && is_wp_error(gigpress_bulk_test_send($result, 'view'))
+        && is_wp_error(gigpress_bulk_test_send($result, 'undo'));
+    wp_set_current_user($owner);
+    $wpdb->update(GIGPRESS_SHOWS, array('show_notes' => 'Edited after bulk'), array('show_id' => $changed));
+    $current = gigpress_bulk_test_snapshot();
+    $restored = gigpress_bulk_test_fault($result, 'undo', gigpress_bulk_test_fail_show($failed));
+    $expected = $before;
+    foreach ($expected['shows'] as $index => &$row) {
+        if (in_array((int) $row['show_id'], array($neighbor, $changed, $failed), true)) $row = $current['shows'][$index];
+    }
+    unset($row);
+    $checks['bulk_undo_preserves_later_edit'] = $expected === gigpress_bulk_test_snapshot()
+        && array_column($restored['record']['rows'], 'undo') === array('restored', 'restored', 'restored', 'conflict', 'failed');
+    $restoredAgain = gigpress_bulk_test_send($restored, 'undo');
+    foreach ($expected['shows'] as $index => &$row) if ((int) $row['show_id'] === $failed) $row = $before['shows'][$index];
+    unset($row);
+    $checks['bulk_undo_only_failed'] = $expected === gigpress_bulk_test_snapshot()
+        && array_column($restoredAgain['record']['rows'], 'undo') === array('restored', 'restored', 'restored', 'conflict', 'restored');
+    $checks['bulk_undo_once'] = is_wp_error(gigpress_bulk_test_send($result, 'undo')) && $expected === gigpress_bulk_test_snapshot()
+        && !str_contains(gigpress_bulk_test_html($restoredAgain), 'Undo changes');
+    $checks['bulk_undo_independent_operations'] = gigpress_bulk_test_send($other, 'undo')['record']['rows'][$neighbor]['undo'] === 'restored'
+        && gigpress_trash_row($neighbor)['show_price'] === null;
+    $missing = gigpress_administration_list_seed(1);
+    $result = gigpress_bulk_test_send(gigpress_bulk_test_review($missing, array('show_venue_id' => (string) $target['venue_id'])), 'confirm');
+    $wpdb->delete(GIGPRESS_VENUES, array('venue_id' => $missing['state']['venue_id']));
+    $current = gigpress_bulk_test_snapshot();
+    $checks['bulk_undo_original_venue_gone'] = gigpress_bulk_test_send($result, 'undo')['record']['rows'][$missing['ids'][0]]['undo'] === 'conflict'
+        && $current === gigpress_bulk_test_snapshot();
+    return $checks;
+}
+
 function gigpress_bulk_storage_checks() {
     global $wpdb;
     $fixture = gigpress_administration_list_seed(3);
