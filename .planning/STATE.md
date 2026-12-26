@@ -5,16 +5,16 @@ milestone_name: Show Management and Tour Scheduling
 current_phase: 22
 current_phase_name: Bulk Editing
 status: Executing Phase 22
-stopped_at: Phase 22 plan 03 complete
-last_updated: "2026-12-26T15:26:20.373Z"
+stopped_at: Phase 22 plan 04 complete
+last_updated: "2026-12-26T16:06:31.401Z"
 last_activity: 2026-12-26
-last_activity_desc: Verified private history, Undo, expiry and cleanup.
-state_head: 558e6925833ae72f957393e6f97e8f9437d60bb5
+last_activity_desc: Passed all 129 jobs and 35 offline release tests at 0b55b27.
+state_head: "0b55b27c2d701afe60038e6c6ed8f11287235f00"
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 8
-  completed_plans: 7
+  completed_plans: 8
   percent: 25
 ---
 
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 22 (Bulk Editing) — IN PROGRESS
 Total Phases: 4
-Plan: 3 of 4 complete
+Plan: 4 of 4 complete
 Progress: [███░░░░░░░] 25%
 Status: Executing Phase 22
-Last activity: 2026-12-26 — Verified private history, Undo, expiry and cleanup.
+Last activity: 2026-12-26 — Passed all 129 jobs and 35 offline release tests at 0b55b27.
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ No open Phase 21 blocker. Bulk field changes, date scheduling, rescheduling and 
 
 ## Session Continuity
 
-Last Date: 2026-12-26T15:26:20.349Z
-Stopped At: Phase 22 plan 03 complete
-Resume File: .planning/phases/22-bulk-editing/22-04-PLAN.md
+Last Date: 2026-12-26T16:06:31.370Z
+Stopped At: Phase 22 plan 04 complete
+Resume File: .planning/phases/22-bulk-editing/22-VERIFICATION.md
 
 Implement BULK-01 through BULK-05 using the [approved decisions](phases/22-bulk-editing/22-CONTEXT.md) and [milestone research](research/SUMMARY.md). Preserve the [release process](../docs/releasing.md) for explicitly approved publication.
