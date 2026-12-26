@@ -5,11 +5,11 @@ milestone_name: Show Management and Tour Scheduling
 current_phase: 22
 current_phase_name: Bulk Editing
 status: Ready to discuss Phase 22
-stopped_at: Phase 21 verified, ready to discuss Phase 22
-last_updated: "2026-12-26T14:04:18Z"
+stopped_at: Phase 22 decisions approved
+last_updated: "2026-12-26T14:57:17.005Z"
 last_activity: 2026-12-26
 last_activity_desc: Verified all six Phase 21 requirements and the 129-job rehearsal.
-state_head: 2c4b60a4762ba59f81061f4c17b0ae0f83a78afd
+state_head: a33bf5a5fa7c958ca086600f05d6e49d74b0a947
 progress:
   total_phases: 4
   completed_phases: 1
@@ -33,7 +33,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 Phase: 22 (Bulk Editing)
 Total Phases: 4
 Plan: Not started
-Progress: 25%
+Progress: [███░░░░░░░] 25%
 Status: Ready to discuss Phase 22
 Last activity: 2026-12-26 — Verified all six Phase 21 requirements and the 129-job rehearsal.
 
@@ -45,8 +45,8 @@ No open Phase 21 blocker. Bulk field changes, date scheduling, rescheduling and 
 
 ## Session Continuity
 
-Last Date: 2026-12-26
-Stopped At: Phase 21 verified, ready to discuss Phase 22
-Resume File: .planning/phases/22-bulk-editing/22-HANDOFF.md
+Last Date: 2026-12-26T14:57:16.980Z
+Stopped At: Phase 22 decisions approved
+Resume File: .planning/phases/22-bulk-editing/22-CONTEXT.md
 
 Discuss BULK-01 through BULK-05 using the [handoff](phases/22-bulk-editing/22-HANDOFF.md) and [milestone research](research/SUMMARY.md). Preserve the [release process](../docs/releasing.md) for explicitly approved publication.
