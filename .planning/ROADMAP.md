@@ -18,7 +18,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 ## Phases
 
 - [x] **Phase 21: Advanced Show Management** - Administrators can find the right shows and review an exact selection across pages. (completed 2026-12-26)
-- [ ] **Phase 22: Bulk Editing** - Administrators can review, apply and safely undo changes to selected shows.
+- [x] **Phase 22: Bulk Editing** - Administrators can review, apply and safely undo changes to selected shows. (completed 2026-12-26)
 - [ ] **Phase 23: Multiple-date Scheduling** - Administrators can create independent performances from one form and spot duplicate dates before saving.
 - [ ] **Phase 24: Rescheduling and Calendar Continuity** - Administrators can move selected shows together while visitors and subscribers continue to see the correct dates.
 
@@ -68,7 +68,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Canonical refs**: `admin/handlers.php`, `admin/shows.php`, `admin/permanent-delete.php`, `admin/db.php`, `lib/mutation-lock.php`, `lib/calendar-state.php`, `tests/compat/administration-list.php`, `tests/compat/hardening-uninstall.php`
 **UI hint**: yes
-**Plans**: 4/4 plans executed
+**Plans**: 4/4 plans complete
 
 **Wave 1**
 - [x] 22-01-PLAN.md — Review changes from the checked shows
@@ -81,6 +81,8 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Wave 4**
 - [x] 22-04-PLAN.md — Verify the installed workflow and compatibility
+
+[Verification](phases/22-bulk-editing/22-VERIFICATION.md) · [Compatibility report](phases/22-bulk-editing/22-RESULTS.json) · [Scheduling handoff](phases/23-multiple-date-scheduling/23-HANDOFF.md)
 
 ### Phase 23: Multiple-date Scheduling
 
@@ -119,6 +121,6 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 21. Advanced Show Management | 4/4 | Complete | 2026-12-26 |
-| 22. Bulk Editing | 4/4 | In progress | — |
+| 22. Bulk Editing | 4/4 | Complete | 2026-12-26 |
 | 23. Multiple-date Scheduling | 0/TBD | Not started | — |
 | 24. Rescheduling and Calendar Continuity | 0/TBD | Not started | — |

@@ -74,10 +74,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **VISIT-01 through VISIT-03, FEED-08 and REL-11** — Publish optional visitor filters, share or reset a single schedule, use the listing by keyboard on narrow screens and subscribe to the chosen artists, tours and venues. [Phase 20 passed all five criteria](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md).
 - ✓ [2.7.1 Undo](../admin/handlers.php) — Restore active, cancelled and sold-out shows from the same Trash operation and leave unverified statuses alone. [Installed checks](../tests/compat/visitor-filters.cjs) compare edit forms, public labels and calendar revisions.
 - ✓ **FIND-01 through FIND-04, SEL-01 and SEL-02** — Find shows by name, number, overlapping dates, status and groups. Review the exact checked shows across pages. Keep individual actions, reviewed Trash and status-aware Undo available with or without scripts. [Phase 21 passed all five criteria](phases/21-advanced-show-management/21-VERIFICATION.md).
+- ✓ **BULK-01 through BULK-05** — Review status, tour, venue and ticket changes for each checked show. Protect later edits, retry failed rows and restore verified changes from private history. [Phase 22 passed all five criteria](phases/22-bulk-editing/22-VERIFICATION.md).
 
 ### Active
 
-- Phase 22 — Preview status, tour, venue and ticket changes. Protect concurrent edits, report results per show and undo the verified changes.
 - Phase 23 — Create a finite set of independent performances from one form with weekly dates, exceptions and duplicate review.
 - Phase 24 — Reschedule selected shows while preserving local times and calendar identities. Verify public changes and upgrades from 2.7.1.
 
@@ -160,10 +160,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Combine overlapping dates, scope and status while excluding Trash. | A performance can start before the filter dates and still be running. | Phase 21 verified either date bound, inclusive overlap and correctable invalid ranges. |
 | Accept up to 25 names per group, match any choice within a group and require every populated group. | Bad or removed choices must never include unrelated performances. | Phase 21 verified the exact 24 IDs for two artists and narrower intersections with tours and venues. |
 | Store exact checked IDs privately and verify each page before merging its checks. | A match count alone cannot identify the intended rows. | Phase 21 verified cross-page review, cancellation, stale submissions, user and site isolation and a 301-show restore. |
+| Default all six fields to Keep unchanged and require an explicit choice to set or clear a value. | Different shows can have different prices or contact details. | Phase 22 verified existing destinations, required fields and the distinction between zero, blank and untouched values. |
+| Show the differences for each performance and allow 15 minutes to confirm. | Administrators can check their work before saving and return to the same selection if they cancel. | Phase 22 verified correction, cancellation, expiry and keyboard use with scripts disabled. |
+| Skip conflicts, report every outcome and review only failures for retry. | A second editor's changes and earlier successes must survive another attempt. | Phase 22 verified changes in two tabs, partial failures, rollback and duplicate submissions. |
+| Keep private Undo history for 24 hours per operation, separate from Trash. | Each show needs its own original values, and subsequent edits must survive recovery. | Phase 22 verified mixed statuses, later changes, expiry and independent recovery after a failed restore. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-26 after verifying Phase 21 of v2.8.0.*
+*Last updated on 2026-12-26 after verifying Phase 22 of v2.8.0.*
