@@ -114,7 +114,7 @@ function gigpress_admin_shows() {
 					'unavailable' => __('A selected artist, tour or venue is unavailable. Remove it or reset the filters.', 'gigpress'),
 					'database' => __('Shows could not be loaded. Please try again.', 'gigpress'),
 					'expired' => __('This selection expired or is unavailable. Return to Shows to make a new selection.', 'gigpress'),
-					default => __('Invalid list choices. Check the dates, status and selections. Choose up to 25 names per group.', 'gigpress'),
+					default => gigpress_list_filter_problem($state),
 				});
 			?></p></div>
 		<?php endif; ?>
@@ -134,12 +134,10 @@ function gigpress_admin_shows() {
 				<div class="gp-list-filters">
 					<input type="hidden" name="scope" value="<?php echo esc_attr($state['scope']); ?>" />
 					<?php gigpress_show_filters($state); ?>
-					<button class="button button-primary" name="gp_action" value="apply"><?php esc_html_e('Filter', 'gigpress'); ?></button>
-					<button class="button" name="gp_action" value="reset"><?php esc_html_e('Reset filters', 'gigpress'); ?></button>
 				</div>
-				<?php gigpress_show_scopes($state); ?>
 			<?php endif; ?>
 			<div class="gp-results-bar">
+				<?php if (!$review) gigpress_show_scopes($state); ?>
 				<strong class="gp-match-count"><?php echo esc_html(sprintf(_n('%s matching show', '%s matching shows', $data['count'], 'gigpress'), number_format_i18n($data['count']))); ?></strong>
 				<?php echo $pagination['output']; ?>
 			</div>
@@ -204,6 +202,18 @@ function gigpress_admin_shows() {
 	return array('status' => 'list', 'state' => $state, 'pagination' => $pagination, 'ids' => array_map(function ($show) { return (int) $show->show_id; }, (array) $data['rows']), 'action_outcome' => $outcome);
 }
 
+function gigpress_list_filter_problem(array $state): string {
+	if (isset($state['gp_from'], $state['gp_through']) && $state['gp_from'] > $state['gp_through']) {
+		return __('The Through date must be on or after the From date. Change a date or reset the filters.', 'gigpress');
+	}
+	foreach (GIGPRESS_LIST_GROUPS as $group) {
+		if (substr_count((string) $state[$group . '_id'], ',') >= GIGPRESS_ICAL_FILTER_LIMIT) {
+			return __('Choose up to 25 names per group. Only the first 26 choices in an oversized group are shown. Uncheck names or reset the filters.', 'gigpress');
+		}
+	}
+	return __('Invalid list choices. Check the dates, status and selections or reset the filters.', 'gigpress');
+}
+
 function gigpress_show_filters(array $state): void {
 	$groups = array(
 		'artist' => array(__('Artists', 'gigpress'), __('All artists', 'gigpress'), __('Search artists', 'gigpress'), fetch_gigpress_artists()),
@@ -219,9 +229,11 @@ function gigpress_show_filters(array $state): void {
 	<div class="gp-list-dates">
 		<div class="gp-filter-field">
 			<label for="gp-list-search"><?php esc_html_e('Search shows', 'gigpress'); ?></label>
-			<input id="gp-list-search" type="search" name="gp_search" maxlength="200" value="<?php echo esc_attr($state['gp_search'] ?? ''); ?>"
-				placeholder="<?php esc_attr_e('Artist, venue, city, tour or #123', 'gigpress'); ?>" />
+			<input id="gp-list-search" type="search" aria-describedby="gp-search-help" name="gp_search" maxlength="200" value="<?php echo esc_attr($state['gp_search'] ?? ''); ?>"
+				placeholder="<?php esc_attr_e('Artist, venue, city or tour', 'gigpress'); ?>" />
+			<span class="description" id="gp-search-help"><?php esc_html_e('Enter #123 to find a show by number.', 'gigpress'); ?></span>
 		</div>
+		<div class="gp-list-range">
 		<?php foreach (array('gp_from' => __('From', 'gigpress'), 'gp_through' => __('Through', 'gigpress')) as $key => $label) : ?>
 			<div class="gp-filter-field">
 				<label for="<?php echo esc_attr($key); ?>"><?php echo esc_html($label); ?></label>
@@ -229,15 +241,16 @@ function gigpress_show_filters(array $state): void {
 					value="<?php echo esc_attr($state[$key] ?? ''); ?>" aria-describedby="gp-date-help" />
 			</div>
 		<?php endforeach; ?>
+			<span class="description" id="gp-date-help"><?php esc_html_e('Use either date or both. Includes shows that overlap the range.', 'gigpress'); ?></span>
+		</div>
 	</div>
-	<p class="description" id="gp-date-help"><?php esc_html_e('Use either date or both. Shows that overlap the range are included.', 'gigpress'); ?></p>
 	<fieldset class="gp-list-status">
 		<legend><?php esc_html_e('Status', 'gigpress'); ?></legend>
 		<?php foreach (gigpress_list_statuses() as $key => $label) : ?>
 			<label for="gp-status-<?php echo esc_attr($key); ?>"><input type="checkbox" name="gp_status[]" value="<?php echo esc_attr($key); ?>"
 				id="gp-status-<?php echo esc_attr($key); ?>" <?php checked(in_array($key, $statuses, true)); ?>> <?php echo esc_html($label); ?></label>
 		<?php endforeach; ?>
-		<span class="description"><?php esc_html_e('Leave all unchecked for any status.', 'gigpress'); ?></span>
+		<span class="description"><?php esc_html_e('Leave unchecked for any status.', 'gigpress'); ?></span>
 	</fieldset>
 	<details class="gp-list-groups"<?php if ($expanded) echo ' open'; ?>>
 		<summary><?php esc_html_e('Artists, tours and venues', 'gigpress'); ?></summary>
@@ -249,9 +262,15 @@ function gigpress_show_filters(array $state): void {
 			} ?>
 		</div>
 	</details>
+	<div class="gp-filter-controls">
 	<?php
 	gigpress_list_select('sort', __('Sort order', 'gigpress'), array('asc' => __('Ascending', 'gigpress'), 'desc' => __('Descending', 'gigpress')), $state['sort']);
 	gigpress_list_select('limit', __('Shows per page', 'gigpress'), array_combine(GIGPRESS_LIST_SIZES, GIGPRESS_LIST_SIZES), $state['limit']);
+	?>
+		<button class="button button-primary" name="gp_action" value="apply"><?php esc_html_e('Apply filters', 'gigpress'); ?></button>
+		<button class="button" name="gp_action" value="reset"><?php esc_html_e('Reset filters', 'gigpress'); ?></button>
+	</div>
+	<?php
 }
 
 function gigpress_list_select($key, $label, $options, $value) {

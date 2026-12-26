@@ -43,7 +43,13 @@ function gigpress_hardening_admin_usability() {
 		$fields = true;
 		foreach (array('artist', 'tour', 'venue') as $field) $fields = $fields && $xpath->query('//fieldset[legend]/label[@for="gp-list-' . $field . '-search"]/following-sibling::input[@id="gp-list-' . $field . '-search"]')->length === 1;
 		foreach (array('sort', 'limit') as $field) $fields = $fields && $xpath->query('//div[contains(@class,"gp-filter-field")]/label[@for="gp-list-' . $field . '"]/following-sibling::select[@id="gp-list-' . $field . '"]')->length === 1;
+		foreach (array('gp-list-search', 'gp_from', 'gp_through', 'gp-status-active', 'gp-status-cancelled', 'gp-status-soldout') as $id) {
+			$fields = $fields && $xpath->query('//label[@for="' . $id . '"]')->length === 1 && $xpath->query('//input[@id="' . $id . '"]')->length === 1;
+		}
 		$checks['filters_keep_each_label_and_control_together'] = $fields;
+		$checks['selection_count_has_status_role'] = $xpath->query('//*[@id="gp-selected-count" and @role="status"]')->length === 1;
+		$checks['inclusive_date_range_help'] = $xpath->query('//input[@type="date" and @aria-describedby="gp-date-help"]')->length === 2
+			&& $xpath->query('//*[@id="gp-date-help"]')->length === 1;
 		$checks['mobile_rows_have_explicit_table_semantics_and_visible_labels'] = $xpath->query('//table[contains(@class,"gp-shows-list") and @role="table"]')->length === 1 && $xpath->query('//tr[contains(@class,"gp-show-row") and @role="row"]/td[@role="cell"]/span[contains(@class,"gp-mobile-label")]')->length > 0;
 	} finally { wp_set_current_user($user); update_option('gigpress_settings', $settings); $gpo = $original; $_GET = $_POST = $_REQUEST = array(); $_SERVER['REQUEST_METHOD'] = $method; }
 	return array('checks' => $checks);

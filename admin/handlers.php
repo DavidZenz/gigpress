@@ -532,7 +532,7 @@ function gigpress_trash_show_operation(?array $selection = null) {
 		foreach ($results as &$item) {
 			$available = gigpress_trash_row($item['show_id']);
 			$editable = $available && $available['show_status'] !== 'deleted';
-			$item['url'] = gigpress_list_url($state, $editable ? array('page' => 'gigpress/gigpress.php', 'gpaction' => 'edit', 'show_id' => $item['show_id']) : array());
+			$item['url'] = gigpress_list_url($state, $editable ? array('page' => 'gigpress/gigpress.php', 'gp_return' => '1', 'gpaction' => 'edit', 'show_id' => $item['show_id']) : array());
 			$item['link_text'] = $editable ? __('Edit show and review details', 'gigpress') : __('View list and reselect shows', 'gigpress');
 		}
 		unset($item);

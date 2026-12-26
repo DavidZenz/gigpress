@@ -69,6 +69,11 @@ function gigpress_management_filters() {
         array('artist_id' => array($first, 99999999)), array('tour_id' => '1,,2'),
         array('venue_id' => array(array($base['venue_id']))), array('artist_id' => array_fill(0, 26, $first)),
     ) as $index => $bad) $checks['invalid_never_widens_' . $index] = $query($bad) === array();
+    $tooMany = gigpress_list_state(array('artist_id' => range(1, 26)));
+    parse_str(wp_parse_url(gigpress_list_url($tooMany), PHP_URL_QUERY), $roundTrip);
+    $fix = gigpress_administration_list_request(array(), $roundTrip, true, 'GET');
+    $checks['over_limit_names_correctable'] = gigpress_list_state($roundTrip) === $tooMany && !$fix['outcome']['ids']
+        && gigpress_administration_list_document($fix['html'])->query('//input[@name="artist_id[]" and @checked]')->length === 26;
     $request = array_replace($base, $pair, array('gp_search' => '50%_A & B+#', 'gp_from' => '2032-05-06',
         'gp_status' => array('active', 'cancelled')));
     $state = gigpress_list_state($request);

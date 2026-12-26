@@ -257,16 +257,33 @@ function gigpress_administration_list_navigation() {
     $checks['sort_not_persisted'] = get_user_meta($owner, 'gigpress_sort', true) === 'ASC';
     $checks['scope_and_size_persisted'] = get_user_meta($owner, 'gigpress_scope', true) === 'all' && (int) get_user_meta($owner, 'gigpress_limit', true) === 10;
     $classes = array('edit' => 0, 'copy' => 0);
+    $links = array();
     foreach ($xpath->query('//a[@href]') as $node) {
         parse_str((string) parse_url($node->getAttribute('href'), PHP_URL_QUERY), $args);
         $class = $args['gpaction'] ?? '';
         if (!isset($classes[$class])) continue;
         $classes[$class]++;
+        $links[$class] = $args;
         foreach ($state as $key => $value) {
             $checks[$class . '_' . $classes[$class] . '_retains_' . $key] = isset($args[$key]) && (string) $args[$key] === (string) $value;
         }
     }
     foreach ($classes as $class => $count) $checks['links_exist_' . $class] = $count === 10;
+    foreach ($links as $class => $args) {
+        $args += array('gp_search' => "A & B+'%#", 'gp_from' => '2031-02-01', 'gp_status' => 'active,cancelled',
+            'gp_selection' => str_repeat('a', 40), 'gp_review' => '1', 'gp_origin' => '3', 'return_url' => 'https://example.invalid');
+        $_GET = $_REQUEST = wp_slash($args);
+        ob_start(); gigpress_add(); $entry = gigpress_administration_list_document(ob_get_clean());
+        foreach (array('back' => '//a[@class="gp-back-to-shows"]/@href', 'form' => '//form[@id="show_form"]/@action') as $type => $query) {
+            $url = $entry->evaluate('string(' . $query . ')');
+            parse_str((string) parse_url($url, PHP_URL_QUERY), $saved);
+            $checks[$class . '_' . $type . '_returns_to_filters'] = str_starts_with($url, admin_url('admin.php?'))
+                && !isset($saved['return_url']) && !isset($saved['gpaction']) && !isset($saved['show_id'])
+                && ($type === 'back' ? $saved['page'] === 'gigpress-shows' : ($saved['gp_return'] ?? '') === '1')
+                && gigpress_list_state($saved) === gigpress_list_state($args);
+        }
+    }
+    $_GET = $_REQUEST = wp_slash($state);
     $form = $xpath->query('//form[@id="gp-shows-form" and @method="post"]')->item(0);
     parse_str((string) parse_url($form->getAttribute('action'), PHP_URL_QUERY), $args);
     $checks['navigation_state'] = gigpress_list_state($args) === $view['outcome']['state'];

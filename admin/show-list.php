@@ -74,7 +74,16 @@ function gigpress_list_parse_filters(array $request, array &$state, array &$inva
 		$key = $group . '_id';
 		if (!array_key_exists($key, $request) || in_array($request[$key], array(-1, '-1'), true)) continue;
 		$parsed = gigpress_form_filters(array($group => $request[$key]));
-		if (!$parsed) { $invalid[] = $key; continue; }
+		if (!$parsed) {
+			$invalid[] = $key;
+			// Keep one extra checked name visible so a native form can correct an oversized group.
+			$values = is_string($request[$key]) ? explode(',', $request[$key], GIGPRESS_ICAL_FILTER_LIMIT + 2) : $request[$key];
+			if (is_array($values) && array_is_list($values) && count($values) > GIGPRESS_ICAL_FILTER_LIMIT) {
+				$visible = array_slice($values, 0, GIGPRESS_ICAL_FILTER_LIMIT + 1);
+				if (!array_filter($visible, static fn($value) => !gigpress_list_positive_id($value))) $state[$key] = implode(',', $visible);
+			}
+			continue;
+		}
 		$ids = $parsed[$group];
 		$state[$key] = count($ids) === 1 ? $ids[0] : implode(',', $ids);
 	}

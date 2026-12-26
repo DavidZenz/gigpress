@@ -49,6 +49,10 @@ function gigpress_entry_date($key, $value, $state, $errors) {
 function gigpress_add() {
 	global $wpdb, $gp_countries;
 	require_once __DIR__ . '/handlers.php';
+	// Rebuild the destination from known list fields. Never follow a caller-supplied return URL.
+	$return = ($_GET['gp_return'] ?? '') === '1' ? gigpress_list_state(wp_unslash($_GET)) : null;
+	$form_url = $return ? gigpress_list_url($return, array('page' => 'gigpress/gigpress.php', 'gp_return' => '1'))
+		: admin_url('admin.php?page=gigpress/gigpress.php');
 	$outcome = null;
 	/* A malformed action still enters the validation path without coercing its value. */
 	if (isset($_POST['gpaction'])) $outcome = is_scalar($_POST['gpaction']) && $_POST['gpaction'] === 'update' ? gigpress_update_show() : gigpress_add_show();
@@ -134,8 +138,11 @@ function gigpress_add() {
 	?>
 	<div class="wrap gigpress gigpress-entry">
 	<h1 id="gigpress-entry-heading"><?php echo esc_html($mode === 'update' ? __('Edit this show', 'gigpress') : __('Add a show', 'gigpress')); ?></h1>
+	<?php if ($return) : ?>
+		<p><a class="gp-back-to-shows" href="<?php echo esc_url(gigpress_list_url($return)); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a></p>
+	<?php endif; ?>
 	<?php if (($gpo['welcome'] ?? '') === 'yes') { ?><div class="notice notice-info"><p><?php echo esc_html__('Welcome to GigPress! Display shows by adding [gigpress_shows] to a page or post.', 'gigpress'); ?> <a href="https://github.com/DavidZenz/gigpress#readme"><?php esc_html_e('Documentation', 'gigpress'); ?></a> <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=gigpress/gigpress.php&gpaction=killwelcome'), 'gigpress-dismiss-welcome', '_gpwelcome_nonce')); ?>"><?php esc_html_e("Don't show this again", 'gigpress'); ?></a></p></div><?php } ?>
-	<form id="show_form" tabindex="-1" method="post" novalidate action="<?php echo esc_url(admin_url('admin.php?page=gigpress/gigpress.php')); ?>">
+	<form id="show_form" tabindex="-1" method="post" novalidate action="<?php echo esc_url($form_url); ?>">
 	<?php wp_nonce_field('gigpress-action'); ?>
 	<input type="hidden" id="gpaction" name="gpaction" value="<?php echo esc_attr($mode); ?>" />
 	<?php if ($mode === 'update') { ?><input type="hidden" id="show_id" name="show_id" value="<?php echo esc_attr($id); ?>" /><?php } ?>
