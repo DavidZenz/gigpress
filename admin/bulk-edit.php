@@ -3,12 +3,15 @@
 require_once __DIR__ . '/bulk-fields.php';
 require_once __DIR__ . '/bulk-apply.php';
 require_once __DIR__ . '/bulk-screen.php';
+require_once __DIR__ . '/reschedule.php';
 
-function gigpress_bulk_action(string $command, string $token): string {
-	return 'gigpress-bulk-' . get_current_blog_id() . '-' . $command . '-' . $token;
+function gigpress_bulk_action(string $command, string $token, string $channel = 'edit'): string {
+	$prefix = $channel === 'move' ? 'gigpress-move-' : 'gigpress-bulk-';
+	return $prefix . get_current_blog_id() . '-' . $command . '-' . $token;
 }
 
-function gigpress_bulk_invalid(): WP_Error {
+function gigpress_bulk_invalid(string $channel = 'edit'): WP_Error {
+	if ($channel === 'move') return new WP_Error('invalid', __('This rescheduling request is unavailable, expired or already used. Check your rescheduling history or start again from Shows.', 'gigpress'));
 	return new WP_Error('invalid', __('This bulk edit is unavailable, expired or already used. Check your bulk edit history or start again from Shows.', 'gigpress'));
 }
 
@@ -20,13 +23,13 @@ function gigpress_bulk_open(array $record, array $previous = array()): array {
 }
 
 /** Called only after the list handler has verified and saved the exact checked set. */
-function gigpress_bulk_start(array $state, array $ids): array|WP_Error {
+function gigpress_bulk_start(array $state, array $ids, string $channel = 'edit'): array|WP_Error {
 	global $wpdb;
 	$previous = $wpdb->suppress_errors(true);
 	try {
-		return gigpress_bulk_open(gigpress_bulk_record('draft', compact('state', 'ids')));
+		return gigpress_bulk_open(gigpress_bulk_record('draft', compact('state', 'ids', 'channel')));
 	} catch (Throwable $error) {
-		return new WP_Error('storage', __('Your bulk edit could not be opened. Check your selection and try again.', 'gigpress'));
+		return new WP_Error('storage', __('Your selection could not be opened. Check the selected shows and try again.', 'gigpress'));
 	} finally { $wpdb->suppress_errors($previous); }
 }
 
@@ -78,6 +81,7 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 		gigpress_bulk_consume($record);
 		return array('kind' => 'navigate', 'state' => $record['state']);
 	}
+	if (($record['channel'] ?? '') === 'move') return gigpress_move_dispatch($command, $record, $post);
 	if ($stage === 'draft' && $command === 'review') return gigpress_bulk_review($record, $post);
 	if ($stage === 'review' && $command === 'confirm') return gigpress_bulk_apply($record);
 	if ($stage === 'report' && $command === 'view') return array('kind' => 'bulk', 'record' => $record);
@@ -92,22 +96,27 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 
 function gigpress_bulk_submit(array $post): array|WP_Error {
 	$commands = $post['gp_command'] ?? null;
-	$token = $post['gp_bulk'] ?? null;
+	$move = isset($post['gp_move']);
+	$channel = $move ? 'move' : 'edit';
+	$token = $post[$move ? 'gp_move' : 'gp_bulk'] ?? null;
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !gigpress_listing_allowed() || ($post['gp_complete'] ?? '') !== '1'
-		|| !is_array($commands) || count($commands) !== 1 || !is_string($token) || strlen($token) > 48) return gigpress_bulk_invalid();
+		|| !is_array($commands) || count($commands) !== 1 || !is_string($token) || strlen($token) > 48) return gigpress_bulk_invalid($channel);
 	$command = array_key_first($commands);
 	if (!is_string($command) || !is_string($commands[$command]) || isset($post['show_id']) || isset($post['gp_list'])
 		|| (!in_array($command, array('review', 'cancel'), true) && (isset($post['gp_modes']) || isset($post['gp_values'])))
-		|| !wp_verify_nonce($commands[$command], gigpress_bulk_action($command, $token))) return gigpress_bulk_invalid();
+		|| ($move && (isset($post['gp_bulk']) || isset($post['gp_modes']) || isset($post['gp_values'])))
+		|| ((!$move || !in_array($command, array('review', 'cancel'), true)) && (isset($post['gp_days']) || isset($post['gp_direction'])))
+		|| !wp_verify_nonce($commands[$command], gigpress_bulk_action($command, $token, $channel))) return gigpress_bulk_invalid($channel);
 
-	return gigpress_with_data_lock(static function () use ($token, $command, $post) {
+	return gigpress_with_data_lock(static function () use ($token, $command, $post, $channel) {
 		global $wpdb;
 		$previous = $wpdb->suppress_errors(true);
 		try {
-			$record = gigpress_bulk_read($token);
-			if (!$record) return gigpress_bulk_invalid();
+			$record = gigpress_bulk_read($token, false, $channel);
+			if (!$record) return gigpress_bulk_invalid($channel);
 			return gigpress_bulk_dispatch($command, $record, $post);
 		} catch (Throwable $error) {
+			if ($channel === 'move') return new WP_Error('storage', __('The move could not be verified. Check rescheduling history and the current dates before trying again.', 'gigpress'));
 			return new WP_Error('storage', __('The bulk edit could not be verified. Check your history and the current shows before trying again.', 'gigpress'));
 		} finally { $wpdb->suppress_errors($previous); }
 	}, static fn() => new WP_Error('busy', __('Another show change is in progress. Try again.', 'gigpress')));

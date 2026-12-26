@@ -2,12 +2,12 @@
 
 /** Post navigation keeps unchecked rows meaningful without relying on scripts or putting IDs in URLs. */
 function gigpress_shows_load() {
-	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || (!isset($_POST['gp_list']) && !isset($_POST['gp_bulk']))) return;
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || (!isset($_POST['gp_list']) && !isset($_POST['gp_bulk']) && !isset($_POST['gp_move']))) return;
 	require_once __DIR__ . '/handlers.php';
 	global $gigpress_show_submission;
 	$post = wp_unslash($_POST);
 	if (array_key_exists('trash_single_id', $post)) $post['gp_action'] = 'trash';
-	$gigpress_show_submission = isset($post['gp_bulk']) ? gigpress_bulk_submit($post)
+	$gigpress_show_submission = (isset($post['gp_bulk']) || isset($post['gp_move'])) ? gigpress_bulk_submit($post)
 		: gigpress_list_submit(gigpress_list_state(wp_unslash($_GET)), $post);
 	if (!is_wp_error($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'navigate') {
 		wp_safe_redirect(gigpress_list_url($gigpress_show_submission['state']), 303);
@@ -73,7 +73,8 @@ function gigpress_admin_shows() {
 	require_once __DIR__ . '/handlers.php';
 	global $wpdb, $gigpress_show_submission;
 	if (is_array($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'bulk') {
-		gigpress_bulk_screen($gigpress_show_submission);
+		if (($gigpress_show_submission['record']['channel'] ?? '') === 'move') gigpress_move_screen($gigpress_show_submission);
+		else gigpress_bulk_screen($gigpress_show_submission);
 		return $gigpress_show_submission;
 	}
 	if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['gp_bulk_history'] ?? '') === '1' && gigpress_listing_allowed()) {
@@ -158,6 +159,7 @@ function gigpress_admin_shows() {
 				<?php endif; ?>
 				<?php if (!$review) : ?><button class="button" name="gp_action" value="review"><?php esc_html_e('Review selection', 'gigpress'); ?></button><?php endif; ?>
 				<button class="button" name="gp_action" value="bulk"><?php esc_html_e('Edit selected shows', 'gigpress'); ?></button>
+				<button class="button" name="gp_action" value="move"><?php esc_html_e('Reschedule selected shows', 'gigpress'); ?></button>
 				<button class="button-link" name="gp_action" value="clear"><?php esc_html_e('Clear selection', 'gigpress'); ?></button>
 			</div>
 			<?php if ($data['rows']) : ?>

@@ -1,7 +1,7 @@
 <?php
 /** Each submit button signs only its own command. No editable row IDs or proposed values on confirmation. */
 function gigpress_bulk_button(array $record, string $command, string $label, bool $primary = false): void {
-	$nonce = wp_create_nonce(gigpress_bulk_action($command, $record['token']));
+	$nonce = wp_create_nonce(gigpress_bulk_action($command, $record['token'], $record['channel'] ?? 'edit'));
 	echo '<button type="submit" class="button' . ($primary ? ' button-primary' : '') . '" name="gp_command['
 		. esc_attr($command) . ']" value="' . esc_attr($nonce) . '">' . esc_html($label) . '</button>';
 }

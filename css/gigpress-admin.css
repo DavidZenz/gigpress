@@ -663,6 +663,9 @@ legend {
 #wpcontent .gp-bulk .gp-bulk-inputs :is(select, input) { display: block; width: 100%; max-width: none; margin: 0; }
 .gp-bulk-difference { grid-template-columns: 8rem repeat(2, minmax(0, 1fr)); padding: 8px 0; border-top: 1px solid #dcdcde; }
 .gp-bulk-new { color: #135e96; }
+.gp-move-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
+.gp-move-dates strong { display: block; }
+.gp-move .gp-bulk-actions:focus { outline: 2px solid #2271b1; outline-offset: 4px; }
 .gp-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
 @media screen and (max-width: 782px) {
 	.gp-bulk-inputs, .gp-bulk-difference { grid-template-columns: minmax(0, 1fr); }
