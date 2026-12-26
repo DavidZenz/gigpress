@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:audit-milestone v2.8.0",
-    "label": "Audit v2.8.0 — Show Management and Tour Scheduling",
-    "reason": "All four phases have passed verification. Check cross-phase behavior and the 22 requirements before archiving the milestone."
+    "command": "/gsd:new-milestone",
+    "label": "Define the next milestone",
+    "reason": "v2.8.0 verified and archived. No active phases."
   },
-  "updated_at": "2026-12-26T21:03:11Z"
+  "updated_at": "2026-12-26T21:20:54Z"
 }

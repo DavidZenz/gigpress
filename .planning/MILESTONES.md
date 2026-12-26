@@ -1,5 +1,21 @@
 # GigPress milestones
 
+## v2.8.0 Show Management and Tour Scheduling (2026-12-26)
+
+**Verified and archived** · 4 phases · 16 plans · 32 tasks · 22 of 22 requirements satisfied
+
+- Added text, date, status, artist, tour and venue filters to Shows. Administrators can select specific performances across pages and review the exact list.
+- Added reviewed bulk edits for status, tour, venue and ticket details, with per-show results, retry and Undo.
+- Added scheduling for up to 100 independent dates, with a review of local times and conflicts before saving.
+- Added rescheduling by local calendar days. Moves and Undo preserve each show's identity on existing pages and in calendar subscriptions.
+- Tested the installed package through four upgrades from 2.7.1, a twelve-date tour and 128 calendar refreshes. The [rehearsal](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) passed all 129 jobs.
+
+The implementation spans 102 commits from `59f3443` through `b75d5b0` on December 26. Outside planning, 58 files changed with 6,429 insertions and 336 deletions. The [compatibility run](https://github.com/DavidZenz/gigpress/actions/runs/52009140321) passed all ten jobs. The audit found no gaps or overrides. The published baseline at closeout was 2.7.1. Publication requires separate review of the versioned candidate.
+
+[Audit](milestones/v2.8.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.8.0-ROADMAP.md) · [Requirements](milestones/v2.8.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.8.0-phases/) · [Research](milestones/v2.8.0-research/SUMMARY.md) · [Results](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json)
+
+---
+
 ## v2.7.0 Public Show Listings and WordPress Integration (2026-12-25)
 
 **Verified and archived** · 4 phases · 13 plans · 26 tasks · 20 of 20 requirements satisfied

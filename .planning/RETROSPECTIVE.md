@@ -1,5 +1,21 @@
 # Project retrospective
 
+## v2.8.0 Show Management and Tour Scheduling
+
+Four phases, 16 plans and 32 tasks covered finding shows, reviewing edits, scheduling independent performances and moving dates. The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) confirmed all 22 requirements.
+
+### What worked
+
+- Keeping a list of selected show IDs separate from the current search let the tests distinguish checked shows from other matches across pages. The [installed tour](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) verified the six untouched performances alongside the six that changed.
+- Repeating the move after Undo and refreshing 16 isolated calendar profiles exposed changes in identity or revision that a single feed snapshot could miss.
+- Carrying a pending CSV review, published listings and theme overrides through a failed upgrade and a retry tested the site an administrator would see after recovery.
+
+### What to carry forward
+
+- Check local dates against calendar output at both ends of the supported range, including the end of year 9999. Keep linked conflicts and later edits in the Undo fixtures.
+- Retain the release baseline and run the complete workflow on the final versioned commit. A rehearsal uses temporary metadata and cannot establish the exact bytes for publication.
+- Count tasks from the plan lists and verify all evidence paths after archiving. The archive generator reported zero tasks even though each of the 16 plans recorded two.
+
 ## v2.7.0 Public Show Listings and WordPress Integration
 
 Four phases, 13 plans and 26 tasks covered multi-selection listings, the Listing Builder, a native block and visitor controls. The [audit](milestones/v2.7.0-MILESTONE-AUDIT.md) verified all 20 requirements.
@@ -73,3 +89,4 @@ Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The 
 | Calendar subscriptions, updates and releases | 09–12 | 11 | Calendar parity, installed-file checks, a 125-job inventory and controlled publication |
 | Flexible imports and calendar management | 13–16 | 12 | Four native upgrades, three matching CSV transfers, a 5,000-row import and anonymous calendar checks |
 | Public listings and WordPress integration | 17–20 | 13 | Shared previews, installed blocks, independent filtered links, calendar refresh and 129 rehearsal jobs |
+| Show management and tour scheduling | 21–24 | 16 | Exact selections, independent dates, Undo, upgrade recovery and repeated calendar refreshes |

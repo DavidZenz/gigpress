@@ -1,8 +1,0 @@
-# Phase 22 handoff to multiple-date scheduling
-
-[Phase 22 verification](../22-bulk-editing/22-VERIFICATION.md) covers reviewed changes to existing rows. [DATE-01 through DATE-05](../../REQUIREMENTS.md#multiple-date-scheduling) and the [roadmap](../../ROADMAP.md#phase-23-multiple-date-scheduling) describe how administrators should create independent shows. The interaction and write decisions for Phase 23 remain open.
-
-- The [entry form](../../../admin/new.php) and [save handler](../../../admin/handlers.php) already validate one show. Preserve Add and Copy, including their related records and error recovery. Date expansion and duplicate review must leave the database unchanged until confirmation.
-- The [bulk commands](../../../admin/bulk-edit.php) demonstrate a private draft, a single-use comparison and correction. The [data lock](../../../lib/mutation-lock.php) protects the second check. A new performance has no show ID during review. Phase 23 will need to identify the proposed occurrences, compare dates and times, and remember which inserts succeeded without reusing a field-edit or Trash token.
-- The [browser checks](../../../tests/compat/bulk-editing.cjs) and [WordPress cases](../../../tests/compat/bulk-editing.php) cover no-script forms, another tab editing between review and confirmation, exact membership, interrupted writes and recovery. Keep the existing CSV, calendar and public scenarios in the compatibility run.
-- The [local rehearsal](../22-bulk-editing/22-ZIP-ACCEPTANCE.md) uses 2.7.1 as the verified upgrade baseline. The 12-date milestone exercise, rescheduling and release qualification remain ahead. The published plugin stays at 2.7.1.

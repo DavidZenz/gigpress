@@ -10,16 +10,18 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-[GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) is the published upgrade baseline. The [release workflow](https://github.com/DavidZenz/gigpress/actions/runs/51926487822) passed all 129 jobs at `da34881`, and the public ZIP and manifest matched the reviewed files. Undo now preserves each show's status. Older Trash operations lack the history needed to recover an unknown status.
+[v2.8.0 Show Management and Tour Scheduling](milestones/v2.8.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) passed all 22 requirements across Phases 21–24 with no waivers. Administrators can search for shows, select specific performances across pages, review and undo bulk changes, schedule independent dates and move shows without replacing calendar events.
 
-## Current Milestone: v2.8.0 Show Management and Tour Scheduling
+The [installed exercise](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) moved three of twelve performances, cancelled one other and marked two sold out. Six controls and every unrelated row stayed unchanged. The [rehearsal](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) passed all 129 jobs, including four upgrades from 2.7.1. The [release workflow](../docs/releasing.md) separately validates the versioned candidate before deployment approval.
 
-Help administrators manage a tour from the Shows screen. They can narrow the schedule, select exact shows across pages, review and undo bulk edits, create individual dates together and reschedule shows without disrupting calendar subscriptions.
+## Next Milestone Goals
 
-All four phases have passed verification. The [installed exercise](phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) moved three of twelve performances, cancelled one other and marked two sold out. Six controls and every unrelated row stayed unchanged. The [compatibility report](phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) covers all 129 jobs. The milestone audit is pending.
+No new scope is committed. Define fresh requirements before planning Phase 25.
 
 <details>
 <summary>Previous milestones</summary>
+
+[GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) was the published upgrade baseline at closeout. The [release workflow](https://github.com/DavidZenz/gigpress/actions/runs/51926487822) passed all 129 jobs at `da34881`, and the public ZIP and manifest matched the reviewed files. Undo now preserves each show's status. Older Trash operations lack the history needed to recover an unknown status.
 
 The [v2.7.0 audit](milestones/v2.7.0-MILESTONE-AUDIT.md) verified all 20 requirements across Phases 17–20 on December 25, 2026. Multi-selection listings, the Listing Builder and the native GigPress Shows block share the public renderer. Visitor controls are optional. The [129-job rehearsal](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-RESULTS.json) and [installed checks](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) covered publishing, calendar refresh and upgrade continuity from 2.6.0. The [release workflow](../docs/releasing.md) requires validation and approval of the versioned commit.
 
@@ -73,14 +75,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **BLOCK-01 through BLOCK-04** — Insert and configure GigPress Shows in the WordPress editor. Preview and publish a live schedule alongside classic shortcodes. [Phase 19 passed all five criteria](milestones/v2.7.0-phases/19-native-wordpress-block/19-VERIFICATION.md).
 - ✓ **VISIT-01 through VISIT-03, FEED-08 and REL-11** — Publish optional visitor filters, share or reset a single schedule, use the listing by keyboard on narrow screens and subscribe to the chosen artists, tours and venues. [Phase 20 passed all five criteria](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md).
 - ✓ [2.7.1 Undo](../admin/handlers.php) — Restore active, cancelled and sold-out shows from the same Trash operation and leave unverified statuses alone. [Installed checks](../tests/compat/visitor-filters.cjs) compare edit forms, public labels and calendar revisions.
-- ✓ **FIND-01 through FIND-04, SEL-01 and SEL-02** — Find shows by name, number, overlapping dates, status and groups. Review the exact checked shows across pages. Keep individual actions, reviewed Trash and status-aware Undo available with or without scripts. [Phase 21 passed all five criteria](phases/21-advanced-show-management/21-VERIFICATION.md).
-- ✓ **BULK-01 through BULK-05** — Review status, tour, venue and ticket changes for each checked show. Protect later edits, retry failed rows and restore verified changes from private history. [Phase 22 passed all five criteria](phases/22-bulk-editing/22-VERIFICATION.md).
-- ✓ **DATE-01 through DATE-05** — Create up to 100 independent shows from a finite schedule. Review each performance, correct local times, skip conflicts and retry failed dates from private results. [Phase 23 passed all five criteria](phases/23-multiple-date-scheduling/23-VERIFICATION.md).
-- ✓ **MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12** — Move exact selections by local calendar days, skip linked conflicts and undo verified changes. Preserve original listings, subscription identities and upgrades. [Phase 24 passed all five criteria](phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md).
+- ✓ **FIND-01 through FIND-04, SEL-01 and SEL-02** — Find shows by name, number, overlapping dates, status and groups. Review the exact checked shows across pages. Keep individual actions, reviewed Trash and status-aware Undo available with or without scripts. [Phase 21 passed all five criteria](milestones/v2.8.0-phases/21-advanced-show-management/21-VERIFICATION.md).
+- ✓ **BULK-01 through BULK-05** — Review status, tour, venue and ticket changes for each checked show. Protect later edits, retry failed rows and restore verified changes from private history. [Phase 22 passed all five criteria](milestones/v2.8.0-phases/22-bulk-editing/22-VERIFICATION.md).
+- ✓ **DATE-01 through DATE-05** — Create up to 100 independent shows from a finite schedule. Review each performance, correct local times, skip conflicts and retry failed dates from private results. [Phase 23 passed all five criteria](milestones/v2.8.0-phases/23-multiple-date-scheduling/23-VERIFICATION.md).
+- ✓ **MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12** — Move exact selections by local calendar days, skip linked conflicts and undo verified changes. Preserve original listings, subscription identities and upgrades. [Phase 24 passed all five criteria](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md).
 
 ### Active
 
-All 22 implementation requirements have passed phase verification. The next step is the v2.8.0 milestone audit.
+No active requirements. The [v2.8.0 register](milestones/v2.8.0-REQUIREMENTS.md) records all 22 completed requirements.
 
 ### Out of Scope
 
@@ -90,7 +92,7 @@ All 22 implementation requirements have passed phase verification. The next step
 
 ## Context
 
-- This is a brownfield WordPress plugin implemented in procedural PHP. The codebase map is in `.planning/codebase/`.
+- This is a brownfield WordPress plugin implemented in procedural PHP. The map in `.planning/codebase/` predates the new scheduling workflows. The [milestone audit](milestones/v2.8.0-MILESTONE-AUDIT.md) traces the current implementation at `b75d5b0`.
 - The existing plugin manages shows, artists, venues, and tours; supports public listings and feeds; and provides CSV import/export.
 - The user reported this warning on WordPress 7.1.2 with PHP 8.2: `Warning: Undefined array key "separator-gigpress" in wp-admin/includes/menu.php on line 339`. A controlled fixture now reproduces the exact core warning and identifies its fixture callback; the unavailable live site's callback remains unproven. PHP 8.2 is not part of the support target.
 - UX opportunities were identified by reading the existing source. The preferred and conflict-order admin menus were visually checked in disposable WordPress 7.1.2/PHP 8.3 cells; no live-site UI audit was performed.
@@ -179,4 +181,4 @@ All 22 implementation requirements have passed phase verification. The next step
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-26 after verifying Phase 24 of v2.8.0.*
+*Last updated on 2026-12-26 after auditing and archiving v2.8.0.*

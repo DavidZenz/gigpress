@@ -2,14 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v2.8.0
 milestone_name: Show Management and Tour Scheduling
-current_phase: 24
-current_phase_name: Rescheduling and Calendar Continuity
-status: Ready for milestone audit
-stopped_at: Phase 24 complete, v2.8.0 audit pending
-last_updated: "2026-12-26T21:03:11Z"
+status: Awaiting next milestone
+stopped_at: Milestone v2.8.0 verified and archived
+last_updated: "2026-12-26T21:20:54Z"
 last_activity: 2026-12-26
-last_activity_desc: Verified Phase 24 and the integrated rehearsal.
-state_head: 5995ec5e0541a94a31a3955da190842144466ae2
+last_activity_desc: Milestone v2.8.0 completed and archived
+state_head: ddfac2a196d174b95869eb69185295eb069e0a11
 progress:
   total_phases: 4
   completed_phases: 4
@@ -26,27 +24,12 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 24](phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md) is complete. All four [phases](ROADMAP.md) and 22 [requirements](REQUIREMENTS.md) have passed phase verification. The v2.8.0 milestone audit is next.
+**Current focus** — [v2.8.0](milestones/v2.8.0-ROADMAP.md) is verified and archived. Validation and approval of the release candidate remain separate.
 
 ## Current Position
 
-Phase: 24 — Rescheduling and Calendar Continuity
-Total Phases: 4
-Plan: 4 of 4
-Progress: [██████████] 100%
-Status: Ready for milestone audit
-Last activity: 2026-12-26 — Verified Phase 24 and the integrated rehearsal.
-
-## Accumulated Context
-
-[GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) remains the [pinned upgrade baseline](../tools/release/baseline.json). The [Phase 24 rehearsal](phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) passed all 129 jobs at `7f57a6d`. The [installed checks](phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) cover twelve performances, six intended changes, original listing URLs, 128 calendar refreshes and four upgrade paths. Rechecks passed for [show management](phases/21-advanced-show-management/21-VERIFICATION.md#rechecked-with-phase-24), [bulk editing](phases/22-bulk-editing/22-VERIFICATION.md#rechecked-with-phase-24) and [multiple dates](phases/23-multiple-date-scheduling/23-VERIFICATION.md#rechecked-with-phase-24).
-
-No open Phase 24 blocker. InnoDB is required for bulk edits, multiple dates and rescheduling. Release versioning, dispatch and deployment approval remain separate from this rehearsal.
+The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) passed all 22 requirements, 16 plans and four phases. The [rehearsal](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) passed all 129 jobs. No unresolved items or waivers.
 
 ## Session Continuity
 
-Last Date: 2026-12-26T21:03:11Z
-Stopped At: Phase 24 complete, v2.8.0 audit pending
-Resume File: .planning/phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md
-
-Review the [phase evidence](phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md) in the v2.8.0 milestone audit before archival and release.
+Follow the [release guide](../docs/releasing.md) for publication. The last published baseline at closeout was 2.7.1. Start the next milestone with fresh requirements and Phase 25.
