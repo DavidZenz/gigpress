@@ -2,6 +2,43 @@ $gp=jQuery.noConflict();
 
 $gp(document).ready(function()
 	{
+		const shows = document.getElementById('gp-shows-form');
+		if (shows) {
+			const rows = Array.from(shows.querySelectorAll('input[name="show_id[]"]'));
+			const headers = shows.querySelectorAll('.check-column input:not([name])');
+			const counter = shows.querySelector('#gp-selected-count');
+			const saved = Number(counter.dataset.count);
+			const otherPages = saved - rows.filter(row => row.defaultChecked).length;
+			function countChecked() {
+				const here = rows.filter(row => row.checked).length;
+				const total = here + otherPages;
+				const text = counter.dataset.format.replace('%s', String(total));
+				if (counter.textContent !== text) counter.textContent = text;
+				for (const box of headers) {
+					box.checked = here > 0 && here === rows.length;
+					box.indeterminate = here > 0 && here < rows.length;
+					box.disabled = !rows.length;
+				}
+				for (const button of shows.querySelectorAll('[name="gp_action"][value="review"], [name="gp_action"][value="trash"]')) {
+					button.disabled = !total;
+				}
+				shows.querySelector('[name="gp_action"][value="clear"]').disabled = !saved && !total;
+			}
+			shows.addEventListener('change', event => {
+				if (event.target.closest('.check-column')) countChecked();
+			});
+			shows.addEventListener('click', event => {
+				// WordPress also changes other boxes on Shift-click and when clicking a column header.
+				if (event.target.closest('.check-column')) window.setTimeout(countChecked, 0);
+				const page = event.target.closest('[name="gp_action"][value="select-page"], [name="gp_action"][value="clear-page"]');
+				if (!page) return;
+				event.preventDefault();
+				for (const row of rows) row.checked = page.value === 'select-page';
+				countChecked();
+			});
+			window.addEventListener('pageshow', countChecked);
+			countChecked();
+		}
 		var exportFilters = document.querySelector('.gp-import-export .gp-csv-export-filters');
 		var exportDownload = document.querySelector('.gp-import-export .gp-csv-download');
 		var exportSummary = document.getElementById('gp-export-summary');

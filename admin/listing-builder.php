@@ -76,7 +76,7 @@ function gigpress_listing_filter(string $key, array $labels, array $items, $valu
 	$fieldName = $shows ? $key . '_id[]' : 'gp_listing[' . $key . '][]';
 	$matches = 0;
 	?>
-	<fieldset class="gp-listing-filter">
+	<fieldset class="gp-listing-filter"<?php if ($shows) echo ' data-limit="' . (int) GIGPRESS_ICAL_FILTER_LIMIT . '"'; ?>>
 		<legend><?php echo esc_html($title); ?></legend>
 		<label class="screen-reader-text" for="<?php echo esc_attr($id . '-search'); ?>"><?php echo esc_html($search); ?></label>
 		<input type="search" id="<?php echo esc_attr($id . '-search'); ?>" name="<?php echo esc_attr($searchName); ?>"
@@ -94,7 +94,7 @@ function gigpress_listing_filter(string $key, array $labels, array $items, $valu
 			<?php } ?>
 			<span class="gp-listing-none description" role="status" <?php if ($matches) echo 'hidden'; ?>><?php esc_html_e('No matches', 'gigpress'); ?></span>
 		</div>
-		<div class="gp-listing-selected description" data-all="<?php echo esc_attr($all); ?>"><?php echo esc_html($selected ? implode(', ', array_intersect_key($names, array_flip($selected))) : $all); ?></div>
+		<div class="gp-listing-selected description" data-remove="<?php esc_attr_e('Remove %s', 'gigpress'); ?>" data-all="<?php echo esc_attr($all); ?>"><?php echo esc_html($selected ? implode(', ', array_intersect_key($names, array_flip($selected))) : $all); ?></div>
 	</fieldset>
 	<?php
 }

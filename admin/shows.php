@@ -150,6 +150,12 @@ function gigpress_admin_shows() {
 				<?php if (!$review) : ?><button class="button" name="gp_action" value="review"><?php esc_html_e('Review selection', 'gigpress'); ?></button><?php endif; ?>
 				<button class="button-link" name="gp_action" value="clear"><?php esc_html_e('Clear selection', 'gigpress'); ?></button>
 			</div>
+			<?php if ($data['rows']) : ?>
+				<div class="description" id="gp-save-hint">
+					<button class="button-link" name="gp_action" value="save"><?php esc_html_e('Save selection', 'gigpress'); ?></button>
+					<?php esc_html_e('Save before opening Edit or Copy. Paging and sorting save your checks automatically.', 'gigpress'); ?>
+				</div>
+			<?php endif; ?>
 			<table class="widefat gp-shows-list" role="table">
 				<?php foreach (array('thead' => 1, 'tfoot' => 2) as $section => $number) : ?>
 				<<?php echo $section; ?>><tr>
