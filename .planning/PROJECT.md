@@ -10,14 +10,20 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-The [v2.7.0 audit](milestones/v2.7.0-MILESTONE-AUDIT.md) verified all 20 requirements across Phases 17–20 on December 25, 2026. Multi-selection listings, the Listing Builder and the native GigPress Shows block share the public renderer. Visitor controls are optional. The [129-job rehearsal](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-RESULTS.json) and [installed checks](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) covered publishing, calendar refresh and upgrade continuity from 2.6.0. The [release workflow](../docs/releasing.md) requires validation and approval of the versioned commit.
+[GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) is the published upgrade baseline. The [release workflow](https://github.com/DavidZenz/gigpress/actions/runs/51926487822) passed all 129 jobs at `da34881`, and the public ZIP and manifest matched the reviewed files. Undo now preserves each show's status. Older Trash operations lack the history needed to recover an unknown status.
 
-## Next Milestone Goals
+## Current Milestone: v2.8.0 Show Management and Tour Scheduling
 
-No new scope has been agreed. Review feedback on 2.7.0 before defining fresh requirements.
+Help administrators manage a tour from the Shows screen. They can narrow the schedule, select exact shows across pages, review and undo bulk edits, create individual dates together and reschedule shows without disrupting calendar subscriptions.
+
+The acceptance exercise starts with a 12-date tour. Move three performances, cancel one and mark two sold out. Check the exact changes in WordPress, public listings and refreshed calendars. Keep the remaining shows unchanged.
 
 <details>
 <summary>Previous milestones</summary>
+
+The [v2.7.0 audit](milestones/v2.7.0-MILESTONE-AUDIT.md) verified all 20 requirements across Phases 17–20 on December 25, 2026. Multi-selection listings, the Listing Builder and the native GigPress Shows block share the public renderer. Visitor controls are optional. The [129-job rehearsal](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-RESULTS.json) and [installed checks](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md) covered publishing, calendar refresh and upgrade continuity from 2.6.0. The [release workflow](../docs/releasing.md) requires validation and approval of the versioned commit.
+
+[GigPress 2.7.0](https://github.com/DavidZenz/gigpress/releases/tag/2.7.0) shipped at `aba6604` after the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51848340993) passed all 129 jobs.
 
 The [v2.6.0 audit](milestones/v2.6.0-MILESTONE-AUDIT.md) passed all 20 requirements. The [approved run](https://github.com/DavidZenz/gigpress/actions/runs/51574359016) published [GigPress 2.6.0](https://github.com/DavidZenz/gigpress/releases/tag/2.6.0) on December 24, 2026 at `b23efc7`. All 125 checks passed, including upgrades from 2.5.0. The public ZIP and manifest matched the reviewed files.
 
@@ -66,10 +72,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **BUILD-01 through BUILD-05** — Select shows by name, preview the public order, copy a standalone shortcode and keep private presets. [Phase 18 passed all five criteria](milestones/v2.7.0-phases/18-show-listing-builder/18-VERIFICATION.md).
 - ✓ **BLOCK-01 through BLOCK-04** — Insert and configure GigPress Shows in the WordPress editor. Preview and publish a live schedule alongside classic shortcodes. [Phase 19 passed all five criteria](milestones/v2.7.0-phases/19-native-wordpress-block/19-VERIFICATION.md).
 - ✓ **VISIT-01 through VISIT-03, FEED-08 and REL-11** — Publish optional visitor filters, share or reset a single schedule, use the listing by keyboard on narrow screens and subscribe to the chosen artists, tours and venues. [Phase 20 passed all five criteria](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-VERIFICATION.md).
+- ✓ [2.7.1 Undo](../admin/handlers.php) — Restore active, cancelled and sold-out shows from the same Trash operation and leave unverified statuses alone. [Installed checks](../tests/compat/visitor-filters.cjs) compare edit forms, public labels and calendar revisions.
 
 ### Active
 
-No active requirements. The [v2.7.0 register](milestones/v2.7.0-REQUIREMENTS.md) is archived.
+- Phase 21 — Find shows using text, dates, status and multiple artists, tours or venues. Select exact shows across pages and review the count.
+- Phase 22 — Preview status, tour, venue and ticket changes. Protect concurrent edits, report results per show and undo the verified changes.
+- Phase 23 — Create a finite set of independent performances from one form with weekly dates, exceptions and duplicate review.
+- Phase 24 — Reschedule selected shows while preserving local times and calendar identities. Verify public changes and upgrades from 2.7.1.
 
 ### Out of Scope
 
@@ -152,4 +162,4 @@ No active requirements. The [v2.7.0 register](milestones/v2.7.0-REQUIREMENTS.md)
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-25 after verifying and archiving v2.7.0.*
+*Last updated on 2026-12-26 when opening v2.8.0.*

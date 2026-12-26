@@ -12,6 +12,8 @@
 
 The implementation spans 78 commits from `77c4978` through `197c9c9` on December 24–25. Outside planning, 54 files changed with 4,445 insertions and 297 deletions. The [compatibility run](https://github.com/DavidZenz/gigpress/actions/runs/51840922497) passed all ten jobs. The audit found no gaps or overrides. The published baseline at closeout was 2.6.0. Publication requires a separate review of the versioned candidate.
 
+[GigPress 2.7.0](https://github.com/DavidZenz/gigpress/releases/tag/2.7.0) shipped at `aba6604` after the [release run](https://github.com/DavidZenz/gigpress/actions/runs/51848340993) passed all 129 checks. [GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) followed at `da34881` on December 26. The [patch run](https://github.com/DavidZenz/gigpress/actions/runs/51926487822) passed all 129 checks. Both public downloads matched the reviewed ZIP and manifest. Undo now restores each show's original status, including cancelled and sold out.
+
 [Audit](milestones/v2.7.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.7.0-ROADMAP.md) · [Requirements](milestones/v2.7.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.7.0-phases/) · [Research](milestones/v2.7.0-research/SUMMARY.md) · [Results](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-RESULTS.json)
 
 ---
