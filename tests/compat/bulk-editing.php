@@ -68,6 +68,54 @@ function gigpress_bulk_review_checks() {
     return $checks;
 }
 
+function gigpress_bulk_lifetime_checks() {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed(3);
+    list($id, $second, $third) = $fixture['ids'];
+    $state = $fixture['state'];
+    $checks = array();
+    $wpdb->update(GIGPRESS_SHOWS, array('show_price' => '0', 'show_tix_url' => 'https://tickets.example.org', 'show_tix_phone' => '+41 0'), array('show_id' => $id));
+    $original = gigpress_trash_row($id);
+    $review = gigpress_bulk_test_review($fixture, array('show_tour_id' => null, 'show_price' => null, 'show_tix_url' => null, 'show_tix_phone' => null), array($id));
+    $report = gigpress_bulk_test_send($review, 'confirm');
+    $checks['bulk_clears_exact_columns'] = gigpress_trash_row($id) === array_replace($original, array('show_tour_id' => '0', 'show_price' => '',
+        'show_tix_url' => '', 'show_tix_phone' => ''));
+    $after = gigpress_bulk_test_snapshot();
+    $failed = gigpress_bulk_test_fault($report, 'undo', static function ($sql) {
+        return str_starts_with($sql, 'UPDATE') && str_contains($sql, 'gigpress_bulk_edit_') && str_contains($sql, 'undo_attempts')
+            ? 'SELECT * FROM gigpress_missing_bulk_undo_fixture' : $sql;
+    });
+    $checks['bulk_undo_journal_rollback'] = is_wp_error($failed) && gigpress_bulk_test_snapshot() === $after
+        && gigpress_bulk_read($report['record']['token']) === $report['record'];
+    $checks['bulk_reverse_explicit_clears'] = gigpress_bulk_test_send($report, 'undo')['record']['rows'][$id]['undo'] === 'restored'
+        && gigpress_trash_row($id) === $original;
+    $status = gigpress_bulk_test_send(gigpress_bulk_test_review($fixture, array('show_status' => 'cancelled'), array($id, $second)), 'confirm');
+    $preview = gigpress_administration_list_preview(array($id), $state);
+    $trashed = gigpress_administration_list_request(gigpress_administration_list_confirmation($preview, array($id), $state));
+    $trashKey = gigpress_show_undo_key($id);
+    $trashData = get_option($trashKey);
+    $undone = gigpress_bulk_test_send($status, 'undo');
+    $checks['bulk_undo_separate_from_trash'] = $undone['record']['rows'][$id]['undo'] === 'conflict' && $trashData && get_option($trashKey) === $trashData
+        && gigpress_trash_row($id)['show_status'] === 'deleted' && gigpress_trash_row($second)['show_status'] === 'active';
+    $undo = gigpress_administration_list_undo_args($trashed['html']);
+    gigpress_administration_list_request(array(), $undo, true, 'GET');
+    $checks['bulk_trash_recovers_own_status'] = gigpress_trash_row($id)['show_status'] === 'cancelled' && get_option($trashKey) === false;
+    $review = gigpress_bulk_test_review($fixture, array('show_price' => '55'), array($third));
+    $report = gigpress_bulk_test_send($review, 'confirm');
+    $token = $report['record']['token'];
+    $key = gigpress_bulk_prefix() . $token;
+    $current = gigpress_bulk_test_snapshot();
+    do_action('gigpress_bulk_expire', $key);
+    $checks['bulk_history_not_expired_early'] = wp_next_scheduled('gigpress_bulk_expire', array($key)) === $report['record']['expires']
+        && gigpress_bulk_read($token) === $report['record'];
+    gigpress_bulk_test_change_record($report, array('expires' => time()));
+    $checks['bulk_expiry_precedes_cleanup'] = !isset(gigpress_bulk_history()[$token]) && is_wp_error(gigpress_bulk_test_send($report, 'undo'))
+        && is_wp_error(gigpress_bulk_test_send($report, 'view')) && gigpress_bulk_raw($key) !== null && $current === gigpress_bulk_test_snapshot();
+    do_action('gigpress_bulk_expire', $key);
+    $checks['bulk_expired_cleanup'] = gigpress_bulk_raw($key) === null && $current === gigpress_bulk_test_snapshot();
+    return $checks;
+}
+
 function gigpress_bulk_undo_checks() {
     global $wpdb;
     $fixture = gigpress_administration_list_seed(6);

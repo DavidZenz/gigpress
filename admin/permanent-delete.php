@@ -251,6 +251,7 @@ function gigpress_permanent_delete(string $kind): array {
 					if (gigpress_permanent_rows('SELECT ' . $pk . ' FROM ' . $table . ' WHERE ' . $pk . ' IN (' . implode(',', $ids) . ')')) throw new RuntimeException('delete_readback');
 				}
 			}
+			gigpress_bulk_forget_shows($fresh['groups']['shows']['ids'] ?? array());
 			gigpress_permanent_query('COMMIT'); $transaction = false;
 			foreach (gigpress_permanent_config($kind)['groups'] as $group => $spec) {
 				foreach (array_chunk($fresh['groups'][$group]['ids'], 100) as $ids) {

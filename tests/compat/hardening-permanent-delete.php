@@ -155,10 +155,21 @@ function gigpress_hardening_permanent_delete() {
 			return $sql;
 		};
 		add_filter('query', $race);
+		list($remove, $alsoRemove, $survive) = $fixture['shows'];
+		$onlyDeleted = gigpress_bulk_record('report', array('complete' => true, 'ids' => array($remove)));
+		$partial = gigpress_bulk_record('report', array('complete' => true, 'ids' => array($alsoRemove, $survive),
+			'rows' => array($alsoRemove => array('label' => 'Remove private data'), $survive => array('label' => 'Keep original data'))));
+		$pending = gigpress_bulk_record('review', array('ids' => $partial['ids'], 'rows' => $partial['rows']));
+		foreach (array($onlyDeleted, $partial, $pending) as $record) gigpress_bulk_save($record, true);
 		$undoKey = gigpress_show_undo_key($fixture['shows'][0]);
 		add_option($undoKey, 'undo fixture', '', false);
 		$done = $confirm($r);
 		remove_filter('query', $race); $otherDb->close();
+		$remaining = gigpress_bulk_read($partial['token']);
+		$recheck = gigpress_bulk_read($pending['token']);
+		$checks['bulk_purge_removes_only_deleted_history'] = !gigpress_bulk_read($onlyDeleted['token']) && $remaining['ids'] === array($survive)
+			&& $remaining['rows'] === array($survive => $partial['rows'][$survive]) && $recheck['rows'][$alsoRemove]['status'] === 'conflict'
+			&& !str_contains(json_encode($recheck), 'Remove private data');
 		$checks['purge_forgets_deleted_show_status'] = get_option($undoKey) === false;
 		$checks['concurrent_csv_cannot_create_new_dependencies_during_delete'] = !$raceArmed && ($racingImport['group'] ?? '') === 'failed' && strpos($racingImport['reason'] ?? '', 'Another GigPress data change') !== false;
 		$checks['concurrent_entry_keeps_values_and_rejects_without_writes'] = ($racingSave['status'] ?? '') === 'blocked' && ($racingSave['raw_state']['artist_name'] ?? '') === 'Concurrent entry kept';

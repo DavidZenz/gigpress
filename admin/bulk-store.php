@@ -88,3 +88,37 @@ function gigpress_bulk_history(): array {
 	}
 	return $history;
 }
+
+/** Called inside permanent removal. Drop only the deleted shows' private details across all owners. */
+function gigpress_bulk_forget_shows(array $ids): void {
+	global $wpdb;
+	if (!$ids) return;
+	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+		$wpdb->esc_like('gigpress_bulk_edit_') . '%'));
+	foreach ($names as $item) {
+		$key = $item['option_name'];
+		$raw = gigpress_bulk_raw($key, true);
+		if ($raw === null) continue;
+		$record = json_decode($raw, true);
+		if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id() || empty($record['ids'])) continue;
+		$deleted = array_intersect($record['ids'], $ids);
+		if (!$deleted) continue;
+		if (count($deleted) === count($record['ids'])) {
+			if (!gigpress_permanent_consume($key, $raw)) throw new RuntimeException('history_cleanup_failed');
+			continue;
+		}
+		if ($record['stage'] === 'review') {
+			// A pending confirmation still owes an outcome for every reviewed ID.
+			foreach ($deleted as $id) $record['rows'][$id] = array('label' => sprintf(__('Show #%d', 'gigpress'), $id),
+				'status' => 'conflict', 'reason' => 'missing');
+		} else {
+			$record['ids'] = array_values(array_diff($record['ids'], $deleted));
+			foreach ($deleted as $id) unset($record['rows'][$id]);
+		}
+		$value = json_encode($record, JSON_THROW_ON_ERROR);
+		if ($value === $raw) continue;
+		if ($wpdb->update($wpdb->options, array('option_value' => $value), array('option_name' => $key)) !== 1
+			|| gigpress_bulk_raw($key) !== $value) throw new RuntimeException('history_cleanup_failed');
+		wp_cache_delete($key, 'options');
+	}
+}
