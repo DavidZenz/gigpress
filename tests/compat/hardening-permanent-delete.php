@@ -164,7 +164,15 @@ function gigpress_hardening_permanent_delete() {
 			array('show_id' => $remove, 'state' => 'saved', 'label' => 'Removed'), array('show_id' => $survive, 'state' => 'saved', 'label' => 'Retained'),
 			array('state' => 'failed', 'date' => '2034-01-23'))));
 		$gone = gigpress_bulk_record('report', array('channel' => 'dates', 'complete' => true, 'rows' => array(array('show_id' => $alsoRemove, 'state' => 'saved'))));
-		foreach (array($onlyDeleted, $partial, $pending, $dates, $gone) as $record) gigpress_bulk_save($record, true);
+		$linked = array('channel' => 'move', 'ids' => array($alsoRemove, $survive), 'rows' => array(
+			$alsoRemove => array('group' => 1, 'label' => 'Remove private data', 'status' => 'changed'),
+			$survive => array('group' => 1, 'label' => 'Retained', 'status' => 'changed')));
+		$move = gigpress_bulk_record('report', array('complete' => true) + $linked);
+		$linked['rows'][$survive]['status'] = $linked['rows'][$alsoRemove]['status'] = 'pending';
+		$moveReview = gigpress_bulk_record('review', $linked);
+		$match = gigpress_bulk_record('review', array('channel' => 'move', 'ids' => array($survive), 'rows' => array(
+			$survive => array('group' => 1, 'label' => 'Survivor', 'status' => 'conflict', 'reason' => 'occupied', 'match' => $remove))));
+		foreach (array($onlyDeleted, $partial, $pending, $dates, $gone, $move, $moveReview, $match) as $record) gigpress_bulk_save($record, true);
 		$undoKey = gigpress_show_undo_key($fixture['shows'][0]);
 		add_option($undoKey, 'undo fixture', '', false);
 		$done = $confirm($r);
@@ -174,6 +182,14 @@ function gigpress_hardening_permanent_delete() {
 		$retained = gigpress_bulk_read($dates['token'], false, 'dates');
 		$checks['dates_purge_preserves_survivors'] = !gigpress_bulk_read($gone['token'], false, 'dates')
 			&& ($retained['rows'] ?? array()) === array_slice($dates['rows'], 1) && !str_contains(json_encode($retained), 'Removed');
+		$moveLeft = gigpress_bulk_read($move['token'], false, 'move');
+		$reviewLeft = gigpress_bulk_read($moveReview['token'], false, 'move');
+		$matchLeft = gigpress_bulk_read($match['token'], false, 'move');
+		$checks['move_purge_protects_linked_dates'] = $moveLeft['ids'] === array($survive)
+			&& ($moveLeft['rows'][$survive]['undo'] ?? '') === 'conflict'
+			&& ($reviewLeft['rows'][$survive]['status'] ?? '') === 'conflict'
+			&& !str_contains(json_encode(array($moveLeft, $reviewLeft)), 'Remove private data')
+			&& !isset($matchLeft['rows'][$survive]['match']) && ($matchLeft['rows'][$survive]['reason'] ?? '') === 'removed';
 		$checks['bulk_purge_removes_only_deleted_history'] = !gigpress_bulk_read($onlyDeleted['token']) && $remaining['ids'] === array($survive)
 			&& $remaining['rows'] === array($survive => $partial['rows'][$survive]) && $recheck['rows'][$alsoRemove]['status'] === 'conflict'
 			&& !str_contains(json_encode($recheck), 'Remove private data');

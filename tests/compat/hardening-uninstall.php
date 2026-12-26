@@ -17,6 +17,11 @@ function gigpress_hardening_uninstall() {
 	$scheduleKey = gigpress_bulk_prefix('dates') . $schedule['token'];
 	gigpress_bulk_schedule($schedule);
 	gigpress_bulk_save($schedule, true);
+	$move = gigpress_bulk_record('report', array('complete' => true, 'channel' => 'move'));
+	$moveKey = gigpress_bulk_prefix('move') . $move['token'];
+	gigpress_bulk_schedule($move);
+	gigpress_bulk_save($move, true);
+	update_option('unrelated_gigpress_bulk_move_', 'keep');
 	update_option('unrelated_gigpress_bulk_dates_', 'keep');
 	update_option('unrelated_gigpress_bulk_edit_', 'keep');
 	$auxiliary = array('gigpress_tour_restore_map', 'gigpress_tour_conversion_journal', 'gigpress_tour_conversion_lock', gigpress_show_undo_key(42));
@@ -35,6 +40,8 @@ function gigpress_hardening_uninstall() {
 	$before = $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A);
 	$checks['default_retention_preserves_data_and_settings'] = gigpress_uninstall() === true && gigpress_db_tables_exist()
 		&& $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A) && get_option('gigpress_settings') === $settings;
+	$checks['move_history_retained_by_default'] = gigpress_bulk_raw($moveKey) !== null
+		&& wp_next_scheduled('gigpress_bulk_expire', array($moveKey)) !== false;
 	$checks['dates_history_retained_by_default'] = gigpress_bulk_raw($scheduleKey) !== null
 		&& wp_next_scheduled('gigpress_bulk_expire', array($scheduleKey)) !== false;
 	$checks['bulk_history_retained_by_default'] = gigpress_bulk_raw($bulkKey) !== null && gigpress_bulk_raw($draftKey) !== null
@@ -77,6 +84,8 @@ function gigpress_hardening_uninstall() {
 	$checks['listing_presets_cleanup_scoped_to_site'] = !metadata_exists('user', $user, gigpress_listing_presets_key())
 		&& get_user_meta($user, $other_listing, true) === array('elsewhere');
 	delete_user_meta($user, $other_listing);
+	$checks['move_owned_cleanup'] = gigpress_bulk_raw($moveKey) === null
+		&& wp_next_scheduled('gigpress_bulk_expire', array($moveKey)) === false && get_option('unrelated_gigpress_bulk_move_') === 'keep';
 	$checks['dates_owned_cleanup'] = gigpress_bulk_raw($scheduleKey) === null
 		&& wp_next_scheduled('gigpress_bulk_expire', array($scheduleKey)) === false && get_option('unrelated_gigpress_bulk_dates_') === 'keep';
 	$checks['bulk_owned_cleanup'] = gigpress_bulk_raw($bulkKey) === null && gigpress_bulk_raw($draftKey) === null

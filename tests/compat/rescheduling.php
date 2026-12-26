@@ -220,3 +220,76 @@ function gigpress_move_group_checks() {
         && gigpress_move_test_dates(array($a, $c)) === array('2033-01-02', '2033-01-11');
     return $checks;
 }
+
+function gigpress_move_recovery_checks() {
+    global $wpdb;
+    $checks = array();
+    $fixture = gigpress_move_test_seed(array(array('2032-04-04'), array('2032-04-05'), array('2032-04-20')));
+    $review = gigpress_move_test_review($fixture);
+    $before = gigpress_bulk_test_snapshot();
+    $failReport = static function ($sql) {
+        return str_starts_with($sql, 'UPDATE') && str_contains($sql, 'gigpress_bulk_move_') && str_contains($sql, '_report_')
+            ? 'SELECT * FROM gigpress_missing_move_report_fixture' : $sql;
+    };
+    $failed = gigpress_move_test_fault($review, 'confirm', $failReport);
+    $checks['move_result_rollback'] = is_wp_error($failed) && $before === gigpress_bulk_test_snapshot()
+        && gigpress_bulk_read($review['record']['token'], false, 'move') === $review['record'];
+    $failed = gigpress_move_test_fault($review, 'confirm', static function ($sql) {
+        return str_starts_with($sql, 'SELECT show_id, show_artist_id, show_venue_id, show_date, show_time')
+            && str_ends_with($sql, 'FOR UPDATE') ? 'SELECT * FROM gigpress_missing_move_matches_fixture' : $sql;
+    });
+    $checks['move_match_read_rollback'] = is_wp_error($failed) && $before === gigpress_bulk_test_snapshot();
+    $report = gigpress_move_test_send($review, 'confirm');
+    $token = $report['record']['token'];
+    $current = gigpress_bulk_test_snapshot();
+    $failed = gigpress_move_test_fault($report, 'undo', $failReport);
+    $checks['move_undo_result_rollback'] = is_wp_error($failed) && $current === gigpress_bulk_test_snapshot()
+        && gigpress_bulk_read($token, false, 'move') === $report['record'];
+    $owner = get_current_user_id();
+    $history = gigpress_bulk_history(true);
+    wp_set_current_user(gigpress_bulk_test_owner());
+    $checks['move_private_history'] = isset($history[$token]) && !isset(gigpress_bulk_history(true)[$token])
+        && is_wp_error(gigpress_move_test_send($report, 'view')) && is_wp_error(gigpress_move_test_send($report, 'undo'));
+    wp_set_current_user($owner);
+    delete_transient(gigpress_list_selection_key($review['record']['state']['gp_selection']));
+    $checks['move_selection_independent'] = gigpress_move_test_send($report, 'view')['record'] === $report['record']
+        && !isset(gigpress_bulk_history()[$token]) && !str_contains(gigpress_move_test_html($report), 'gp_selection=')
+        && gigpress_move_test_send($report, 'undo')['record']['undo_attempts'] === 1 && $before === gigpress_bulk_test_snapshot();
+
+    foreach (array('review', 'report') as $stage) {
+        $page = gigpress_move_test_review($fixture);
+        if ($stage === 'report') $page = gigpress_move_test_send($page, 'confirm');
+        $record = $page['record'];
+        $key = gigpress_bulk_prefix('move') . $record['token'];
+        $record['expires'] = time() - 1;
+        gigpress_bulk_save($record);
+        $current = gigpress_bulk_test_snapshot();
+        $checks['move_expired_' . $stage] = is_wp_error(gigpress_move_test_send($page, $stage === 'report' ? 'undo' : 'confirm'))
+            && !isset(gigpress_bulk_history(true)[$record['token']]) && gigpress_bulk_raw($key) !== null && $current === gigpress_bulk_test_snapshot();
+        do_action('gigpress_bulk_expire', $key);
+        $checks['move_cleanup_' . $stage] = gigpress_bulk_raw($key) === null;
+    }
+    return $checks;
+}
+
+function gigpress_move_large_checks() {
+    $dates = array();
+    $start = gigpress_event_date('2032-01-01');
+    for ($i = 0; $i < 302; $i++) $dates[] = array($start->modify("+$i days")->format('Y-m-d'));
+    $fixture = gigpress_move_test_seed($dates);
+    $state = array_replace($fixture['state'], array('limit' => 300));
+    $ids = $fixture['ids'];
+    $before = gigpress_bulk_test_snapshot();
+    $next = gigpress_bulk_test_list($state, array_slice($ids, 0, 300), 'page-2')['state'];
+    $draft = gigpress_bulk_test_list($next, array($ids[300]), 'move');
+    $review = gigpress_move_test_send($draft, 'review', array('gp_days' => '1', 'gp_direction' => 'earlier'));
+    $result = gigpress_move_test_send($review, 'confirm');
+    $expected = array_column($dates, 0);
+    for ($i = 0; $i <= 300; $i++) $expected[$i] = $i ? $dates[$i - 1][0] : '2031-12-31';
+    $checks['move_large_chain'] = array_count_values(array_column($result['record']['rows'], 'status')) === array('changed' => 301)
+        && gigpress_move_test_dates($ids) === $expected;
+    $undo = gigpress_move_test_send($result, 'undo');
+    $checks['move_large_restore'] = array_count_values(array_column($undo['record']['rows'], 'undo')) === array('restored' => 301)
+        && $before === gigpress_bulk_test_snapshot();
+    return $checks;
+}
