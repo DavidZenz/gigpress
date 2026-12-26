@@ -168,6 +168,16 @@ function gigpress_management_selection() {
     $bad = $form($display, 'save', array($ids[4]));
     $cleared = $send($display, 'clear', array($ids[4]))['state'];
     $checks['clear_invalidates_old_reference'] = !$selection($cleared) && !$selection($display) && is_wp_error(gigpress_list_submit($display, $bad));
+    // A second tab may update the selection after a warning is requested, before the dialog is drawn.
+    $saved = $send($start, 'save', array($ids[1]))['state'];
+    $warning = $send($saved, 'scope-past', array($ids[1]));
+    $tab = $send($saved, 'save', array($ids[1], $ids[4]))['state'];
+    ob_start(); gigpress_list_confirm_change($warning); $dialog = gigpress_administration_list_document(ob_get_clean());
+    $confirm = array('gp_action' => 'confirm-filter');
+    foreach ($dialog->query('//form//input') as $field) $confirm[$field->getAttribute('name')] = $field->getAttribute('value');
+    $checks['dialog_cannot_clear_newer_checks'] = is_wp_error(gigpress_list_submit($tab, $confirm))
+        && $selection($tab) === array($ids[1], $ids[4]);
+    $send($tab, 'clear');
     $checks += gigpress_management_large_trash($send, $selection);
     return $checks;
 }

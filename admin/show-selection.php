@@ -9,6 +9,11 @@ function gigpress_list_selection_key(string $token): string {
 function gigpress_list_criteria(array $state): array {
 	$criteria = array_intersect_key($state, array_flip(array('scope', 'artist_id', 'tour_id', 'venue_id', 'gp_search',
 		'gp_from', 'gp_through', 'gp_status', 'view_show_id', 'gp_invalid')));
+	// A direct show link appears as the equivalent exact-number search in the form.
+	if (isset($criteria['view_show_id'])) {
+		$criteria['gp_search'] = '#' . $criteria['view_show_id'];
+		unset($criteria['view_show_id']);
+	}
 	ksort($criteria);
 	return $criteria;
 }
@@ -124,7 +129,12 @@ function gigpress_list_submit(array $state, array $post) {
 		if (!gigpress_list_store($state, $page, $ids)) return $storage;
 		if ($command === 'trash') return array('kind' => 'trash', 'state' => $state, 'ids' => $targets);
 		if ($ids && gigpress_list_criteria($state) !== gigpress_list_criteria($target)) {
-			return array('kind' => 'warning', 'state' => $state, 'target' => $target, 'count' => count($ids));
+			// Bind the warning to the checks counted under this lock, even if a second tab saves before rendering.
+			$current = gigpress_list_page($state);
+			if (isset($current['problem']) || $current['selected'] !== $ids) return $invalid;
+			return array('kind' => 'warning', 'state' => $state, 'target' => $target, 'count' => count($ids),
+				'page_action' => gigpress_list_page_action($state, $current),
+				'change_action' => gigpress_list_change_action($state, $target, $current['revision']));
 		}
 		if ($ids) $target['gp_selection'] = $state['gp_selection'];
 		else {

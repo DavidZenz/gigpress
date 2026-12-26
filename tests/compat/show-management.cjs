@@ -46,6 +46,11 @@ async function layout(page, width, name) {
             Array.from(el.querySelectorAll('input, button, select, summary, table, a')).every(control =>
                 control.getBoundingClientRect().right <= right + 1);
     }), 'Shows overflow at ' + width);
+    assert.ok(await panel.locator('.gp-row-actions a, .gp-row-actions button').evaluateAll(actions =>
+        actions.length > 0 && actions.every(item => {
+            const rect = item.getBoundingClientRect();
+            return rect.width >= 24 && rect.height >= 24;
+        })), 'Each Edit, Copy and Trash control has a 24-pixel target at ' + width);
     if (process.argv[3]) await page.screenshot({ fullPage: true, path: path.join(process.argv[3], 'shows-' + name + '.png') });
 }
 
@@ -75,6 +80,14 @@ async function filters(page, js) {
     await go(page, 'apply');
     assert.deepEqual(await ids(page), [2, 26]);
     assert.deepEqual(await page.locator('.gp-show-status').allTextContents(), ['Cancelled', 'Sold Out']);
+    assert.ok(await page.locator('.gp-show-details .gigpress-soldout').evaluate(label => {
+        const luminance = rgb => rgb.match(/\d+/g).slice(0, 3).map(Number)
+            .map(n => n / 255).map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
+            .reduce((sum, n, i) => sum + n * [0.2126, 0.7152, 0.0722][i], 0);
+        const bg = luminance(getComputedStyle(label.closest('tr')).backgroundColor);
+        const fg = luminance(getComputedStyle(label).color);
+        return (bg + 0.05) / (fg + 0.05) >= 4.5;
+    }), 'Sold Out detail must be legible on the alternating row');
     await go(page, 'reset');
     await search.fill('%_');
     await go(page, search);
@@ -112,6 +125,14 @@ async function filters(page, js) {
     }
     await go(page, 'reset');
     await matches(page, 30);
+    await page.goto(shows + '&view_show_id=26');
+    assert.deepEqual(await ids(page), [26]);
+    await press(page, '#gp-select-show-26');
+    await page.selectOption('#gp-list-sort', 'desc');
+    await go(page, 'apply');
+    assert.deepEqual(await ids(page, true), [26]);
+    await matches(page, 1);
+    await go(page, 'clear');
     await page.goto(shows + '&artist_id=1,99999999');
     await matches(page, 0);
     const missing = page.getByRole('checkbox', { name: 'Unavailable (#99999999)', exact: true });

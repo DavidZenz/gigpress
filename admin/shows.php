@@ -16,7 +16,6 @@ function gigpress_shows_load() {
 
 function gigpress_list_confirm_change(array $change): void {
 	$state = $change['state'];
-	$page = gigpress_list_page($state);
 	?>
 	<div class="wrap gigpress gp-admin-shows">
 		<h1><?php esc_html_e('Clear the selection and change filters?', 'gigpress'); ?></h1>
@@ -26,8 +25,8 @@ function gigpress_list_confirm_change(array $change): void {
 			<input type="hidden" name="gp_list" value="1" />
 			<?php
 			gigpress_list_state_fields($change['target']);
-			wp_nonce_field(gigpress_list_page_action($state, $page), 'gp_page_nonce', false);
-			wp_nonce_field(gigpress_list_change_action($state, $change['target'], $page['revision']), 'gp_change_nonce', false);
+			wp_nonce_field($change['page_action'], 'gp_page_nonce', false);
+			wp_nonce_field($change['change_action'], 'gp_change_nonce', false);
 			?>
 			<input type="hidden" name="gp_complete" value="1" />
 			<button class="button button-primary" name="gp_action" value="confirm-filter"><?php esc_html_e('Clear selection and apply', 'gigpress'); ?></button>
@@ -175,8 +174,18 @@ function gigpress_admin_shows() {
 						<td role="cell"><?php gigpress_list_mobile_label(__('City', 'gigpress')); echo $showdata['city']; if (!empty($showdata['state'])) echo ', ' . $showdata['state']; ?></td>
 						<td role="cell"><?php gigpress_list_mobile_label(__('Country', 'gigpress')); echo $showdata['country']; ?></td><td role="cell"><?php gigpress_list_mobile_label(__('Tour', 'gigpress')); echo $showdata['tour']; ?></td>
 						<td class="gp-centre gp-row-actions" role="cell">
-							<?php gigpress_list_mobile_label(__('Actions', 'gigpress')); foreach (array('edit' => __('Edit', 'gigpress'), 'copy' => __('Copy', 'gigpress')) as $action => $label) echo '<a aria-label="' . esc_attr(sprintf(__('%1$s show #%2$d', 'gigpress'), $label, $show->show_id)) . '" href="' . esc_url(gigpress_list_url($state, array('page' => 'gigpress/gigpress.php', 'gp_return' => '1', 'gpaction' => $action, 'show_id' => $show->show_id))) . '">' . esc_html($label) . '</a> | '; ?>
-							<button type="submit" class="button-link" name="trash_single_id" value="<?php echo esc_attr($show->show_id); ?>" aria-label="<?php echo esc_attr(sprintf(__('Trash show #%d', 'gigpress'), $show->show_id)); ?>"><?php esc_html_e('Trash', 'gigpress'); ?></button>
+							<?php gigpress_list_mobile_label(__('Actions', 'gigpress')); ?>
+							<span class="gp-row-controls">
+								<?php foreach (array('edit' => __('Edit', 'gigpress'), 'copy' => __('Copy', 'gigpress')) as $action => $label) :
+									$url = gigpress_list_url($state, array('page' => 'gigpress/gigpress.php', 'gp_return' => '1',
+										'gpaction' => $action, 'show_id' => $show->show_id));
+									?>
+									<a aria-label="<?php echo esc_attr(sprintf(__('%1$s show #%2$d', 'gigpress'), $label, $show->show_id)); ?>"
+										href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
+								<?php endforeach; ?>
+								<button type="submit" class="button-link" name="trash_single_id" value="<?php echo esc_attr($show->show_id); ?>"
+									aria-label="<?php echo esc_attr(sprintf(__('Trash show #%d', 'gigpress'), $show->show_id)); ?>"><?php esc_html_e('Trash', 'gigpress'); ?></button>
+							</span>
 						</td>
 					</tr>
 					<tr class="<?php echo esc_attr('gp-show-details alternate gigpress-' . $showdata['status']); ?>" role="row"><td colspan="8" role="cell"><small>
@@ -198,7 +207,12 @@ function gigpress_admin_shows() {
 				<?php
 				$trashShows = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_SHOWS . " WHERE show_status = 'deleted'");
 				$trashTours = (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_TOURS . " WHERE tour_status = 'deleted'");
-				if ($trashShows || $trashTours) echo '<small>' . esc_html(sprintf(__('You have %1$d shows and %2$d tours in your trash.', 'gigpress'), $trashShows, $trashTours)) . '</small>';
+				if ($trashShows || $trashTours) {
+					$items = array();
+					if ($trashShows) $items[] = sprintf(_n('%s show', '%s shows', $trashShows, 'gigpress'), number_format_i18n($trashShows));
+					if ($trashTours) $items[] = sprintf(_n('%s tour', '%s tours', $trashTours, 'gigpress'), number_format_i18n($trashTours));
+					echo '<small>' . esc_html(sprintf(__('In Trash (%s)', 'gigpress'), wp_sprintf_l('%l', $items))) . '</small>';
+				}
 				?>
 			</div><?php echo $pagination['output']; ?></div>
 		</form>
@@ -226,6 +240,7 @@ function gigpress_show_filters(array $state): void {
 		'tour' => array(__('Tours', 'gigpress'), __('All tours', 'gigpress'), __('Search tours', 'gigpress'), fetch_gigpress_tours()),
 		'venue' => array(__('Venues', 'gigpress'), __('All venues', 'gigpress'), __('Search venues', 'gigpress'), fetch_gigpress_venues()),
 	);
+	$search = isset($state['view_show_id']) ? '#' . $state['view_show_id'] : ($state['gp_search'] ?? '');
 	$statuses = explode(',', $state['gp_status'] ?? '');
 	$expanded = false;
 	foreach ($groups as $key => $_) {
@@ -235,7 +250,7 @@ function gigpress_show_filters(array $state): void {
 	<div class="gp-list-dates">
 		<div class="gp-filter-field">
 			<label for="gp-list-search"><?php esc_html_e('Search shows', 'gigpress'); ?></label>
-			<input id="gp-list-search" type="search" aria-describedby="gp-search-help" name="gp_search" maxlength="200" value="<?php echo esc_attr($state['gp_search'] ?? ''); ?>"
+			<input id="gp-list-search" type="search" aria-describedby="gp-search-help" name="gp_search" maxlength="200" value="<?php echo esc_attr($search); ?>"
 				placeholder="<?php esc_attr_e('Artist, venue, city or tour', 'gigpress'); ?>" />
 			<span class="description" id="gp-search-help"><?php esc_html_e('Enter #123 to find a show by number.', 'gigpress'); ?></span>
 		</div>
