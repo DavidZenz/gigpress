@@ -84,7 +84,7 @@ function gigpress_management_selection() {
     global $wpdb;
     $fixture = gigpress_administration_list_seed(26);
     $ids = $fixture['ids'];
-    $start = array_replace($fixture['state'], array('sort' => 'asc'));
+    $start = gigpress_list_state(array_replace($fixture['state'], array('sort' => 'asc')));
     $checks = array();
     $form = static function ($state, $action, $checked = array()) {
         $page = gigpress_list_page($state);
@@ -120,6 +120,15 @@ function gigpress_management_selection() {
         $warning = $send($display, $action, $kept, $start + array('gp_search' => '#123'));
         $checks['warn_' . $action] = $warning['kind'] === 'warning' && $selection($warning['state']) === $kept;
     }
+    ob_start();
+    gigpress_list_confirm_change($warning);
+    $dialog = gigpress_administration_list_document(ob_get_clean());
+    $confirm = array('gp_action' => 'confirm-filter');
+    foreach ($dialog->query('//form//input') as $field) $confirm[$field->getAttribute('name')] = $field->getAttribute('value');
+    parse_str(parse_url($dialog->query('//a[@href]')->item(0)->getAttribute('href'), PHP_URL_QUERY), $cancel);
+    $checks['cancel_keeps_checked_rows'] = gigpress_list_state($cancel) === $display && $selection($display) === $kept;
+    $tampered = array_replace($confirm, array('gp_search' => '#2'));
+    $checks['recheck_change_target'] = is_wp_error(gigpress_list_submit($display, $tampered)) && $selection($display) === $kept;
     $checks['new_list_is_independent'] = !$selection($start);
     $bad = $form($display, 'page-2', $kept);
     foreach (array('gp_complete' => '', 'gp_page_nonce' => 'old', 'show_id' => array($ids[0]), 'gp_action' => 'refresh-all') as $key => $value) {
@@ -147,7 +156,65 @@ function gigpress_management_selection() {
     $checks['cache_eviction'] = !$selection($miss) && is_wp_error($send($miss, 'save'));
     $checks['missing_member_rechecked'] = !$selection(array_replace($display, array('scope' => 'past')));
     $checks['selection_only_no_writes'] = $snapshot === gigpress_administration_list_snapshot();
-    $cleared = $send($display, 'clear', $kept)['state'];
+    $change = gigpress_list_submit($display, $confirm);
+    $checks['apply_confirmed_only'] = ($change['state']['gp_search'] ?? '') === '#123'
+        && !isset($change['state']['gp_selection']) && !$selection($display) && is_wp_error(gigpress_list_submit($display, $confirm));
+    $display = $send($start, 'save', array($ids[4]))['state'];
+    $bad = $form($display, 'save', array($ids[4]));
+    $cleared = $send($display, 'clear', array($ids[4]))['state'];
     $checks['clear_invalidates_old_reference'] = !$selection($cleared) && !$selection($display) && is_wp_error(gigpress_list_submit($display, $bad));
+    $checks += gigpress_management_large_trash($send, $selection);
+    return $checks;
+}
+
+/** Exercise two real pages and the compact forms used for a selection larger than the largest page. */
+function gigpress_management_large_trash($send, $selection) {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed(303);
+    $ids = $fixture['ids'];
+    $start = gigpress_list_state(array_replace($fixture['state'], array('sort' => 'asc', 'limit' => 300)));
+    foreach (array(0 => 'soldout', 301 => 'cancelled') as $index => $status) {
+        $wpdb->update(GIGPRESS_SHOWS, array('show_status' => $status), array('show_id' => $ids[$index]));
+    }
+    $before = gigpress_administration_list_snapshot();
+    $first = array_slice($ids, 0, 300);
+    $last = array($ids[301]);
+    $checked = array_merge($first, $last);
+    $page2 = $send($start, 'page-2', $first)['state'];
+    $preview = static function ($post) use ($page2) {
+        global $gigpress_show_submission;
+        $gigpress_show_submission = $post;
+        try {
+            return gigpress_administration_list_request(array('_wpnonce' => wp_create_nonce('gigpress-action')), $page2, true);
+        } finally { $gigpress_show_submission = null; }
+    };
+    $single = $preview($send($page2, 'trash', $last, array('trash_single_id' => $ids[302])));
+    $checks['row_trash_is_independent'] = ($single['outcome']['ids'] ?? array()) === array($ids[302]);
+    $cancel = gigpress_administration_list_confirmation($single, array($ids[302]), $page2, 'cancel');
+    $cancelled = gigpress_administration_list_request($cancel);
+    $checks['cancel_preserves_large_selection'] = $selection($cancelled['outcome']['state']) === $checked
+        && $before === gigpress_administration_list_snapshot();
+    $bulk = $preview($send($page2, 'trash', $last));
+    $dialog = gigpress_administration_list_document($bulk['html']);
+    $post = array('trash_stage' => 'confirm');
+    foreach ($dialog->query('//form//input') as $field) $post[$field->getAttribute('name')] = $field->getAttribute('value');
+    $checks['large_preview_compact'] = !isset($post['show_id[]']) && ($post['trash_batch'] ?? '') === implode(',', $checked);
+    $tampered = array_replace($post, array('trash_batch' => implode(',', $first)));
+    $rejected = gigpress_administration_list_request($tampered);
+    $checks['large_preview_rejects_partial'] = $rejected['outcome']['status'] === 'blocked' && $before === gigpress_administration_list_snapshot();
+    $result = gigpress_administration_list_request($post);
+    $checks['large_exact_trash'] = ($result['outcome']['changed_ids'] ?? array()) === $checked
+        && !isset($result['outcome']['state']['gp_selection']) && !$selection($page2)
+        && gigpress_trash_row($ids[300])['show_status'] === 'active' && gigpress_trash_row($ids[302])['show_status'] === 'active';
+    $undo = gigpress_administration_list_document($result['html']);
+    $form = $undo->query('//form[@method="post" and contains(@action,"gpaction=undo")]')->item(0);
+    $fields = array();
+    if ($form) {
+        parse_str(parse_url($form->getAttribute('action'), PHP_URL_QUERY), $args);
+        foreach ($undo->query('.//input', $form) as $field) $fields[$field->getAttribute('name')] = $field->getAttribute('value');
+        gigpress_administration_list_request($fields, $args, true);
+    }
+    $checks['large_undo_all_original_statuses'] = ($fields['show_id'] ?? '') === implode(',', $checked)
+        && $before === gigpress_administration_list_snapshot();
     return $checks;
 }

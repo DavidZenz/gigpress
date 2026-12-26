@@ -215,10 +215,11 @@ function gigpress_administration_list_bulk() {
     $_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?' . http_build_query($undoState);
     $afterUndo = gigpress_administration_list_request(array(), $undoState, true, 'GET');
     if ($uri === null) unset($_SERVER['REQUEST_URI']); else $_SERVER['REQUEST_URI'] = $uri;
-    foreach (gigpress_administration_list_document($afterUndo['html'])->query('//a[contains(@class,"page-numbers")]') as $i => $node) {
-        parse_str((string) parse_url($node->getAttribute('href'), PHP_URL_QUERY), $args);
-        $checks['pagination_after_action_has_no_mutation_' . $i] = !isset($args['gpaction']) && !isset($args['show_id']) && !isset($args['undo_token']) && !isset($args['_wpnonce']);
-    }
+    $document = gigpress_administration_list_document($afterUndo['html']);
+    $navigation = $document->query('//form[@id="gp-shows-form"]')->item(0);
+    parse_str((string) parse_url($navigation->getAttribute('action'), PHP_URL_QUERY), $args);
+    $checks['pagination_after_action_has_no_mutation'] = !array_intersect(array('gpaction', 'show_id', 'undo_token', '_wpnonce'), array_keys($args))
+        && $document->query('//form[@id="gp-shows-form"]//button[starts-with(@value,"page-")]')->length > 0;
     return $checks;
 }
 
@@ -255,24 +256,38 @@ function gigpress_administration_list_navigation() {
     $checks['visible_scope'] = $xpath->query('//input[@name="scope" and @value="all"]')->length > 0;
     $checks['sort_not_persisted'] = get_user_meta($owner, 'gigpress_sort', true) === 'ASC';
     $checks['scope_and_size_persisted'] = get_user_meta($owner, 'gigpress_scope', true) === 'all' && (int) get_user_meta($owner, 'gigpress_limit', true) === 10;
-    $classes = array('scope' => 0, 'pagination' => 0, 'edit' => 0, 'copy' => 0, 'reset' => 0);
+    $classes = array('edit' => 0, 'copy' => 0);
     foreach ($xpath->query('//a[@href]') as $node) {
-        $href = $node->getAttribute('href'); parse_str((string) parse_url($href, PHP_URL_QUERY), $args);
-        $class = null;
-        if (strpos($node->getAttribute('class'), 'page-numbers') !== false) $class = 'pagination';
-        elseif (($args['gpaction'] ?? '') === 'edit') $class = 'edit';
-        elseif (($args['gpaction'] ?? '') === 'copy') $class = 'copy';
-        elseif (($args['reset_filters'] ?? '') === '1') $class = 'reset';
-        elseif ($node->parentNode->parentNode->getAttribute('class') === 'subsubsub') $class = 'scope';
-        if (!$class) continue;
+        parse_str((string) parse_url($node->getAttribute('href'), PHP_URL_QUERY), $args);
+        $class = $args['gpaction'] ?? '';
+        if (!isset($classes[$class])) continue;
         $classes[$class]++;
         foreach ($state as $key => $value) {
-            if (($class === 'scope' && $key === 'scope') || ($class === 'pagination' && $key === 'gp-page') || ($class === 'reset' && in_array($key, array('artist_id', 'venue_id', 'tour_id', 'gp-page'), true))) continue;
             $checks[$class . '_' . $classes[$class] . '_retains_' . $key] = isset($args[$key]) && (string) $args[$key] === (string) $value;
         }
-        if ($class === 'reset') $checks['reset_link_narrow'] = ($args['gp-page'] ?? null) == 1 && ($args['artist_id'] ?? null) == -1 && ($args['venue_id'] ?? null) == -1 && ($args['tour_id'] ?? null) == -1;
     }
-    foreach ($classes as $class => $count) $checks['links_exist_' . $class] = $count > 0;
+    foreach ($classes as $class => $count) $checks['links_exist_' . $class] = $count === 10;
+    $form = $xpath->query('//form[@id="gp-shows-form" and @method="post"]')->item(0);
+    parse_str((string) parse_url($form->getAttribute('action'), PHP_URL_QUERY), $args);
+    $checks['navigation_state'] = gigpress_list_state($args) === $view['outcome']['state'];
+    $checks['submit_current_page'] = $xpath->query('//form[@id="gp-shows-form"]//input[@name="show_id[]"]')->length === 10
+        && $xpath->query('//form[@id="gp-shows-form"]//input[@name="gp_complete" and @value="1"]')->length === 1;
+    $current = $view['outcome']['state'];
+    $nonce = $xpath->query('//input[@name="gp_page_nonce"]')->item(0)->getAttribute('value');
+    foreach (array('scope-past', 'scope-upcoming', 'scope-all', 'page-1', 'page-3', 'reset') as $command) {
+        $checks['named_action_' . $command] = $xpath->query('//form[@id="gp-shows-form"]//button[@name="gp_action" and @value="' . $command . '"]')->length > 0;
+        $_SERVER['REQUEST_METHOD'] = 'POST';
+        $move = gigpress_list_submit($current, array('gp_action' => $command, 'gp_complete' => '1', 'gp_page_nonce' => $nonce));
+        $expected = $current;
+        if (str_starts_with($command, 'scope-')) {
+            $expected['scope'] = substr($command, 6);
+            $expected['gp-page'] = 1;
+        } elseif ($command === 'reset') {
+            $expected = array_replace($current, array('gp-page' => 1, 'artist_id' => -1, 'venue_id' => -1, 'tour_id' => -1));
+        } else $expected['gp-page'] = (int) substr($command, 5);
+        foreach ($expected as $key => $value) $checks[$command . '_retains_' . $key] =
+            !is_wp_error($move) && ($move['state'][$key] ?? null) === $value;
+    }
     foreach ($xpath->query('//input[@type="checkbox"]') as $node) {
         $id = $node->getAttribute('id');
         $checks['checkbox_labeled_' . ($id ?: $node->getAttribute('value'))] = $id !== '' && $xpath->query('//label[@for="' . $id . '"]')->length === 1;
@@ -427,7 +442,8 @@ function gigpress_administration_list_single() {
             if ($depth < 0 || $depth > 1) $nested = true;
         }
         $checks['single_list_form_no_nested_forms'] = !$nested && $depth === 0
-            && substr_count($render['html'], '<form') === 3 && substr_count($render['html'], '</form>') === 3
+            && substr_count($render['html'], '<form') === 2 && substr_count($render['html'], '</form>') === 2
+            && substr_count($render['html'], 'id="gp-shows-form"') === 1
             && strpos($render['html'], 'class="gp-permanent-start" method="post"') !== false;
     } else $checks['confirmed_protocol_exists'] = false;
     return $checks;

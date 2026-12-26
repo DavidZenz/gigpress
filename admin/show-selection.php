@@ -44,6 +44,7 @@ function gigpress_list_change_action(array $state, array $target, string $revisi
 function gigpress_list_store(array &$state, array $page, array $ids): bool {
 	if (!$ids) {
 		if (isset($state['gp_selection']) && !delete_transient(gigpress_list_selection_key($state['gp_selection']))) return false;
+		if (isset($state['gp_review'])) $state['gp-page'] = $state['gp_origin'] ?? 1;
 		unset($state['gp_selection'], $state['gp_review'], $state['gp_origin']);
 		return true;
 	}
@@ -70,6 +71,7 @@ function gigpress_list_submit(array $state, array $post) {
 			return new WP_Error('stale', __('The list or selection changed. Review the current page and select your shows again.', 'gigpress'));
 		}
 		$command = $post['gp_action'];
+		if (isset($page['problem']) && !in_array($command, array('reset', 'apply', 'clear'), true)) return $invalid;
 		$storage = new WP_Error('storage', __('Your selection could not be saved. Check your choices before continuing.', 'gigpress'));
 		if ($command === 'confirm-filter') {
 			$target = gigpress_list_state($post);
@@ -87,8 +89,9 @@ function gigpress_list_submit(array $state, array $post) {
 		$ids = array_merge(array_diff($page['selected'], $shown), $checked);
 		sort($ids, SORT_NUMERIC);
 		if ($command === 'clear') $ids = array();
+		if ($command === 'review' && !$ids) return new WP_Error('empty', __('Check at least one show to review your selection.', 'gigpress'));
 
-		$target = $state;
+		$target = $state; // Carry existing state through display-only changes.
 		if ($command === 'apply') {
 			$target = gigpress_list_state($post);
 			unset($target['gp_selection'], $target['gp_review'], $target['gp_origin']);

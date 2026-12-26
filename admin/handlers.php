@@ -399,9 +399,9 @@ function gigpress_trash_selection($request, $preview = false) {
 	foreach ($values as $value) {
 		$id = gigpress_list_positive_id($value);
 		if ($id === false) return false;
-		if (!in_array($id, $ids, true)) $ids[] = $id;
+		$ids[$id] = $id;
 	}
-	return $ids;
+	return array_values($ids);
 }
 
 function gigpress_trash_row($id) {
@@ -434,19 +434,29 @@ function gigpress_trash_preview_markup($intent, $token) {
 	foreach ($intent['ids'] as $id) echo '<li>' . esc_html($intent['identities'][$id]) . '</li>';
 	echo '</ul><form method="post" action="' . esc_url(gigpress_list_url($intent['state'])) . '"><input type="hidden" name="gpaction" value="delete" /><input type="hidden" name="trash_token" value="' . esc_attr($token) . '" />';
 	gigpress_list_state_fields($intent['state']);
-	foreach ($intent['ids'] as $id) echo '<input type="hidden" name="show_id[]" value="' . esc_attr($id) . '" />';
+	// Cross-page selections can exceed PHP's input field limit. Keep the same exact, ordered IDs.
+	if (count($intent['ids']) > max(GIGPRESS_LIST_SIZES)) {
+		echo '<input type="hidden" name="trash_batch" value="' . esc_attr(implode(',', $intent['ids'])) . '" />';
+	} else {
+		foreach ($intent['ids'] as $id) echo '<input type="hidden" name="show_id[]" value="' . esc_attr($id) . '" />';
+	}
 	wp_nonce_field('gigpress-trash-confirm-' . $token);
 	wp_nonce_field('gigpress-trash-cancel-' . $token, 'trash_cancel_nonce', false);
 	echo '<button type="submit" name="trash_stage" value="confirm" class="button button-primary">' . esc_html__('Confirm', 'gigpress') . '</button> <button type="submit" name="trash_stage" value="cancel" class="button">' . esc_html__('Cancel', 'gigpress') . '</button></form></div>';
 }
 
-function gigpress_delete_show() {
-	return gigpress_with_data_lock('gigpress_trash_show_operation', 'gigpress_data_busy_notice');
+function gigpress_delete_show(?array $selection = null) {
+	return gigpress_with_data_lock(static fn() => gigpress_trash_show_operation($selection), 'gigpress_data_busy_notice');
 }
 
-function gigpress_trash_show_operation() {
+function gigpress_trash_show_operation(?array $selection = null) {
 	global $wpdb, $gpo;
 	$post = wp_unslash($_POST);
+	// A list selection can only start a preview. Confirmation still requires the separate reviewed intent.
+	if ($selection !== null) {
+		$post = $selection['state'] + array('gpaction' => 'delete', 'trash_stage' => 'preview',
+			'show_id' => $selection['ids'], '_wpnonce' => $post['_wpnonce'] ?? '');
+	}
 	$state = gigpress_list_state($post);
 	$stage = $post['trash_stage'] ?? null;
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($post['gpaction'] ?? null) !== 'delete'
@@ -458,10 +468,14 @@ function gigpress_trash_show_operation() {
 	$action = $stage === 'preview' ? 'gigpress-action' : 'gigpress-trash-' . $stage . '-' . $token;
 	if (!is_string($nonce) || !wp_verify_nonce($nonce, $action)) return gigpress_trash_blocked($state, __('The security check failed. Review the shows again and retry.', 'gigpress'));
 	if (!gigpress_require_database_ready()) return gigpress_trash_blocked($state, __('Show changes are paused. Ask a site administrator to resolve the database condition, then retry from the list.', 'gigpress'));
+	if ($stage !== 'preview' && isset($post['trash_batch'])) {
+		if (isset($post['show_id']) || !is_string($post['trash_batch'])) return gigpress_trash_blocked($state, __('Review the selected shows again.', 'gigpress'));
+		$post['show_id'] = explode(',', $post['trash_batch']);
+	}
 	$ids = gigpress_trash_selection($post, $stage === 'preview');
 	if ($ids === false || !$ids) return gigpress_trash_blocked($state, __('Select shows using the list checkboxes or a row Trash button, then retry.', 'gigpress'));
 	if ($stage === 'preview') {
-		gigpress_list_query($state);
+		gigpress_list_page($state);
 		$intent = array('owner' => get_current_user_id(), 'expires' => time() + 900, 'ids' => $ids, 'state' => $state, 'rows' => array(), 'identities' => array());
 		foreach ($ids as $id) {
 			$intent['rows'][$id] = gigpress_trash_row($id);
@@ -483,7 +497,7 @@ function gigpress_trash_show_operation() {
 	try {
 		if (get_transient($key) !== $intent || !delete_transient($key)) return gigpress_trash_blocked($state, __('This confirmation is already used. Review the shows again.', 'gigpress'));
 		if ($stage === 'cancel') {
-			gigpress_list_query($state);
+			gigpress_list_page($state);
 			echo '<div class="notice notice-info" role="status"><p>' . esc_html__('Canceled. No shows were changed.', 'gigpress') . ' <a href="' . esc_url(gigpress_list_url($state)) . '">' . esc_html__('View list', 'gigpress') . '</a></p></div>';
 			return array('status' => 'canceled', 'state' => $state, 'changed_ids' => array());
 		}
@@ -506,7 +520,15 @@ function gigpress_trash_show_operation() {
 			$results[] = array('show_id' => $id, 'result' => $result, 'reason' => $reason, 'identity' => $intent['identities'][$id]);
 		}
 		// Recount after writes so every result/Undo link returns to an existing page.
-		gigpress_list_query($state);
+		$page = gigpress_list_page($state);
+		if ($changed && $page['removed'] && !isset($page['problem'])) {
+			// Keep any other checked rows. Undo must not reselect the rows just processed.
+			if (!gigpress_list_store($state, $page, $page['selected'])) {
+				echo '<div class="notice notice-warning" role="status"><p>' . esc_html__('Check the selection again. The saved checks could not be updated.', 'gigpress') . '</p></div>';
+			} elseif (!isset($state['gp_selection'])) {
+				gigpress_list_query($state);
+			}
+		}
 		foreach ($results as &$item) {
 			$available = gigpress_trash_row($item['show_id']);
 			$editable = $available && $available['show_status'] !== 'deleted';
@@ -515,8 +537,19 @@ function gigpress_trash_show_operation() {
 		}
 		unset($item);
 		echo '<div class="notice ' . (count($changed) === count($ids) ? 'notice-success' : 'notice-warning') . '" role="status"><p>' . esc_html(sprintf(__('%1$d shows moved to trash; %2$d could not be changed.', 'gigpress'), count($changed), count($ids) - count($changed))) . ' ';
-		if ($changed) echo '<a href="' . esc_url(wp_nonce_url(gigpress_list_url($state, array('gpaction' => 'undo', 'show_id' => implode(',', $changed), 'undo_token' => $token)), 'gigpress-action')) . '">' . esc_html__('Undo', 'gigpress') . '</a> ';
-		echo '<a href="' . esc_url(gigpress_list_url($state)) . '">' . esc_html__('View list', 'gigpress') . '</a></p><ul>';
+		$undo = gigpress_list_url($state, array('gpaction' => 'undo', 'show_id' => implode(',', $changed), 'undo_token' => $token));
+		$use_form = count($changed) > max(GIGPRESS_LIST_SIZES) || strlen($undo) > 1900;
+		if ($changed && !$use_form) echo '<a href="' . esc_url(wp_nonce_url($undo, 'gigpress-action')) . '">' . esc_html__('Undo', 'gigpress') . '</a> ';
+		echo '<a href="' . esc_url(gigpress_list_url($state)) . '">' . esc_html__('View list', 'gigpress') . '</a></p>';
+		if ($changed && $use_form) {
+			// Avoid very long request URLs. The original owner, status and per-row token checks still apply.
+			echo '<form method="post" action="' . esc_url(gigpress_list_url($state, array('gpaction' => 'undo'))) . '">';
+			echo '<input type="hidden" name="show_id" value="' . esc_attr(implode(',', $changed)) . '" />';
+			echo '<input type="hidden" name="undo_token" value="' . esc_attr($token) . '" />';
+			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr(wp_create_nonce('gigpress-action')) . '" />';
+			echo '<button class="button">' . esc_html__('Undo', 'gigpress') . '</button></form>';
+		}
+		echo '<ul>';
 		foreach ($results as $item) echo '<li>' . esc_html($item['identity'] . ': ' . $item['reason']) . ' <a href="' . esc_url($item['url']) . '">' . esc_html($item['link_text']) . '</a></li>';
 		echo '</ul></div>';
 		return array('status' => 'completed', 'state' => $state, 'changed_ids' => $changed, 'results' => $results);
