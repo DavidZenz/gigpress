@@ -49,6 +49,7 @@ function gigpress_management_filters() {
 
     $pair = array('artist_id' => array($second['artist_id'], $first));
     $expected = array_merge(array($ids[2], $ids[0]), array_slice($ids, 4));
+    $checks['single_checked_artist'] = $query(array('artist_id' => array($first))) === $own;
     $checks['two_artists_exact_24'] = count($expected) === 24 && $query($pair) === $expected;
     $checks['scalar_link_union'] = $query(array('artist_id' => "$first,$first," . $second['artist_id'])) === $expected;
     $change(5, array('show_venue_id' => $second['venue_id']));

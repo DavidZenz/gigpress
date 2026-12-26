@@ -242,7 +242,12 @@ function gigpress_administration_list_navigation() {
     update_user_meta($owner, 'gigpress_sort', 'ASC');
     $view = gigpress_administration_list_request(array(), $state, true, 'GET');
     $xpath = gigpress_administration_list_document($view['html']); $checks = array();
-    foreach (array('artist_id', 'venue_id', 'tour_id', 'sort', 'limit') as $key) {
+    foreach (array('artist_id', 'venue_id', 'tour_id') as $key) {
+        $nodes = $xpath->query('//input[@name="' . $key . '[]" and @checked]');
+        $checks['visible_' . $key] = $nodes->length === 1 && $nodes->item(0)->getAttribute('value') === (string) $state[$key];
+        $checks['label_' . $key] = $xpath->query('//label[@for="gp-list-' . explode('_', $key)[0] . '-search"]')->length === 1;
+    }
+    foreach (array('sort', 'limit') as $key) {
         $nodes = $xpath->query('//select[@name="' . $key . '"]/option[@selected]');
         $checks['visible_' . $key] = $nodes->length === 1 && $nodes->item(0)->getAttribute('value') === (string) $state[$key];
         $checks['label_' . $key] = $xpath->query('//label[@for="gp-list-' . $key . '"]')->length === 1;
@@ -307,7 +312,7 @@ function gigpress_administration_list_navigation() {
     $checks['single_match_safe_page'] = ($oneView['outcome']['state']['gp-page'] ?? 0) === 1 && gigpress_administration_list_row_ids($oneView['html']) === $one['ids'];
     // The prior renderer lacks domain guards. Keep RED about behavior, avoiding unrelated PHP fixture errors.
     if (isset($view['outcome']['state'])) {
-        foreach (array('scope' => array('all'), 'sort' => array('desc'), 'limit' => array(10), 'gp-page' => array(2), 'artist_id' => array(1), 'venue_id' => '1 OR 1=1', 'tour_id' => '-2') as $key => $bad) {
+        foreach (array('scope' => array('all'), 'sort' => array('desc'), 'limit' => array(10), 'gp-page' => array(2), 'artist_id' => array(array(1)), 'venue_id' => '1 OR 1=1', 'tour_id' => '-2') as $key => $bad) {
             $invalid = gigpress_administration_list_request(array(), array_merge($state, array($key => $bad)), true, 'GET');
             $checks['malformed_safe_' . $key] = strpos($invalid['html'], 'Invalid list choices') !== false && isset($invalid['outcome']['state']) && !is_array($invalid['outcome']['state'][$key]);
         }

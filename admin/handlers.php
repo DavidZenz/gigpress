@@ -385,77 +385,7 @@ function gigpress_error_checking($context) {
 // ======================
 
 
-/* List state is shared by the renderer and the owned confirmation return path. */
-function gigpress_list_positive_id($value) {
-	return (is_int($value) || is_string($value)) && preg_match('/\A[1-9][0-9]*\z/', (string) $value)
-		&& strlen((string) $value) <= 18 ? (int) $value : false;
-}
-
-function gigpress_list_state($request, $persist = false, &$invalid = array()) {
-	$user = get_current_user_id();
-	$defaults = array('scope' => get_user_meta($user, 'gigpress_scope', true), 'limit' => get_user_meta($user, 'gigpress_limit', true),
-		'artist_id' => -1, 'tour_id' => -1, 'venue_id' => -1, 'sort' => 'asc', 'gp-page' => 1);
-	if (!in_array($defaults['scope'], array('upcoming', 'past', 'all'), true)) $defaults['scope'] = 'upcoming';
-	$sizes = array(10, 25, 50, 100, 150, 200, 250, 300);
-	if (!gigpress_list_positive_id($defaults['limit']) || !in_array((int) $defaults['limit'], $sizes, true)) $defaults['limit'] = 25;
-	$defaults['limit'] = (int) $defaults['limit'];
-	$state = $defaults;
-	foreach ($defaults as $key => $default) {
-		if (!array_key_exists($key, $request)) continue;
-		$value = $request[$key];
-		$valid = false;
-		if ($key === 'scope') $valid = is_string($value) && in_array($value, array('upcoming', 'past', 'all'), true);
-		elseif ($key === 'sort') $valid = is_string($value) && in_array($value, array('asc', 'desc'), true);
-		elseif (in_array($key, array('artist_id', 'venue_id', 'tour_id'), true)) {
-			$valid = $value === -1 || $value === '-1' || gigpress_list_positive_id($value) !== false;
-			if ($valid) $value = (int) $value;
-		} else {
-			$valid = gigpress_list_positive_id($value) !== false;
-			if ($valid) $value = (int) $value;
-			if ($key === 'limit') $valid = $valid && in_array($value, $sizes, true);
-		}
-		if ($valid) $state[$key] = $value;
-		else $invalid[] = $key;
-	}
-	if (($request['reset_filters'] ?? null) === '1') {
-		foreach (array('artist_id', 'tour_id', 'venue_id') as $key) $state[$key] = -1;
-		$state['gp-page'] = 1;
-	}
-	if (($request['reset_filters'] ?? null) !== '1' && array_key_exists('view_show_id', $request)) {
-		$id = gigpress_list_positive_id($request['view_show_id']);
-		if ($id) {
-			$state['view_show_id'] = $id; $state['scope'] = 'all'; $state['gp-page'] = 1;
-			foreach (array('artist_id', 'tour_id', 'venue_id') as $key) $state[$key] = -1;
-		} else $invalid[] = 'view_show_id';
-	}
-	if ($persist && !isset($state['view_show_id'])) foreach (array('scope' => 'gigpress_scope', 'limit' => 'gigpress_limit') as $key => $meta) update_user_meta($user, $meta, $state[$key]);
-	return $state;
-}
-
-function gigpress_list_url($state, $extra = array()) {
-	return add_query_arg(array_merge(array('page' => 'gigpress-shows'), $state, $extra), admin_url('admin.php'));
-}
-
-function gigpress_list_state_fields($state) {
-	foreach ($state as $key => $value) echo '<input type="hidden" name="' . esc_attr($key) . '" value="' . esc_attr($value) . '" />';
-}
-
-function gigpress_list_query(&$state) {
-	global $wpdb;
-	$from = ' FROM ' . GIGPRESS_SHOWS . ' s JOIN ' . GIGPRESS_ARTISTS . ' a ON s.show_artist_id = a.artist_id JOIN ' . GIGPRESS_VENUES . ' v ON s.show_venue_id = v.venue_id LEFT JOIN ' . GIGPRESS_TOURS . ' t ON s.show_tour_id = t.tour_id';
-	$where = " WHERE s.show_status != 'deleted'";
-	if (isset($state['view_show_id'])) $where .= $wpdb->prepare(' AND s.show_id = %d', $state['view_show_id']);
-	if ($state['scope'] !== 'all') $where .= $wpdb->prepare(' AND s.show_expire ' . ($state['scope'] === 'past' ? '<' : '>=') . ' %s', GIGPRESS_NOW);
-	foreach (array('artist_id' => 'show_artist_id', 'venue_id' => 'show_venue_id', 'tour_id' => 'show_tour_id') as $key => $column)
-		if ($state[$key] !== -1) $where .= $wpdb->prepare(' AND s.' . $column . ' = %d', $state[$key]);
-	$count = (int) $wpdb->get_var('SELECT COUNT(*)' . $from . $where);
-	$pages = max(1, (int) ceil($count / $state['limit']));
-	$state['gp-page'] = min($pages, max(1, $state['gp-page']));
-	$offset = ($state['gp-page'] - 1) * $state['limit'];
-	$sort = $state['sort'] === 'desc' ? 'DESC' : 'ASC';
-	$rows = $wpdb->get_results('SELECT *' . $from . $where . ' ORDER BY s.show_date ' . $sort . ', s.show_expire ' . $sort . ', s.show_time ' . $sort . ', s.show_id ' . $sort . $wpdb->prepare(' LIMIT %d OFFSET %d', $state['limit'], $offset));
-	return array('rows' => $rows, 'count' => $count, 'total_pages' => $pages, 'offset' => $offset, 'records_per_page' => $state['limit']);
-}
+require_once __DIR__ . '/show-list.php';
 
 function gigpress_trash_selection($request, $preview = false) {
 	if ($preview && array_key_exists('trash_single_id', $request)) {

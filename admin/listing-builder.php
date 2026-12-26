@@ -57,7 +57,7 @@ function gigpress_listing_preview(): void {
 }
 
 /** Each native search keeps checked choices available, even when their names no longer match. */
-function gigpress_listing_filter(string $key, array $labels, array $items, $value, $find): void {
+function gigpress_listing_filter(string $key, array $labels, array $items, $value, $find, bool $shows = false): void {
 	[$title, $all, $search] = $labels;
 	$find = is_string($find) ? $find : '';
 	$selected = is_array($value) ? $value : (is_scalar($value) ? explode(',', (string) $value) : array());
@@ -71,13 +71,15 @@ function gigpress_listing_filter(string $key, array $labels, array $items, $valu
 	foreach (array_diff($selected, array_keys($names)) as $missing) {
 		$names[$missing] = sprintf(__('Unavailable (#%d)', 'gigpress'), $missing);
 	}
-	$id = 'gp-listing-' . $key;
+	$id = ($shows ? 'gp-list-' : 'gp-listing-') . $key;
+	$searchName = $shows ? 'gp_find_' . $key : 'gp_find[' . $key . ']';
+	$fieldName = $shows ? $key . '_id[]' : 'gp_listing[' . $key . '][]';
 	$matches = 0;
 	?>
 	<fieldset class="gp-listing-filter">
 		<legend><?php echo esc_html($title); ?></legend>
 		<label class="screen-reader-text" for="<?php echo esc_attr($id . '-search'); ?>"><?php echo esc_html($search); ?></label>
-		<input type="search" id="<?php echo esc_attr($id . '-search'); ?>" name="gp_find[<?php echo esc_attr($key); ?>]"
+		<input type="search" id="<?php echo esc_attr($id . '-search'); ?>" name="<?php echo esc_attr($searchName); ?>"
 			placeholder="<?php echo esc_attr($search); ?>" value="<?php echo esc_attr($find); ?>" autocomplete="off" aria-controls="<?php echo esc_attr($id); ?>">
 		<div id="<?php echo esc_attr($id); ?>" class="gp-listing-options">
 			<?php foreach ($names as $item_id => $name) {
@@ -85,8 +87,8 @@ function gigpress_listing_filter(string $key, array $labels, array $items, $valu
 				$match = $find === '' || stripos(remove_accents($name), remove_accents($find)) !== false;
 				if ($match) $matches++;
 				?>
-				<label <?php if (!$match && !$checked) echo 'hidden'; ?>>
-					<input type="checkbox" name="gp_listing[<?php echo esc_attr($key); ?>][]" value="<?php echo (int) $item_id; ?>" <?php checked($checked); ?>>
+				<label for="<?php echo esc_attr($id . '-' . $item_id); ?>" <?php if (!$match && !$checked) echo 'hidden'; ?>>
+					<input type="checkbox" id="<?php echo esc_attr($id . '-' . $item_id); ?>" name="<?php echo esc_attr($fieldName); ?>" value="<?php echo (int) $item_id; ?>" <?php checked($checked); ?>>
 					<span><?php echo esc_html($name); ?></span>
 				</label>
 			<?php } ?>
