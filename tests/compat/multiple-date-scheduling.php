@@ -88,6 +88,10 @@ function gigpress_dates_checks(array $request): array {
             && array_column($autumn['rows'], 'time') === array_fill(0, 3, '19:30:00');
         gigpress_dates_send('cancel', $autumn);
         $checks['dates_all_previews_read_only'] = $before === gigpress_administration_entry_snapshot();
+        global $wpdb;
+        $wpdb->insert(GIGPRESS_VENUES, array('venue_name' => 'South Stage', 'venue_city' => 'Graz', 'venue_country' => 'AT'));
+        $otherVenue = (string) $wpdb->insert_id;
+        $checks = array_merge($checks, gigpress_dates_comparison_checks($input, $otherVenue));
         return $checks;
     } finally {
         if ($method === null) unset($_SERVER['REQUEST_METHOD']);
@@ -95,4 +99,84 @@ function gigpress_dates_checks(array $request): array {
         list($_GET, $_POST, $_REQUEST) = $original;
         update_option('timezone_string', $tz);
     }
+}
+
+function gigpress_dates_comparison_checks(array $input, string $otherVenue): array {
+    global $wpdb;
+    $checks = array();
+    $individual = array_replace($input, array('dates' => "2034-01-05\n2034-01-05\n2034-01-07"));
+    $start = gigpress_dates_send('review', array(), $individual);
+    $first = $start['record'];
+    $checks['dates_repeated_proposal'] = array_column($first['rows'], 'state') === array('ready', 'duplicate', 'ready')
+        && str_contains($start['html'], 'gp_dates[change_1]') && str_contains($start['html'], 'Repeated');
+    if (!$checks['dates_repeated_proposal']) return $checks;
+    $before = gigpress_administration_entry_snapshot();
+    $editor = gigpress_dates_send('change_1', $first);
+    $bad = gigpress_dates_send('update_1', $first, array('venue' => 'new', 'clock' => '25:30'));
+    $checks['dates_override_editor'] = str_contains($editor['html'], 'gp_dates[update_1]')
+        && !empty($bad['errors']['venue']) && !empty($bad['errors']['clock'])
+        && isset(gigpress_dates_send('change_99', $first)['error']);
+    $second = gigpress_dates_send('update_1', $first, array('venue' => $input['show_venue_id'], 'clock' => '14:00'))['record'];
+    $checks['dates_matinee_and_evening'] = array_column($second['rows'], 'state') === array_fill(0, 3, 'ready')
+        && array_column($second['rows'], 'time') === array('14:00:00', '19:30:00', '19:30:00')
+        && isset(gigpress_dates_send('cancel', $first)['error']);
+    $third = gigpress_dates_send('update_1', $second, array('venue' => $otherVenue, 'clock' => '14:00'))['record'];
+    $checks['dates_separate_venues'] = array_column($third['rows'], 'state') === array_fill(0, 3, 'ready')
+        && count(array_unique(array_column($third['rows'], 'venue'))) === 2;
+    $fourth = gigpress_dates_send('update_2', $third, array('venue' => $otherVenue, 'clock' => ''))['record'];
+    $draft = gigpress_dates_send('correct', $fourth);
+    $checks['dates_shared_correction'] = $draft['kind'] === 'entry' && $draft['input'] === $individual
+        && isset(gigpress_dates_send('cancel', $fourth)['error']);
+    $modified = array_replace($individual, array('show_price' => '£11', 'dates' => "2034-01-04\n" . $individual['dates']));
+    $review = gigpress_dates_send('review', $draft['record'], $modified)['record'];
+    $checks['dates_override_by_occurrence'] = $review['rows'][3]['date'] === '2034-01-07'
+        && $review['rows'][3]['time'] === '00:00:01' && $review['rows'][3]['venue'] === $otherVenue
+        && $review['rows'][0]['venue'] === $input['show_venue_id'] && $review['shared']['show_price'] === '£11';
+    $reset = gigpress_dates_send('reset_3', $review)['record'];
+    $checks['dates_reset_one_override'] = $reset['rows'][3]['time'] === '19:30:00'
+        && $reset['rows'][3]['venue'] === $input['show_venue_id'] && $reset['rows'][1]['time'] === '14:00:00';
+    gigpress_dates_send('cancel', $reset);
+    $checks['dates_correction_read_only'] = $before === gigpress_administration_entry_snapshot();
+    $ids = array();
+    foreach (array('active', 'cancelled', 'soldout', 'deleted') as $index => $status) {
+        $date = '2034-02-0' . ($index + 1);
+        $wpdb->insert(GIGPRESS_SHOWS, array('show_artist_id' => $input['show_artist_id'], 'show_venue_id' => $input['show_venue_id'],
+            'show_date' => $date, 'show_expire' => $date, 'show_time' => '19:30:00', 'show_status' => $status));
+        $ids[] = (int) $wpdb->insert_id;
+    }
+    $matches = array_replace($input, array('dates' => "2034-02-01\n2034-02-02\n2034-02-03\n2034-02-04"));
+    $test = gigpress_dates_send('review', array(), $matches);
+    $checks['dates_existing_and_trash'] = array_column($test['record']['rows'], 'state') === array('existing', 'existing', 'existing', 'ready')
+        && array_column($test['record']['rows'], 'match') === array_slice($ids, 0, 3)
+        && str_contains(html_entity_decode($test['html']), 'gpaction=edit&show_id=' . $ids[1]);
+    gigpress_dates_send('cancel', $test['record']);
+    $midnight = gigpress_dates_send('review', array(), array_replace($matches, array('clock' => '00:00')))['record'];
+    $checks['dates_different_clock'] = array_column($midnight['rows'], 'state') === array_fill(0, 4, 'ready')
+        && $midnight['rows'][0]['time'] === '00:00:00';
+    gigpress_dates_send('cancel', $midnight);
+    foreach ($ids as $id) $wpdb->delete(GIGPRESS_SHOWS, array('show_id' => $id));
+    $record = gigpress_dates_send('review', array(), $input)['record'];
+    $cmd = gigpress_dates_form('cancel', $record);
+    $bad = $cmd;
+    unset($bad['gp_complete']);
+    $checks['dates_reject_truncated'] = is_wp_error(gigpress_schedule_submit($bad))
+        && is_wp_error(gigpress_schedule_submit(array_merge($cmd, array('gpaction' => 'add'))));
+    $bad = $cmd;
+    $bad['gp_dates']['cancel'] = 'mismatch';
+    $checks['dates_scope_command'] = is_wp_error(gigpress_schedule_submit($bad))
+        && is_wp_error(gigpress_schedule_submit($cmd + array('gp_bulk' => $record['token'])));
+    $admin = get_current_user_id();
+    $foreign = wp_insert_user(array('user_login' => 'dates-editor', 'user_pass' => wp_generate_password(), 'role' => 'administrator'));
+    wp_set_current_user($foreign);
+    $checks['dates_foreign_review'] = is_wp_error(gigpress_schedule_submit(gigpress_dates_form('cancel', $record)));
+    wp_set_current_user(0);
+    $checks['dates_permission'] = is_wp_error(gigpress_schedule_submit(gigpress_dates_form('correct', $record)));
+    wp_set_current_user($admin);
+    $record['expires'] = time() - 1;
+    gigpress_bulk_save($record);
+    $checks['dates_expired_review'] = is_wp_error(gigpress_schedule_submit($cmd));
+    $key = gigpress_bulk_prefix('dates') . $record['token'];
+    gigpress_bulk_expire($key);
+    $checks['dates_clean_review'] = gigpress_bulk_raw($key) === null;
+    return $checks;
 }
