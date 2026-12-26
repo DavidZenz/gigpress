@@ -41,6 +41,16 @@ The separate offline checks run inside a repository-supported WordPress PHP imag
 rtk proxy docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD:/workspace:ro" -w /workspace wordpress:php8.3-apache php tests/compat/updates/contracts.php
 ```
 
+### Shows administration acceptance
+
+Start a fresh browser fixture with `--case visitor` on WordPress 7.0.9 or 7.1.5 and PHP 8.3. Run this check before the public visitor scenario changes the fixture. The second argument is an optional screenshot directory.
+
+```
+rtk proxy node tests/compat/show-management.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/show-screenshots
+```
+
+The test uses the keyboard with JavaScript off and on. It checks exact search results, dates, status, name groups, 320-pixel layout, cross-page review, return links, filter warnings and cancellation. The administrator cancels both Trash previews. The visitor test then completes a mixed-status Trash and Undo. The matrix requires both tests on each installed ZIP. Stop the fixture after testing, including on failure.
+
 ### Listing builder acceptance
 
 Start a fresh default browser fixture with WordPress 7.1.5 and PHP 8.3. It includes a synthetic editor and subscriber. With Playwright and Chromium available, run the following command using the private session path from the start command. The optional second argument is an existing screenshot directory.

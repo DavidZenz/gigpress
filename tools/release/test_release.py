@@ -115,6 +115,8 @@ def passing_report(commit, checksum, manifest_checksum):
             row['mapping_assertions'] = 61
         if kind in matrix.INSTALLED_BROWSERS:
             row[kind + '_browser'] = True
+            if kind == 'visitor':
+                row['show_management_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -257,6 +259,18 @@ class ReleaseTest(unittest.TestCase):
             del next(row for row in data['results'] if key in row)[key]
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, 'missing listing builder'):
                 matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_installed_show_management_on_both_lines(self):
+        for wp in matrix.FLOOR.values():
+            for value in (None, False, 'true', 1):
+                data = deepcopy(self.report)
+                row = next(r for r in data['results'] if r['name'] == 'visitor-' + wp)
+                if value is None:
+                    del row['show_management_browser']
+                else:
+                    row['show_management_browser'] = value
+                with self.subTest(wp=wp, value=value), self.assertRaisesRegex(ValueError, 'missing installed Shows'):
+                    matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_requires_visitor_evidence(self):
         for wp in matrix.FLOOR.values():

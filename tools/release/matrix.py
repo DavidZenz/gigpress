@@ -279,6 +279,12 @@ def execute(args, env, pins, commit, log):
             site = json.loads(Path(session).read_text())
             require(site['wp'] == wp and site['php'] == branch and site['image_id'] == pins[branch]['image']
                     and site['source_revision'] == commit, kind + ' browser runtime mismatch')
+            if kind == 'visitor':
+                # The public workflow changes show data. Exercise the original admin list first.
+                result = run('node', 'tests/compat/show-management.cjs', session)
+                require(result == 'PASS: Shows search, filters, cross-page selection, row return '
+                        'and reviewed Trash with and without scripts', 'installed Shows browser checks')
+                evidence['show_management_browser'] = True
             script, expected = INSTALLED_BROWSERS[kind]
             require(run('node', 'tests/compat/' + script, session) == expected, kind + ' browser checks')
         finally:
@@ -339,6 +345,8 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
             require(row.get('mapping_assertions', 0) > 0, 'missing custom CSV checks')
         if kind in INSTALLED_BROWSERS:
             wp, branch = params
+            if kind == 'visitor':
+                require(row.get('show_management_browser') is True, 'missing installed Shows browser evidence')
             require(row.get(kind + '_browser') is True and row.get('wordpress') == wp
                     and row.get('php') == pins[branch]['php'] and row.get('sha256') == checksum
                     and row.get('manifest_sha256') == manifest_checksum, 'missing installed ' + kind + ' evidence')
