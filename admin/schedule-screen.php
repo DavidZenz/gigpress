@@ -9,10 +9,11 @@ function gigpress_schedule_form(array $record = array()): void {
 	echo '<input type="hidden" name="gp_record" value="' . esc_attr($record['token'] ?? '') . '" />';
 }
 
-function gigpress_schedule_button(string $command, string $label, array $record, bool $primary = false): void {
+function gigpress_schedule_button(string $command, string $label, array $record, bool $primary = false, string $description = ''): void {
 	$nonce = wp_create_nonce(gigpress_schedule_action($command, $record['token'] ?? ''));
 	echo '<button class="button' . ($primary ? ' button-primary' : '') . '" type="submit" name="gp_dates[' . esc_attr($command)
-		. ']" value="' . esc_attr($nonce) . '">' . esc_html($label) . '</button>';
+		. ']" value="' . esc_attr($nonce) . '"' . ($description ? ' aria-describedby="' . esc_attr($description) . '"' : '')
+		. '>' . esc_html($label) . '</button>';
 }
 
 function gigpress_schedule_close(): void {
@@ -158,7 +159,8 @@ function gigpress_schedule_rows(array $record): void {
 	foreach ($record['rows'] as $index => $row) {
 		$range = $row['date'] === $row['end'] ? $row['date'] : $row['date'] . ' – ' . $row['end'];
 		$time = gigpress_time_is_unspecified($row['time']) ? __('Time not specified', 'gigpress') : $row['time'];
-		echo '<li data-state="' . esc_attr($row['state']) . '"><span><strong>' . esc_html($range) . '</strong> · ' . esc_html($time) . '<br />' . esc_html($row['label']);
+		$description = 'gp-dates-performance-' . $index;
+		echo '<li data-state="' . esc_attr($row['state']) . '"><span id="' . esc_attr($description) . '"><strong>' . esc_html($range) . '</strong> · ' . esc_html($time) . '<br />' . esc_html($row['label']);
 		if ($editable && isset($record['overrides'][$row['key']])) echo '<br /><em>' . esc_html__('Individual details', 'gigpress') . '</em>';
 		echo '</span><span>' . esc_html($row['problem'] ?: __('Ready', 'gigpress'));
 		if (isset($row['match']) || isset($row['show_id'])) {
@@ -166,7 +168,7 @@ function gigpress_schedule_rows(array $record): void {
 			gigpress_schedule_edit_link($row['match'] ?? $row['show_id']);
 		}
 		echo '</span>';
-		if ($editable) gigpress_schedule_button('change_' . $index, sprintf(__('Change #%d', 'gigpress'), $index + 1), $record);
+		if ($editable) gigpress_schedule_button('change_' . $index, sprintf(__('Change #%d', 'gigpress'), $index + 1), $record, false, $description);
 		echo '</li>';
 	}
 	echo '</ol>';
@@ -200,9 +202,10 @@ function gigpress_schedule_comparison(array $record): void {
 		if ($value !== '') echo '<dt>' . esc_html($label) . '</dt><dd>' . esc_html($value) . '</dd>';
 	}
 	echo '</dl>';
+	if ($total > 5) echo '<p><a href="#gp-dates-actions">' . esc_html__('Jump to review actions', 'gigpress') . '</a></p>';
 	gigpress_schedule_form($record);
 	gigpress_schedule_rows($record);
-	echo '<div class="gp-bulk-actions">';
+	echo '<div id="gp-dates-actions" tabindex="-1" class="gp-bulk-actions">';
 	if ($ready && !$invalid) {
 		gigpress_schedule_button('confirm', sprintf(_n('Create %d show', 'Create %d shows', $ready, 'gigpress'), $ready), $record, true);
 	}
@@ -222,12 +225,13 @@ function gigpress_schedule_totals(array $record): string {
 
 function gigpress_schedule_result(array $record): void {
 	echo '<p class="gp-dates-counts">' . esc_html(gigpress_schedule_totals($record)) . '</p>';
-	echo '<p>' . esc_html(sprintf(__('Each saved performance is independent. This result is private until %s.', 'gigpress'),
+	echo '<p>' . esc_html(sprintf(__('Each saved performance is independent. Only you can open this result. It expires on %s.', 'gigpress'),
 		wp_date('Y-m-d H:i:s', $record['expires']))) . '</p>';
 	echo '<div class="gp-dates-panel"><h2>' . esc_html($record['names']['artist']) . '</h2>';
 	gigpress_schedule_rows($record);
 	echo '</div>';
 	if (gigpress_schedule_failures($record)) {
+		echo '<p>' . esc_html__('Review only the failed dates before trying again. Saved and skipped shows will stay unchanged.', 'gigpress') . '</p>';
 		gigpress_schedule_form($record);
 		echo '<div class="gp-bulk-actions">';
 		gigpress_schedule_button('retry', __('Review failed dates', 'gigpress'), $record, true);
