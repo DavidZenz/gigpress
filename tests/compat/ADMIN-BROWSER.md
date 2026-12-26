@@ -43,13 +43,14 @@ rtk proxy docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD:/work
 
 ### Shows administration acceptance
 
-Start a fresh browser fixture with `--case visitor` on WordPress 7.0.9 or 7.1.5 and PHP 8.3. Run this check before the public visitor scenario changes the fixture. The second argument is an optional screenshot directory.
+Start a fresh browser fixture with `--case visitor` on WordPress 7.0.9 or 7.1.5 and PHP 8.3. Run these checks in order before the public visitor scenario changes the fixture. The second argument is an optional screenshot directory.
 
 ```
 rtk proxy node tests/compat/show-management.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/show-screenshots
+rtk proxy node tests/compat/bulk-editing.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/show-screenshots
 ```
 
-The test uses the keyboard with JavaScript off and on. It checks exact search results, dates, status, name groups, 320-pixel layout, cross-page review, return links, filter warnings and cancellation. The administrator cancels both Trash previews. The visitor test then completes a mixed-status Trash and Undo. The matrix requires both tests on each installed ZIP. Stop the fixture after testing, including on failure.
+The test uses the keyboard with JavaScript off and on. It checks exact search results, dates, status, name groups, 320-pixel layout, cross-page review, return links, filter warnings and cancellation. The administrator cancels both Trash previews. The bulk test edits a cancelled and a sold-out show together. It checks validation, correction, cancellation, a long ticket URL, keyboard access, private history after a filter hides both rows and exact restoration of the original statuses. A second tab changes one price during review and verifies that the first tab skips that show. Set `GIGPRESS_BULK_AXE=1` with `axe-core` available for an additional automated accessibility check. The visitor test then completes a mixed-status Trash and Undo. The matrix requires all three tests on each installed ZIP. Stop the fixture after testing, including on failure.
 
 ### Listing builder acceptance
 

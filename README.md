@@ -69,6 +69,17 @@ Use **Review selection** to see exactly which shows you checked. **Clear selecti
 
 **Trash selected shows** opens a separate confirmation for the checked shows across all pages. The **Trash** button on a row acts only on that show. Review the numbers and names before confirming.
 
+### Edit several shows at once
+
+1. Check shows on one or more pages and choose **Edit selected shows**. You can also start from **Review selection**.
+2. Choose **Set** for each field to change. You can set the status, an existing active tour, an existing venue, price, ticket URL or ticket phone. **Keep unchanged** preserves each show's own value. Choose **Clear** to remove a tour or ticket detail. Status and venue are required.
+3. Choose **Review changes** and compare the current and proposed values for each show. Choose **Edit choices** to correct them, **Cancel** to return to the selection, or **Confirm changes** within 15 minutes.
+4. Check the result for each show. A conflict means the show or its destination changed. Check those shows again from the list. **Review failed shows** lets you retry only database failures.
+
+Open **GigPress → Shows → Bulk edit history** to see your own results for 24 hours, even if a show no longer matches your filters. **Undo changes** restores each verified show's original values once. GigPress skips later edits and unavailable original venues or tours. If a restore fails, **Retry failed Undo** only retries those failures. Trash has its own Undo.
+
+Bulk editing requires InnoDB for the WordPress options and GigPress tables so that show changes and recovery data can be saved together. Drafts and reviews expire after 15 minutes. WordPress schedules removal of expired records, and access ends at expiry even if scheduled work runs late.
+
 ### Use the GigPress Shows block
 
 Starting with GigPress 2.7.0, anyone who can edit a post or page can insert **GigPress Shows**. The block starts with upcoming dates. You can build a listing even when someone else manages the shows.
