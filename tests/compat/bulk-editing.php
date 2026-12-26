@@ -68,6 +68,38 @@ function gigpress_bulk_review_checks() {
     return $checks;
 }
 
+function gigpress_bulk_calendar_checks() {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed(1);
+    $id = $fixture['ids'][0];
+    $post = wp_insert_post(array('post_title' => 'Linked show announcement', 'post_content' => 'Preserve this content.', 'post_status' => 'draft'));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_related' => $post, 'show_time' => '19:30:00'), array('show_id' => $id));
+    $observe = static function () use ($id) {
+        $state = gigpress_list_state(array('view_show_id' => $id));
+        $show = gigpress_list_page($state)['rows'][0];
+        $payload = gigpress_calendar_payload($show);
+        $revision = gigpress_calendar_revision($show, $payload);
+        return array('uids' => array_intersect_key($revision, array_flip(array('regular_uid', 'all_uid', 'stable_uid'))),
+            'sequence' => $revision['sequence'], 'status' => $payload['status'], 'start' => $payload['start']);
+    };
+    $before = gigpress_bulk_test_snapshot();
+    $initial = $observe();
+    $review = gigpress_bulk_test_review($fixture, array('show_status' => 'cancelled'));
+    $checks = array('bulk_calendar_review_stable' => $initial === $observe() && $before === gigpress_bulk_test_snapshot());
+    $report = gigpress_bulk_test_send($review, 'confirm');
+    $cancelled = $observe();
+    $unchanged = $observe();
+    $during = gigpress_bulk_test_snapshot();
+    gigpress_bulk_test_send($report, 'undo');
+    $restored = $observe();
+    $checks['bulk_linked_post_unchanged'] = $post > 0 && $before['posts'] === $during['posts'] && $before === gigpress_bulk_test_snapshot()
+        && (int) gigpress_trash_row($id)['show_related'] === $post;
+    $checks['bulk_calendar_identity_and_revision'] = count($initial['uids']) === 3 && $initial['status'] === 'CONFIRMED'
+        && $cancelled === array_replace($initial, array('sequence' => $initial['sequence'] + 1, 'status' => 'CANCELLED'))
+        && $unchanged === $cancelled && $restored === array_replace($initial, array('sequence' => $initial['sequence'] + 2));
+    return $checks;
+}
+
 function gigpress_bulk_integrity_checks() {
     global $wpdb;
     $fixture = gigpress_administration_list_seed(3);
