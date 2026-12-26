@@ -76,6 +76,41 @@ BUILDER_CHECKS = {
 }
 
 
+BULK_CHECKS = {
+    'administration-workflows': {
+        'list-bulk': (
+            'bulk_exact_checked_ids', 'bulk_editor_defaults', 'bulk_six_choices', 'bulk_explicit_clears',
+            'bulk_review_exact_differences', 'bulk_cancel_restores_state', 'bulk_correct_revokes_old_review',
+            'bulk_correction_abandonment_read_only', 'bulk_invalid_blank', 'bulk_missing_mode', 'bulk_site_boundary',
+            'bulk_permission_rechecked', 'bulk_foreign_confirmation_denied', 'bulk_expired_confirm_denied',
+            'bulk_confirm_once', 'bulk_preserves_all_other_data', 'bulk_stale_venue', 'bulk_stale_tour',
+            'bulk_mixed_outcomes', 'bulk_visible_outcomes', 'bulk_readback_and_zero_writes',
+            'bulk_history_failure_at_insert', 'bulk_history_rollback_insert', 'bulk_history_failure_at_update',
+            'bulk_history_rollback_update', 'bulk_retry_only_failed', 'bulk_retry_claimed_once',
+            'bulk_retry_skips_intervening_edit', 'bulk_private_history', 'bulk_history_multiple_operations',
+            'bulk_undo_preserves_later_edit', 'bulk_undo_only_failed', 'bulk_undo_once', 'bulk_undo_journal_rollback',
+            'bulk_undo_original_venue_gone', 'bulk_undo_separate_from_trash', 'bulk_trash_recovers_own_status',
+            'bulk_expiry_precedes_cleanup', 'bulk_expired_cleanup', 'bulk_large_preview_compact',
+            'bulk_large_exact_ids', 'bulk_large_undo',
+        ),
+    },
+    'hardening': {
+        'uninstall': ('bulk_history_retained_by_default', 'bulk_owned_cleanup'),
+        'permanent-delete': ('bulk_purge_removes_only_deleted_history',),
+    },
+}
+
+
+def bulk_evidence(scenario, cases):
+    evidence = {}
+    for case, checks in BULK_CHECKS[scenario].items():
+        matches = [item['checks'] for item in cases if item['case'] == case]
+        require(len(matches) == 1 and all(matches[0].get(key) is True for key in checks),
+                'missing bulk editing checks in ' + case)
+        evidence[case] = len(checks)
+    return evidence
+
+
 def command(args, **kwargs):
     return sp.check_output(args, cwd=ROOT, text=True, **kwargs).strip()
 
@@ -197,6 +232,8 @@ def execute(args, env, pins, commit, log):
             require(any(all(c['checks'].get(key) is True for key in checks) for c in cases),
                     'missing listing builder checks in ' + scenario)
             row['builder_assertions'] = len(checks)
+        if case == 'all' and scenario in BULK_CHECKS:
+            row['bulk_editing'] = bulk_evidence(scenario, data[scenario.replace('-', '_')]['cases'])
         if scenario == 'public-publishing' and case in ('all', 'ical-all-contract'):
             result = data['public_publishing']
             if case == 'all':
@@ -285,6 +322,10 @@ def execute(args, env, pins, commit, log):
                 require(result == 'PASS: Shows search, filters, cross-page selection, row return '
                         'and reviewed Trash with and without scripts', 'installed Shows browser checks')
                 evidence['show_management_browser'] = True
+                result = run('node', 'tests/compat/bulk-editing.cjs', session)
+                require(result == 'PASS: bulk edit review, correction, cancellation, private history '
+                        'and Undo with and without scripts', 'installed bulk editing browser checks')
+                evidence['bulk_editing_browser'] = True
             script, expected = INSTALLED_BROWSERS[kind]
             require(run('node', 'tests/compat/' + script, session) == expected, kind + ' browser checks')
         finally:
@@ -347,6 +388,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
             wp, branch = params
             if kind == 'visitor':
                 require(row.get('show_management_browser') is True, 'missing installed Shows browser evidence')
+                require(row.get('bulk_editing_browser') is True, 'missing installed bulk editing browser evidence')
             require(row.get(kind + '_browser') is True and row.get('wordpress') == wp
                     and row.get('php') == pins[branch]['php'] and row.get('sha256') == checksum
                     and row.get('manifest_sha256') == manifest_checksum, 'missing installed ' + kind + ' evidence')
@@ -355,6 +397,11 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
             require(row.get('builder_browser') is True, 'missing listing builder browser evidence')
         if kind == 'cell' and params[3] == 'all' and params[2] in BUILDER_CHECKS:
             require(row.get('builder_assertions') == len(BUILDER_CHECKS[params[2]]), 'missing listing builder evidence')
+        if kind == 'cell' and params[3] == 'all' and params[2] in BULK_CHECKS:
+            counts = {case: len(keys) for case, keys in BULK_CHECKS[params[2]].items()}
+            observed = row.get('bulk_editing')
+            require(observed == counts and all(type(value) is int for value in observed.values()),
+                    'missing bulk editing evidence')
         if kind == 'cell' and params[2:4] == ['public-publishing', 'all']:
             require(row.get('listing_assertions') == len(LISTING_CHECKS) + len(OVERRIDE_CHECKS),
                     'missing public listing evidence')
