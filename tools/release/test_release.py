@@ -119,6 +119,7 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['show_management_browser'] = True
                 row['bulk_editing_browser'] = True
                 row['multiple_date_scheduling_browser'] = True
+                row['rescheduling_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -147,7 +148,9 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['sites'] = [dict(mode=mode, wordpress=wp, php=php, status='PASS', sha256=checksum,
                                      preserved=True, calendarIDs=52, baseline=pin, manifest_sha256=manifest_checksum,
                                      manual=f"{release.LEGACY['version']} -> {pin['version']}",
-                                     csvProfileReused=True, calendarPresetReused=True,
+                                     csvProfileReused=True, calendarPresetReused=True, listingPresetReused=True,
+                                     showPreferencesPreserved=True, publishedListingsPreserved=True,
+                                     themeOverridePreserved=True,
                                      retry=True, unavailable=True, inactive=True, subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
         rows.append(row)
@@ -291,7 +294,7 @@ class ReleaseTest(unittest.TestCase):
                     matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_admin_workflows_require_each_named_check(self):
-        self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling'})
+        self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling', 'rescheduling'})
         for workflow, scenarios in matrix.ADMIN_CHECKS.items():
             error = 'missing ' + workflow.replace('_', ' ') + ' checks'
             for scenario, required in scenarios.items():
@@ -412,6 +415,22 @@ class ReleaseTest(unittest.TestCase):
             (data if section == 'report' else site)[key] = bad
             with self.subTest(section=section, field=key), self.assertRaises(ValueError):
                 matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_upgrade_preferences_and_pages_on_every_site(self):
+        for row in self.report['results']:
+            for index, site in enumerate(row.get('sites', [])):
+                for key in ('csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
+                            'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved'):
+                    for value in (None, False, 'true', 1):
+                        data = deepcopy(self.report)
+                        changed = next(item for item in data['results'] if item['name'] == row['name'])['sites'][index]
+                        if value is None:
+                            del changed[key]
+                        else:
+                            changed[key] = value
+                        with self.subTest(wp=site['wordpress'], mode=site['mode'], field=key, value=value), \
+                                self.assertRaisesRegex(ValueError, 'missing ZIP upgrade evidence'):
+                            matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_requires_custom_csv_evidence(self):
         for job in ('spreadsheet-roundtrip', 'lint-8.3'):

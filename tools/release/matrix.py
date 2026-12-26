@@ -137,7 +137,34 @@ SCHEDULE_CHECKS = {
     },
 }
 
-ADMIN_CHECKS = {'bulk_editing': BULK_CHECKS, 'multiple_date_scheduling': SCHEDULE_CHECKS}
+RESCHEDULING_CHECKS = {
+    'administration-workflows': {
+        'list-bulk': (
+            'move_checked_pages', 'move_native_entry', 'move_strict_offset', 'move_duplicate_proposals',
+            'move_scoped_review', 'move_correction', 'move_cancel', 'move_clock_boundaries', 'move_local_dates',
+            'move_compact_confirmation', 'move_dependency_chain', 'move_exact_occupants',
+            'move_reject_changed_request', 'move_owner_only', 'move_changed_timezone', 'move_confirm',
+            'move_exact_dates_only', 'move_cold_calendar_identity', 'move_visible_results', 'move_full_undo',
+            'move_group_late', 'move_group_changed', 'move_group_write', 'move_group_undo_write',
+            'move_retry_failed_undo', 'move_group_undo_late', 'move_group_undo_changed',
+            'move_never_promotes_conflict', 'move_result_rollback', 'move_match_read_rollback',
+            'move_undo_result_rollback', 'move_private_history', 'move_selection_independent', 'move_expired_review',
+            'move_cleanup_review', 'move_expired_report', 'move_cleanup_report', 'move_large_chain',
+            'move_large_restore',
+        ),
+    },
+    'hardening': {
+        'calendar-identities': ('move_before_first_new_feed_preserves_original_uid',),
+        'uninstall': ('move_history_retained_by_default', 'move_owned_cleanup'),
+        'permanent-delete': ('move_purge_protects_linked_dates',),
+    },
+}
+
+ADMIN_CHECKS = {
+    'bulk_editing': BULK_CHECKS,
+    'multiple_date_scheduling': SCHEDULE_CHECKS,
+    'rescheduling': RESCHEDULING_CHECKS,
+}
 
 
 def admin_evidence(workflow, scenario, cases):
@@ -370,11 +397,15 @@ def execute(args, env, pins, commit, log):
             script, expected = INSTALLED_BROWSERS[kind]
             require(run('node', 'tests/compat/' + script, session) == expected, kind + ' browser checks')
             if kind == 'visitor':
-                # Scheduling creates independent shows. Keep the public counts deterministic by running it last.
+                # Create the independent shows after the public count checks, then move them on the same site.
                 result = run('node', 'tests/compat/multiple-date-scheduling.cjs', session)
                 require(result == 'PASS: independent twelve-date tour, overrides, conflicts and history '
                         'with and without scripts', 'installed multiple date scheduling browser checks')
                 evidence['multiple_date_scheduling_browser'] = True
+                result = run('node', 'tests/compat/rescheduling.cjs', session)
+                require(result == 'PASS: twelve-show rescheduling, Undo, published listings and repeated calendar '
+                        'refreshes with and without scripts', 'installed rescheduling browser checks')
+                evidence['rescheduling_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -481,7 +512,9 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                             and site['baseline'] == pin and site['manifest_sha256'] == manifest_checksum
                             and site['manual'] == f"{release.LEGACY['version']} -> {pin['version']}"
                             and site['native'] == f"{pin['version']} -> {target}" and site['calendarIDs'] == 52
-                            and site.get('csvProfileReused') is True and site.get('calendarPresetReused') is True
+                            and all(site.get(key) is True for key in (
+                                'csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
+                                'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved'))
                             and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
                             and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')
