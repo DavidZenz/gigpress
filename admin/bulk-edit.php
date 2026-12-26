@@ -44,6 +44,34 @@ function gigpress_bulk_review(array $record, array $post): array {
 	return array('kind' => 'bulk', 'record' => $record, 'error' => $patch, 'input' => $post);
 }
 
+function gigpress_bulk_failures(array $report): array {
+	if (!empty($report['retried'])) return array();
+	return array_keys(array_filter($report['rows'], static fn($row) => $row['status'] === 'failed'));
+}
+
+/** Only an unresolved failure can enter a second review. Its patch and original snapshot stay fixed. */
+function gigpress_bulk_retry(array $report): array|WP_Error {
+	$ids = gigpress_bulk_failures($report);
+	if (!$ids) return gigpress_bulk_invalid();
+	$patch = $report['patch'];
+	$data = gigpress_bulk_snapshot($ids, $patch);
+	$destination = gigpress_bulk_destination($patch, $data);
+	if (!$destination || $destination !== $report['destination']) {
+		return new WP_Error('destination', __('The proposed venue or tour has changed. Start a new edit from Shows.', 'gigpress'));
+	}
+	$rows = gigpress_bulk_comparison($ids, $patch, $data);
+	foreach ($ids as $id) {
+		if (($rows[$id]['before'] ?? '') !== $report['rows'][$id]['before']) {
+			$rows[$id]['status'] = 'conflict';
+			$rows[$id]['reason'] = 'stale';
+		}
+	}
+	$review = gigpress_bulk_record('review', compact('ids', 'patch', 'destination', 'rows')
+		+ array('parent' => $report['token'], 'state' => $report['state']));
+	$review['expires'] = min($review['expires'], $report['expires']);
+	return gigpress_bulk_open($review);
+}
+
 function gigpress_bulk_dispatch(string $command, array $record, array $post): array|WP_Error {
 	$stage = $record['stage'];
 	if ($command === 'cancel' && in_array($stage, array('draft', 'review'), true)) {
@@ -52,7 +80,8 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 	}
 	if ($stage === 'draft' && $command === 'review') return gigpress_bulk_review($record, $post);
 	if ($stage === 'review' && $command === 'confirm') return gigpress_bulk_apply($record);
-	if ($stage === 'review' && $command === 'correct') {
+	if ($stage === 'report' && $command === 'retry') return gigpress_bulk_retry($record);
+	if ($stage === 'review' && $command === 'correct' && !isset($record['parent'])) {
 		return gigpress_bulk_open(gigpress_bulk_record('draft', array('state' => $record['state'],
 			'ids' => $record['ids'], 'patch' => $record['patch'])), $record);
 	}

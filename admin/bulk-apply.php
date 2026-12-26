@@ -66,6 +66,15 @@ function gigpress_bulk_write(int $id, array $show, array $changes): bool {
 
 function gigpress_bulk_apply(array $review): array|WP_Error {
 	return gigpress_bulk_transaction($review, static function ($review, $report) {
+		if (isset($review['parent'])) {
+			$parent = gigpress_bulk_read($review['parent'], true);
+			if (!$parent || $parent['patch'] !== $review['patch'] || gigpress_bulk_failures($parent) !== $review['ids']) {
+				throw new RuntimeException('retry_unavailable');
+			}
+			// A cancelled or rolled-back retry must leave the parent usable. Commit the claim with its child.
+			$parent['retried'] = $report['token'];
+			gigpress_bulk_save($parent);
+		}
 		gigpress_bulk_consume($review);
 		// Reserve the complete inverse before attempting even the first show update.
 		gigpress_bulk_save($report, true);

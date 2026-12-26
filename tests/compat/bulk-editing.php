@@ -103,6 +103,11 @@ function gigpress_bulk_storage_checks() {
     unset($row);
     $checks['bulk_readback_and_zero_writes'] = array_column($report['record']['rows'], 'status') === array('failed', 'changed', 'failed')
         && $expected === gigpress_bulk_test_snapshot();
+    $wpdb->update(GIGPRESS_SHOWS, array('show_notes' => 'New work after failure'), array('show_id' => $first));
+    $retry = gigpress_bulk_test_send($report, 'retry');
+    $retryResult = gigpress_bulk_test_send($retry, 'confirm');
+    $checks['bulk_retry_skips_intervening_edit'] = array_column($retryResult['record']['rows'], 'status') === array('conflict', 'changed')
+        && gigpress_trash_row($first)['show_price'] === null && gigpress_trash_row($last)['show_price'] === '60';
     $target = gigpress_administration_list_seed(1)['state'];
     foreach (array('venue', 'tour') as $type) {
         $targetId = $target[$type . '_id'];
@@ -192,6 +197,24 @@ function gigpress_bulk_confirm_checks() {
         gigpress_bulk_prefix() . $report['record']['token'])) === 'no';
     wp_cache_delete(gigpress_bulk_prefix() . $report['record']['token'], 'options');
     $checks['bulk_report_reopens_after_cache_eviction'] = gigpress_bulk_read($report['record']['token']) === $report['record'];
+    $retry = gigpress_bulk_test_send($report, 'retry');
+    $checks['bulk_retry_only_failed'] = str_contains($html, 'Review failed shows') && $retry['record']['ids'] === array($failed)
+        && $retry['record']['patch'] === $patch && !str_contains(gigpress_bulk_test_html($retry), 'Edit choices')
+        && is_wp_error(gigpress_bulk_test_send($retry, 'correct')) && $expected === gigpress_bulk_test_snapshot();
+    gigpress_bulk_test_send($retry, 'cancel');
+    $first = gigpress_bulk_test_send($report, 'retry');
+    $another = gigpress_bulk_test_send($report, 'retry');
+    $wpdb->update(GIGPRESS_SHOWS, array('show_price' => '42'), array('show_id' => $ok));
+    $expected = gigpress_bulk_test_snapshot();
+    foreach ($expected['shows'] as &$row) if ((int) $row['show_id'] === $failed) $row = array_replace($row, $patch);
+    unset($row);
+    $retried = gigpress_bulk_test_send($first, 'confirm');
+    $checks['bulk_retry_new_result'] = $retried['record']['rows'][$failed]['status'] === 'changed'
+        && $retried['record']['token'] !== $report['record']['token'] && $expected === gigpress_bulk_test_snapshot();
+    $checks['bulk_retry_claimed_once'] = is_wp_error(gigpress_bulk_test_send($another, 'confirm'))
+        && is_wp_error(gigpress_bulk_test_send($report, 'retry')) && is_wp_error(gigpress_bulk_test_send($retried, 'retry'))
+        && gigpress_bulk_read($report['record']['token'])['retried'] === $retried['record']['token']
+        && $expected === gigpress_bulk_test_snapshot();
     return $checks;
 }
 

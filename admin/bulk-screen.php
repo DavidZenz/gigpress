@@ -96,11 +96,14 @@ function gigpress_bulk_rows(array $record): void {
 
 function gigpress_bulk_preview(array $record): void {
 	?>
-	<p><?php esc_html_e('Confirm within 15 minutes. Shows that have changed since this review will be skipped.', 'gigpress'); ?></p>
+	<?php if (isset($record['parent'])) : ?>
+		<p><?php esc_html_e('This retry includes only shows that failed. Previous successes are excluded.', 'gigpress'); ?></p>
+	<?php endif; ?>
+	<p><?php echo esc_html(sprintf(__('Confirm within 15 minutes, by %s. Shows that have changed since this review will be skipped.', 'gigpress'), wp_date('Y-m-d H:i:s T', $record['expires']))); ?></p>
 	<?php gigpress_bulk_rows($record); ?>
 	<div class="gp-bulk-actions">
 		<?php gigpress_bulk_button($record, 'confirm', __('Confirm changes', 'gigpress'), true); ?>
-		<?php gigpress_bulk_button($record, 'correct', __('Edit choices', 'gigpress')); ?>
+		<?php if (!isset($record['parent'])) gigpress_bulk_button($record, 'correct', __('Edit choices', 'gigpress')); ?>
 		<?php gigpress_bulk_button($record, 'cancel', __('Cancel', 'gigpress')); ?>
 	</div>
 	<?php
@@ -117,6 +120,8 @@ function gigpress_bulk_results(array $record): void {
 	<p role="status"><?php echo esc_html(gigpress_bulk_summary($record)); ?></p>
 	<?php gigpress_bulk_rows($record); ?>
 	<div class="gp-bulk-actions">
+		<?php if (gigpress_bulk_failures($record)) gigpress_bulk_button($record, 'retry', __('Review failed shows', 'gigpress'), true); ?>
+		<?php if (isset($record['retried'])) : ?><span><?php esc_html_e('Failed shows were reviewed again. See the later result in your history.', 'gigpress'); ?></span><?php endif; ?>
 		<a class="button" href="<?php echo esc_url(gigpress_list_url($record['state'])); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
 	</div>
 	<?php
