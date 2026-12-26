@@ -93,6 +93,19 @@ Open **GigPress → Shows → Bulk edit history** to see your own results for 24
 
 Bulk editing requires InnoDB for the WordPress options and GigPress tables so that show changes and recovery data can be saved together. Drafts and reviews expire after 15 minutes. WordPress schedules removal of expired records, and access ends at expiry even if scheduled work runs late.
 
+### Reschedule existing shows
+
+1. In **GigPress → Shows**, check the performances you want to move, even across several pages. Choose **Reschedule selected shows**.
+2. Choose **Earlier** or **Later**, enter a whole number of days and select **Preview dates**. A move of seven days keeps the same weekday and local time, even across a clock change. Untimed shows stay untimed. Multi-day shows keep their length.
+3. Compare the original and proposed dates. Use **Change dates** to try another interval, **Cancel** to return to your selection, or **Move** with the displayed count to confirm within 15 minutes.
+4. Check the results. GigPress checks again when you confirm. It skips changed shows, missing or repeated local times and slots occupied by the same artist at the same venue, date and time. Cancelled and sold-out shows still occupy their slots.
+
+If Friday’s show moves into Saturday’s slot, Saturday’s show must also be able to move. GigPress moves both together or leaves both in place. Other shows can still move.
+
+The original show IDs and links stay the same. Published blocks and shortcodes reflect the new dates when visitors reload them. Subscribers see the changes when their calendar app refreshes the same URL. Use **Edit selected shows** separately to mark a show cancelled or sold out.
+
+Open **GigPress → Shows → Rescheduling history** for your private results on this site for 24 hours. **Undo rescheduling** restores the original dates where possible. A later edit or an occupied original slot protects the whole affected group. **Retry failed Undo** retries only failed restores. Rescheduling uses the same InnoDB requirements as bulk editing.
+
 ### Use the GigPress Shows block
 
 Starting with GigPress 2.7.0, anyone who can edit a post or page can insert **GigPress Shows**. The block starts with upcoming dates. You can build a listing even when someone else manages the shows.
