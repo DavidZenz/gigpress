@@ -27,7 +27,7 @@
   "next": {
     "command": "/gsd:execute-phase 21",
     "label": "Continue Phase 21",
-    "reason": "Plan 02 passed. Next refine the Shows interface and preserve return paths."
+    "reason": "Plan 03 passed. Next verify installed browser behavior, performance and upgrade compatibility."
   },
-  "updated_at": "2026-12-26T11:23:15Z"
+  "updated_at": "2026-12-26T11:33:11Z"
 }
