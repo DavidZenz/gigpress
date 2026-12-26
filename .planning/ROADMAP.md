@@ -98,7 +98,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Canonical refs**: `admin/new.php`, `admin/handlers.php`, `admin/csv.php`, `admin/csv-preview.php`, `lib/event-time.php`, `tests/compat/administration-entry.php`, `tests/compat/csv-import.php`
 **UI hint**: yes
-**Plans**: 2/4 plans executed
+**Plans**: 3/4 plans executed
 
 **Wave 1**
 - [x] 23-01-PLAN.md — Review individual and weekly dates
@@ -107,7 +107,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 - [x] 23-02-PLAN.md — Correct individual performances and identify duplicates
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 23-03-PLAN.md — Confirm independent shows and recover failures
+- [x] 23-03-PLAN.md — Confirm independent shows and recover failures
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 23-04-PLAN.md — Verify installed scheduling and release evidence
@@ -134,5 +134,5 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 | --- | --- | --- | --- |
 | 21. Advanced Show Management | 4/4 | Complete | 2026-12-26 |
 | 22. Bulk Editing | 4/4 | Complete | 2026-12-26 |
-| 23. Multiple-date Scheduling | 2/4 | In Progress|  |
+| 23. Multiple-date Scheduling | 3/4 | In Progress|  |
 | 24. Rescheduling and Calendar Continuity | 0/TBD | Not started | — |
