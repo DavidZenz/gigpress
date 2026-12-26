@@ -73,7 +73,10 @@ function gigpress_administration_list_case($case) {
     require_once WP_PLUGIN_DIR . '/gigpress/admin/shows.php';
     $checks = array();
     if ($case === 'list-single') $checks = gigpress_administration_list_single();
-    if ($case === 'list-navigation') $checks = gigpress_administration_list_navigation();
+    if ($case === 'list-navigation') {
+        require_once __DIR__ . '/show-management.php';
+        $checks = gigpress_administration_list_navigation() + gigpress_management_filters();
+    }
     if ($case === 'list-bulk') $checks = gigpress_administration_list_bulk();
     return array('case' => $case, 'checks' => $checks);
 }
