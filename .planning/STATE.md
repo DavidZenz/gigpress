@@ -4,16 +4,16 @@ milestone: v2.8.0
 milestone_name: Show Management and Tour Scheduling
 current_phase: 21
 current_phase_name: Advanced Show Management
-status: Discussing Phase 21
-stopped_at: Phase 21 discussion opened after milestone research and baseline checks
-last_updated: "2026-12-26T10:40:37Z"
+status: Ready to execute Phase 21
+stopped_at: All four decisions approved and four plans checked
+last_updated: "2026-12-26T11:02:40.220Z"
 last_activity: 2026-12-26
-last_activity_desc: Defined the 2.8.0 roadmap and checked Phase 21 show management behavior.
-state_head: 48f827aa94ae158e9d4d3dfc7c033daab81e7cc3
+last_activity_desc: Planned search, filters, selection and verification for Phase 21.
+state_head: 43e1736b818ce903edeed54de1e37bed2378a96a
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 4
   completed_plans: 0
   percent: 0
 ---
@@ -30,12 +30,12 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 21 (Advanced Show Management)
+Phase: 21 (Advanced Show Management) — READY TO EXECUTE
 Total Phases: 4
-Plan: None yet
-Progress: 0%
-Status: Discussing Phase 21
-Last activity: 2026-12-26 — Opened v2.8.0 with the [Shows and calendar baseline](phases/21-advanced-show-management/21-BASELINE.md).
+Plan: 0 of 4 complete
+Progress: [░░░░░░░░░░] 0%
+Status: Ready to execute Phase 21
+Last activity: 2026-12-26 — Planned Phase 21 using the [approved decisions](phases/21-advanced-show-management/21-CONTEXT.md).
 
 ## Accumulated Context
 
@@ -46,7 +46,7 @@ No open work carried over from the [previous audit](milestones/v2.7.0-MILESTONE-
 ## Session Continuity
 
 Last Date: 2026-12-26
-Stopped At: Phase 21 discussion opened after milestone research and baseline checks
-Resume File: .planning/phases/21-advanced-show-management/21-BASELINE.md
+Stopped At: All four decisions approved and four plans checked
+Resume File: .planning/phases/21-advanced-show-management/21-01-PLAN.md
 
-Discuss search fields, date and status rules, multiple choices and cross-page selection before planning Phase 21. The four recommendations in the baseline are open. Bulk editing begins in Phase 22. Preserve the [release process](../docs/releasing.md) for explicitly approved publication.
+Run the four Phase 21 plans in order. Bulk editing begins in Phase 22. Preserve the [release process](../docs/releasing.md) for explicitly approved publication.

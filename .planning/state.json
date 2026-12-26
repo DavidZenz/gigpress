@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 21",
-    "label": "Discuss Phase 21",
-    "reason": "The four-phase research and baseline checks are complete. Settle the four Shows decisions before planning."
+    "command": "/gsd:execute-phase 21",
+    "label": "Execute Phase 21",
+    "reason": "Four plans cover all six requirements and all four decisions."
   },
-  "updated_at": "2026-12-26T10:40:37Z"
+  "updated_at": "2026-12-26T11:02:40.234Z"
 }
