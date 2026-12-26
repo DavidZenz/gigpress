@@ -94,7 +94,7 @@ function gigpress_list_submit(array $state, array $post) {
 		$ids = array_merge(array_diff($page['selected'], $shown), $checked);
 		sort($ids, SORT_NUMERIC);
 		if ($command === 'clear') $ids = array();
-		if ($command === 'review' && !$ids) return new WP_Error('empty', __('Check at least one show to review your selection.', 'gigpress'));
+		if (in_array($command, array('review', 'bulk'), true) && !$ids) return new WP_Error('empty', __('Check at least one show to review your selection.', 'gigpress'));
 
 		$target = $state; // Carry existing state through display-only changes.
 		if ($command === 'apply') {
@@ -117,7 +117,7 @@ function gigpress_list_submit(array $state, array $post) {
 		} elseif ($command === 'back') {
 			$target['gp-page'] = $state['gp_origin'] ?? 1;
 			unset($target['gp_review'], $target['gp_origin']);
-		} elseif (!in_array($command, array('clear', 'select-page', 'clear-page', 'save', 'trash'), true)) return $invalid;
+		} elseif (!in_array($command, array('clear', 'select-page', 'clear-page', 'save', 'trash', 'bulk'), true)) return $invalid;
 
 		if ($command === 'trash') {
 			if (!is_string($post['_wpnonce'] ?? null) || !wp_verify_nonce($post['_wpnonce'], 'gigpress-action')) return $invalid;
@@ -127,6 +127,7 @@ function gigpress_list_submit(array $state, array $post) {
 			}
 		}
 		if (!gigpress_list_store($state, $page, $ids)) return $storage;
+		if ($command === 'bulk') return gigpress_bulk_start($state, $ids);
 		if ($command === 'trash') return array('kind' => 'trash', 'state' => $state, 'ids' => $targets);
 		if ($ids && gigpress_list_criteria($state) !== gigpress_list_criteria($target)) {
 			// Bind the warning to the checks counted under this lock, even if a second tab saves before rendering.

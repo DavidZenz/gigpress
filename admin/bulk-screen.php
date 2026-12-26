@@ -1,0 +1,119 @@
+<?php
+/** Each submit button signs only its own command. No editable row IDs or proposed values on confirmation. */
+function gigpress_bulk_button(array $record, string $command, string $label, bool $primary = false): void {
+	$nonce = wp_create_nonce(gigpress_bulk_action($command, $record['token']));
+	echo '<button type="submit" class="button' . ($primary ? ' button-primary' : '') . '" name="gp_command['
+		. esc_attr($command) . ']" value="' . esc_attr($nonce) . '">' . esc_html($label) . '</button>';
+}
+
+function gigpress_bulk_choices(): array {
+	$choices = array('show_status' => gigpress_list_statuses(), 'show_venue_id' => array(), 'show_tour_id' => array());
+	$venues = gigpress_permanent_rows('SELECT venue_id, venue_name, venue_city FROM ' . GIGPRESS_VENUES . ' ORDER BY venue_name, venue_city, venue_id');
+	foreach ($venues as $row) {
+		$choices['show_venue_id'][$row['venue_id']] = sprintf('%s, %s (#%d)', $row['venue_name'], $row['venue_city'], $row['venue_id']);
+	}
+	$tours = gigpress_permanent_rows('SELECT tour_id, tour_name FROM ' . GIGPRESS_TOURS . " WHERE tour_status = 'active' ORDER BY tour_name, tour_id");
+	foreach ($tours as $row) $choices['show_tour_id'][$row['tour_id']] = sprintf('%s (#%d)', $row['tour_name'], $row['tour_id']);
+	return $choices;
+}
+
+function gigpress_bulk_editor(array $record, array $input): void {
+	$choices = gigpress_bulk_choices();
+	?>
+	<p><?php esc_html_e('Choose Set and enter a value to replace it on each selected show. Clear removes a value. Keep unchanged ignores the value beside it.', 'gigpress'); ?></p>
+	<div class="gp-bulk-fields">
+	<?php foreach (gigpress_bulk_fields() as $field => $label) :
+		$value = $record['patch'][$field] ?? null;
+		$mode = $value === null ? 'keep' : (($value === '' || ($field === 'show_tour_id' && $value === '0')) ? 'clear' : 'set');
+		if (is_string($input['gp_modes'][$field] ?? null)) $mode = $input['gp_modes'][$field];
+		if (is_string($input['gp_values'][$field] ?? null)) $value = $input['gp_values'][$field];
+		?>
+		<fieldset>
+			<legend><?php echo esc_html($label); ?></legend>
+			<div class="gp-bulk-inputs">
+				<label><span class="screen-reader-text"><?php echo esc_html(sprintf(__('%s action', 'gigpress'), $label)); ?></span>
+					<select name="gp_modes[<?php echo esc_attr($field); ?>]">
+						<?php foreach (gigpress_bulk_modes($field) as $key => $text) : ?>
+							<option value="<?php echo esc_attr($key); ?>" <?php selected($mode, $key); ?>><?php echo esc_html($text); ?></option>
+						<?php endforeach; ?>
+					</select>
+				</label>
+				<label><span class="screen-reader-text"><?php echo esc_html(sprintf(__('New value for %s', 'gigpress'), $label)); ?></span>
+				<?php if (isset($choices[$field])) : ?>
+					<select name="gp_values[<?php echo esc_attr($field); ?>]">
+						<option value=""><?php esc_html_e('Choose a value', 'gigpress'); ?></option>
+						<?php foreach ($choices[$field] as $key => $text) : ?>
+							<option value="<?php echo esc_attr($key); ?>" <?php selected($value, $key); ?>><?php echo esc_html($text); ?></option>
+						<?php endforeach; ?>
+					</select>
+				<?php else : ?>
+					<input type="text" name="gp_values[<?php echo esc_attr($field); ?>]" value="<?php echo esc_attr($value ?? ''); ?>" maxlength="255" />
+				<?php endif; ?>
+				</label>
+			</div>
+		</fieldset>
+	<?php endforeach; ?>
+	</div>
+	<div class="gp-bulk-actions">
+		<?php gigpress_bulk_button($record, 'review', __('Review changes', 'gigpress'), true); ?>
+		<?php gigpress_bulk_button($record, 'cancel', __('Cancel', 'gigpress')); ?>
+	</div>
+	<?php
+}
+
+function gigpress_bulk_rows(array $record): void {
+	$fields = gigpress_bulk_fields();
+	$statuses = array('pending' => __('Will change', 'gigpress'), 'unchanged' => __('Unchanged', 'gigpress'), 'conflict' => __('Conflict', 'gigpress'));
+	foreach ($record['rows'] as $id => $row) : ?>
+		<section class="gp-bulk-row">
+			<h2><?php echo esc_html($row['label']); ?></h2>
+			<p><strong><?php echo esc_html($statuses[$row['status']]); ?></strong>
+				<?php if (($row['reason'] ?? '') === 'missing') esc_html_e('This show is no longer available for editing.', 'gigpress'); ?>
+			</p>
+			<?php foreach ($row['values'] ?? array() as $field => $values) : ?>
+				<div class="gp-bulk-difference">
+					<strong><?php echo esc_html($fields[$field]); ?></strong>
+					<span><?php echo esc_html(sprintf(__('Current value — %s', 'gigpress'), $values[0])); ?></span>
+					<?php if (array_key_exists($field, $row['original'])) : ?>
+						<strong class="gp-bulk-new"><?php echo esc_html(sprintf(__('New value — %s', 'gigpress'), $values[1])); ?></strong>
+					<?php else : ?>
+						<span><?php esc_html_e('No change', 'gigpress'); ?></span>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+		</section>
+	<?php endforeach;
+}
+
+function gigpress_bulk_preview(array $record): void {
+	?>
+	<p><?php esc_html_e('Confirm within 15 minutes. Shows that have changed since this review will be skipped.', 'gigpress'); ?></p>
+	<?php gigpress_bulk_rows($record); ?>
+	<div class="gp-bulk-actions">
+		<?php gigpress_bulk_button($record, 'correct', __('Edit choices', 'gigpress')); ?>
+		<?php gigpress_bulk_button($record, 'cancel', __('Cancel', 'gigpress')); ?>
+	</div>
+	<?php
+}
+
+function gigpress_bulk_screen(array $page): void {
+	$record = $page['record'];
+	$draft = $record['stage'] === 'draft';
+	?>
+	<div class="wrap gigpress gp-bulk">
+		<h1><?php echo esc_html($draft ? __('Edit selected shows', 'gigpress') : __('Review changes', 'gigpress')); ?></h1>
+		<?php if (isset($page['error'])) : ?>
+			<div class="notice notice-error inline" role="alert"><p><?php echo esc_html($page['error']->get_error_message()); ?></p></div>
+		<?php endif; ?>
+		<p><strong><?php echo esc_html(sprintf(_n('%s selected show', '%s selected shows', count($record['ids']), 'gigpress'), number_format_i18n(count($record['ids'])))); ?></strong></p>
+		<form action="<?php echo esc_url(gigpress_list_url($record['state'])); ?>" method="post">
+			<input type="hidden" name="gp_bulk" value="<?php echo esc_attr($record['token']); ?>" />
+			<?php
+			if ($draft) gigpress_bulk_editor($record, $page['input'] ?? array());
+			else gigpress_bulk_preview($record);
+			?>
+			<input type="hidden" name="gp_complete" value="1" />
+		</form>
+	</div>
+	<?php
+}

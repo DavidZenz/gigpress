@@ -80,6 +80,7 @@ require('admin/csv-export.php');
 require('admin/csv.php');
 require('admin/import-export.php');
 require_once __DIR__ . '/admin/permanent-delete.php';
+require_once __DIR__ . '/admin/bulk-store.php';
 
 require('output/gigpress_shows.php');
 require_once __DIR__ . '/lib/shows-block.php';
@@ -873,6 +874,7 @@ add_action('admin_post_gigpress_csv_report', 'gigpress_csv_report_download');
 add_action('admin_post_gigpress_csv_template', 'gigpress_csv_template_download');
 add_action('gigpress_csv_expire_preview', 'gigpress_csv_expire_preview');
 add_action('gigpress_permanent_expire', 'gigpress_permanent_expire');
+add_action('gigpress_bulk_expire', 'gigpress_bulk_expire');
 add_action('admin_post_nopriv_gigpress_export', 'gigpress_export_nopriv');
 add_action('admin_post_gigpress_move_artist', 'gigpress_move_artist');
 add_action('wp_ajax_gigpress_reorder_artists', 'gigpress_reorder_artists');

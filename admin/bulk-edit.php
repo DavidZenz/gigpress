@@ -1,0 +1,80 @@
+<?php
+/** Native Shows commands. All changes to the draft or review run under the site's data lock. */
+require_once __DIR__ . '/bulk-fields.php';
+require_once __DIR__ . '/bulk-screen.php';
+
+function gigpress_bulk_action(string $command, string $token): string {
+	return 'gigpress-bulk-' . get_current_blog_id() . '-' . $command . '-' . $token;
+}
+
+function gigpress_bulk_invalid(): WP_Error {
+	return new WP_Error('invalid', __('This bulk edit is unavailable, expired or already used. Check your bulk edit history or start again from Shows.', 'gigpress'));
+}
+
+function gigpress_bulk_open(array $record, array $previous = array()): array {
+	gigpress_bulk_schedule($record);
+	gigpress_bulk_save($record, true);
+	if ($previous) gigpress_bulk_consume($previous);
+	return array('kind' => 'bulk', 'record' => $record);
+}
+
+/** Called only after the list handler has verified and saved the exact checked set. */
+function gigpress_bulk_start(array $state, array $ids): array|WP_Error {
+	global $wpdb;
+	$previous = $wpdb->suppress_errors(true);
+	try {
+		return gigpress_bulk_open(gigpress_bulk_record('draft', compact('state', 'ids')));
+	} catch (Throwable $error) {
+		return new WP_Error('storage', __('Your bulk edit could not be opened. Check your selection and try again.', 'gigpress'));
+	} finally { $wpdb->suppress_errors($previous); }
+}
+
+function gigpress_bulk_review(array $record, array $post): array {
+	$patch = gigpress_bulk_patch($post['gp_modes'] ?? null, $post['gp_values'] ?? null);
+	if (!is_wp_error($patch)) {
+		$data = gigpress_bulk_snapshot($record['ids'], $patch);
+		$destination = gigpress_bulk_destination($patch, $data);
+		if ($destination !== '') {
+			$rows = gigpress_bulk_comparison($record['ids'], $patch, $data);
+			return gigpress_bulk_open(gigpress_bulk_record('review', compact('patch', 'destination', 'rows') + $record), $record);
+		}
+		$patch = new WP_Error('destination', __('Choose an existing venue and an active tour, or keep those fields unchanged.', 'gigpress'));
+	}
+	return array('kind' => 'bulk', 'record' => $record, 'error' => $patch, 'input' => $post);
+}
+
+function gigpress_bulk_dispatch(string $command, array $record, array $post): array|WP_Error {
+	$stage = $record['stage'];
+	if ($command === 'cancel' && in_array($stage, array('draft', 'review'), true)) {
+		gigpress_bulk_consume($record);
+		return array('kind' => 'navigate', 'state' => $record['state']);
+	}
+	if ($stage === 'draft' && $command === 'review') return gigpress_bulk_review($record, $post);
+	if ($stage === 'review' && $command === 'correct') {
+		return gigpress_bulk_open(gigpress_bulk_record('draft', array('state' => $record['state'],
+			'ids' => $record['ids'], 'patch' => $record['patch'])), $record);
+	}
+	return gigpress_bulk_invalid();
+}
+
+function gigpress_bulk_submit(array $post): array|WP_Error {
+	$commands = $post['gp_command'] ?? null;
+	$token = $post['gp_bulk'] ?? null;
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !gigpress_listing_allowed() || ($post['gp_complete'] ?? '') !== '1'
+		|| !is_array($commands) || count($commands) !== 1 || !is_string($token) || strlen($token) > 48) return gigpress_bulk_invalid();
+	$command = array_key_first($commands);
+	if (!is_string($command) || !is_string($commands[$command])
+		|| !wp_verify_nonce($commands[$command], gigpress_bulk_action($command, $token))) return gigpress_bulk_invalid();
+
+	return gigpress_with_data_lock(static function () use ($token, $command, $post) {
+		global $wpdb;
+		$previous = $wpdb->suppress_errors(true);
+		try {
+			$record = gigpress_bulk_read($token);
+			if (!$record) return gigpress_bulk_invalid();
+			return gigpress_bulk_dispatch($command, $record, $post);
+		} catch (Throwable $error) {
+			return new WP_Error('storage', __('The bulk edit could not be verified. Check your history and the current shows before trying again.', 'gigpress'));
+		} finally { $wpdb->suppress_errors($previous); }
+	}, static fn() => new WP_Error('busy', __('Another show change is in progress. Try again.', 'gigpress')));
+}

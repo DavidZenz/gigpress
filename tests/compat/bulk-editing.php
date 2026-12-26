@@ -51,7 +51,8 @@ function gigpress_bulk_review_checks() {
     $checks['bulk_exact_checked_ids'] = is_array($draft) && ($draft['record']['ids'] ?? null) === $selected;
     if (!$checks['bulk_exact_checked_ids']) return $checks;
     $html = gigpress_bulk_test_html($draft);
-    $checks['bulk_editor_defaults'] = substr_count($html, 'value="keep" selected') === 6 && str_contains($html, 'Review changes');
+    $checks['bulk_editor_defaults'] = gigpress_administration_list_document($html)->query('//select/option[@value="keep" and @selected]')->length === 6
+        && str_contains($html, 'Review changes');
     $review = gigpress_bulk_test_send($draft, 'review', array('show_price' => '24'));
     $rows = $review['record']['rows'];
     $html = gigpress_bulk_test_html($review);

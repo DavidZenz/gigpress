@@ -1,0 +1,127 @@
+<?php
+/** Only these columns may appear in an edit. The label is also used in the comparison. */
+function gigpress_bulk_fields(): array {
+	return array(
+		'show_status' => __('Status', 'gigpress'), 'show_tour_id' => __('Tour', 'gigpress'),
+		'show_venue_id' => __('Venue', 'gigpress'), 'show_price' => __('Price', 'gigpress'),
+		'show_tix_url' => __('Ticket URL', 'gigpress'), 'show_tix_phone' => __('Ticket phone', 'gigpress'),
+	);
+}
+
+function gigpress_bulk_modes(string $field): array {
+	$modes = array('keep' => __('Keep unchanged', 'gigpress'), 'set' => __('Set', 'gigpress'));
+	if (!in_array($field, array('show_status', 'show_venue_id'), true)) $modes['clear'] = __('Clear', 'gigpress');
+	return $modes;
+}
+
+function gigpress_bulk_patch($modes, $values): array|WP_Error {
+	$fields = gigpress_bulk_fields();
+	$invalid = new WP_Error('invalid', __('Check all six field choices and try again.', 'gigpress'));
+	if (!is_array($modes) || !is_array($values) || array_diff_key($modes, $fields) || array_diff_key($values, $fields)) return $invalid;
+	$patch = array();
+	foreach ($fields as $field => $label) {
+		$mode = $modes[$field] ?? null;
+		$value = $values[$field] ?? '';
+		if (!is_string($mode) || !isset(gigpress_bulk_modes($field)[$mode]) || !is_string($value)) return $invalid;
+		if ($mode === 'keep') continue;
+		if ($mode === 'clear') {
+			$patch[$field] = $field === 'show_tour_id' ? '0' : '';
+			continue;
+		}
+		if ($field === 'show_status') {
+			if (!isset(gigpress_list_statuses()[$value])) return new WP_Error($field, __('Choose an available status.', 'gigpress'));
+		} elseif ($field === 'show_venue_id' || $field === 'show_tour_id') {
+			if (!gigpress_list_positive_id($value)) return new WP_Error($field, sprintf(__('Choose an existing entry for %s.', 'gigpress'), $label));
+		} else {
+			$value = trim($value);
+			if ($field === 'show_tix_url') {
+				if (!preg_match('~\Ahttps?://~i', $value) || !filter_var($value, FILTER_VALIDATE_URL)
+					|| wp_parse_url($value, PHP_URL_USER) !== null || esc_url_raw($value, array('http', 'https')) !== $value) {
+					return new WP_Error($field, __('Enter a complete HTTP or HTTPS ticket URL without credentials.', 'gigpress'));
+				}
+			} else {
+				$value = sanitize_text_field($value);
+			}
+			if ($value === '' || mb_strlen($value) > 255) {
+				return new WP_Error($field, sprintf(__('Enter 1 to 255 characters for %s. Choose Clear to remove it.', 'gigpress'), $label));
+			}
+		}
+		$patch[$field] = $value;
+	}
+	return $patch ?: new WP_Error('empty', __('Choose Set or Clear for at least one field.', 'gigpress'));
+}
+
+/** Load only reviewed IDs and their source and target relationships. No filter can add new targets. */
+function gigpress_bulk_records(string $table, string $column, array $ids, bool $lock): array {
+	$ids = array_unique(array_filter(array_map('intval', $ids)));
+	sort($ids, SORT_NUMERIC);
+	$records = array();
+	foreach (array_chunk($ids, 100) as $chunk) {
+		$sql = "SELECT * FROM $table WHERE $column IN (" . implode(',', $chunk) . ") ORDER BY $column";
+		foreach (gigpress_permanent_rows($sql . ($lock ? ' FOR UPDATE' : '')) as $row) {
+			$records[(int) $row[$column]] = $row;
+		}
+	}
+	return $records;
+}
+
+function gigpress_bulk_snapshot(array $ids, array $patch, bool $lock = false): array {
+	$shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, $lock);
+	$artists = gigpress_bulk_records(GIGPRESS_ARTISTS, 'artist_id', array_column($shows, 'show_artist_id'), $lock);
+	$venues = gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array_merge(array_column($shows, 'show_venue_id'), array($patch['show_venue_id'] ?? 0)), $lock);
+	$tours = gigpress_bulk_records(GIGPRESS_TOURS, 'tour_id', array_merge(array_column($shows, 'show_tour_id'), array($patch['show_tour_id'] ?? 0)), $lock);
+	return compact('shows', 'artists', 'venues', 'tours');
+}
+
+/** Include fields outside the patch, so even a later notes or date edit blocks an overwrite. */
+function gigpress_bulk_fingerprint(array $show, array $data): string {
+	$artist = $data['artists'][$show['show_artist_id']] ?? null;
+	$venue = $data['venues'][$show['show_venue_id']] ?? null;
+	$tour = $data['tours'][$show['show_tour_id']] ?? null;
+	if (!$artist || !$venue || !isset(gigpress_list_statuses()[$show['show_status']])
+		|| ($show['show_tour_id'] && ($tour['tour_status'] ?? '') !== 'active')) return '';
+	return hash('sha256', serialize(array($show, $artist, $venue, $tour)));
+}
+
+function gigpress_bulk_destination(array $patch, array $data): string {
+	$venue = $data['venues'][$patch['show_venue_id'] ?? 0] ?? null;
+	$tour = $data['tours'][$patch['show_tour_id'] ?? 0] ?? null;
+	if ((isset($patch['show_venue_id']) && !$venue) || (!empty($patch['show_tour_id']) && ($tour['tour_status'] ?? '') !== 'active')) return '';
+	return hash('sha256', serialize(array($venue, $tour)));
+}
+
+function gigpress_bulk_value(string $field, ?string $value, array $data): string {
+	if ($value === null || $value === '' || ($field === 'show_tour_id' && $value === '0')) return __('None', 'gigpress');
+	if ($field === 'show_status') return gigpress_list_statuses()[$value];
+	if ($field === 'show_venue_id') {
+		$venue = $data['venues'][$value];
+		return sprintf('%s, %s (#%d)', $venue['venue_name'], $venue['venue_city'], $value);
+	}
+	if ($field === 'show_tour_id') return sprintf('%s (#%d)', $data['tours'][$value]['tour_name'], $value);
+	return $value;
+}
+
+function gigpress_bulk_comparison(array $ids, array $patch, array $data): array {
+	$rows = array();
+	foreach ($ids as $id) {
+		$show = $data['shows'][$id] ?? null;
+		$before = $show ? gigpress_bulk_fingerprint($show, $data) : '';
+		if (!$before) {
+			$rows[$id] = array('label' => sprintf(__('Show #%d', 'gigpress'), $id), 'status' => 'conflict', 'reason' => 'missing');
+			continue;
+		}
+		$label = sprintf('#%d · %s · %s %s · %s', $id, $data['artists'][$show['show_artist_id']]['artist_name'],
+			$show['show_date'], $show['show_time'] === '00:00:01' ? '' : $show['show_time'], $data['venues'][$show['show_venue_id']]['venue_name']);
+		$original = $values = array();
+		foreach ($patch as $field => $value) {
+			$current = $show[$field];
+			// Clearing an already empty field must not normalize a legacy NULL into an empty string.
+			if ($current !== $value && !($current === null && ($value === '' || ($field === 'show_tour_id' && $value === '0')))) {
+				$original[$field] = $current;
+			}
+			$values[$field] = array(gigpress_bulk_value($field, $current, $data), gigpress_bulk_value($field, $value, $data));
+		}
+		$rows[$id] = compact('label', 'before', 'original', 'values') + array('status' => $original ? 'pending' : 'unchanged');
+	}
+	return $rows;
+}

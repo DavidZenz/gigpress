@@ -648,6 +648,28 @@ legend {
 .gp-admin-shows #gp-save-hint button { margin-inline-end: 8px; }
 .gp-admin-shows #gp-save-hint { margin: 0; padding: 0 12px 12px; background: #fff; border-inline: 1px solid #c3c4c7; }
 .gp-admin-shows table.gp-shows-list { margin-top: 0; }
+
+/* Selected-show edits use native forms at every width. */
+.gp-bulk { max-width: 960px; overflow-wrap: anywhere; }
+.gp-bulk-fields, .gp-bulk-row {
+	margin: 12px 0; padding: 16px; background: #fff; border: 1px solid #c3c4c7;
+}
+.gp-bulk-fields { max-width: 680px; }
+.gp-bulk-fields fieldset { min-width: 0; margin: 0 0 16px; }
+.gp-bulk-fields fieldset:last-child { margin-bottom: 0; }
+.gp-bulk-fields legend, .gp-bulk-row h2 { margin: 0 0 8px; padding: 0; font-weight: 600; }
+.gp-bulk-inputs, .gp-bulk-difference { display: grid; gap: 8px; grid-template-columns: 12rem minmax(0, 1fr); }
+.gp-bulk-inputs label { min-width: 0; }
+.gp-bulk .gp-bulk-inputs :is(select, input) { display: block; width: 100%; max-width: none; margin: 0; }
+.gp-bulk-difference { grid-template-columns: 8rem repeat(2, minmax(0, 1fr)); padding: 8px 0; border-top: 1px solid #dcdcde; }
+.gp-bulk-new { color: #135e96; }
+.gp-bulk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; }
+@media screen and (max-width: 782px) {
+	.gp-bulk-inputs, .gp-bulk-difference { grid-template-columns: minmax(0, 1fr); }
+	.gp-bulk-row, .gp-bulk-fields { padding: 12px; }
+	.gp-bulk-actions .button { flex: 1 1 160px; margin: 0; white-space: normal; }
+}
+
 .gp-admin-shows .gp-selection-actions { padding: 12px; background: #fff; border: 1px solid #c3c4c7; }
 .gp-admin-shows .gp-selection-actions:has(+ #gp-save-hint) { border-bottom: 0; }
 .gp-admin-shows #gp-selected-count { margin-inline-end: 4px; font-size: 14px; }
