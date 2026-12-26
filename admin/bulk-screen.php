@@ -18,7 +18,14 @@ function gigpress_bulk_choices(): array {
 }
 
 function gigpress_bulk_editor(array $record, array $input): void {
-	$choices = gigpress_bulk_choices();
+	global $wpdb;
+	$previous = $wpdb->suppress_errors(true);
+	try { $choices = gigpress_bulk_choices(); }
+	catch (Throwable $error) {
+		echo '<p role="alert">' . esc_html__('Venues or tours could not be loaded. Return to Shows and try again.', 'gigpress') . '</p>';
+		gigpress_bulk_button($record, 'cancel', __('Cancel', 'gigpress'));
+		return;
+	} finally { $wpdb->suppress_errors($previous); }
 	?>
 	<p><?php esc_html_e('Choose Set and enter a value to replace it on each selected show. Clear removes a value. Keep unchanged ignores the value beside it.', 'gigpress'); ?></p>
 	<div class="gp-bulk-fields">
@@ -61,14 +68,29 @@ function gigpress_bulk_editor(array $record, array $input): void {
 	<?php
 }
 
+function gigpress_bulk_difference(array $row, string $field, array $values, bool $review): void {
+	$changed = array_key_exists($field, $row['original']);
+	$before = $review ? __('Current value — %s', 'gigpress') : __('Before — %s', 'gigpress');
+	$after = $review ? __('New value — %s', 'gigpress') : __('Applied — %s', 'gigpress');
+	if (!$review && $row['status'] !== 'changed') $after = __('Proposed — %s', 'gigpress');
+	if ($changed && ($row['undo'] ?? '') === 'restored') {
+		$before = __('Bulk edit — %s', 'gigpress');
+		$after = __('Restored — %s', 'gigpress');
+		$values = array_reverse($values);
+	}
+	echo '<span>' . esc_html(sprintf($before, $values[0])) . '</span>';
+	if ($changed) echo '<strong class="gp-bulk-new">' . esc_html(sprintf($after, $values[1])) . '</strong>';
+	else echo '<span>' . esc_html__('No change', 'gigpress') . '</span>';
+}
+
 function gigpress_bulk_rows(array $record): void {
 	$fields = gigpress_bulk_fields();
 	$statuses = array('pending' => __('Will change', 'gigpress'), 'changed' => __('Changed', 'gigpress'),
 		'failed' => __('Failed', 'gigpress'), 'unchanged' => __('Unchanged', 'gigpress'), 'conflict' => __('Conflict', 'gigpress'));
-	foreach ($record['rows'] as $id => $row) : ?>
+	foreach ($record['rows'] as $row) : ?>
 		<section class="gp-bulk-row">
 			<h2><?php echo esc_html($row['label']); ?></h2>
-			<p><strong><?php echo esc_html($statuses[$row['status']]); ?></strong>
+			<p><strong><?php echo esc_html(($row['undo'] ?? '') === 'restored' ? __('Restored', 'gigpress') : $statuses[$row['status']]); ?></strong>
 				<?php
 				echo esc_html(match ($row['reason'] ?? '') {
 					'missing' => __('This show is no longer available for editing.', 'gigpress'),
@@ -79,9 +101,8 @@ function gigpress_bulk_rows(array $record): void {
 				});
 				?>
 			</p>
-			<?php if (isset($row['undo'])) : ?>
+			<?php if (isset($row['undo']) && $row['undo'] !== 'restored') : ?>
 				<p><strong><?php echo esc_html(match ($row['undo']) {
-					'restored' => __('Restored to the original values.', 'gigpress'),
 					'conflict' => __('Undo skipped. This show changed or its original details are no longer available.', 'gigpress'),
 					'failed' => __('Undo failed. You can try restoring this show again.', 'gigpress'),
 				}); ?></strong></p>
@@ -89,12 +110,7 @@ function gigpress_bulk_rows(array $record): void {
 			<?php foreach ($row['values'] ?? array() as $field => $values) : ?>
 				<div class="gp-bulk-difference">
 					<strong><?php echo esc_html($fields[$field]); ?></strong>
-					<span><?php echo esc_html(sprintf($record['stage'] === 'report' ? __('Before — %s', 'gigpress') : __('Current value — %s', 'gigpress'), $values[0])); ?></span>
-					<?php if (array_key_exists($field, $row['original'])) : ?>
-						<strong class="gp-bulk-new"><?php echo esc_html(sprintf(($record['stage'] === 'report' && $row['status'] !== 'changed') ? __('Proposed — %s', 'gigpress') : __('New value — %s', 'gigpress'), $values[1])); ?></strong>
-					<?php else : ?>
-						<span><?php esc_html_e('No change', 'gigpress'); ?></span>
-					<?php endif; ?>
+					<?php gigpress_bulk_difference($row, $field, $values, $record['stage'] === 'review'); ?>
 				</div>
 			<?php endforeach; ?>
 		</section>
@@ -102,7 +118,10 @@ function gigpress_bulk_rows(array $record): void {
 }
 
 function gigpress_bulk_preview(array $record): void {
+	$counts = array_count_values(array_column($record['rows'], 'status'));
 	?>
+	<p><?php echo esc_html(sprintf(__('Will change %1$d · Unchanged %2$d · Conflicts %3$d', 'gigpress'),
+		$counts['pending'] ?? 0, $counts['unchanged'] ?? 0, $counts['conflict'] ?? 0)); ?></p>
 	<?php if (isset($record['parent'])) : ?>
 		<p><?php esc_html_e('This retry includes only shows that failed. Previous successes are excluded.', 'gigpress'); ?></p>
 	<?php endif; ?>
@@ -153,6 +172,7 @@ function gigpress_bulk_history_screen(array $state): void {
 			<form class="gp-bulk-row" action="<?php echo esc_url(gigpress_list_url($state)); ?>" method="post">
 				<h2><?php echo esc_html(wp_date('Y-m-d H:i:s T', $item['created'])); ?></h2>
 				<p><?php echo esc_html($item['first']); ?></p>
+				<p><?php echo esc_html($item['fields']); ?></p>
 				<p><?php echo esc_html(gigpress_bulk_summary($item['counts'], $item['undo'])); ?></p>
 				<input type="hidden" name="gp_bulk" value="<?php echo esc_attr($item['token']); ?>" />
 				<?php gigpress_bulk_button($item, 'view', __('View results', 'gigpress')); ?>

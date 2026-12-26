@@ -82,7 +82,8 @@ function gigpress_bulk_history(): array {
 		$token = substr($item['option_name'], strlen($prefix));
 		$record = gigpress_bulk_read($token);
 		if (!$record) continue;
-		$history[$token] = array('token' => $token, 'created' => $record['created'], 'expires' => $record['expires'],
+		$fields = array_intersect_key(gigpress_bulk_fields(), $record['patch']);
+		$history[$token] = array('fields' => wp_sprintf_l('%l', array_values($fields)), 'token' => $token, 'created' => $record['created'], 'expires' => $record['expires'],
 			'first' => $record['rows'][$record['ids'][0]]['label'], 'counts' => array_count_values(array_column($record['rows'], 'status')),
 			'undo' => array_count_values(array_column($record['rows'], 'undo')));
 	}

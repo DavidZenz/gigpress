@@ -59,6 +59,7 @@ async function editor(page, js) {
         assert.equal(await page.getByRole(role, { name: 'New value for ' + label, exact: true }).count(), 1, label + ' value');
         assert.equal(await mode(page, field).locator('[value="clear"]').count(), ['status', 'venue_id'].includes(field) ? 0 : 1);
     }
+    assert.ok(await value(page, 'venue_id').evaluate(el => el.offsetWidth >= el.parentElement.clientWidth - 1));
     await mode(page, 'status').focus();
     await page.keyboard.press('s');
     await page.keyboard.press('Tab');
@@ -66,6 +67,36 @@ async function editor(page, js) {
     await page.keyboard.press('a');
     assert.equal(await mode(page, 'status').inputValue(), 'set');
     assert.equal(await value(page, 'status').inputValue(), 'active');
+}
+
+async function concurrent(page) {
+    await page.goto(filtered);
+    const original = await page.locator('.gp-show-details').allTextContents();
+    for (const id of [2, 26]) await page.locator('#gp-select-show-' + id).press('Space');
+    await go(page, 'Edit selected shows');
+    await mode(page, 'status').selectOption('set');
+    await value(page, 'status').selectOption('active');
+    await go(page, 'Review changes');
+
+    const other = await page.context().newPage();
+    await other.goto(shows + '&view_show_id=26');
+    await other.locator('#gp-select-show-26').press('Space');
+    await go(other, 'Edit selected shows');
+    await mode(other, 'price').selectOption('set');
+    await value(other, 'price').fill('Single show 34');
+    await go(other, 'Review changes');
+    await go(other, 'Confirm changes');
+    await go(page, 'Confirm changes');
+    assert.match(await page.locator('.gp-bulk [role="status"]').innerText(), /Changed 1 · Unchanged 0 · Conflicts 1 · Failed 0/);
+    assert.match(await page.locator('.gp-bulk-row').last().innerText(), /#26[\s\S]*Conflict/);
+    await go(page, 'Undo changes');
+    await page.goto(filtered);
+    assert.match(await page.locator('.gp-show-details').last().innerText(), /Single show 34/);
+    await go(other, 'Undo changes');
+    await other.close();
+    await page.goto(filtered);
+    assert.deepEqual(await page.locator('.gp-show-details').allTextContents(), original);
+    assert.deepEqual(await page.locator('.gp-show-status').allTextContents(), ['Cancelled', 'Sold Out']);
 }
 
 async function workflow(browser, js) {
@@ -126,11 +157,14 @@ async function workflow(browser, js) {
     await go(page, 'Undo changes');
     await screen(page, 'Bulk edit results', 'restored', js);
     assert.match(await page.locator('.gp-bulk [role="status"]').innerText(), /Restored 2 · Undo skipped 0 · Undo failed 0/);
+    assert.deepEqual(await page.locator('.gp-bulk-new').allTextContents(),
+        ['Restored — Cancelled', 'Restored — None', 'Restored — Sold Out', 'Restored — None']);
     assert.equal(await button(page, 'Undo changes').count(), 0);
     await go(page, 'Back to Shows', 'link');
     assert.deepEqual(await statuses(), ['Cancelled', 'Sold Out']);
     assert.deepEqual(await ids(page), [2, 26]);
     await go(page, 'Clear selection');
+    if (js) await concurrent(page);
     await context.close();
 }
 
