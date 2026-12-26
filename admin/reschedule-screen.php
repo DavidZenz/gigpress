@@ -49,6 +49,7 @@ function gigpress_move_rows(array $record): void {
 	?>
 	<p><a href="#gp-move-actions"><?php esc_html_e('Jump to actions', 'gigpress'); ?></a></p>
 	<?php foreach ($record['rows'] as $row) :
+		$restored = ($row['undo'] ?? '') === 'restored';
 		$status = match ($row['status']) {
 			'pending' => __('Will move', 'gigpress'),
 			'changed' => __('Moved', 'gigpress'),
@@ -63,22 +64,26 @@ function gigpress_move_rows(array $record): void {
 			<?php endif; ?>
 			<div class="gp-move-dates">
 				<?php if (isset($row['original'])) : ?>
-					<div><strong><?php esc_html_e('Original dates', 'gigpress'); ?></strong>
+					<div><strong><?php echo esc_html($restored ? __('Restored dates', 'gigpress') : __('Original dates', 'gigpress')); ?></strong>
 						<?php echo esc_html(gigpress_move_date_label($row['original'], $row['time'])); ?></div>
 				<?php endif; ?>
 				<?php if (isset($row['target'])) : ?>
-					<div><strong><?php echo esc_html($row['status'] === 'changed' ? __('Moved to', 'gigpress') : __('Proposed dates', 'gigpress')); ?></strong>
+					<div><strong><?php echo esc_html($restored ? __('Before Undo', 'gigpress')
+						: ($row['status'] === 'changed' ? __('Moved to', 'gigpress') : __('Proposed dates', 'gigpress'))); ?></strong>
 						<?php echo esc_html(gigpress_move_date_label($row['target'], $row['time'])); ?></div>
 				<?php endif; ?>
 			</div>
-			<p><strong><?php echo esc_html($status); ?></strong>
-				<?php echo esc_html(gigpress_move_reason($row)); ?></p>
+			<?php if (!$restored) : ?>
+				<p><strong><?php echo esc_html($status); ?></strong><?php if (isset($row['reason'])) : ?>
+					<br /><?php echo esc_html(gigpress_move_reason($row)); ?><?php endif; ?></p>
+			<?php endif; ?>
 			<?php if (isset($row['undo'])) : ?>
 				<p><strong><?php echo esc_html(match ($row['undo']) {
 					'restored' => __('Original dates restored', 'gigpress'),
 					'failed' => __('Undo failed. You can try restoring these dates again.', 'gigpress'),
 					'conflict' => __('Undo skipped', 'gigpress'),
-				}); ?></strong> <?php echo esc_html(gigpress_move_reason($row['undo_problem'] ?? array())); ?></p>
+				}); ?></strong><?php if (isset($row['undo_problem'])) : ?>
+					<br /><?php echo esc_html(gigpress_move_reason($row['undo_problem'])); ?><?php endif; ?></p>
 			<?php endif; ?>
 		</section>
 	<?php endforeach;
@@ -89,7 +94,9 @@ function gigpress_move_preview(array $record): void {
 	$ready = $counts['pending'] ?? 0;
 	?>
 	<p><?php echo esc_html(sprintf(__('Will move %1$d · Will skip %2$d', 'gigpress'), $ready, $counts['conflict'] ?? 0)); ?></p>
-	<p><?php echo esc_html(sprintf(__('Local dates in %1$s. Confirm within 15 minutes, by %2$s. New conflicts will be skipped.', 'gigpress'),
+	<p><?php echo esc_html(sprintf($ready
+		? __('Local dates in %1$s. Confirm within 15 minutes, by %2$s. New conflicts will be skipped.', 'gigpress')
+		: __('Local dates in %1$s. No shows can move to these dates. This review expires at %2$s.', 'gigpress'),
 		$record['timezone'], wp_date('Y-m-d H:i:s T', $record['expires']))); ?></p>
 	<?php if (!empty($counts['conflict'])) : ?>
 		<p><?php esc_html_e('Change the day count or cancel to adjust individual shows and review the selection again.', 'gigpress'); ?></p>
