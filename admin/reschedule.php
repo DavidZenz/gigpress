@@ -2,6 +2,7 @@
 /** An exact selection with a single calendar-day offset. The review owns both date columns. */
 require_once __DIR__ . '/reschedule-dates.php';
 require_once __DIR__ . '/reschedule-screen.php';
+require_once __DIR__ . '/reschedule-apply.php';
 
 function gigpress_move_dispatch(string $command, array $record, array $post): array|WP_Error {
 	if ($record['stage'] === 'draft' && $command === 'review') {
@@ -23,5 +24,8 @@ function gigpress_move_dispatch(string $command, array $record, array $post): ar
 		unset($draft['rows'], $draft['timezone']);
 		return gigpress_bulk_open($draft, $record);
 	}
+	if ($record['stage'] === 'review' && $command === 'confirm') return gigpress_move_apply($record);
+	if ($record['stage'] === 'report' && $command === 'undo') return gigpress_move_apply($record);
+	if ($record['stage'] === 'report' && $command === 'view') return array('kind' => 'bulk', 'record' => $record);
 	return gigpress_bulk_invalid('move');
 }

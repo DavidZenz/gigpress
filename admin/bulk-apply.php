@@ -1,6 +1,6 @@
 <?php
 /** The review claim, show changes and final report commit together. Caller holds the site lock. */
-function gigpress_bulk_transaction(array $record, callable $operation): array|WP_Error {
+function gigpress_bulk_transaction(array $record, callable $operation, ?callable $prepare = null): array|WP_Error {
 	global $wpdb;
 	$channel = $record['channel'] ?? 'edit';
 	ob_start();
@@ -15,6 +15,8 @@ function gigpress_bulk_transaction(array $record, callable $operation): array|WP
 				: __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'));
 		}
 	}
+	// Calendar state is also cached by WordPress. Prime it outside the rollback boundary.
+	if ($prepare) $prepare();
 	$report = $record;
 	if ($record['stage'] === 'review') {
 		$report = gigpress_bulk_record('report', $record);
@@ -24,7 +26,7 @@ function gigpress_bulk_transaction(array $record, callable $operation): array|WP
 	$committed = false;
 	try {
 		if (gigpress_bulk_read($record['token'], true, $channel) !== $record) {
-			return $channel === 'dates' ? gigpress_schedule_invalid() : gigpress_bulk_invalid();
+			return $channel === 'dates' ? gigpress_schedule_invalid() : gigpress_bulk_invalid($channel);
 		}
 		$report = $operation($record, $report);
 		$report['complete'] = true;

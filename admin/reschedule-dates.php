@@ -121,6 +121,10 @@ function gigpress_move_conflicts(array $rows, array $data, bool $undo, bool $loc
 			$problems[$id] = array('reason' => 'stale');
 			continue;
 		}
+		if ($lock && ($problem = gigpress_move_time_problem($dates, $show['show_time'])) !== '') {
+			$problems[$id] = array('reason' => 'clock', 'problem' => $problem);
+			continue;
+		}
 		$key = $keys[$id] = gigpress_move_slot($show, $dates['show_date']);
 		$slots[$key] = array($show['show_artist_id'], $show['show_venue_id'], $dates['show_date'], $show['show_time']);
 	}

@@ -33,6 +33,8 @@ function gigpress_move_reason(array $row): string {
 		'occupied' => sprintf(__('Show #%d already has this artist, venue, date and time.', 'gigpress'), $row['match']),
 		'linked' => __('Another show in this group cannot move.', 'gigpress'),
 		'stale' => __('This show or its details changed. Review it again from Shows.', 'gigpress'),
+		'write' => __('The dates could not be saved and were left unchanged.', 'gigpress'),
+		'removed' => __('The previously matching show was removed.', 'gigpress'),
 		default => '',
 	};
 }
@@ -46,7 +48,14 @@ function gigpress_move_date_label(array $dates, ?string $time): string {
 function gigpress_move_rows(array $record): void {
 	?>
 	<p><a href="#gp-move-actions"><?php esc_html_e('Jump to actions', 'gigpress'); ?></a></p>
-	<?php foreach ($record['rows'] as $row) : ?>
+	<?php foreach ($record['rows'] as $row) :
+		$status = match ($row['status']) {
+			'pending' => __('Will move', 'gigpress'),
+			'changed' => __('Moved', 'gigpress'),
+			'failed' => __('Failed', 'gigpress'),
+			'conflict' => $record['stage'] === 'review' ? __('Will skip', 'gigpress') : __('Skipped', 'gigpress'),
+		};
+		?>
 		<section class="gp-bulk-row">
 			<h2><?php echo esc_html($row['label']); ?></h2>
 			<?php if (!empty($row['linked'])) : ?>
@@ -58,12 +67,19 @@ function gigpress_move_rows(array $record): void {
 						<?php echo esc_html(gigpress_move_date_label($row['original'], $row['time'])); ?></div>
 				<?php endif; ?>
 				<?php if (isset($row['target'])) : ?>
-					<div><strong><?php esc_html_e('Proposed dates', 'gigpress'); ?></strong>
+					<div><strong><?php echo esc_html($row['status'] === 'changed' ? __('Moved to', 'gigpress') : __('Proposed dates', 'gigpress')); ?></strong>
 						<?php echo esc_html(gigpress_move_date_label($row['target'], $row['time'])); ?></div>
 				<?php endif; ?>
 			</div>
-			<p><strong><?php echo esc_html($row['status'] === 'pending' ? __('Will move', 'gigpress') : __('Will skip', 'gigpress')); ?></strong>
+			<p><strong><?php echo esc_html($status); ?></strong>
 				<?php echo esc_html(gigpress_move_reason($row)); ?></p>
+			<?php if (isset($row['undo'])) : ?>
+				<p><strong><?php echo esc_html(match ($row['undo']) {
+					'restored' => __('Original dates restored', 'gigpress'),
+					'failed' => __('Undo failed. You can try restoring these dates again.', 'gigpress'),
+					'conflict' => __('Undo skipped', 'gigpress'),
+				}); ?></strong> <?php echo esc_html(gigpress_move_reason($row['undo_problem'] ?? array())); ?></p>
+			<?php endif; ?>
 		</section>
 	<?php endforeach;
 }
@@ -87,9 +103,32 @@ function gigpress_move_preview(array $record): void {
 	<?php
 }
 
+function gigpress_move_results(array $record): void {
+	$state = gigpress_bulk_return_state($record['state']);
+	$eligible = gigpress_bulk_restorable($record);
+	?>
+	<p role="status"><?php echo esc_html(gigpress_bulk_summary(array_count_values(array_column($record['rows'], 'status')),
+		array_count_values(array_column($record['rows'], 'undo')), true)); ?></p>
+	<p><?php echo esc_html(sprintf(__('This result expires on %s.', 'gigpress'), wp_date('Y-m-d H:i:s T', $record['expires']))); ?></p>
+	<?php if ($eligible) : ?>
+		<p><?php esc_html_e('Undo restores the original dates. Later edits or occupied dates will prevent the affected group from moving back.', 'gigpress'); ?></p>
+	<?php endif; ?>
+	<?php gigpress_move_rows($record); ?>
+	<div id="gp-move-actions" class="gp-bulk-actions" tabindex="-1">
+		<?php if ($eligible) gigpress_bulk_button($record, 'undo', isset($record['undo_attempts']) ? __('Retry failed Undo', 'gigpress') : __('Undo rescheduling', 'gigpress')); ?>
+		<a class="button" href="<?php echo esc_url(gigpress_list_url($state)); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
+		<a href="<?php echo esc_url(gigpress_list_url($state, array('gp_move_history' => '1'))); ?>"><?php esc_html_e('Rescheduling history', 'gigpress'); ?></a>
+	</div>
+	<?php
+}
+
 function gigpress_move_screen(array $page): void {
 	$record = $page['record'];
-	$title = $record['stage'] === 'draft' ? __('Reschedule selected shows', 'gigpress') : __('Review new dates', 'gigpress');
+	$title = match ($record['stage']) {
+		'draft' => __('Reschedule selected shows', 'gigpress'),
+		'review' => __('Review new dates', 'gigpress'),
+		'report' => __('Rescheduling results', 'gigpress'),
+	};
 	?>
 	<div class="wrap gigpress gp-bulk gp-move">
 		<h1><?php echo esc_html($title); ?></h1>
@@ -101,7 +140,8 @@ function gigpress_move_screen(array $page): void {
 			<input type="hidden" name="gp_move" value="<?php echo esc_attr($record['token']); ?>" />
 			<?php
 			if ($record['stage'] === 'draft') gigpress_move_editor($record, $page['input'] ?? array());
-			else gigpress_move_preview($record);
+			elseif ($record['stage'] === 'review') gigpress_move_preview($record);
+			else gigpress_move_results($record);
 			?>
 			<input type="hidden" name="gp_complete" value="1" />
 		</form>

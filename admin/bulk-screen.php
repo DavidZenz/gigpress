@@ -135,8 +135,10 @@ function gigpress_bulk_preview(array $record): void {
 	<?php
 }
 
-function gigpress_bulk_summary(array $counts, array $undo): string {
-	$summary = sprintf(__('Changed %1$d · Unchanged %2$d · Conflicts %3$d · Failed %4$d', 'gigpress'),
+function gigpress_bulk_summary(array $counts, array $undo, bool $move = false): string {
+	$summary = $move ? sprintf(__('Moved %1$d · Skipped %2$d · Failed %3$d', 'gigpress'),
+		$counts['changed'] ?? 0, $counts['conflict'] ?? 0, $counts['failed'] ?? 0)
+		: sprintf(__('Changed %1$d · Unchanged %2$d · Conflicts %3$d · Failed %4$d', 'gigpress'),
 		$counts['changed'] ?? 0, $counts['unchanged'] ?? 0, $counts['conflict'] ?? 0, $counts['failed'] ?? 0);
 	if ($undo) $summary .= ' — ' . sprintf(__('Restored %1$d · Undo skipped %2$d · Undo failed %3$d', 'gigpress'),
 		$undo['restored'] ?? 0, $undo['conflict'] ?? 0, $undo['failed'] ?? 0);
