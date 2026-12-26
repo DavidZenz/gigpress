@@ -26,8 +26,9 @@ function gigpress_schedule_invalid(): WP_Error {
 	return new WP_Error('invalid', __('This schedule is unavailable, expired or already used. Check Schedule history or start again.', 'gigpress'));
 }
 
-function gigpress_schedule_open(string $stage, array $data, array $previous = array()): array {
+function gigpress_schedule_open(string $stage, array $data, array $previous = array(), ?int $deadline = null): array {
 	$record = gigpress_bulk_record($stage, array('channel' => 'dates') + $data);
+	if ($deadline !== null) $record['expires'] = min($record['expires'], $deadline);
 	gigpress_bulk_schedule($record);
 	gigpress_bulk_save($record, true);
 	if ($previous) gigpress_bulk_consume($previous);
@@ -93,6 +94,10 @@ function gigpress_schedule_dispatch(string $command, array $record, array $input
 	$stage = $record['stage'] ?? 'entry';
 	if ($command === 'cancel' && in_array($stage, array('review', 'draft'), true)) {
 		gigpress_bulk_consume($record);
+		if (isset($record['parent'])) {
+			$parent = gigpress_bulk_read($record['parent'], false, 'dates');
+			return $parent ? array('kind' => 'report', 'record' => $parent) : gigpress_schedule_invalid();
+		}
 		return array('kind' => 'entry', 'input' => $record['input'], 'cancelled' => true);
 	}
 	if ($command === 'review' && in_array($stage, array('entry', 'draft'), true)) {
@@ -103,6 +108,8 @@ function gigpress_schedule_dispatch(string $command, array $record, array $input
 		if ($errors) return array('kind' => 'entry') + compact('errors', 'input', 'record');
 		return gigpress_schedule_open('review', $proposal, $record);
 	}
+	if ($stage === 'report' && $command === 'view') return array('kind' => 'report', 'record' => $record);
+	if ($stage === 'report' && $command === 'retry') return gigpress_schedule_retry($record);
 	if ($stage === 'review' && $command === 'confirm') return gigpress_schedule_confirm($record);
 	if ($stage === 'review') return gigpress_schedule_change($command, $record, $input);
 	return gigpress_schedule_invalid();

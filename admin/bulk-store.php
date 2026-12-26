@@ -91,31 +91,54 @@ function gigpress_bulk_history(): array {
 	return $history;
 }
 
+/** Strip only references to permanently removed shows. Keep failed dates eligible for retry. */
+function gigpress_bulk_prune_dates(array $record, array $removed): array {
+	if (empty($record['rows'])) return $record;
+	foreach ($record['rows'] as $index => $row) {
+		if (isset($row['show_id'], $removed[$row['show_id']])) {
+			unset($record['rows'][$index]);
+		} elseif (isset($row['match'], $removed[$row['match']])) {
+			// A previously skipped collision must remain skipped even if the linked show is gone.
+			unset($record['rows'][$index]['match']);
+			$record['rows'][$index]['problem'] = __('The matching show was removed.', 'gigpress');
+		}
+	}
+	$record['rows'] = array_values($record['rows']);
+	return $record['rows'] ? $record : array();
+}
+
 /** Called inside permanent removal. Drop only the deleted shows' private details across all owners. */
 function gigpress_bulk_forget_shows(array $ids): void {
 	global $wpdb;
 	if (!$ids) return;
-	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
-		$wpdb->esc_like('gigpress_bulk_edit_') . '%'));
+	$removed = array_fill_keys($ids, true);
+	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+		$wpdb->esc_like('gigpress_bulk_edit_') . '%', $wpdb->esc_like('gigpress_bulk_dates_') . '%'));
 	foreach ($names as $item) {
 		$key = $item['option_name'];
 		$raw = gigpress_bulk_raw($key, true);
 		if ($raw === null) continue;
 		$record = json_decode($raw, true);
-		if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id() || empty($record['ids'])) continue;
-		$deleted = array_intersect($record['ids'], $ids);
-		if (!$deleted) continue;
-		if (count($deleted) === count($record['ids'])) {
+		if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id()) continue;
+		if (($record['channel'] ?? '') === 'dates') {
+			$record = gigpress_bulk_prune_dates($record, $removed);
+		} else {
+			$deleted = array_intersect($record['ids'] ?? array(), $ids);
+			if (!$deleted) continue;
+			if (count($deleted) === count($record['ids'])) {
+				$record = array();
+			} elseif ($record['stage'] === 'review') {
+				// A pending confirmation still owes an outcome for every reviewed ID.
+				foreach ($deleted as $id) $record['rows'][$id] = array('label' => sprintf(__('Show #%d', 'gigpress'), $id),
+					'status' => 'conflict', 'reason' => 'missing');
+			} else {
+				$record['ids'] = array_values(array_diff($record['ids'], $deleted));
+				foreach ($deleted as $id) unset($record['rows'][$id]);
+			}
+		}
+		if (!$record) {
 			if (!gigpress_permanent_consume($key, $raw)) throw new RuntimeException('history_cleanup_failed');
 			continue;
-		}
-		if ($record['stage'] === 'review') {
-			// A pending confirmation still owes an outcome for every reviewed ID.
-			foreach ($deleted as $id) $record['rows'][$id] = array('label' => sprintf(__('Show #%d', 'gigpress'), $id),
-				'status' => 'conflict', 'reason' => 'missing');
-		} else {
-			$record['ids'] = array_values(array_diff($record['ids'], $deleted));
-			foreach ($deleted as $id) unset($record['rows'][$id]);
 		}
 		$value = json_encode($record, JSON_THROW_ON_ERROR);
 		if ($value === $raw) continue;

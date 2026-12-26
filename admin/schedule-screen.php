@@ -181,6 +181,7 @@ function gigpress_schedule_comparison(array $record): void {
 		$total, $ready, $total - $ready - $invalid, $invalid)) . '</p>';
 	echo '<p>' . esc_html(sprintf(__('Site time in %1$s. Confirm by %2$s. No shows have been saved.', 'gigpress'),
 		$record['timezone'], wp_date('H:i:s', $record['expires']))) . '</p>';
+	if (isset($record['parent'])) echo '<p>' . esc_html__('This review contains only the failed dates from the earlier result.', 'gigpress') . '</p>';
 	if ($invalid) echo '<p class="gigpress-field-error">' . esc_html__('Correct the highlighted times before saving.', 'gigpress') . '</p>';
 	if (!$ready && !$invalid) echo '<p>' . esc_html__('There are no new dates to save.', 'gigpress') . '</p>';
 	$s = $record['shared'];
@@ -226,6 +227,31 @@ function gigpress_schedule_result(array $record): void {
 	echo '<div class="gp-dates-panel"><h2>' . esc_html($record['names']['artist']) . '</h2>';
 	gigpress_schedule_rows($record);
 	echo '</div>';
+	if (gigpress_schedule_failures($record)) {
+		gigpress_schedule_form($record);
+		echo '<div class="gp-bulk-actions">';
+		gigpress_schedule_button('retry', __('Review failed dates', 'gigpress'), $record, true);
+		echo '</div>';
+		gigpress_schedule_close();
+	} elseif (isset($record['retried'])) {
+		echo '<p>' . esc_html__('These failures were retried. See the newer result in Schedule history.', 'gigpress') . '</p>';
+	}
+}
+
+function gigpress_schedule_history_screen(): void {
+	echo '<p>' . esc_html__('Your results for this site stay available for 24 hours. Open a result to edit a saved show or review failed dates.', 'gigpress') . '</p>';
+	$history = gigpress_schedule_history();
+	if (!$history) echo '<p>' . esc_html__('You have no recent schedules.', 'gigpress') . '</p>';
+	foreach ($history as $item) {
+		echo '<div class="gp-dates-panel"><h2>' . esc_html($item['artist'] . ' · ' . $item['date']) . '</h2>';
+		echo '<p>' . esc_html($item['counts']) . '</p>';
+		echo '<p>' . esc_html(sprintf(__('Created %1$s · Expires %2$s', 'gigpress'), wp_date('Y-m-d H:i:s', $item['created']),
+			wp_date('Y-m-d H:i:s', $item['expires']))) . '</p>';
+		gigpress_schedule_form($item);
+		gigpress_schedule_button('view', __('View results', 'gigpress'), $item);
+		gigpress_schedule_close();
+		echo '</div>';
+	}
 }
 
 function gigpress_schedule_screen(): array|WP_Error {
@@ -238,15 +264,18 @@ function gigpress_schedule_screen(): array|WP_Error {
 	$buffer = ob_get_level();
 	ob_start();
 	try {
-		$result = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? gigpress_schedule_submit(wp_unslash($_POST)) : array('kind' => 'entry');
+		$result = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' ? gigpress_schedule_submit(wp_unslash($_POST))
+			: array('kind' => ($_GET['gp_schedule'] ?? '') === 'history' ? 'history' : 'entry');
 		$kind = is_wp_error($result) ? 'error' : $result['kind'];
-		$headings = array('report' => __('Schedule results', 'gigpress'), 'entry' => __('Multiple dates', 'gigpress'), 'review' => __('Review dates', 'gigpress'), 'change' => __('Change performance', 'gigpress'), 'error' => __('Multiple dates', 'gigpress'));
+		$headings = array('history' => __('Schedule history', 'gigpress'), 'report' => __('Schedule results', 'gigpress'), 'entry' => __('Multiple dates', 'gigpress'), 'review' => __('Review dates', 'gigpress'), 'change' => __('Change performance', 'gigpress'), 'error' => __('Multiple dates', 'gigpress'));
 		echo '<div class="wrap gigpress gigpress-entry gp-dates"><h1>' . esc_html($headings[$kind]) . '</h1>';
 		echo '<p class="gp-schedule-links"><a href="' . esc_url(admin_url('admin.php?page=gigpress/gigpress.php')) . '">' . esc_html__('Add a show', 'gigpress')
-			. '</a><a href="' . esc_url(admin_url('admin.php?page=gigpress-shows')) . '">' . esc_html__('Shows', 'gigpress') . '</a></p>';
+			. '</a><a href="' . esc_url(admin_url('admin.php?page=gigpress-shows')) . '">' . esc_html__('Shows', 'gigpress') . '</a>';
+		if ($kind !== 'entry') echo '<a href="' . esc_url(gigpress_schedule_url()) . '">' . esc_html__('Multiple dates', 'gigpress') . '</a>';
+		if ($kind !== 'history') echo '<a href="' . esc_url(gigpress_schedule_url('history')) . '">' . esc_html__('Schedule history', 'gigpress') . '</a>';
+		echo '</p>';
 		if (is_wp_error($result)) {
 			echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html($result->get_error_message()) . '</p></div>';
-			echo '<a href="' . esc_url(gigpress_schedule_url()) . '">' . esc_html__('Start a new schedule', 'gigpress') . '</a>';
 		} else {
 			if (!empty($result['cancelled'])) echo '<div class="notice notice-info inline"><p>' . esc_html__('Schedule cancelled. No shows were saved.', 'gigpress') . '</p></div>';
 			if (!empty($result['errors'])) {
@@ -254,6 +283,7 @@ function gigpress_schedule_screen(): array|WP_Error {
 				foreach ($result['errors'] as $key => $message) echo '<li><a href="#gp-dates-' . esc_attr($key) . '">' . esc_html($message) . '</a></li>';
 				echo '</ul></div>';
 			}
+			if ($kind === 'history') gigpress_schedule_history_screen();
 			if ($kind === 'entry') gigpress_schedule_entry($result);
 			if ($kind === 'change') gigpress_schedule_change_form($result);
 			if ($kind === 'review') gigpress_schedule_comparison($result['record']);
@@ -266,6 +296,7 @@ function gigpress_schedule_screen(): array|WP_Error {
 		while (ob_get_level() > $buffer) ob_end_clean();
 		$message = __('The schedule could not be verified. Check Schedule history before trying again.', 'gigpress');
 		echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html($message) . '</p></div>';
+		echo '<a href="' . esc_url(gigpress_schedule_url('history')) . '">' . esc_html__('Schedule history', 'gigpress') . '</a>';
 		return new WP_Error('storage', $message);
 	} finally { $wpdb->suppress_errors($previous); }
 }

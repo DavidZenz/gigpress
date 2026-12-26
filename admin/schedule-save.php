@@ -44,6 +44,7 @@ function gigpress_schedule_confirm(array $record): array|WP_Error {
 		return new WP_Error('timezone', __('The site timezone changed. Review the dates and local times again.', 'gigpress'));
 	}
 	return gigpress_bulk_transaction($record, static function ($review, $report) {
+		if (isset($review['parent'])) gigpress_schedule_claim_retry($review, $report['token']);
 		gigpress_bulk_consume($review);
 		unset($report['input'], $report['overrides']);
 		gigpress_bulk_save($report, true);
@@ -64,4 +65,52 @@ function gigpress_schedule_confirm(array $record): array|WP_Error {
 		unset($row);
 		return $report;
 	});
+}
+
+function gigpress_schedule_failures(array $report): array {
+	if (!empty($report['retried'])) return array();
+	return array_values(array_filter($report['rows'], static fn($row) => $row['state'] === 'failed'));
+}
+
+/** Only failed occurrences from this report can enter a second review. */
+function gigpress_schedule_retry(array $report): array|WP_Error {
+	$rows = gigpress_schedule_failures($report);
+	if (!$rows || $report['timezone'] !== wp_timezone_string()) return gigpress_schedule_invalid();
+	foreach ($rows as &$row) {
+		$row['state'] = 'ready';
+		$row['problem'] = '';
+	}
+	unset($row);
+	$data = gigpress_schedule_snapshot($report['shared'], $rows);
+	$rows = gigpress_schedule_compare($rows, $data, $report['signature']);
+	$details = array_intersect_key($report, array_flip(array('shared', 'signature', 'timezone', 'names')));
+	return gigpress_schedule_open('review', $details + array('rows' => $rows, 'parent' => $report['token']), array(), $report['expires']);
+}
+
+function gigpress_schedule_claim_retry(array $review, string $next): void {
+	$parent = gigpress_bulk_read($review['parent'], true, 'dates');
+	if (!$parent || $parent['stage'] !== 'report' || $parent['shared'] !== $review['shared']
+		|| array_column(gigpress_schedule_failures($parent), 'key') !== array_column($review['rows'], 'key')) {
+		throw new RuntimeException('retry_unavailable');
+	}
+	$parent['retried'] = $next;
+	gigpress_bulk_save($parent);
+}
+
+/** Load summaries one report at a time. Never expose a token through a URL. */
+function gigpress_schedule_history(): array {
+	global $wpdb;
+	if (!gigpress_listing_allowed()) return array();
+	$prefix = gigpress_bulk_prefix('dates');
+	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_id DESC",
+		$wpdb->esc_like($prefix . 'report_') . '%'));
+	$history = array();
+	foreach ($names as $item) {
+		$token = substr($item['option_name'], strlen($prefix));
+		$report = gigpress_bulk_read($token, false, 'dates');
+		if (!$report || empty($report['rows'])) continue;
+		$history[$token] = array('token' => $token, 'created' => $report['created'], 'expires' => $report['expires'],
+			'artist' => $report['names']['artist'], 'date' => $report['rows'][0]['date'], 'counts' => gigpress_schedule_totals($report));
+	}
+	return $history;
 }
