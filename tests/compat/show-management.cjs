@@ -228,6 +228,8 @@ async function selection(page, js) {
     assert.deepEqual(await ids(page, true), [26, 2]);
     for (const [control, targets] of [[page.getByRole('button', { name: 'Trash show #7', exact: true }), [7]], ['trash', [2, 26]]]) {
         await go(page, control);
+        const summary = await page.locator('.wrap.gigpress > p').first().innerText();
+        assert.ok(summary.startsWith(targets.length === 1 ? '1 selected show.' : '2 selected shows.'), summary);
         assert.deepEqual(await page.locator('input[name="show_id[]"]').evaluateAll(fields => fields.map(f => Number(f.value))), targets);
         await go(page, page.locator('[name="trash_stage"][value="cancel"]'));
         assert.deepEqual(await ids(page, true), [26, 2]);

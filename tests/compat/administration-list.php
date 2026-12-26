@@ -105,7 +105,7 @@ function gigpress_administration_list_bulk() {
     $selection = array($a, $b, $already, $stale, $failed, $zero, $gone, $missing);
     $preview = gigpress_administration_list_preview(array_merge(array($a, $a), array_slice($selection, 1)), $state);
     $checks['explicit_ids_deduplicated'] = ($preview['outcome']['ids'] ?? null) === $selection;
-    $checks['selected_count_not_filtered_count'] = strpos($preview['html'], '8 selected show') !== false && strpos($preview['html'], '#' . $unselected . ' ') === false;
+    $checks['selected_count_not_filtered_count'] = strpos($preview['html'], '8 selected shows.') !== false && strpos($preview['html'], '#' . $unselected . ' ') === false;
     foreach ($selection as $id) $checks['preview_identity_' . $id] = strpos($preview['html'], '#' . $id) !== false;
     $confirm = gigpress_administration_list_confirmation($preview, $selection, $state);
     // A show is edited and another removed between review and confirmation.
@@ -126,7 +126,7 @@ function gigpress_administration_list_bulk() {
     unset($row);
     $checks['only_two_verified_status_transitions'] = gigpress_administration_list_snapshot() === $expected;
     $checks['truthful_changed_ids'] = ($result['outcome']['changed_ids'] ?? null) === array($a, $b);
-    $checks['truthful_count_text'] = strpos($result['html'], '2 shows moved to trash; 6 could not be changed') !== false;
+    $checks['truthful_count_text'] = strpos($result['html'], '2 shows moved to Trash. 6 shows could not be changed.') !== false;
     $rows = $result['outcome']['results'] ?? array();
     $checks['each_unique_selection_once'] = array_column($rows, 'show_id') === $selection;
     $expectedResults = array($a => 'changed', $b => 'changed', $already => 'already_trashed', $stale => 'stale', $failed => 'failed', $zero => 'stale', $gone => 'missing', $missing => 'missing');
@@ -363,7 +363,7 @@ function gigpress_administration_list_single() {
     $baseline = gigpress_administration_list_snapshot();
     $preview = gigpress_administration_list_preview(array($other), $state, $id);
     $checks = array('preview_no_row_changes' => $baseline === gigpress_administration_list_snapshot(),
-        'preview_count_one' => strpos($preview['html'], '1 selected show') !== false,
+        'preview_count_one' => strpos($preview['html'], '1 selected show.') !== false,
         'preview_identity_id' => strpos($preview['html'], '#' . $id) !== false,
         'preview_identity_date' => strpos($preview['html'], '2032-05-06') !== false,
         'preview_identity_artist_escaped' => strpos($preview['html'], 'List &lt;Band&gt;') !== false,
@@ -433,7 +433,7 @@ function gigpress_administration_list_single() {
         unset($row);
         $checks['confirm_exact_status_only_snapshot'] = $changed === $expected;
         $checks['confirm_changed_ids_one'] = ($result['outcome']['changed_ids'] ?? null) === array($id);
-        $checks['confirm_count_truthful'] = strpos($result['html'], '1 shows moved to trash') !== false;
+        $checks['confirm_count_truthful'] = strpos($result['html'], '1 show moved to Trash.') !== false;
         $checks['confirmed_return_uses_owned_state'] = ($result['outcome']['state'] ?? null) == $state;
         $checks['undo_only_actual_id'] = strpos(html_entity_decode($result['html'], ENT_QUOTES, 'UTF-8'), 'show_id=' . $id . '&') !== false;
         $replay = gigpress_administration_list_request($confirm);
@@ -462,6 +462,12 @@ function gigpress_administration_list_single() {
             && substr_count($render['html'], '<form') === 2 && substr_count($render['html'], '</form>') === 2
             && substr_count($render['html'], 'id="gp-shows-form"') === 1
             && strpos($render['html'], 'class="gp-permanent-start" method="post"') !== false;
+        $restored = gigpress_administration_list_request(array(), $undo, true, 'GET');
+        $checks['single_undo_message_and_snapshot'] = gigpress_administration_list_snapshot() === $baseline
+            && str_contains($restored['html'], '1 show restored.') && !str_contains($restored['html'], '0 shows were skipped');
+        $repeated = gigpress_administration_list_request(array(), $undo, true, 'GET');
+        $checks['single_repeat_undo_reports_skipped'] = gigpress_administration_list_snapshot() === $baseline
+            && str_contains($repeated['html'], '0 shows restored. 1 show was skipped');
     } else $checks['confirmed_protocol_exists'] = false;
     return $checks;
 }

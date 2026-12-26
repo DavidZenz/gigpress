@@ -423,7 +423,7 @@ function browser_guards() {
     $preview = browser_http($listUrl, $post);
     $review = '//form[.//input[@name="trash_token"]]';
     $confirm = browser_form($preview['html'], $review, $confirmUrl);
-    $checks['single_preview_no_write_and_exact_clicked_id'] = browser_snapshot() === $baseline && ($confirm['show_id'] ?? null) === array($ids[0]) && strpos($preview['html'], '1 selected show') !== false;
+    $checks['single_preview_no_write_and_exact_clicked_id'] = browser_snapshot() === $baseline && ($confirm['show_id'] ?? null) === array($ids[0]) && strpos($preview['html'], '1 selected show.') !== false;
     $checks['issued_intent_and_nonces'] = !empty($confirm['trash_token']) && !empty($confirm['_wpnonce']) && !empty($confirm['trash_cancel_nonce']);
     $cancel = array_merge($confirm, array('trash_stage' => 'cancel'));
     $response = browser_http($confirmUrl, $cancel);
@@ -447,14 +447,14 @@ function browser_guards() {
     $response = browser_http($confirmUrl, $confirm);
     $expected = $baseline;
     foreach ($expected['shows'] as &$row) if ($row['show_id'] === $ids[0]) $row['show_status'] = 'deleted'; unset($row);
-    $checks['single_confirm_status_only_exact_snapshot'] = browser_snapshot() === $expected && strpos($response['html'], '1 shows moved to trash') !== false;
+    $checks['single_confirm_status_only_exact_snapshot'] = browser_snapshot() === $expected && strpos($response['html'], '1 show moved to Trash.') !== false;
     browser_http($confirmUrl, $confirm); $checks['single_replay_no_write'] = browser_snapshot() === $expected;
     $bulkForm = '//form[@id="gp-shows-form" and .//button[@name="gp_action" and @value="trash"]]';
     $post = browser_form(browser_http($page)['html'], $bulkForm, $listUrl);
     $post['show_id'] = array($ids[1],$ids[2]); $post['gp_action'] = 'trash';
     $preview = browser_http($listUrl, $post);
     $bulk = browser_form($preview['html'], $review, $confirmUrl);
-    $checks['bulk_preview_exact_count_ids_no_write'] = ($bulk['show_id'] ?? null) === array($ids[1],$ids[2]) && strpos($preview['html'], '2 selected show') !== false && browser_snapshot() === $expected;
+    $checks['bulk_preview_exact_count_ids_no_write'] = ($bulk['show_id'] ?? null) === array($ids[1],$ids[2]) && strpos($preview['html'], '2 selected shows.') !== false && browser_snapshot() === $expected;
     $response = browser_http($confirmUrl, array_merge($bulk,array('trash_stage'=>'cancel')));
     $checks['bulk_cancel_no_write'] = browser_snapshot() === $expected;
     $post = browser_form($response['html'], $bulkForm, $listUrl);
@@ -463,7 +463,7 @@ function browser_guards() {
     $preview = browser_http($listUrl, $post); $bulk = browser_form($preview['html'], $review, $confirmUrl);
     $bulk['trash_stage'] = 'confirm'; $response = browser_http($confirmUrl, $bulk);
     foreach ($expected['shows'] as &$row) if (in_array($row['show_id'],array($ids[1],$ids[2]),true)) $row['show_status'] = 'deleted'; unset($row);
-    $checks['bulk_confirm_selected_only_status_snapshot'] = browser_snapshot() === $expected && strpos($response['html'], '2 shows moved to trash') !== false;
+    $checks['bulk_confirm_selected_only_status_snapshot'] = browser_snapshot() === $expected && strpos($response['html'], '2 shows moved to Trash.') !== false;
     // Actual unauthorized/nonce-invalid show submission uses the rendered add form too.
     $entryPage = '/wp-admin/admin.php?page=gigpress/gigpress.php';
     $entry = browser_form(browser_http($entryPage)['html'], '//form[.//input[@name="gpaction" and @value="add"]]');

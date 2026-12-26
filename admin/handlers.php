@@ -430,7 +430,10 @@ function gigpress_trash_blocked($state, $message) {
 }
 
 function gigpress_trash_preview_markup($intent, $token) {
-	echo '<div class="wrap gigpress"><h2>' . esc_html__('Review shows to move to trash', 'gigpress') . '</h2><p>' . esc_html(sprintf(__('%d selected show(s). Confirm to move these shows to trash, or Cancel to keep them.', 'gigpress'), count($intent['ids']))) . '</p><ul>';
+	$count = count($intent['ids']);
+	$summary = sprintf(_n('%s selected show. Confirm to move it to Trash, or cancel to keep it.',
+		'%s selected shows. Confirm to move them to Trash, or cancel to keep them.', $count, 'gigpress'), number_format_i18n($count));
+	echo '<div class="wrap gigpress"><h2>' . esc_html__('Review before moving to Trash', 'gigpress') . '</h2><p>' . esc_html($summary) . '</p><ul>';
 	foreach ($intent['ids'] as $id) echo '<li>' . esc_html($intent['identities'][$id]) . '</li>';
 	echo '</ul><form method="post" action="' . esc_url(gigpress_list_url($intent['state'])) . '"><input type="hidden" name="gpaction" value="delete" /><input type="hidden" name="trash_token" value="' . esc_attr($token) . '" />';
 	gigpress_list_state_fields($intent['state']);
@@ -536,7 +539,13 @@ function gigpress_trash_show_operation(?array $selection = null) {
 			$item['link_text'] = $editable ? __('Edit show and review details', 'gigpress') : __('View list and reselect shows', 'gigpress');
 		}
 		unset($item);
-		echo '<div class="notice ' . (count($changed) === count($ids) ? 'notice-success' : 'notice-warning') . '" role="status"><p>' . esc_html(sprintf(__('%1$d shows moved to trash; %2$d could not be changed.', 'gigpress'), count($changed), count($ids) - count($changed))) . ' ';
+		$moved = count($changed);
+		$failed = count($ids) - $moved;
+		$summary = sprintf(_n('%s show moved to Trash.', '%s shows moved to Trash.', $moved, 'gigpress'), number_format_i18n($moved));
+		if ($failed) {
+			$summary .= ' ' . sprintf(_n('%s show could not be changed.', '%s shows could not be changed.', $failed, 'gigpress'), number_format_i18n($failed));
+		}
+		echo '<div class="notice ' . ($failed ? 'notice-warning' : 'notice-success') . '" role="status"><p>' . esc_html($summary) . ' ';
 		$undo = gigpress_list_url($state, array('gpaction' => 'undo', 'show_id' => implode(',', $changed), 'undo_token' => $token));
 		$use_form = count($changed) > max(GIGPRESS_LIST_SIZES) || strlen($undo) > 1900;
 		if ($changed && !$use_form) echo '<a href="' . esc_url(wp_nonce_url($undo, 'gigpress-action')) . '">' . esc_html__('Undo', 'gigpress') . '</a> ';
@@ -941,7 +950,12 @@ function gigpress_undo_operation($type) {
 			else $skipped++;
 		}
 		gigpress_list_query($state);
-		echo '<div class="notice notice-info" role="status"><p>' . esc_html(sprintf(__('%1$d shows restored; %2$d were already restored, missing or could not be changed.', 'gigpress'), $restored, $skipped)) . ' <a href="' . esc_url(gigpress_list_url($state)) . '">' . esc_html__('View list', 'gigpress') . '</a></p></div>';
+		$summary = sprintf(_n('%s show restored.', '%s shows restored.', $restored, 'gigpress'), number_format_i18n($restored));
+		if ($skipped) {
+			$summary .= ' ' . sprintf(_n('%s show was skipped. It was already restored, missing or unavailable.',
+				'%s shows were skipped. They were already restored, missing or unavailable.', $skipped, 'gigpress'), number_format_i18n($skipped));
+		}
+		echo '<div class="notice notice-info" role="status"><p>' . esc_html($summary) . ' <a href="' . esc_url(gigpress_list_url($state)) . '">' . esc_html__('View list', 'gigpress') . '</a></p></div>';
 		return array('status' => 'restored', 'restored' => $restored, 'skipped' => $skipped, 'state' => $state);
 	}
 	
