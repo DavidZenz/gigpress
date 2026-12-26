@@ -38,18 +38,19 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 **Canonical refs**: `admin/shows.php`, `admin/handlers.php`, `admin/listing-builder.php`, `lib/calendar-selection.php`, `admin/csv-selection.php`, `scripts/gigpress-admin.js`, `css/gigpress-admin.css`, `tests/compat/administration-list.php`, `tests/compat/hardening-archive-bench.php`
 **UI hint**: yes
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
+
 **Wave 1**
 - [x] 21-01-PLAN.md — Search and filter live shows
 
-**Wave 2** *(blocked on Wave 1 completion)*
+**Wave 2**
 - [x] 21-02-PLAN.md — Keep an exact selection across pages
 
-**Wave 3** *(blocked on Wave 2 completion)*
+**Wave 3**
 - [x] 21-03-PLAN.md — Make the Shows screen usable with or without scripts
 
-**Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 21-04-PLAN.md — Verify the installed workflow and archive behavior
+**Wave 4**
+- [x] 21-04-PLAN.md — Verify the installed workflow and archive behavior
 
 ### Phase 22: Bulk Editing
 
@@ -103,7 +104,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 21. Advanced Show Management | 3/4 | In Progress|  |
+| 21. Advanced Show Management | 4/4 | In Progress | — |
 | 22. Bulk Editing | 0/TBD | Not started | — |
 | 23. Multiple-date Scheduling | 0/TBD | Not started | — |
 | 24. Rescheduling and Calendar Continuity | 0/TBD | Not started | — |

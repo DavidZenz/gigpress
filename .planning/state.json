@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 21",
-    "label": "Continue Phase 21",
-    "reason": "Plan 03 passed. Next verify installed browser behavior, performance and upgrade compatibility."
+    "command": "/gsd:verify-work 21",
+    "label": "Verify Phase 21",
+    "reason": "Plan 04 passed all 129 compatibility jobs. Verify the phase and its six requirements."
   },
-  "updated_at": "2026-12-26T11:33:11Z"
+  "updated_at": "2026-12-26T14:02:14Z"
 }

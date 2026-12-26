@@ -5,17 +5,17 @@ milestone_name: Show Management and Tour Scheduling
 current_phase: 21
 current_phase_name: Advanced Show Management
 status: Executing Phase 21
-stopped_at: Plan 03 passed. Next verify installed browser behavior, performance and upgrade compatibility.
-last_updated: "2026-12-26T11:33:11Z"
+stopped_at: Plan 04 passed all 129 compatibility jobs. Verify the phase and its six requirements.
+last_updated: "2026-12-26T14:02:14Z"
 last_activity: 2026-12-26
-last_activity_desc: Plan 03 passed. Next verify installed browser behavior, performance and upgrade compatibility.
-state_head: c3aaae064d2a32c4c4e5338963e99f587ef28869
+last_activity_desc: Plan 04 passed all 129 compatibility jobs. Verify the phase and its six requirements.
+state_head: d8622aa569edd5a3ca70f394045703d6aaefbd6e
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 3
-  percent: 75
+  completed_plans: 4
+  percent: 100
 ---
 
 # Project State
@@ -32,21 +32,21 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 21 (Advanced Show Management)
 Total Phases: 4
-Plan: 3 of 4 complete
-Progress: 75%
+Plan: 4 of 4 complete
+Progress: 100%
 Status: Executing Phase 21
-Last activity: 2026-12-26 — Plan 03 passed. Next verify installed browser behavior, performance and upgrade compatibility.
+Last activity: 2026-12-26 — Plan 04 passed all 129 compatibility jobs. Verify the phase and its six requirements.
 
 ## Accumulated Context
 
-[GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) is published and verified. Keep its status-preserving Trash Undo, listing settings, shortcode and block output, CSV workflows and calendar identities intact. Use its verified ZIP and manifest for the next upgrade rehearsal. The checked-in previous-version pin is still 2.7.0.
+[GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) is published and verified. Keep its status-preserving Trash Undo, listing settings, shortcode and block output, CSV workflows and calendar identities intact. The [upgrade baseline](../tools/release/baseline.json) now pins its verified ZIP and manifest.
 
 No open work carried over from the [previous audit](milestones/v2.7.0-MILESTONE-AUDIT.md). No pending todos or technical blockers. The 2.7.1 baseline checks do not qualify a 2.8.0 release.
 
 ## Session Continuity
 
 Last Date: 2026-12-26
-Stopped At: Plan 03 passed. Next verify installed browser behavior, performance and upgrade compatibility.
-Resume File: .planning/phases/21-advanced-show-management/21-04-PLAN.md
+Stopped At: Plan 04 passed all 129 compatibility jobs. Verify the phase and its six requirements.
+Resume File: .planning/phases/21-advanced-show-management/21-04-SUMMARY.md
 
-Run the four Phase 21 plans in order. Bulk editing begins in Phase 22. Preserve the [release process](../docs/releasing.md) for explicitly approved publication.
+Verify the four completed Phase 21 plans. Bulk editing begins in Phase 22. Preserve the [release process](../docs/releasing.md) for explicitly approved publication.
