@@ -303,9 +303,10 @@ function browser_dom($html) {
     return new DOMXPath($dom);
 }
 
-function browser_form($html, $query) {
+function browser_form($html, $query, &$action = null) {
     $xpath = browser_dom($html); $forms = $xpath->query($query);
     if ($forms->length !== 1) throw new RuntimeException('Expected one real form: ' . $query);
+    $action = $forms->item(0)->getAttribute('action');
     $values = array();
     foreach ($xpath->query('.//input | .//select | .//textarea', $forms->item(0)) as $control) {
         $name = $control->getAttribute('name'); $type = $control->getAttribute('type');
@@ -410,46 +411,57 @@ function browser_guards() {
     foreach ($xpath->query('//input[@name="show_id[]" and @type="checkbox"]') as $node) $ids[] = $node->getAttribute('value');
     $checks['explicit_rendered_selection_available'] = count($ids) === 10 && count(array_unique($ids)) === 10;
     if (count($ids) < 4) return $checks;
-    $post = browser_form($form['html'], '//form[.//input[@name="trash_stage"]]');
+    // The page nonce binds the list to its rendered action URL. Only the clicked submit button is successful.
+    $row = '//form[@id="gp-shows-form" and .//button[@name="trash_single_id" and @value="' . $ids[0] . '"]]';
+    $post = browser_form($form['html'], $row, $listUrl);
     $post['show_id'] = array($ids[1]); $post['trash_single_id'] = $ids[0];
     $baseline = browser_snapshot();
-    $preview = browser_http($page, $post);
-    $confirm = browser_form($preview['html'], '//form[.//input[@name="trash_token"]]');
+    $invalidPage = browser_http($listUrl, array_merge($post, array('gp_page_nonce' => 'invalid')));
+    $checks['invalid_page_nonce_blocks_preview'] = browser_snapshot() === $baseline
+        && strpos($invalidPage['html'], 'The list or selection changed') !== false
+        && browser_dom($invalidPage['html'])->query('//input[@name="trash_token"]')->length === 0;
+    $preview = browser_http($listUrl, $post);
+    $review = '//form[.//input[@name="trash_token"]]';
+    $confirm = browser_form($preview['html'], $review, $confirmUrl);
     $checks['single_preview_no_write_and_exact_clicked_id'] = browser_snapshot() === $baseline && ($confirm['show_id'] ?? null) === array($ids[0]) && strpos($preview['html'], '1 selected show') !== false;
     $checks['issued_intent_and_nonces'] = !empty($confirm['trash_token']) && !empty($confirm['_wpnonce']) && !empty($confirm['trash_cancel_nonce']);
     $cancel = array_merge($confirm, array('trash_stage' => 'cancel'));
-    $response = browser_http($page, $cancel);
+    $response = browser_http($confirmUrl, $cancel);
     $checks['single_cancel_no_write_and_text'] = browser_snapshot() === $baseline && strpos($response['html'], 'Canceled. No shows were changed') !== false;
-    $confirm['trash_stage'] = 'confirm'; browser_http($page, $confirm);
+    $checks['single_cancel_retains_checked_neighbor'] = (browser_form($response['html'], $row)['show_id'] ?? null) === array($ids[1]);
+    $confirm['trash_stage'] = 'confirm'; browser_http($confirmUrl, $confirm);
     $checks['cancel_consumes_intent'] = browser_snapshot() === $baseline;
-    $direct = array_merge($post, array('trash_stage' => 'confirm', 'trash_token' => ''));
-    browser_http($page, $direct);
-    $checks['direct_bypass_no_write'] = browser_snapshot() === $baseline;
-    $preview = browser_http($page, $post);
-    $confirm = browser_form($preview['html'], '//form[.//input[@name="trash_token"]]'); $confirm['trash_stage'] = 'confirm';
-    $invalid = array_merge($confirm, array('_wpnonce' => 'invalid')); browser_http($page, $invalid);
+    $direct = browser_http($confirmUrl, array_merge($confirm, array('trash_token' => '')));
+    $checks['direct_bypass_no_write'] = browser_snapshot() === $baseline && strpos($direct['html'], 'This confirmation is invalid or expired') !== false;
+    $preview = browser_http($listUrl, $post);
+    $confirm = browser_form($preview['html'], $review, $confirmUrl); $confirm['trash_stage'] = 'confirm';
+    $invalid = array_merge($confirm, array('_wpnonce' => 'invalid')); browser_http($confirmUrl, $invalid);
     $checks['invalid_confirm_nonce_no_write'] = browser_snapshot() === $baseline;
-    $tampered = array_merge($confirm, array('show_id' => array($ids[1]))); browser_http($page, $tampered);
+    $tampered = array_merge($confirm, array('show_id' => array($ids[1]))); browser_http($confirmUrl, $tampered);
     $checks['tampered_selection_no_write'] = browser_snapshot() === $baseline;
-    browser_http($page . '&' . http_build_query($confirm));
+    browser_http($confirmUrl . '&' . http_build_query($confirm));
     $checks['get_confirm_no_write'] = browser_snapshot() === $baseline;
     $checks['subscriber_login'] = browser_login('browser-subscriber','subscriber');
-    $unauthorized = browser_http($page, $confirm, 'subscriber');
+    $unauthorized = browser_http($confirmUrl, $confirm, 'subscriber');
     $checks['unauthorized_confirm_no_write'] = $unauthorized['status'] === 403 && browser_snapshot() === $baseline;
-    $response = browser_http($page, $confirm);
+    $response = browser_http($confirmUrl, $confirm);
     $expected = $baseline;
     foreach ($expected['shows'] as &$row) if ($row['show_id'] === $ids[0]) $row['show_status'] = 'deleted'; unset($row);
     $checks['single_confirm_status_only_exact_snapshot'] = browser_snapshot() === $expected && strpos($response['html'], '1 shows moved to trash') !== false;
-    browser_http($page, $confirm); $checks['single_replay_no_write'] = browser_snapshot() === $expected;
-    $post = browser_form(browser_http($page)['html'], '//form[.//input[@name="trash_stage"]]');
-    $post['show_id'] = array($ids[1],$ids[2]);
-    $preview = browser_http($page, $post);
-    $bulk = browser_form($preview['html'], '//form[.//input[@name="trash_token"]]');
+    browser_http($confirmUrl, $confirm); $checks['single_replay_no_write'] = browser_snapshot() === $expected;
+    $bulkForm = '//form[@id="gp-shows-form" and .//button[@name="gp_action" and @value="trash"]]';
+    $post = browser_form(browser_http($page)['html'], $bulkForm, $listUrl);
+    $post['show_id'] = array($ids[1],$ids[2]); $post['gp_action'] = 'trash';
+    $preview = browser_http($listUrl, $post);
+    $bulk = browser_form($preview['html'], $review, $confirmUrl);
     $checks['bulk_preview_exact_count_ids_no_write'] = ($bulk['show_id'] ?? null) === array($ids[1],$ids[2]) && strpos($preview['html'], '2 selected show') !== false && browser_snapshot() === $expected;
-    browser_http($page, array_merge($bulk,array('trash_stage'=>'cancel')));
+    $response = browser_http($confirmUrl, array_merge($bulk,array('trash_stage'=>'cancel')));
     $checks['bulk_cancel_no_write'] = browser_snapshot() === $expected;
-    $preview = browser_http($page, $post); $bulk = browser_form($preview['html'], '//form[.//input[@name="trash_token"]]');
-    $bulk['trash_stage'] = 'confirm'; $response = browser_http($page, $bulk);
+    $post = browser_form($response['html'], $bulkForm, $listUrl);
+    $checks['bulk_cancel_retains_selection'] = ($post['show_id'] ?? null) === array($ids[1],$ids[2]);
+    $post['gp_action'] = 'trash';
+    $preview = browser_http($listUrl, $post); $bulk = browser_form($preview['html'], $review, $confirmUrl);
+    $bulk['trash_stage'] = 'confirm'; $response = browser_http($confirmUrl, $bulk);
     foreach ($expected['shows'] as &$row) if (in_array($row['show_id'],array($ids[1],$ids[2]),true)) $row['show_status'] = 'deleted'; unset($row);
     $checks['bulk_confirm_selected_only_status_snapshot'] = browser_snapshot() === $expected && strpos($response['html'], '2 shows moved to trash') !== false;
     // Actual unauthorized/nonce-invalid show submission uses the rendered add form too.
