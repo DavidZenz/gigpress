@@ -1,6 +1,6 @@
 ---
 phase: 23-multiple-date-scheduling
-verified: "2026-12-26T18:20:14Z"
+verified: "2026-12-26T21:02:21Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -80,7 +80,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:1d77e3461e3324cfeb69a0124b8a2655ec1213191452ddf8e9bc116764aef1fe"
+covered_digest: "v2:sha256:14b54a16fffcd9e1e9553f4c6fde2849e2f315e5ece822ad6813a599d8d188b4"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -109,3 +109,11 @@ All four plans and eight tasks passed. See the [implementation review](23-REVIEW
 The shared transaction requires InnoDB. Each preview accepts up to 100 proposed performances. Nonexistent or repeated clock times require an explicit correction. Reviews last 15 minutes and private results last 24 hours. Physical cleanup depends on WordPress scheduled work. Browser evidence covers Chromium with scripts on and off.
 
 The plugin version stays at 2.7.1. [Phase 24](../24-rescheduling-and-calendar-continuity/24-HANDOFF.md) covers moving existing shows, public continuity, upgrades and final package qualification.
+
+## Rechecked with Phase 24
+
+The [Phase 24 installed rehearsal](../24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) at `7f57a6d` passed all [129 jobs](../24-rescheduling-and-calendar-continuity/24-RESULTS.json). WordPress 7.0.9 and 7.1.5 ran the administration workflows with scripts off and on. The earlier evidence above remains a record of the original builds.
+
+All nine administration jobs reported 81 required scheduling checks and the 16 full hardening jobs reported three scheduling lifecycle checks each. The [installed date workflow](../../../tests/compat/multiple-date-scheduling.cjs) repeated entry, exclusions, individual overrides, a competing submission, private history and independent editing. The optional layout and axe-core checks ran again with the installed package.
+
+The [rescheduling workflow](../../../tests/compat/rescheduling.cjs) consumed those same twelve-show sets directly. The individual venue, untimed occurrence, revised price and two-day spans survived the move and Undo. The [upgrade check](../../../tests/compat/updates/browser.cjs) and spreadsheet round trip passed alongside the original Add, Copy and CSV cases.

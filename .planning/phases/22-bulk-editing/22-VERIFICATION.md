@@ -1,6 +1,6 @@
 ---
 phase: 22-bulk-editing
-verified: "2026-12-26T18:20:03Z"
+verified: "2026-12-26T21:02:21Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -66,7 +66,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:51c59a6164c328e47ddfe36fa4065759be51aac6a5390550299f2e95c379d304"
+covered_digest: "v2:sha256:f409fca6aa33b3e9fc93523e5f5d9ec10c711e8cea08ceb9425f0f5bb6a81312"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -100,3 +100,11 @@ On December 26 the shared files were rechecked against `3769115` in the [Phase 2
 
 - All nine administration jobs reported the 48 required bulk checks. All 16 full hardening jobs reported the two bulk uninstall checks and the permanent-deletion check. The [detailed reruns](../23-multiple-date-scheduling/23-VALIDATION.md#results) passed all 257 list-bulk checks and 320 hardening checks.
 - [Edit history](../../../admin/bulk-store.php) and scheduling history use distinct namespaces. Confirmation and Undo retained their verified transaction, retry and expiry behavior. The [installed bulk check](../../../tests/compat/bulk-editing.cjs) passed with both script modes on WordPress 7.0.9 and 7.1.5 before the visitor and [scheduling checks](../../../tests/compat/multiple-date-scheduling.cjs) ran.
+
+## Rechecked with Phase 24
+
+The [Phase 24 installed rehearsal](../24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) at `7f57a6d` passed all [129 jobs](../24-rescheduling-and-calendar-continuity/24-RESULTS.json). WordPress 7.0.9 and 7.1.5 ran the administration workflows with scripts off and on. The earlier evidence above remains a record of the original builds.
+
+All nine administration jobs reported 48 required bulk editing checks. All 16 full hardening jobs reported the two bulk uninstall checks and the permanent-deletion check. The [installed bulk workflow](../../../tests/compat/bulk-editing.cjs) again exercised correction, cancellation, private history, two-tab protection and status-preserving Undo. The focused rerun covered all 304 bulk and rescheduling assertions. The installed run also exercised the optional axe-core checks on the edit screens.
+
+[Shared storage](../../../admin/bulk-store.php) keeps move results separate from edits and scheduling. The [tour](../../../tests/compat/rescheduling.cjs) used a regular bulk status edit to cancel one performance and mark two others sold out after rescheduling. The other nine statuses and all existing IDs survived.

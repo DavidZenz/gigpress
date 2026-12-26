@@ -1,6 +1,6 @@
 ---
 phase: 21-advanced-show-management
-verified: "2026-12-26T18:20:02Z"
+verified: "2026-12-26T21:02:20Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -73,7 +73,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:614349495e6a21b5fffa4ac960894361c379df2b6171a9ae40002f9b4a002153"
+covered_digest: "v2:sha256:ca6fada8c41e6f857648566df14751b3964fec9a92825b29c157edfdf1adbdfb"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -117,3 +117,11 @@ On December 26 the shared files were rechecked against `3769115` in the [Phase 2
 
 - The [search and selection test](../../../tests/compat/show-management.cjs) ran first on each installed visitor site. It covered search, date and status filters, exact cross-page selection, row return and reviewed Trash with and without scripts. The [bulk check](../../../tests/compat/bulk-editing.cjs) returned to the selection after cancellation. The [visitor check](../../../tests/compat/visitor-filters.cjs) still verified mixed-status Trash and restoration before scheduling added any new shows.
 - The [archive benchmark](../../../tests/compat/hardening-archive-bench.php) passed. The [administration rerun](../23-multiple-date-scheduling/23-VALIDATION.md#results) included 34 single-action checks, 360 list-navigation checks and 257 bulk checks. Existing edit links, Copy and saved selections remained available alongside Multiple dates.
+
+## Rechecked with Phase 24
+
+The [Phase 24 installed rehearsal](../24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) at `7f57a6d` passed all [129 jobs](../24-rescheduling-and-calendar-continuity/24-RESULTS.json). WordPress 7.0.9 and 7.1.5 ran the administration workflows with scripts off and on. The earlier evidence above remains a record of the original builds.
+
+The [installed Shows workflow](../../../tests/compat/show-management.cjs) again verified search, intersecting filters, navigation, exact cross-page selection, row actions and reviewed Trash. The [archive benchmark](../../../tests/compat/hardening-archive-bench.php) passed. The focused PHP 8.6 administration rerun passed 34 single-action checks, 360 navigation checks and 304 bulk and rescheduling checks.
+
+The [new workflow](../../../tests/compat/rescheduling.cjs) opened the command from a selection spanning two pages, cancelled and compared the exact selected IDs. The update tests reopened the previously saved scope and page size. Public checks retained the existing mixed-status Trash and restoration exercise.
