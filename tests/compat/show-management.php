@@ -78,3 +78,67 @@ function gigpress_management_filters() {
         gigpress_list_state(array('scope' => 'all', 'limit' => 50));
     return $checks;
 }
+
+/** Exercise the same native request boundary used before the admin list is rendered. */
+function gigpress_management_selection() {
+    global $wpdb;
+    if (!function_exists('gigpress_list_submit')) return array('selection_handler' => false);
+    $fixture = gigpress_administration_list_seed(26);
+    $ids = $fixture['ids'];
+    $start = array_replace($fixture['state'], array('sort' => 'asc'));
+    $checks = array();
+    $form = static function ($state, $action, $checked = array()) {
+        $page = gigpress_list_page($state);
+        return array('gp_action' => $action, 'gp_complete' => '1', 'show_id' => array_map('strval', $checked),
+            'gp_page_nonce' => wp_create_nonce(gigpress_list_page_action($state, $page)),
+            '_wpnonce' => wp_create_nonce('gigpress-action'));
+    };
+    $send = static function ($state, $action, $checked = array(), $fields = array()) use ($form) {
+        return gigpress_list_submit($state, $form($state, $action, $checked) + $fields);
+    };
+    $selection = static function ($state) { return gigpress_list_page($state)['selected']; };
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $snapshot = gigpress_administration_list_snapshot();
+    $page2 = $send($start, 'page-2', array($ids[1], $ids[4]))['state'];
+    $checks['page_two_keeps_first'] = $page2['gp-page'] === 2 && $selection($page2) === array($ids[1], $ids[4]);
+    $stale = $form($page2, 'page-1', array($ids[10]));
+    $page3 = $send($page2, 'page-3', array($ids[13]))['state'];
+    $three = array($ids[1], $ids[4], $ids[13]);
+    $checks['reject_older_tab'] = is_wp_error(gigpress_list_submit($page2, $stale)) && $selection($page3) === $three;
+    $last = $send($page3, 'select-page')['state'];
+    $checks['only_visible_page'] = $selection($last) === array_merge($three, array_slice($ids, 20));
+    $last = $send($last, 'clear-page', array_slice($ids, 20))['state'];
+    $checks['clear_visible_only'] = $selection($last) === $three;
+    $first = $send($last, 'page-1')['state'];
+    $kept = array($ids[4], $ids[13]);
+    $display = $send($first, 'apply', array($ids[4]), array_replace($start, array('sort' => 'desc', 'limit' => '25')))['state'];
+    $checks['sort_limit_and_deselect'] = $display['limit'] === 25 && $display['sort'] === 'desc' && $selection($display) === $kept;
+    $review = $send($display, 'review', $kept)['state'];
+    $checks['review_exact_rows'] = array_map('intval', array_column(gigpress_list_page($review)['rows'], 'show_id')) === array_reverse($kept);
+    $display = $send($review, 'back', $kept)['state'];
+    $checks['review_back'] = !isset($display['gp_review']) && $selection($display) === $kept;
+    foreach (array('scope-past', 'reset', 'apply') as $action) {
+        $warning = $send($display, $action, $kept, $start + array('gp_search' => '#123'));
+        $checks['warn_' . $action] = $warning['kind'] === 'warning' && $selection($warning['state']) === $kept;
+    }
+    $checks['new_list_is_independent'] = !$selection($start);
+    $bad = $form($display, 'page-2', $kept);
+    foreach (array('gp_complete' => '', 'gp_page_nonce' => 'old', 'show_id' => array($ids[0]), 'gp_action' => 'refresh-all') as $key => $value) {
+        $checks['blocked_' . $key] = is_wp_error(gigpress_list_submit($display, array_replace($bad, array($key => $value))))
+            && $selection($display) === $kept;
+    }
+    $owner = get_current_user_id();
+    $other = get_user_by('login', 'list-preferences');
+    wp_set_current_user($other->ID);
+    $checks['private_selection'] = !$selection($display) && is_wp_error(gigpress_list_submit($display, $bad));
+    wp_set_current_user(0);
+    $checks['permission_required'] = is_wp_error(gigpress_list_submit($start, $form($start, 'page-2')));
+    wp_set_current_user($owner);
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), array('show_id' => $ids[19]));
+    $checks['shifted_page_rejected'] = is_wp_error(gigpress_list_submit($display, $bad)) && $selection($display) === $kept;
+    $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'active'), array('show_id' => $ids[19]));
+    $checks['selection_only_no_writes'] = $snapshot === gigpress_administration_list_snapshot();
+    $cleared = $send($display, 'clear', $kept)['state'];
+    $checks['clear_invalidates_old_reference'] = !$selection($cleared) && !$selection($display) && is_wp_error(gigpress_list_submit($display, $bad));
+    return $checks;
+}
