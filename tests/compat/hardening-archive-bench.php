@@ -34,6 +34,7 @@ function gigpress_hardening_archive_bench() {
 			$wpdb->query('INSERT INTO ' . GIGPRESS_SHOWS . ' (show_artist_id,show_venue_id,show_date,show_expire,show_time,show_status,show_notes) VALUES ' . implode(',', $values));
 			$size = ($batch + 1) * 1000;
 			if (!in_array($size, array(1000, 10000, 50000), true)) continue;
+			$measurements[$size]['shows'] = gigpress_benchmark_show_list($size, $artists, $venue, $measure, $checks);
 			if ($size === 50000) {
 				delete_option('gigpress_calendar_identity_state');
 				$start = microtime(true); $memory = memory_get_usage(true);
@@ -77,4 +78,40 @@ function gigpress_hardening_archive_bench() {
 		foreach (array('gp_bench_artist', 'gp_bench_expire') as $index) if (in_array($index, $indexes, true)) $wpdb->query('ALTER TABLE ' . GIGPRESS_SHOWS . ' DROP INDEX ' . $index);
 	}
 	return array('checks' => $checks, 'measurements' => $measurements);
+}
+
+/** Compare exact pages to the fixture generator, independent of production joins and predicates. */
+function gigpress_benchmark_show_list($size, $artists, $venue, $measure, &$checks) {
+	global $wpdb;
+	$first = (int) $wpdb->get_var('SELECT MIN(show_id) FROM ' . GIGPRESS_SHOWS);
+	$wide = array();
+	$narrow = array();
+	for ($n = 0; $n < $size; $n++) {
+		if ($n % 11 === 0) continue; // Trash.
+		if ($n % 20 !== 0 && count($wide) < 75) $wide[] = $first + $n; // Earlier date sorts first.
+		if (in_array($n % 100, array(0, 20), true)) $narrow[] = $first + $n;
+	}
+	$search = gigpress_list_state(array('scope' => 'all', 'gp_search' => 'Vienna', 'gp-page' => 3, 'limit' => 25));
+	$filters = gigpress_list_state(array('scope' => 'all', 'gp_search' => 'Archive Band', 'gp_status' => array('active'),
+		'artist_id' => array($artists[0], $artists[20]), 'venue_id' => array($venue), 'gp_from' => '2032-05-06',
+		'gp_through' => '2032-05-06', 'gp-page' => 2, 'limit' => 10));
+	$selected = array_slice($narrow, 0, 25);
+	$cases = array(
+		'search' => array($search, array(), $size - (int) ceil($size / 11), array_slice($wide, 50), 2),
+		'filters' => array($filters, array(), count($narrow), array_slice($narrow, 10, 10), 4),
+		'review' => array($filters + array('gp_review' => 1), array_merge($selected, array($first, $first + 1)),
+			count($selected), array_slice($selected, 10, 10), 5),
+	);
+	$results = array();
+	foreach ($cases as $name => [$state, $selection, $count, $expected, $queries]) {
+		$load = static function () use ($state, $selection) { return gigpress_list_query($state, $selection); };
+		$page = $load();
+		$results[$name] = $measure($load) + array('matches' => $page['count'], 'rows' => count($page['rows']));
+		$checks['shows_' . $size . '_' . $name . '_exact_page'] = $page['count'] === $count
+			&& $page['total_pages'] === (int) ceil($count / $state['limit'])
+			&& array_map('intval', array_column($page['rows'], 'show_id')) === $expected
+			&& (!$selection || $page['selected'] === $selected);
+		$checks['shows_' . $size . '_' . $name . '_bounded_queries'] = $results[$name]['median_queries'] === $queries;
+	}
+	return $results;
 }

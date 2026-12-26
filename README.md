@@ -54,6 +54,21 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
 
+### Find and select shows in the admin screen
+
+Open **GigPress → Shows**. Choose **All**, **Upcoming** or **Past**. The numbers next to these choices cover the whole schedule. The matching count reflects your filters. Shows in Trash stay out of both counts.
+
+- Search for text in an artist, venue, city or tour name. Enter a show number such as `#123` for one performance. Choose **All** if you are unsure of the date.
+- Use **From**, **Through** or both. A multi-day show appears if any day overlaps the range. Check one or more statuses, or leave them unchecked to include every status.
+- Expand **Artists, tours and venues**. Choose up to 25 names per group. For example, two artists and one venue find shows by either artist at that venue. With JavaScript off, enter a name in a group and choose **Apply filters** to narrow the choices.
+- Choose **Apply filters** after changing the search, dates, status, names, order or page size. **Reset filters** keeps the current scope, order and page size.
+
+Check the shows you need. **Select this page** checks only the visible rows. Paging, sorting and changing the page size keep your checks. Choose **Save selection** to refresh the count without JavaScript or before opening **Edit** or **Copy**. **Back to Shows** returns to the same list.
+
+Use **Review selection** to see exactly which shows you checked. **Clear selection** keeps your filters. When a filter or scope change would clear checked shows, choose **Cancel** to keep them. A saved selection is private to your account and site. It expires two hours after the last change and can end sooner if the site clears its temporary storage.
+
+**Trash selected shows** opens a separate confirmation for the checked shows across all pages. The **Trash** button on a row acts only on that show. Review the numbers and names before confirming.
+
 ### Use the GigPress Shows block
 
 Starting with GigPress 2.7.0, anyone who can edit a post or page can insert **GigPress Shows**. The block starts with upcoming dates. You can build a listing even when someone else manages the shows.
