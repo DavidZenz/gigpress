@@ -72,19 +72,27 @@ function gigpress_bulk_expire(string $key): void {
 }
 
 /** Collect small summaries for this owner only. Load one report at a time, newest first. */
-function gigpress_bulk_history(): array {
+function gigpress_bulk_history(bool $move = false): array {
 	global $wpdb;
 	if (!gigpress_listing_allowed()) return array();
-	$prefix = gigpress_bulk_prefix();
+	$channel = $move ? 'move' : 'edit';
+	$prefix = gigpress_bulk_prefix($channel);
 	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_id DESC",
 		$wpdb->esc_like($prefix . 'report_') . '%'));
 	$history = array();
 	foreach ($names as $item) {
 		$token = substr($item['option_name'], strlen($prefix));
-		$record = gigpress_bulk_read($token);
+		$record = gigpress_bulk_read($token, false, $channel);
 		if (!$record) continue;
-		$fields = array_intersect_key(gigpress_bulk_fields(), $record['patch']);
-		$history[$token] = array('fields' => wp_sprintf_l('%l', array_values($fields)), 'token' => $token, 'created' => $record['created'], 'expires' => $record['expires'],
+		if ($move) {
+			$days = abs($record['offset']);
+			$format = $record['offset'] < 0 ? _n('%s day earlier', '%s days earlier', $days, 'gigpress')
+				: _n('%s day later', '%s days later', $days, 'gigpress');
+			$fields = sprintf($format, number_format_i18n($days));
+		} else {
+			$fields = wp_sprintf_l('%l', array_values(array_intersect_key(gigpress_bulk_fields(), $record['patch'])));
+		}
+		$history[$token] = array('channel' => $channel, 'fields' => $fields, 'token' => $token, 'created' => $record['created'], 'expires' => $record['expires'],
 			'first' => $record['rows'][$record['ids'][0]]['label'], 'counts' => array_count_values(array_column($record['rows'], 'status')),
 			'undo' => array_count_values(array_column($record['rows'], 'undo')));
 	}
@@ -107,6 +115,35 @@ function gigpress_bulk_prune_dates(array $record, array $removed): array {
 	return $record['rows'] ? $record : array();
 }
 
+/** Forget deleted matches and prevent a surviving part of a linked move from running alone. */
+function gigpress_bulk_prune_moves(array $record, array $removed): array {
+	if (empty($record['rows'])) return $record;
+	$broken = array();
+	foreach (array_intersect_key($record['rows'], $removed) as $row) {
+		if (isset($row['group'])) $broken[$row['group']] = true;
+	}
+	foreach ($record['rows'] as $id => &$row) {
+		if (isset($removed[$id])) continue;
+		if (isset($row['match'], $removed[$row['match']])) {
+			unset($row['match']);
+			$row['reason'] = 'removed';
+		}
+		if (isset($row['undo_problem']['match'], $removed[$row['undo_problem']['match']])) {
+			$row['undo_problem'] = array('reason' => 'removed');
+		}
+		if (!isset($row['group'], $broken[$row['group']])) continue;
+		if ($row['status'] === 'pending') {
+			$row['status'] = 'conflict';
+			$row['reason'] = 'linked';
+		} elseif ($row['status'] === 'changed' && (!isset($row['undo']) || $row['undo'] === 'failed')) {
+			$row['undo'] = 'conflict';
+			$row['undo_problem'] = array('reason' => 'linked');
+		}
+	}
+	unset($row);
+	return $record;
+}
+
 /** Called inside permanent removal. Drop only the deleted shows' private details across all owners. */
 function gigpress_bulk_forget_shows(array $ids): void {
 	global $wpdb;
@@ -123,9 +160,11 @@ function gigpress_bulk_forget_shows(array $ids): void {
 		if (($record['channel'] ?? '') === 'dates') {
 			$record = gigpress_bulk_prune_dates($record, $removed);
 		} else {
+			$move = ($record['channel'] ?? '') === 'move';
+			if ($move) $record = gigpress_bulk_prune_moves($record, $removed);
 			$deleted = array_intersect($record['ids'] ?? array(), $ids);
-			if (!$deleted) continue;
-			if (count($deleted) === count($record['ids'])) {
+			if (!$deleted && !$move) continue;
+			if (count($deleted) === count($record['ids'] ?? array())) {
 				$record = array();
 			} elseif ($record['stage'] === 'review') {
 				// A pending confirmation still owes an outcome for every reviewed ID.

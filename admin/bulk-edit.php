@@ -79,7 +79,7 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 	$stage = $record['stage'];
 	if ($command === 'cancel' && in_array($stage, array('draft', 'review'), true)) {
 		gigpress_bulk_consume($record);
-		return array('kind' => 'navigate', 'state' => $record['state']);
+		return array('kind' => 'navigate', 'state' => gigpress_bulk_return_state($record['state']));
 	}
 	if (($record['channel'] ?? '') === 'move') return gigpress_move_dispatch($command, $record, $post);
 	if ($stage === 'draft' && $command === 'review') return gigpress_bulk_review($record, $post);

@@ -154,29 +154,31 @@ function gigpress_bulk_return_state(array $state): array {
 	return $state;
 }
 
-function gigpress_bulk_history_screen(array $state): void {
+function gigpress_bulk_history_screen(array $state, bool $move = false): void {
 	global $wpdb;
 	$previous = $wpdb->suppress_errors(true);
-	try { $history = gigpress_bulk_history(); }
+	try { $history = gigpress_bulk_history($move); }
 	catch (Throwable $error) { $history = null; }
 	finally { $wpdb->suppress_errors($previous); }
 	?>
-	<div class="wrap gigpress gp-bulk">
-		<h1><?php esc_html_e('Bulk edit history', 'gigpress'); ?></h1>
-		<p><?php esc_html_e('Only you can see your bulk edits from the last 24 hours. Open a result to review failures or undo changes.', 'gigpress'); ?></p>
+	<div class="wrap gigpress gp-bulk<?php if ($move) echo ' gp-move'; ?>">
+		<h1><?php echo esc_html($move ? __('Rescheduling history', 'gigpress') : __('Bulk edit history', 'gigpress')); ?></h1>
+		<p><?php echo esc_html($move
+			? __('Only you can see your moves from the last 24 hours. Open a result to review or undo it.', 'gigpress')
+			: __('Only you can see your bulk edits from the last 24 hours. Open a result to review failures or undo changes.', 'gigpress')); ?></p>
 		<a href="<?php echo esc_url(gigpress_list_url(gigpress_bulk_return_state($state))); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
 		<?php if ($history === null) : ?>
-			<p role="alert"><?php esc_html_e('Your bulk edit history could not be loaded. Try again.', 'gigpress'); ?></p>
+			<p role="alert"><?php esc_html_e('Your history could not be loaded. Try again.', 'gigpress'); ?></p>
 		<?php elseif (!$history) : ?>
-			<p><?php esc_html_e('You have no recent bulk edits.', 'gigpress'); ?></p>
+			<p><?php echo esc_html($move ? __('You have no recent moves.', 'gigpress') : __('You have no recent bulk edits.', 'gigpress')); ?></p>
 		<?php endif; ?>
 		<?php foreach ($history ?? array() as $item) : ?>
 			<form class="gp-bulk-row" action="<?php echo esc_url(gigpress_list_url($state)); ?>" method="post">
 				<h2><?php echo esc_html(wp_date('Y-m-d H:i:s T', $item['created'])); ?></h2>
 				<p><?php echo esc_html($item['first']); ?></p>
 				<p><?php echo esc_html($item['fields']); ?></p>
-				<p><?php echo esc_html(gigpress_bulk_summary($item['counts'], $item['undo'])); ?></p>
-				<input type="hidden" name="gp_bulk" value="<?php echo esc_attr($item['token']); ?>" />
+				<p><?php echo esc_html(gigpress_bulk_summary($item['counts'], $item['undo'], $move)); ?></p>
+				<input type="hidden" name="<?php echo $move ? 'gp_move' : 'gp_bulk'; ?>" value="<?php echo esc_attr($item['token']); ?>" />
 				<?php gigpress_bulk_button($item, 'view', __('View results', 'gigpress')); ?>
 				<input type="hidden" name="gp_complete" value="1" />
 			</form>

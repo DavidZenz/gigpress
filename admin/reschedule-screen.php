@@ -136,7 +136,7 @@ function gigpress_move_screen(array $page): void {
 			<div class="notice notice-error inline" role="alert"><p><?php echo esc_html($page['error']->get_error_message()); ?></p></div>
 		<?php endif; ?>
 		<p><strong><?php echo esc_html(sprintf(_n('%s selected show', '%s selected shows', count($record['ids']), 'gigpress'), number_format_i18n(count($record['ids'])))); ?></strong></p>
-		<form action="<?php echo esc_url(gigpress_list_url($record['state'])); ?>" method="post">
+		<form action="<?php echo esc_url(gigpress_list_url(gigpress_bulk_return_state($record['state']))); ?>" method="post">
 			<input type="hidden" name="gp_move" value="<?php echo esc_attr($record['token']); ?>" />
 			<?php
 			if ($record['stage'] === 'draft') gigpress_move_editor($record, $page['input'] ?? array());
