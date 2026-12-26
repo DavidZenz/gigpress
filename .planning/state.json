@@ -27,7 +27,7 @@
   "next": {
     "command": "/gsd:execute-phase 21",
     "label": "Continue Phase 21",
-    "reason": "Plan 01 passed. Next implement cross-page show selection."
+    "reason": "Plan 02 passed. Next refine the Shows interface and preserve return paths."
   },
-  "updated_at": "2026-12-26T11:08:40Z"
+  "updated_at": "2026-12-26T11:23:15Z"
 }
