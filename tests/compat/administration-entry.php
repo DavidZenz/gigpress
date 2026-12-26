@@ -46,6 +46,8 @@ function gigpress_administration_entry_case($case) {
         $newId = is_array($second['outcome']) ? ($second['outcome']['show_id'] ?? 0) : 0;
         $checks['explicit_saved_outcome'] = is_array($second['outcome']) && ($second['outcome']['status'] ?? '') === 'saved';
         $checks['add_another_distinct_identity'] = $newId > 0 && $newId !== $id && (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id)) === 1;
+        require_once __DIR__ . '/multiple-date-scheduling.php';
+        $checks = array_merge($checks, gigpress_dates_checks($request));
     } elseif ($case === 'entry-recovery') {
         $hostile = 'Ünicode “quote” \\ punctuation <script>alert("text")</script>';
         $bad = array_merge($request, array('show_date' => '2032-02-31', 'show_multi' => '1', 'show_end_date' => '2032-02-31',
