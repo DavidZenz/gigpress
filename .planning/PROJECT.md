@@ -2,7 +2,7 @@
 
 ## What This Is
 
-GigPress is a WordPress plugin for managing artists, venues, tours, and shows, then publishing show information on a site. Site owners can import schedules with saved mappings and publish live listings using shortcodes or a WordPress block. Visitors can filter a schedule, share a view and subscribe to the selected artists, tours and venues.
+GigPress is a WordPress plugin for managing artists, venues, tours, and shows, then publishing show information on a site. Administrators can select shows across pages, review changes, schedule independent performances and reschedule shows while keeping existing links. Site owners can import schedules with saved mappings and publish live listings using shortcodes or a WordPress block. Visitors can filter a schedule, share a view and subscribe to the selected artists, tours and venues.
 
 ## Core Value
 
@@ -16,7 +16,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 Help administrators manage a tour from the Shows screen. They can narrow the schedule, select exact shows across pages, review and undo bulk edits, create individual dates together and reschedule shows without disrupting calendar subscriptions.
 
-The acceptance exercise starts with a 12-date tour. Move three performances, cancel one and mark two sold out. Check the exact changes in WordPress, public listings and refreshed calendars. Keep the remaining shows unchanged.
+All four phases have passed verification. The [installed exercise](phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) moved three of twelve performances, cancelled one other and marked two sold out. Six controls and every unrelated row stayed unchanged. The [compatibility report](phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) covers all 129 jobs. The milestone audit is pending.
 
 <details>
 <summary>Previous milestones</summary>
@@ -76,10 +76,11 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **FIND-01 through FIND-04, SEL-01 and SEL-02** — Find shows by name, number, overlapping dates, status and groups. Review the exact checked shows across pages. Keep individual actions, reviewed Trash and status-aware Undo available with or without scripts. [Phase 21 passed all five criteria](phases/21-advanced-show-management/21-VERIFICATION.md).
 - ✓ **BULK-01 through BULK-05** — Review status, tour, venue and ticket changes for each checked show. Protect later edits, retry failed rows and restore verified changes from private history. [Phase 22 passed all five criteria](phases/22-bulk-editing/22-VERIFICATION.md).
 - ✓ **DATE-01 through DATE-05** — Create up to 100 independent shows from a finite schedule. Review each performance, correct local times, skip conflicts and retry failed dates from private results. [Phase 23 passed all five criteria](phases/23-multiple-date-scheduling/23-VERIFICATION.md).
+- ✓ **MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12** — Move exact selections by local calendar days, skip linked conflicts and undo verified changes. Preserve original listings, subscription identities and upgrades. [Phase 24 passed all five criteria](phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md).
 
 ### Active
 
-- Phase 24 — Reschedule selected shows while preserving local times and calendar identities. Verify public changes and upgrades from 2.7.1.
+All 22 implementation requirements have passed phase verification. The next step is the v2.8.0 milestone audit.
 
 ### Out of Scope
 
@@ -168,10 +169,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Support individual dates and finite weekly ranges with exclusions, up to 100 performances. | A precise end and an explicit limit keep the schedule reviewable. | Phase 23 verified the inclusive end, leap days, exclusions, untimed shows and both clock changes. |
 | Review exact dates and match artist, venue, date and time again on confirmation. | A valid second time on the same day should remain possible even when another performance is present. | Phase 23 verified repeated entries, existing matches and competing submissions without overwriting a show. |
 | Give each saved show an ID and keep private results for 24 hours, with retries for failed dates only. | A partial database failure must preserve earlier successes and subsequent edits. | Phase 23 verified independent edits, replay protection, transaction rollback, expiry and cleanup. |
+| Shift the selected IDs earlier or later by whole calendar days. | Moving a show to another date should preserve its local time, duration and existing links. | Phase 24 verified both clock changes, untimed and multi-day shows and exact selection across pages. |
+| Move linked slots as one group and protect later work on confirmation and Undo. | An occupied slot is available only if the show using it can move too. | Phase 24 verified independent progress, group rollback, 15-minute reviews and 24-hour private Undo. |
+| Retain published pages and refresh the original calendar URLs. | Visitors and subscribers should continue to use existing links. | Phase 24 verified six exact changes on a twelve-date tour and 128 client refreshes across four subscriptions. |
+| Qualify the complete milestone on the installed ZIP before deciding on publication. | Site owners need their data to survive both successful and failed updates. | Phase 24 verified four upgrade paths from 2.7.1, two matching builds and all 129 jobs. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-26 after verifying Phase 23 of v2.8.0.*
+*Last updated on 2026-12-26 after verifying Phase 24 of v2.8.0.*

@@ -21,13 +21,13 @@
     {
       "number": "24",
       "name": "Rescheduling and Calendar Continuity",
-      "status": "pending"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 24",
-    "label": "Discuss Phase 24 — Rescheduling and Calendar Continuity",
-    "reason": "Phase 23 is verified. Discuss moving selected performances, public listings, calendar identity, upgrade checks and final release qualification."
+    "command": "/gsd:audit-milestone v2.8.0",
+    "label": "Audit v2.8.0 — Show Management and Tour Scheduling",
+    "reason": "All four phases have passed verification. Check cross-phase behavior and the 22 requirements before archiving the milestone."
   },
-  "updated_at": "2026-12-26T18:20:58Z"
+  "updated_at": "2026-12-26T21:03:11Z"
 }

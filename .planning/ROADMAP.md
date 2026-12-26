@@ -13,6 +13,8 @@
 
 Help administrators manage a tour from the Shows screen. Build on the published [2.7.1 release](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) and preserve its status-aware Trash Undo, public listings and calendar identities.
 
+All four phases passed verification. The [integrated rehearsal](phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) passed 129 jobs. The milestone audit and release decision are pending.
+
 [Requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 21 baseline](phases/21-advanced-show-management/21-BASELINE.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
 
 ## Phases
@@ -20,7 +22,7 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 - [x] **Phase 21: Advanced Show Management** - Administrators can find the right shows and review an exact selection across pages. (completed 2026-12-26)
 - [x] **Phase 22: Bulk Editing** - Administrators can review, apply and safely undo changes to selected shows. (completed 2026-12-26)
 - [x] **Phase 23: Multiple-date Scheduling** - Administrators can create independent performances from one form and spot duplicate dates before saving. (completed 2026-12-26)
-- [ ] **Phase 24: Rescheduling and Calendar Continuity** - Administrators can move selected shows together while visitors and subscribers continue to see the correct dates.
+- [x] **Phase 24: Rescheduling and Calendar Continuity** - Administrators can move selected shows together while visitors and subscribers continue to see the correct dates. (completed 2026-12-26)
 
 ## Phase Details
 
@@ -142,6 +144,8 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 **Wave 4**
 - [x] 24-04-PLAN.md — Qualify the installed ZIP and upgrade paths
 
+[Verification](phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md) · [Installed acceptance](phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) · [Compatibility report](phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json)
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -149,4 +153,4 @@ Help administrators manage a tour from the Shows screen. Build on the published 
 | 21. Advanced Show Management | 4/4 | Complete | 2026-12-26 |
 | 22. Bulk Editing | 4/4 | Complete | 2026-12-26 |
 | 23. Multiple-date Scheduling | 4/4 | Complete | 2026-12-26 |
-| 24. Rescheduling and Calendar Continuity | 4/4 | In progress | — |
+| 24. Rescheduling and Calendar Continuity | 4/4 | Complete | 2026-12-26 |

@@ -2,7 +2,7 @@
 
 Defined 2026-12-26 · Show Management and Tour Scheduling
 
-Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [research summary](research/SUMMARY.md) covers the four phases. Implementation choices remain open for discussion in each phase.
+Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [research summary](research/SUMMARY.md) covers the four phases. All 22 requirements passed phase verification. The milestone audit is pending.
 
 ## v2.8.0 Requirements
 
@@ -33,16 +33,16 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Rescheduling and Calendar Continuity
 
-- [ ] **MOVE-01**: An administrator can shift selected shows by calendar days while retaining local times, untimed shows and multi-day spans.
-- [ ] **MOVE-02**: An administrator can review destination dates and conflicts, confirm or cancel the move and safely undo applied changes.
-- [ ] **PUB-07**: Visitors see the revised dates, cancellations and sold-out labels in existing blocks and shortcodes without the editor republishing the page.
-- [ ] **FEED-09**: Subscribers can refresh existing calendar URLs and see the eligible updated events under their original identities without duplicate dates.
-- [ ] **UPD-08**: An administrator can upgrade a verified 2.7.1 single site or network while preserving shows, relationships, saved preferences, published listings, pending CSV reviews and calendar identities.
-- [ ] **REL-12**: A maintainer can verify the integrated 2.8.0 package against the full compatibility suite and the 12-date tour exercise before any publication decision.
+- [x] **MOVE-01**: An administrator can shift selected shows by calendar days while retaining local times, untimed shows and multi-day spans.
+- [x] **MOVE-02**: An administrator can review destination dates and conflicts, confirm or cancel the move and safely undo applied changes.
+- [x] **PUB-07**: Visitors see the revised dates, cancellations and sold-out labels in existing blocks and shortcodes without the editor republishing the page.
+- [x] **FEED-09**: Subscribers can refresh existing calendar URLs and see the eligible updated events under their original identities without duplicate dates.
+- [x] **UPD-08**: An administrator can upgrade a verified 2.7.1 single site or network while preserving shows, relationships, saved preferences, published listings, pending CSV reviews and calendar identities.
+- [x] **REL-12**: A maintainer can verify the integrated 2.8.0 package against the full compatibility suite and the 12-date tour exercise before any publication decision.
 
 ## Future Requirements
 
-- **ICAL-02** — The [Phase 20 refresh check](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md#subscription-refresh-in-a-calendar-client) provides a precedent for Phase 24. Broader calendar-client certification remains optional.
+- **ICAL-02** — [Phase 20](milestones/v2.7.0-phases/20-visitor-experience-and-accessibility/20-ZIP-ACCEPTANCE.md#subscription-refresh-in-a-calendar-client) and [Phase 24](phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md#subscription-refresh-in-a-calendar-client) verified repeated refreshes with vdirsyncer and khal. Broader calendar-client certification remains optional.
 - **FUTURE-01** — Ticket sales, bookings, RSVPs, reminders and two-way synchronization need separate product decisions.
 
 ## Out of Scope
@@ -74,11 +74,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 | DATE-03 | Phase 23 | Complete |
 | DATE-04 | Phase 23 | Complete |
 | DATE-05 | Phase 23 | Complete |
-| MOVE-01 | Phase 24 | Pending |
-| MOVE-02 | Phase 24 | Pending |
-| PUB-07 | Phase 24 | Pending |
-| FEED-09 | Phase 24 | Pending |
-| UPD-08 | Phase 24 | Pending |
-| REL-12 | Phase 24 | Pending |
+| MOVE-01 | Phase 24 | Complete |
+| MOVE-02 | Phase 24 | Complete |
+| PUB-07 | Phase 24 | Complete |
+| FEED-09 | Phase 24 | Complete |
+| UPD-08 | Phase 24 | Complete |
+| REL-12 | Phase 24 | Complete |
 
 22 requirements mapped once each across four phases. None unmapped.
