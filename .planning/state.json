@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 23",
-    "label": "Discuss Phase 23 — Multiple-date Scheduling",
-    "reason": "Phase 22 is verified. Discuss individual and weekly dates, review, duplicate handling and recovery for independent shows."
+    "command": "/gsd:progress",
+    "label": "Show progress",
+    "reason": "Unsure of state — showing progress"
   },
-  "updated_at": "2026-12-26T16:10:22Z"
+  "updated_at": "2026-12-26T16:48:07.679Z"
 }
