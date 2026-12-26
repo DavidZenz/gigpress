@@ -75,8 +75,23 @@ async function run(browser) {
     assert.equal(preferences.events, 26);
     assert.equal(preferences.date, '2036-05-04');
     assert.match(preferences.digest, /^[0-9a-f]{64}$/);
+    assert.equal(preferences.ids.length, 26);
+    assert.deepEqual(Object.keys(preferences.pages), ['block', 'shortcode']);
+    const visitor = await browser.newPage({ javaScriptEnabled: false });
+    await visitor.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
     const reuse = async version => {
         assert.deepEqual(JSON.parse(site('reuse-preferences')), { ...preferences, version });
+        for (const [type, url] of Object.entries(preferences.pages)) {
+            assert.equal(new URL(url).origin, base);
+            assert.equal((await visitor.goto(url)).status(), 200);
+            assert.equal(visitor.url(), url);
+            assert.equal(await visitor.locator('.wp-block-gigpress-shows').count(), type === 'block' ? 1 : 0);
+            const rows = visitor.locator('tr.gigpress-row');
+            assert.equal(await rows.count(), 26);
+            const ids = await rows.evaluateAll(items => items.filter(item => item.dataset.upgradeTheme === 'retained')
+                .map(item => Number(item.dataset.showId)));
+            assert.deepEqual(ids, preferences.ids, 'Published ' + type + ' must use the original theme override for all shows');
+        }
         await preserved(version);
     };
     await reuse(previous);
@@ -124,6 +139,7 @@ async function run(browser) {
     const result = await update(page);
     assert.equal(result.success, true, result.data?.errorMessage);
     await reuse(target);
+    await visitor.close();
     await page.goto(admin + 'plugins.php');
     assert.equal(await page.locator(row).count(), 0);
     site('deactivate');
@@ -131,7 +147,8 @@ async function run(browser) {
     execFileSync('docker', ['compose','exec','-T','wordpress','test','!','-s','/tmp/gigpress-browser-errors.log']);
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true,
-        csvProfileReused: true, calendarPresetReused: true,
+        csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
+        showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),
             manifest_sha256: digest(`gigpress-${previous}.manifest.json`) },
         sha256: digest(`gigpress-${target}.zip`), manifest_sha256: digest(`gigpress-${target}.manifest.json`),
