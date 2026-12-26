@@ -54,6 +54,19 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
 
+### Schedule several dates at once
+
+Open **GigPress → Add a show → Multiple dates** to create up to 100 independent shows. For a Friday residency, for example, choose **Weekly schedule**, set the first and last Friday, check **Friday** and enter any weeks off under **Exclude dates**.
+
+1. Choose **Individual dates** for an irregular tour. Enter one date per line as `YYYY-MM-DD`. Repeat a date for two performances on the same day. For a weekly schedule, choose any combination of weekdays. The end date counts, and exclusions use the same one-date-per-line format.
+2. Enter the local start time or leave it blank. **Length in days** includes the first and last day. Choose an existing artist and venue. You can also select an active tour and an existing post you can edit, then add ticket details and notes.
+3. Choose **Review dates** to check every date in order. **Change** adjusts one performance’s venue or time. **Use shared details** removes its override. **Edit schedule** changes the shared choices. Check the revised preview, especially if you removed or repeated a date. A local time that occurs twice or disappears during a clock change needs correction.
+4. Choose **Create** with the displayed count within 15 minutes. Each saved show gets its own ID and edit link. Editing one leaves the others alone. **Cancel** leaves all shows unchanged.
+
+GigPress skips repeated performances and existing shows with the same artist, venue, date and time, including sold-out and cancelled shows. Shows in Trash do not count. GigPress checks again when you confirm and leaves existing shows untouched.
+
+Open **Add a show → Schedule history** for your private results on this site for 24 hours. If a save fails, **Review failed dates** offers just those dates for a fresh review. Scheduling requires InnoDB for the WordPress options and GigPress tables so each show and its result can be saved together.
+
 ### Find and select shows in the admin screen
 
 Open **GigPress → Shows**. Choose **All**, **Upcoming** or **Past**. The numbers next to these choices cover the whole schedule. The matching count reflects your filters. Shows in Trash stay out of both counts.
