@@ -91,7 +91,8 @@ BULK_CHECKS = {
             'bulk_undo_preserves_later_edit', 'bulk_undo_only_failed', 'bulk_undo_once', 'bulk_undo_journal_rollback',
             'bulk_undo_original_venue_gone', 'bulk_undo_separate_from_trash', 'bulk_trash_recovers_own_status',
             'bulk_expiry_precedes_cleanup', 'bulk_expired_cleanup', 'bulk_large_preview_compact',
-            'bulk_large_exact_ids', 'bulk_large_undo',
+            'bulk_large_exact_ids', 'bulk_large_undo', 'bulk_requires_rollback_support', 'bulk_busy_preserves_review',
+            'bulk_unverifiable_rollback_aborts', 'bulk_isolates_failed_readback',
         ),
     },
     'hardening': {

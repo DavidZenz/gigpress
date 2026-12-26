@@ -52,8 +52,13 @@ function gigpress_bulk_write(int $id, array $show, array $changes): bool {
 		. ' WHERE `show_id` = %d AND IS_USED_LOCK(%s) = CONNECTION_ID()';
 	gigpress_permanent_query('SAVEPOINT gigpress_bulk_row');
 	$written = $wpdb->query($wpdb->prepare($sql, $parameters));
-	$ok = $written === 1 && $wpdb->last_error === ''
-		&& gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', array($id), true) === array($id => array_replace($show, $changes));
+	try {
+		$ok = $written === 1 && $wpdb->last_error === ''
+			&& gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', array($id), true) === array($id => array_replace($show, $changes));
+	} catch (RuntimeException $error) {
+		// Treat an unreadable result like a mismatch. The rollback below must itself be verified.
+		$ok = false;
+	}
 	if (!$ok) {
 		gigpress_permanent_query('ROLLBACK TO SAVEPOINT gigpress_bulk_row');
 		if (gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', array($id), true) !== array($id => $show)) {

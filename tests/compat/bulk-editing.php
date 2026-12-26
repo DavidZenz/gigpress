@@ -68,6 +68,52 @@ function gigpress_bulk_review_checks() {
     return $checks;
 }
 
+function gigpress_bulk_integrity_checks() {
+    global $wpdb;
+    $fixture = gigpress_administration_list_seed(3);
+    list($first, $second, $last) = $fixture['ids'];
+    $patch = array('show_price' => 'A & B', 'show_tix_phone' => '+41 101');
+    $review = gigpress_bulk_test_review($fixture, $patch);
+    $before = gigpress_bulk_test_snapshot();
+    $checks = array();
+    $engine = gigpress_bulk_test_fault($review, 'confirm', static function ($sql) {
+        return str_starts_with($sql, 'SHOW TABLE STATUS') && str_contains($sql, GIGPRESS_SHOWS) ? "SELECT 'MyISAM' AS Engine" : $sql;
+    });
+    $checks['bulk_requires_rollback_support'] = is_wp_error($engine) && $before === gigpress_bulk_test_snapshot()
+        && gigpress_bulk_read($review['record']['token']) === $review['record'];
+    $other = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+    $lock = gigpress_uninstall_lock_name();
+    $held = $other->get_var($other->prepare('SELECT GET_LOCK(%s, 0)', $lock));
+    $denied = gigpress_bulk_test_send($review, 'confirm');
+    $other->get_var($other->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+    $other->close();
+    $checks['bulk_busy_preserves_review'] = (int) $held === 1 && is_wp_error($denied) && $denied->get_error_code() === 'busy'
+        && $before === gigpress_bulk_test_snapshot() && gigpress_bulk_read($review['record']['token']) === $review['record'];
+    foreach (array(true, false) as $persistent) {
+        $failures = 0;
+        $response = gigpress_bulk_test_fault($review, 'confirm', static function ($sql) use ($second, $persistent, &$failures) {
+            if (str_starts_with($sql, 'SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id IN (' . $second . ')')
+                && str_ends_with($sql, 'FOR UPDATE') && ($persistent || !$failures)) {
+                $failures++;
+                return 'SELECT * FROM gigpress_missing_readback_fixture';
+            }
+            return $sql;
+        });
+        if ($persistent) {
+            $checks['bulk_unverifiable_rollback_aborts'] = $failures === 2 && is_wp_error($response)
+                && gigpress_bulk_test_snapshot() === $before && gigpress_bulk_read($review['record']['token']) === $review['record'];
+        } else {
+            $expected = $before;
+            foreach ($expected['shows'] as &$row) if (in_array((int) $row['show_id'], array($first, $last), true)) $row = array_replace($row, $patch);
+            unset($row);
+            $checks['bulk_isolates_failed_readback'] = $failures === 1 && is_array($response)
+                && array_column($response['record']['rows'], 'status') === array('changed', 'failed', 'changed')
+                && $expected === gigpress_bulk_test_snapshot();
+        }
+    }
+    return $checks;
+}
+
 function gigpress_bulk_large_checks() {
     global $wpdb;
     $fixture = gigpress_administration_list_seed(303);
