@@ -5,11 +5,11 @@ milestone_name: International Touring and Timezone Support
 current_phase: 27
 current_phase_name: Public Listings and Calendar Accuracy
 status: Ready to discuss Phase 27
-stopped_at: Phase 26 complete and verified
-last_updated: "2026-12-27T16:44:33Z"
+stopped_at: Phase 27 context gathered
+last_updated: "2026-12-27T18:11:22.232Z"
 last_activity: 2026-12-27
 last_activity_desc: Verified mixed-zone tour workflows, guarded Undo and CSV transfer.
-state_head: df4f523601b0bcc5129890000825ce818562c324
+state_head: 60b887eb3a979dc358e3dc6c998094896fcf472e
 progress:
   total_phases: 4
   completed_phases: 2
@@ -45,8 +45,8 @@ The [local rehearsal](phases/26-international-tour-management/26-ZIP-ACCEPTANCE.
 
 ## Session Continuity
 
-Last Date: 2026-12-27
-Stopped At: Phase 26 complete and verified
-Resume File: .planning/phases/26-international-tour-management/26-HANDOFF.md
+Last Date: 2026-12-27T18:11:22.168Z
+Stopped At: Phase 27 context gathered
+Resume File: .planning/phases/27-public-listings-and-calendar-accuracy/27-CONTEXT.md
 
 Start with `/gsd:discuss-phase 27` and the [handoff](phases/26-international-tour-management/26-HANDOFF.md). Phase 27 covers public output and calendar accuracy. Phase 28 qualifies the full tour, calendar clients and release package. Keep the existing [release and approval process](../docs/releasing.md).
