@@ -39,7 +39,12 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 **Canonical refs**: `admin/db.php`, `admin/venues.php`, `admin/new.php`, `admin/handlers.php`, `lib/event-time.php`, `admin/schedule-dates.php`, `lib/calendar-state.php`, `tests/compat/hardening-time-calendar.php`, `tests/compat/upgrade-preservation-migrations.php`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 4 plans
+
+- [ ] 25-01 — Resolve and validate local performance times
+- [ ] 25-02 — Upgrade venue and show storage without changing legacy dates
+- [ ] 25-03 — Save venue defaults and preview show timezones
+- [ ] 25-04 — Verify an installed upgrade and the organizer workflow
 
 ### Phase 26: International Tour Management
 
@@ -92,7 +97,7 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 25. Timezone Foundations | 0/TBD | In progress | — |
+| 25. Timezone Foundations | 0/4 | In progress | — |
 | 26. International Tour Management | 0/TBD | Not started | — |
 | 27. Public Listings and Calendar Accuracy | 0/TBD | Not started | — |
 | 28. Calendar Interoperability and Release Qualification | 0/TBD | Not started | — |

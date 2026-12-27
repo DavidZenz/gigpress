@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 25",
-    "label": "Discuss Phase 25",
-    "reason": "The four-phase research and baseline checks are complete. Settle the four timezone choices before planning."
+    "command": "/gsd:execute-phase 25",
+    "label": "Execute Phase 25",
+    "reason": "All four approved choices and six requirements are covered by the four plans."
   },
-  "updated_at": "2026-12-27T07:33:48Z"
+  "updated_at": "2026-12-27T11:01:13.288Z"
 }
