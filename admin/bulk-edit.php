@@ -64,7 +64,9 @@ function gigpress_bulk_retry(array $report): array|WP_Error {
 	}
 	$rows = gigpress_bulk_comparison($ids, $patch, $data);
 	foreach ($ids as $id) {
-		if (($rows[$id]['before'] ?? '') !== $report['rows'][$id]['before']) {
+		if (($rows[$id]['before'] ?? '') !== $report['rows'][$id]['before']
+			|| (isset($report['rows'][$id]['clock_signature'])
+				&& $report['rows'][$id]['clock_signature'] !== ($rows[$id]['clock_signature'] ?? ''))) {
 			$rows[$id]['status'] = 'conflict';
 			$rows[$id]['reason'] = 'stale';
 		}

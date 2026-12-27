@@ -1,23 +1,32 @@
 <?php
+require_once __DIR__ . '/tour-time.php';
+
 /** Only these columns may appear in an edit. The label is also used in the comparison. */
 function gigpress_bulk_fields(): array {
 	return array(
 		'show_status' => __('Status', 'gigpress'), 'show_tour_id' => __('Tour', 'gigpress'),
 		'show_venue_id' => __('Venue', 'gigpress'), 'show_price' => __('Price', 'gigpress'),
 		'show_tix_url' => __('Ticket URL', 'gigpress'), 'show_tix_phone' => __('Ticket phone', 'gigpress'),
+		'show_timezone' => __('Show timezone', 'gigpress'),
 	);
 }
 
 function gigpress_bulk_modes(string $field): array {
 	$modes = array('keep' => __('Keep unchanged', 'gigpress'), 'set' => __('Set', 'gigpress'));
-	if (!in_array($field, array('show_status', 'show_venue_id'), true)) $modes['clear'] = __('Clear', 'gigpress');
+	if (!in_array($field, array('show_status', 'show_venue_id', 'show_timezone'), true)) $modes['clear'] = __('Clear', 'gigpress');
 	return $modes;
 }
 
 function gigpress_bulk_patch($modes, $values): array|WP_Error {
 	$fields = gigpress_bulk_fields();
-	$invalid = new WP_Error('invalid', __('Check all six field choices and try again.', 'gigpress'));
-	if (!is_array($modes) || !is_array($values) || array_diff_key($modes, $fields) || array_diff_key($values, $fields)
+	$invalid = new WP_Error('invalid', __('Check all field choices and try again.', 'gigpress'));
+	if (!is_array($modes) || !is_array($values)) return $invalid;
+	// A form opened before the upgrade had neither control and always kept the show clock.
+	if (!array_key_exists('show_timezone', $modes) && !array_key_exists('show_timezone', $values)) {
+		$modes['show_timezone'] = 'keep';
+		$values['show_timezone'] = '';
+	}
+	if (array_diff_key($modes, $fields) || array_diff_key($values, $fields)
 		|| array_diff_key($fields, $values)) return $invalid;
 	$patch = array();
 	foreach ($fields as $field => $label) {
@@ -29,7 +38,12 @@ function gigpress_bulk_patch($modes, $values): array|WP_Error {
 			$patch[$field] = $field === 'show_tour_id' ? '0' : '';
 			continue;
 		}
-		if ($field === 'show_status') {
+		if ($field === 'show_timezone') {
+			if ($value === 'site') $value = '';
+			elseif ($value === '' || ($value !== 'venue' && !gigpress_timezone_valid($value))) {
+				return new WP_Error($field, __('Choose the venue default, WordPress site time or a named timezone.', 'gigpress'));
+			}
+		} elseif ($field === 'show_status') {
 			if (!isset(gigpress_list_statuses()[$value])) return new WP_Error($field, __('Choose an available status.', 'gigpress'));
 		} elseif ($field === 'show_venue_id' || $field === 'show_tour_id') {
 			if (!gigpress_list_positive_id($value)) return new WP_Error($field, sprintf(__('Choose an existing entry for %s.', 'gigpress'), $label));
@@ -112,6 +126,28 @@ function gigpress_bulk_value(string $field, ?string $value, array $data): string
 	return $value;
 }
 
+/** A single action may resolve to a different named or site choice for every destination. */
+function gigpress_bulk_clocks(array $show, array $patch, array $data): array {
+	$venue = $data['venues'][$patch['show_venue_id'] ?? $show['show_venue_id']] ?? null;
+	$source = $show['show_timezone'] ?? '';
+	$timezone = gigpress_tour_zone($patch['show_timezone'] ?? $source, $venue);
+	$clock = static fn($zone) => gigpress_tour_clock($show['show_date'], $show['show_expire'], $show['show_time'], $zone);
+	$current = $clock($source);
+	$target = $source === $timezone ? $current : $clock($timezone);
+	$problem = $target['problem'] ?: $current['problem'];
+	$signature = $problem ? '' : hash('sha256', $current['signature'] . $target['signature']);
+	$values = array($current['description'], $target['description']);
+	return compact('timezone', 'signature', 'values', 'problem');
+}
+
+/** Check the effective clocks as well as saved IDs. A site setting can change without a show edit. */
+function gigpress_bulk_clocks_match(array $row, array $show, array $patch, array $data): bool {
+	if (!isset($row['clock_signature'])) return !isset($patch['show_timezone']);
+	$clocks = gigpress_bulk_clocks($show, $patch, $data);
+	return $clocks['signature'] !== '' && $row['clock_signature'] === $clocks['signature']
+		&& $row['timezone'] === $clocks['timezone'];
+}
+
 function gigpress_bulk_comparison(array $ids, array $patch, array $data): array {
 	$rows = array();
 	foreach ($ids as $id) {
@@ -123,16 +159,24 @@ function gigpress_bulk_comparison(array $ids, array $patch, array $data): array 
 		}
 		$label = sprintf('#%d · %s · %s %s · %s', $id, $data['artists'][$show['show_artist_id']]['artist_name'],
 			$show['show_date'], $show['show_time'] === '00:00:01' ? '' : $show['show_time'], $data['venues'][$show['show_venue_id']]['venue_name']);
-		$original = $values = array();
-		foreach ($patch as $field => $value) {
+		$original = $values = $details = array();
+		$resolved = $patch;
+		if (isset($patch['show_venue_id']) || isset($patch['show_timezone'])) {
+			$clocks = gigpress_bulk_clocks($show, $patch, $data);
+			$resolved['show_timezone'] = $clocks['timezone'];
+			$details = array('clock_signature' => $clocks['signature'], 'timezone' => $clocks['timezone']);
+			if ($clocks['problem']) $details += array('status' => 'conflict', 'reason' => 'clock', 'problem' => $clocks['problem']);
+		}
+		foreach ($resolved as $field => $value) {
 			$current = $show[$field];
 			// Clearing an already empty field must not normalize a legacy NULL into an empty string.
 			if ($current !== $value && !($current === null && ($value === '' || ($field === 'show_tour_id' && $value === '0')))) {
 				$original[$field] = $current;
 			}
-			$values[$field] = array(gigpress_bulk_value($field, $current, $data), gigpress_bulk_value($field, $value, $data));
+			$values[$field] = $field === 'show_timezone' ? $clocks['values']
+				: array(gigpress_bulk_value($field, $current, $data), gigpress_bulk_value($field, $value, $data));
 		}
-		$rows[$id] = compact('label', 'before', 'original', 'values') + array('status' => $original ? 'pending' : 'unchanged');
+		$rows[$id] = compact('label', 'before', 'original', 'values') + $details + array('status' => $original ? 'pending' : 'unchanged');
 	}
 	return $rows;
 }

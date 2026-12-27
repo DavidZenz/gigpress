@@ -48,7 +48,8 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 /** The row was read FOR UPDATE. Verify the entire result, rolling back just this row on a mismatch. */
 function gigpress_bulk_write(int $id, array $show, array $changes): bool {
 	global $wpdb;
-	if (!$changes || array_diff_key($changes, gigpress_bulk_fields())) throw new RuntimeException('invalid_fields');
+	if (!$changes || array_diff_key($changes, gigpress_bulk_fields())
+		|| (array_key_exists('show_timezone', $changes) && (!is_string($changes['show_timezone']) || !gigpress_timezone_valid($changes['show_timezone'])))) throw new RuntimeException('invalid_fields');
 	$set = $parameters = array();
 	foreach ($changes as $column => $value) {
 		$set[] = $value === null ? "`$column` = NULL" : "`$column` = %s";
@@ -103,8 +104,12 @@ function gigpress_bulk_apply(array $review): array|WP_Error {
 			} elseif (!$destination || $destination !== $review['destination']) {
 				$row['status'] = 'conflict';
 				$row['reason'] = 'destination';
+			} elseif (!gigpress_bulk_clocks_match($row, $show, $review['patch'], $data)) {
+				$row['status'] = 'conflict';
+				$row['reason'] = 'stale_clock';
 			} elseif ($row['status'] === 'pending') {
 				$changes = array_intersect_key($review['patch'], $row['original']);
+				if (isset($changes['show_timezone'])) $changes['show_timezone'] = $row['timezone'];
 				if (gigpress_bulk_write($id, $show, $changes)) {
 					$row['status'] = 'changed';
 					$row['after'] = gigpress_bulk_fingerprint(array_replace($show, $changes), $data);
@@ -134,7 +139,8 @@ function gigpress_bulk_undo(array $record): array|WP_Error {
 		foreach ($eligible as $id => $row) {
 			$show = $data['shows'][$id] ?? null;
 			if (!$show || $row['after'] !== gigpress_bulk_fingerprint($show, $data)
-				|| $row['before'] !== gigpress_bulk_fingerprint(array_replace($show, $row['original']), $data)) {
+				|| $row['before'] !== gigpress_bulk_fingerprint(array_replace($show, $row['original']), $data)
+				|| !gigpress_bulk_clocks_match($row, array_replace($show, $row['original']), $record['patch'], $data)) {
 				$undo = 'conflict';
 			} else {
 				$undo = gigpress_bulk_write($id, $show, $row['original']) ? 'restored' : 'failed';

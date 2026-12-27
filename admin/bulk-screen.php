@@ -15,6 +15,8 @@ function gigpress_bulk_choices(): array {
 	}
 	$tours = gigpress_permanent_rows('SELECT tour_id, tour_name FROM ' . GIGPRESS_TOURS . " WHERE tour_status = 'active' ORDER BY tour_name, tour_id");
 	foreach ($tours as $row) $choices['show_tour_id'][$row['tour_id']] = sprintf('%s (#%d)', $row['tour_name'], $row['tour_id']);
+	$choices['show_timezone'] = array('venue' => __('Copy each destination venue’s default', 'gigpress'),
+		'site' => sprintf(__('WordPress site time (%s)', 'gigpress'), wp_timezone_string())) + gigpress_timezone_choices();
 	return $choices;
 }
 
@@ -32,12 +34,16 @@ function gigpress_bulk_editor(array $record, array $input): void {
 	<div class="gp-bulk-fields">
 	<?php foreach (gigpress_bulk_fields() as $field => $label) :
 		$value = $record['patch'][$field] ?? null;
+		if ($field === 'show_timezone' && $value === '') $value = 'site';
 		$mode = $value === null ? 'keep' : (($value === '' || ($field === 'show_tour_id' && $value === '0')) ? 'clear' : 'set');
 		if (is_string($input['gp_modes'][$field] ?? null)) $mode = $input['gp_modes'][$field];
 		if (is_string($input['gp_values'][$field] ?? null)) $value = $input['gp_values'][$field];
 		?>
 		<fieldset>
 			<legend><?php echo esc_html($label); ?></legend>
+			<?php if ($field === 'show_timezone') : ?>
+				<p class="description"><?php esc_html_e('Changing venues keeps each show’s timezone. Set a timezone to change the calendar instant while keeping the advertised local time.', 'gigpress'); ?></p>
+			<?php endif; ?>
 			<div class="gp-bulk-inputs">
 				<label><span class="screen-reader-text"><?php echo esc_html(sprintf(__('%s action', 'gigpress'), $label)); ?></span>
 					<select name="gp_modes[<?php echo esc_attr($field); ?>]">
@@ -95,6 +101,8 @@ function gigpress_bulk_rows(array $record): void {
 				<?php
 				echo esc_html(match ($row['reason'] ?? '') {
 					'missing' => __('This show is no longer available for editing.', 'gigpress'),
+					'clock' => $row['problem'],
+					'stale_clock' => __('The timezone or clock changed. Review the show again.', 'gigpress'),
 					'stale' => __('The show or one of its details changed. Review it again from Shows.', 'gigpress'),
 					'destination' => __('The proposed venue or tour changed or is no longer available.', 'gigpress'),
 					'write' => __('The database could not verify this change. The show was left as it was.', 'gigpress'),
