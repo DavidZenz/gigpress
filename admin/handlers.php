@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/tour-conversion.php';
+require_once __DIR__ . '/timezones.php';
 require_once __DIR__ . '/permanent-delete.php';
 
 function gigpress_require_database_ready() {
@@ -90,9 +91,7 @@ function gigpress_show_received_time(array $raw): string {
 	return sprintf('%02d:%02d:%02d', (int) $hour, $minute, (int) $second);
 }
 
-function gigpress_show_validate($raw, $mode, $normalized = null) {
-	global $wpdb;
-	if ($normalized === null) $normalized = gigpress_show_normalized_required_fields($raw);
+function gigpress_show_validate($raw, $mode, $normalized = null, ?array &$clock = null, ?array $existing = null) {
 	$errors = array();
 	$fields = array('gpaction', 'show_id', 'show_date', 'show_end_date', 'show_date_picker', 'show_end_date_picker', 'replace_show_date', 'replace_show_end_date',
 		'gp_yy', 'gp_mm', 'gp_dd', 'exp_yy', 'exp_mm', 'exp_dd', 'gp_hh', 'gp_min', 'gp_sec', 'show_multi',
@@ -104,31 +103,17 @@ function gigpress_show_validate($raw, $mode, $normalized = null) {
 		if (array_key_exists($field, $_POST) && !is_scalar($_POST[$field])) $errors[$field] = __('Enter a single value for this field.', 'gigpress');
 	}
 	if (isset($raw['gpaction']) && $raw['gpaction'] !== $mode) $errors['gpaction'] = __('This form action is invalid. Open Add a show or Edit from the show list and retry.', 'gigpress');
-	foreach (array('show_multi', 'replace_show_date', 'replace_show_end_date') as $field) {
-		if (isset($raw[$field]) && !in_array($raw[$field], array('', '0', '1'), true)) $errors[$field] = __('Choose whether this option is checked.', 'gigpress');
-	}
-	if (!gigpress_show_calendar_date(gigpress_show_received_date($raw))) $errors['show_date'] = __('Enter a valid date in YYYY-MM-DD format.', 'gigpress');
-	if (($raw['show_multi'] ?? '') === '1' && !gigpress_show_calendar_date(gigpress_show_received_date($raw, true))) $errors['show_end_date'] = __('Enter a valid end date in YYYY-MM-DD format.', 'gigpress');
-	if (($raw['show_multi'] ?? '') === '1' && !isset($errors['show_date']) && !isset($errors['show_end_date'])
-		&& gigpress_show_calendar_date(gigpress_show_received_date($raw)) && gigpress_show_calendar_date(gigpress_show_received_date($raw, true))
-		&& gigpress_show_received_date($raw, true) < gigpress_show_received_date($raw)) {
-		$errors['show_end_date'] = __('Enter an end date on or after the start date.', 'gigpress');
-	}
-	$hour = $raw['gp_hh'] ?? 'na';
-	$minute = $raw['gp_min'] ?? 'na';
-	if ($hour !== 'na' && !preg_match('/\A(?:[01]?[0-9]|2[0-3])\z/', $hour)) $errors['gp_hh'] = __('Select an hour from 00 to 23, or Not specified.', 'gigpress');
-	if ($minute !== 'na' && !preg_match('/\A[0-5]?[0-9]\z/', $minute)) $errors['gp_min'] = __('Select a minute from 00 to 59.', 'gigpress');
-	if (isset($raw['gp_sec']) && !preg_match('/\A[0-5]?[0-9]\z/', $raw['gp_sec'])) $errors['gp_sec'] = __('Enter seconds from 00 to 59.', 'gigpress');
-	if ($hour !== 'na' && !array_intersect(array_keys($errors), array('show_date', 'show_end_date', 'gp_hh', 'gp_min', 'gp_sec'))) {
-		try {
-			$time = gigpress_show_received_time($raw);
-			if (gigpress_time_is_unspecified($time)) $errors['gp_sec'] = __('00:00:01 is reserved for an unspecified time. Choose another second or Not specified.', 'gigpress');
-			gigpress_event_datetime(gigpress_show_received_date($raw), $time);
-			if (($raw['show_multi'] ?? '') === '1') gigpress_event_datetime(gigpress_show_received_date($raw, true), $time);
-		} catch (InvalidArgumentException $error) {
-			$errors['gp_hh'] = __('This clock time does not exist on the selected dates in the site timezone. Choose another time.', 'gigpress');
-		}
-	}
+	$clock = gigpress_show_clock($raw, $existing ?? gigpress_entry_existing($raw), $errors);
+	$errors += gigpress_show_details_errors($raw, $normalized);
+	if ($mode === 'update' && (!preg_match('/\A[1-9][0-9]*\z/', $raw['show_id'] ?? '') || strlen($raw['show_id'] ?? '') > 18)) $errors['show_id'] = __('The show identity is invalid. Open it again from the show list.', 'gigpress');
+	return $errors;
+}
+
+/** A schedule validates each clock separately. Do not invent a time for its shared fields. */
+function gigpress_show_details_errors(array $raw, ?array $normalized = null): array {
+	global $wpdb;
+	$normalized ??= gigpress_show_normalized_required_fields($raw);
+	$errors = array();
 	if (!in_array($raw['show_status'] ?? 'active', array('active', 'soldout', 'cancelled'), true)) $errors['show_status'] = __('Select an available show status.', 'gigpress');
 	if (isset($raw['show_related_date']) && !in_array($raw['show_related_date'], array('now', 'show'), true)) $errors['show_related_date'] = __('Select when to publish the related post.', 'gigpress');
 	if (isset($raw['venue_country'])) {
@@ -154,26 +139,22 @@ function gigpress_show_validate($raw, $mode, $normalized = null) {
 			$errors[$field] = __('Choose a WordPress post your account can edit, or choose None.', 'gigpress');
 		}
 	}
-	if ($mode === 'update' && (!preg_match('/\A[1-9][0-9]*\z/', $raw['show_id'] ?? '') || strlen($raw['show_id'] ?? '') > 18)) $errors['show_id'] = __('The show identity is invalid. Open it again from the show list.', 'gigpress');
 	return $errors;
 }
 
-function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized = null) {
+function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized = null, ?array $clock = null) {
 	global $wpdb;
 	if ($raw === null) $raw = gigpress_show_raw_state();
 	if ($normalized === null) $normalized = gigpress_show_normalized_required_fields($raw);
 	$mode = $context === 'edit' ? 'update' : 'add';
-	$prepared = array('fields' => array(), 'field_errors' => gigpress_show_validate($raw, $mode, $normalized), 'system_errors' => array(),
+	$errors = $clock === null ? gigpress_show_validate($raw, $mode, $normalized, $clock) : array();
+	$prepared = array('fields' => array(), 'field_errors' => $errors, 'system_errors' => array(),
 		'created_ids' => gigpress_show_completed_ids($raw), 'raw_state' => $raw);
-	if ($prepared['field_errors']) return $prepared;
+	if ($errors) return $prepared;
 	$gpo = get_option('gigpress_settings');
-	$date = gigpress_show_received_date($raw);
-	$hour = $raw['gp_hh'] ?? 'na';
-	$minute = $raw['gp_min'] ?? 'na';
-	$show = array('show_date' => $date, 'show_time' => gigpress_show_received_time($raw),
-		'show_multi' => ($raw['show_multi'] ?? '') === '1' ? 1 : 0,
-		'show_expire' => ($raw['show_multi'] ?? '') === '1' ? gigpress_show_received_date($raw, true) : $date,
-		'show_status' => $raw['show_status'] ?? 'active');
+	$show = $clock['fields'];
+	$date = $show['show_date'];
+	$show['show_status'] = $raw['show_status'] ?? 'active';
 	foreach (array('show_price', 'show_tix_phone', 'show_ages') as $field) $show[$field] = sanitize_text_field(trim($raw[$field] ?? ''));
 	foreach (array('show_tix_url', 'show_external_url', 'show_notes') as $field) $show[$field] = wp_kses_post(trim($raw[$field] ?? ''));
 
@@ -190,7 +171,7 @@ function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized
 			$write = $wpdb->insert(GIGPRESS_ARTISTS, $data);
 			$id = $write === false ? 0 : (int) $wpdb->insert_id;
 		} elseif ($kind === 'venue') {
-			$data = array();
+			$data = array('venue_timezone' => $raw['venue_timezone'] ?? '');
 			foreach (array('venue_name', 'venue_address', 'venue_city', 'venue_state', 'venue_postal_code', 'venue_country', 'venue_url', 'venue_phone') as $key) {
 				$data[$key] = $normalized[$key] ?? ($key === 'venue_url' ? wp_kses_post(trim($raw[$key] ?? '')) : sanitize_text_field(trim($raw[$key] ?? '')));
 			}
@@ -210,8 +191,8 @@ function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized
 			$venue = $wpdb->get_row($wpdb->prepare('SELECT venue_name, venue_city FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d', $show['show_venue_id']), ARRAY_A);
 			$title = strip_tags(trim($raw['show_related_title'] ?? $gpo['default_title']));
 			$title = str_replace(array('%date%', '%long_date%', '%artist%', '%venue%', '%city%'), array(mysql2date($gpo['date_format'], $date), mysql2date($gpo['date_format_long'], $date), $artist, $venue['venue_name'], $venue['venue_city']), $title);
-			$write = wp_insert_post(wp_slash(array('post_title' => $title, 'post_category' => array($gpo['related_category']),
-				'post_date' => ($raw['show_related_date'] ?? $gpo['related_date']) === 'show' ? $date . ' ' . $show['show_time'] : '',
+			$postDates = gigpress_related_post_dates($clock, ($raw['show_related_date'] ?? $gpo['related_date']) === 'show');
+			$write = wp_insert_post(wp_slash($postDates + array('post_title' => $title, 'post_category' => array($gpo['related_category']),
 				'post_status' => $postStatus, 'post_content' => '')), true);
 			$id = is_wp_error($write) ? 0 : (int) $write;
 		}
@@ -249,30 +230,47 @@ function gigpress_show_save_operation($mode) {
 		return $outcome;
 	}
 	check_admin_referer('gigpress-action');
-	/* Reuse the readiness guard without its legacy output: this form renders its own actionable outcome. */
-	ob_start();
-	$ready = gigpress_require_database_ready();
-	ob_end_clean();
-	if (!$ready) {
+	// Calendar snapshots can write. Defer them until a real save has passed all checks.
+	if ((gigpress_db_bootstrap()['status'] ?? '') !== 'ready') {
 		$outcome['status'] = 'blocked';
 		$outcome['system_errors'][] = __('Show data is unavailable while its upgrade is paused. Keep these values and retry after your site administrator resolves the database condition.', 'gigpress');
 		return $outcome;
 	}
-	$normalized = gigpress_show_normalized_required_fields($raw);
-	$outcome['field_errors'] = gigpress_show_validate($raw, $mode, $normalized);
-	$id = 0;
-	if ($mode === 'update' && !isset($outcome['field_errors']['show_id'])) {
-		$id = (int) ($raw['show_id'] ?? 0);
-		$existing = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id), ARRAY_A);
-		if (!$existing) {
-			$outcome['status'] = 'failed';
-			$outcome['system_errors'][] = __('This show is no longer available. Return to the show list and open the show you want to edit.', 'gigpress');
-			return $outcome;
-		}
+	$raw['gpaction'] ??= $mode;
+	$existing = gigpress_entry_existing($raw);
+	$id = (int) ($existing['show_id'] ?? 0);
+	if ($mode === 'update' && $id) {
 		$outcome['show_id'] = $id;
+		// Older forms omit the selector. Preserve the stored choice on a failed retry as well.
+		$outcome['raw_state']['show_timezone'] ??= $existing['show_timezone'];
+	}
+	if (array_key_exists('gp_preview_time', $_POST)) {
+		gigpress_show_clock($raw, $existing, $outcome['field_errors']);
+		if (!$outcome['field_errors']) $outcome['status'] = 'preview';
+		return $outcome;
+	}
+	$normalized = gigpress_show_normalized_required_fields($raw);
+	$outcome['field_errors'] = gigpress_show_validate($raw, $mode, $normalized, $clock, $existing);
+	if ($mode === 'update' && !$existing && !isset($outcome['field_errors']['show_id'])) {
+		$outcome['status'] = 'failed';
+		$outcome['system_errors'][] = __('This show is no longer available. Return to the show list and open the show you want to edit.', 'gigpress');
+		return $outcome;
 	}
 	if ($outcome['field_errors']) return $outcome;
-	$prepared = gigpress_prepare_show_fields($mode === 'add' ? 'new' : 'edit', $raw, $normalized);
+	if (isset($raw['show_timezone']) || array_key_exists('gp_time_confirm', $_POST) || (!$existing && $clock['fields']['show_timezone'] !== '')) {
+		$preview = gigpress_show_clock_preview($clock, $raw, $existing);
+		if ($preview['token'] !== ($raw['gp_time_confirm'] ?? '')) {
+			$outcome['status'] = 'preview';
+			$outcome['review_changed'] = true;
+			return $outcome;
+		}
+	}
+	if (!gigpress_calendar_initialize()) {
+		$outcome['status'] = 'blocked';
+		$outcome['system_errors'][] = __('Calendar identities could not be preserved. No show data was changed. Resolve the database condition and retry.', 'gigpress');
+		return $outcome;
+	}
+	$prepared = gigpress_prepare_show_fields($mode === 'add' ? 'new' : 'edit', $raw, $normalized, $clock);
 	foreach (array('raw_state', 'field_errors', 'system_errors', 'created_ids') as $key) $outcome[$key] = $prepared[$key];
 	if ($prepared['field_errors'] || $prepared['system_errors']) {
 		$outcome['status'] = $prepared['field_errors'] ? 'invalid' : 'failed';
@@ -312,6 +310,13 @@ function gigpress_show_save_operation($mode) {
 }
 
 function gigpress_show_outcome_notice($outcome) {
+	if ($outcome['status'] === 'preview') {
+		$notice = !empty($outcome['review_changed'])
+			? __('The time or timezone changed. Check the preview below, then save again.', 'gigpress')
+			: __('Time preview ready. No records have been saved.', 'gigpress');
+		echo '<div class="notice notice-info" role="status"><p><a href="#gp-time-preview">' . esc_html($notice) . '</a></p></div>';
+		return;
+	}
 	if ($outcome['status'] === 'saved') {
 		echo '<div id="message" class="notice notice-success" role="status" tabindex="-1"><p>' . esc_html($outcome['mode'] === 'add'
 			? __('Your show was successfully added. Add another show below.', 'gigpress') : __('Your show was successfully updated.', 'gigpress')) . ' ';
@@ -349,6 +354,7 @@ function gigpress_prepare_venue_fields() {
 		'venue_url' => gigpress_db_in($_POST['venue_url'] ?? null, FALSE),
 		'venue_phone' => gigpress_db_in($_POST['venue_phone'] ?? null)
 	);
+	if (isset($_POST['venue_timezone'])) $venue['venue_timezone'] = wp_unslash($_POST['venue_timezone']);
 	return $venue;
 
 }
@@ -370,6 +376,10 @@ function gigpress_error_checking($context) {
 				$errors['tour_name'] = __("You must enter a tour name.", "gigpress");
 			break;	
 		case 'venue':
+			if (array_key_exists('venue_timezone', $_POST) && (!is_string($_POST['venue_timezone'])
+				|| !gigpress_timezone_valid(wp_unslash($_POST['venue_timezone'])))) {
+				$errors['venue_timezone'] = __('Choose a named timezone or WordPress site time for this venue.', 'gigpress');
+			}
 			if(empty($_POST['venue_name']))
 				$errors['venue_name'] = __("You must enter a venue name.", "gigpress");
 			if(empty($_POST['venue_city']))
@@ -572,14 +582,20 @@ function gigpress_trash_show_operation(?array $selection = null) {
 
 
 function gigpress_add_venue() {
+	return gigpress_with_data_lock('gigpress_add_venue_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_add_venue_operation() {
 
 	global $wpdb, $gpo;	
 	$errors = array();
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
+	if (!current_user_can(get_option('gigpress_settings')['user_level'])) {
+		wp_die(esc_html__('You do not have permission to change venues.', 'gigpress'));
+	}
 	if (!gigpress_require_database_ready()) return false;
-	
 	$errors = gigpress_error_checking('venue');
 	
 	if($errors) {
@@ -594,7 +610,7 @@ function gigpress_add_venue() {
 	
 		// Looks like we're all here, so let's add to the DB
 		$venue = gigpress_prepare_venue_fields();
-		$format = array('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s');
+		$format = array_fill(0, count($venue), '%s');
 		$addvenue = $wpdb->insert(GIGPRESS_VENUES, $venue, $format);
 		
 		$gpo['default_country'] = $venue['venue_country'];
@@ -616,14 +632,20 @@ function gigpress_add_venue() {
 
 
 function gigpress_update_venue() {
+	return gigpress_with_data_lock('gigpress_update_venue_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_update_venue_operation() {
 
 	global $wpdb;
 	
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
+	if (!current_user_can(get_option('gigpress_settings')['user_level'])) {
+		wp_die(esc_html__('You do not have permission to change venues.', 'gigpress'));
+	}
 	if (!gigpress_require_database_ready()) return false;
-			
 	$errors = gigpress_error_checking('venue');
 	
 	if($errors) {
@@ -638,7 +660,7 @@ function gigpress_update_venue() {
 	
 		// Looks like we're all here, so let's add to the DB
 		$venue = gigpress_prepare_venue_fields();
-		$format = array('%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s');
+		$format = array_fill(0, count($venue), '%s');
 		$where = array('venue_id' => absint($_POST['venue_id']));
 		$where_format = array('%d');
 		$updatevenue = $wpdb->update(GIGPRESS_VENUES, $venue, $where, $format, $where_format);

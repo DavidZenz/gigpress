@@ -37,14 +37,15 @@ function gigpress_venues() {
 	if(isset($result)) {
 	
 		// This means we $_POSTed and there were errors
-		$venue_name = gigpress_db_out($_POST['venue_name']);		
-		$venue_city = gigpress_db_out($_POST['venue_city']);		
-		$venue_address = gigpress_db_out($_POST['venue_address']);
-		$venue_state = gigpress_db_out($_POST['venue_state']);		
-		$venue_postal_code = gigpress_db_out($_POST['venue_postal_code']);				
-		$venue_country = gigpress_db_out($_POST['venue_country']);		
-		$venue_url = gigpress_db_out($_POST['venue_url']);		
-		$venue_phone = gigpress_db_out($_POST['venue_phone']);
+		$venue_timezone = is_string($_POST['venue_timezone'] ?? null) ? wp_unslash($_POST['venue_timezone']) : '';
+		$venue_name = gigpress_db_out($_POST['venue_name'] ?? '');
+		$venue_city = gigpress_db_out($_POST['venue_city'] ?? '');
+		$venue_address = gigpress_db_out($_POST['venue_address'] ?? '');
+		$venue_state = gigpress_db_out($_POST['venue_state'] ?? '');
+		$venue_postal_code = gigpress_db_out($_POST['venue_postal_code'] ?? '');
+		$venue_country = gigpress_db_out($_POST['venue_country'] ?? '');
+		$venue_url = gigpress_db_out($_POST['venue_url'] ?? '');
+		$venue_phone = gigpress_db_out($_POST['venue_phone'] ?? '');
 	
 	} elseif (isset($_GET['gpaction']) && $_GET['gpaction'] == "edit") {
 	
@@ -61,6 +62,7 @@ function gigpress_venues() {
 				$venue_address = gigpress_db_out($venue->venue_address);		
 				$venue_state = gigpress_db_out($venue->venue_state);		
 				$venue_postal_code = gigpress_db_out($venue->venue_postal_code);		
+				$venue_timezone = $venue->venue_timezone ?? '';
 				$venue_country = $venue->venue_country;		
 				$venue_url = gigpress_db_out($venue->venue_url);		
 				$venue_phone = gigpress_db_out($venue->venue_phone);		
@@ -131,6 +133,16 @@ function gigpress_venues() {
 					</select>
 				</td>
 			</tr>	  
+			<tr>
+				<th scope="row"><label for="venue_timezone"><?php esc_html_e('Default timezone', 'gigpress'); ?></label></th>
+				<td>
+					<?php
+					$errors = is_array($result ?? null) ? $result : array();
+					gigpress_timezone_select('venue_timezone', $venue_timezone ?? '', $errors);
+					gigpress_entry_field_error('venue_timezone', $errors);
+					?>
+				</td>
+			</tr>
 			<tr>
 				<th scope="row"><label for="venue_url"><?php _e("Venue website", "gigpress") ?>:</label></th>
 				<td><input type="text" size="48" name="venue_url" id="venue_url" value="<?php if(isset($venue_url)) echo $venue_url; ?>" /></td>

@@ -9,6 +9,8 @@
 .gigpress-entry .description {
 	max-width: 48em;
 }
+#wpcontent .gigpress select.gp-timezone { width: 30em; max-width: 100%; box-sizing: border-box; }
+.gigpress #gp-time-preview { white-space: pre-line; overflow-wrap: anywhere; }
 .gigpress-entry .gp-entry-savebar {
 	position: sticky;
 	top: 32px;

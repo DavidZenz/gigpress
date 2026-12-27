@@ -880,6 +880,7 @@ add_action('admin_post_gigpress_move_artist', 'gigpress_move_artist');
 add_action('wp_ajax_gigpress_reorder_artists', 'gigpress_reorder_artists');
 add_action('wp_ajax_gigpress_export_preview', 'gigpress_export_preview');
 add_action('wp_ajax_gigpress_calendar_preview', 'gigpress_calendar_preview');
+add_action('wp_ajax_gigpress_preview_time', 'gigpress_preview_time');
 add_action('wp_ajax_gigpress_listing_preview', 'gigpress_listing_preview');
 
 add_filter('custom_menu_order', '__return_true');

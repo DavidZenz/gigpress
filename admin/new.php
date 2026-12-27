@@ -46,6 +46,14 @@ function gigpress_entry_date($key, $value, $state, $errors) {
 	gigpress_entry_field_error($key, $errors);
 }
 
+/** Optional live preview. The ordinary Preview time submission works without scripts. */
+function gigpress_preview_time(): void {
+	if (!current_user_can(get_option('gigpress_settings')['user_level'])) wp_send_json_error(null, 403);
+	check_ajax_referer('gigpress-action', '_wpnonce');
+	require_once __DIR__ . '/handlers.php';
+	wp_send_json_success(gigpress_entry_preview(gigpress_show_raw_state()));
+}
+
 function gigpress_add() {
 	global $wpdb, $gp_countries;
 	require_once __DIR__ . '/handlers.php';
@@ -71,7 +79,7 @@ function gigpress_add() {
 			update_option('gigpress_settings', $gpo);
 		}
 	}
-	$defaults = array('show_date' => $gpo['default_date'], 'show_end_date' => $gpo['default_date'], 'gp_hh' => 'na', 'gp_min' => 'na', 'gp_sec' => '00', 'show_multi' => '0',
+	$defaults = array('show_timezone' => 'venue', 'venue_timezone' => '', 'show_date' => $gpo['default_date'], 'show_end_date' => $gpo['default_date'], 'gp_hh' => 'na', 'gp_min' => 'na', 'gp_sec' => '00', 'show_multi' => '0',
 		'show_artist_id' => (string) ($gpo['default_artist'] ?? 'new'), 'show_venue_id' => (string) ($gpo['default_venue'] ?? ''),
 		'show_tour_id' => (string) ($gpo['default_tour'] ?? '0'), 'show_related' => !empty($gpo['autocreate_post']) ? 'new' : '0',
 		'venue_country' => $gpo['default_country'], 'show_related_title' => $gpo['default_title'], 'show_related_date' => $gpo['related_date'],
@@ -177,11 +185,24 @@ function gigpress_add() {
 	<?php gigpress_entry_field_error('gp_hh', $errors); gigpress_entry_field_error('gp_min', $errors); gigpress_entry_field_error('gp_sec', $errors); ?>
 	<p><label for="show_multi"><input type="checkbox" id="show_multi" name="show_multi" value="1"<?php checked($state['show_multi'], '1'); gigpress_entry_error_attributes('show_multi', $errors, 'gigpress-end-date-help'); ?> /> <?php esc_html_e('This is a multi-day event', 'gigpress'); ?></label><?php gigpress_entry_field_error('show_multi', $errors); ?></p></td></tr>
 	<tr id="expire"<?php if ((string) $state['show_multi'] !== '1') echo ' class="gigpress-inactive"'; ?>><th scope="row"><label for="show_end_date"><?php esc_html_e('End date — last day of the event', 'gigpress'); ?></label></th><td><?php gigpress_entry_date('show_end_date', $state['show_end_date'], $state, $errors); ?><p id="gigpress-end-date-help" class="description"><?php esc_html_e('The event remains upcoming through its last date under GigPress’s existing daily cutoff. This end date is used only for a multi-day event.', 'gigpress'); ?></p></td></tr>
+	<tr><th scope="row"><label for="show_timezone"><?php esc_html_e('Show timezone', 'gigpress'); ?></label></th>
+		<td>
+			<?php
+			gigpress_timezone_select('show_timezone', $state['show_timezone'], $errors);
+			gigpress_entry_field_error('show_timezone', $errors);
+			$preview = gigpress_entry_preview(array_merge($state, array('gpaction' => $mode, 'show_id' => (string) $id)));
+			?>
+			<input type="hidden" name="gp_time_confirm" value="<?php echo esc_attr($preview['token']); ?>" />
+			<p><button type="submit" class="button" name="gp_preview_time" value="1" aria-controls="gp-time-preview"><?php esc_html_e('Preview time', 'gigpress'); ?></button></p>
+			<p id="gp-time-preview" tabindex="-1" role="status" aria-live="polite" aria-atomic="true"
+				data-retry="<?php esc_attr_e('Use Preview time to check these changes.', 'gigpress'); ?>"><?php echo esc_html($preview['text']); ?></p>
+		</td>
+	</tr>
 	<tr class="gigpress-entry-section"><th colspan="2"><h2><?php esc_html_e('Artists, venues and related content', 'gigpress'); ?></h2></th></tr>
 	<?php
 	$groups = array(
 		'show_artist_id' => array(__('Artist', 'gigpress'), $artists, array('artist_name' => __('Artist name', 'gigpress'), 'artist_url' => __('Artist URL', 'gigpress'))),
-		'show_venue_id' => array(__('Venue', 'gigpress'), $venues, array('venue_name' => __('Venue name', 'gigpress'), 'venue_address' => __('Venue address', 'gigpress'), 'venue_city' => __('Venue city', 'gigpress'), 'venue_state' => __('Venue state/province', 'gigpress'), 'venue_postal_code' => __('Venue postal code', 'gigpress'), 'venue_country' => __('Venue country', 'gigpress'), 'venue_url' => __('Venue website', 'gigpress'), 'venue_phone' => __('Venue phone', 'gigpress'))),
+		'show_venue_id' => array(__('Venue', 'gigpress'), $venues, array('venue_name' => __('Venue name', 'gigpress'), 'venue_address' => __('Venue address', 'gigpress'), 'venue_city' => __('Venue city', 'gigpress'), 'venue_state' => __('Venue state/province', 'gigpress'), 'venue_postal_code' => __('Venue postal code', 'gigpress'), 'venue_country' => __('Venue country', 'gigpress'), 'venue_timezone' => __('Default timezone', 'gigpress'), 'venue_url' => __('Venue website', 'gigpress'), 'venue_phone' => __('Venue phone', 'gigpress'))),
 		'show_tour_id' => array(__('Part of a tour?', 'gigpress'), $tours, array('tour_name' => __('Tour name', 'gigpress'))),
 		'show_related' => array(__('Related post', 'gigpress'), $posts, array('show_related_title' => __('Related post title', 'gigpress'))));
 	foreach ($groups as $field => $group) {
@@ -198,7 +219,9 @@ function gigpress_add() {
 		echo '<tbody id="' . esc_attr($field . '_new') . '" class="gigpress-addition' . ($state[$field] === 'new' ? '' : ' gigpress-inactive') . '">';
 		foreach ($extra as $key => $text) {
 			echo '<tr><th scope="row"><label for="' . esc_attr($key) . '">' . esc_html($text) . '</label></th><td>';
-			if ($key === 'venue_country') {
+			if ($key === 'venue_timezone') {
+				gigpress_timezone_select($key, $state[$key], $errors);
+			} elseif ($key === 'venue_country') {
 				echo '<select name="venue_country" id="venue_country"'; gigpress_entry_error_attributes($key, $errors); echo '>'; gigpress_entry_options($gp_countries, $state[$key]); echo '</select>';
 			} else {
 				echo '<input type="text" name="' . esc_attr($key) . '" id="' . esc_attr($key) . '" value="' . esc_attr($state[$key] ?? '') . '"'; gigpress_entry_error_attributes($key, $errors); echo ' />';

@@ -281,6 +281,36 @@ $gp(document).ready(function()
 			control.on('change', reveal);
 			reveal();
 		});
+		const editor = document.getElementById('show_form');
+		const preview = document.getElementById('gp-time-preview');
+		if (editor && preview && window.ajaxurl) {
+			// Share the server's clock calculation. Never send the rest of the draft.
+			const fields = new Set(['_wpnonce', 'gpaction', 'show_id', 'show_date', 'show_date_picker', 'replace_show_date',
+				'show_multi', 'show_end_date', 'show_end_date_picker', 'replace_show_end_date', 'gp_hh', 'gp_min', 'gp_sec',
+				'show_timezone', 'show_venue_id', 'venue_timezone', 'show_related', 'show_related_date']);
+			const token = editor.elements.gp_time_confirm;
+			let timer, pending, revision = 0;
+			function refreshClock(event) {
+				if (!fields.has(event.target.name)) return;
+				const current = ++revision;
+				window.clearTimeout(timer);
+				if (pending) pending.abort();
+				token.value = '';
+				preview.textContent = preview.dataset.retry;
+				timer = window.setTimeout(function() {
+					const inputs = Array.from(editor.elements).filter(input => fields.has(input.name));
+					const data = $gp(inputs).serializeArray();
+					data.push({name: 'action', value: 'gigpress_preview_time'});
+					pending = $gp.post(window.ajaxurl, data, function(response) {
+						if (current !== revision || !response || !response.success) return;
+						preview.textContent = response.data.text;
+						token.value = response.data.token;
+					}, 'json');
+				}, 250);
+			}
+			editor.addEventListener('input', refreshClock);
+			editor.addEventListener('change', refreshClock);
+		}
 		$gp('.gigpress-entry .gp-entity-search').each(function() {
 			var wrapper = this;
 			var select = document.getElementById(wrapper.dataset.select);

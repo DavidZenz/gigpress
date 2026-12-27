@@ -11,7 +11,7 @@ function gigpress_timezone_entry_checks(array $base): array {
 		return $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $id));
 	};
 	$venueZone = static function ($id) use ($wpdb) {
-		return $wpdb->get_var($wpdb->prepare('SELECT venue_timezone FROM ' . GIGPRESS_VENUES . ' WHERE venue_id=%d', $id));
+		return $wpdb->get_row($wpdb->prepare('SELECT venue_timezone FROM ' . GIGPRESS_VENUES . ' WHERE venue_id=%d', $id))->venue_timezone ?? null;
 	};
 	$venue = static function (array $inputs) {
 		$_POST = wp_slash($inputs);
@@ -43,6 +43,16 @@ function gigpress_timezone_entry_checks(array $base): array {
 		$checks['clock_preview_utc_site_and_offset'] = str_contains($view['html'], '2027-07-16 00:00:00')
 			&& str_contains($view['html'], '2027-07-16 02:00:00') && str_contains($view['html'], 'UTC-04:00');
 		if (!$checks['clock_preview_is_read_only']) return $checks;
+		require_once __DIR__ . '/upgrade-preservation-crud.php';
+		$checks['clock_preview_requires_nonce'] = gigpress_upgrade_preservation_nonce_blocks_request('gigpress_add_show',
+			array('gp_preview_time' => '1') + $add) && $before === gigpress_administration_entry_snapshot();
+		foreach (array('missing' => array(), 'wrong' => array('gp_time_confirm' => 'invalid'),
+			'clock' => array('gp_time_confirm' => $token, 'gp_min' => '15'),
+			'zone' => array('gp_time_confirm' => $token, 'show_timezone' => 'UTC')) as $reason => $change) {
+			$review = gigpress_administration_entry_request($change + $add, true);
+			$checks['clock_review_' . $reason] = $review['outcome']['status'] === 'preview'
+				&& !empty($review['outcome']['review_changed']) && $before === gigpress_administration_entry_snapshot();
+		}
 		$created = gigpress_administration_entry_request(array('gp_time_confirm' => $token) + $add, true)['outcome'];
 		$show = $read($created['show_id'] ?? 0);
 		$checks['inline_default_saved_once'] = $show && $show->show_timezone === 'America/New_York'
@@ -118,6 +128,30 @@ function gigpress_timezone_entry_checks(array $base): array {
 			$checks['precise_clock_' . $hour] = $row && $row->show_time === $expected && $row->show_expire === '2027-03-29'
 				&& $row->show_timezone === 'Europe/Vienna';
 		}
+
+		// If the last insert fails, retry against the already created venue and post.
+		$failShow = static function ($query) {
+			return preg_match('/^INSERT\s+INTO\s+`?' . preg_quote(GIGPRESS_SHOWS, '/') . '`?\s/i', $query)
+				? 'SELECT * FROM gigpress_intentionally_missing_failure_table' : $query;
+		};
+		$retryAdd = array('venue_name' => 'Retry Hall', 'venue_timezone' => 'Pacific/Auckland') + $add;
+		$prior = $wpdb->suppress_errors(true);
+		add_filter('query', $failShow);
+		try {
+			$failed = $save($retryAdd);
+		} finally {
+			remove_filter('query', $failShow);
+			$wpdb->suppress_errors($prior);
+		}
+		$partial = gigpress_administration_entry_snapshot();
+		$retry = $save($failed['raw_state']);
+		$after = gigpress_administration_entry_snapshot();
+		$retried = $read($retry['show_id'] ?? 0);
+		$checks['clock_retry_preserves_related_records'] = $failed['status'] === 'failed' && $retry['status'] === 'saved'
+			&& $retried && $retried->show_timezone === 'Pacific/Auckland'
+			&& (int) $retried->show_venue_id === ($failed['created_ids']['venue'] ?? 0)
+			&& (int) $retried->show_related === ($failed['created_ids']['post'] ?? 0)
+			&& $after['venues'] === $partial['venues'] && $after['posts'] === $partial['posts'];
 
 		// Editing notes on an old repeated clock is safe. Copy would create a new ambiguous show.
 		$wpdb->update(GIGPRESS_SHOWS, array('show_timezone' => '', 'show_date' => '2027-10-31',

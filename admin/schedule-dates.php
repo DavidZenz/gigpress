@@ -86,12 +86,12 @@ function gigpress_schedule_expand(array $input, array &$errors): array {
 }
 
 /** Keep the editor's validators, but never call the single-show creator or change its defaults. */
-function gigpress_schedule_shared(array $input, string $first, array &$errors): array {
+function gigpress_schedule_shared(array $input, array &$errors): array {
 	foreach (array('show_artist_id', 'show_venue_id', 'show_tour_id', 'show_related') as $field) {
 		if ($input[$field] === 'new') $errors[$field] = __('Choose an existing entry for this schedule.', 'gigpress');
 	}
 	if ($errors) return array();
-	$errors = gigpress_show_validate(array('show_date' => $first, 'gp_hh' => 'na') + $input, 'add');
+	$errors = gigpress_show_details_errors($input);
 	if ($input['show_tour_id'] !== '0' && !isset($errors['show_tour_id'])) {
 		$tour = gigpress_bulk_records(GIGPRESS_TOURS, 'tour_id', array($input['show_tour_id']), false);
 		if (($tour[$input['show_tour_id']]['tour_status'] ?? '') !== 'active') $errors['show_tour_id'] = __('Choose an active tour.', 'gigpress');
@@ -204,7 +204,7 @@ function gigpress_schedule_review(array $input, array &$errors, array $overrides
 	if ($sharedTime === null) $errors['clock'] = __('Enter a time as HH:MM or HH:MM:SS. Leave it empty for an unspecified time. 00:00:01 is reserved.', 'gigpress');
 	if (!preg_match('/\A[1-9]\d{0,6}\z/', $input['length'])) $errors['length'] = __('Enter a positive number of days.', 'gigpress');
 	if ($errors) return array();
-	$shared = gigpress_schedule_shared($input, $dates[0], $errors);
+	$shared = gigpress_schedule_shared($input, $errors);
 	if ($errors) return array();
 	$offset = (int) $input['length'] - 1;
 	$rows = $counts = array();
