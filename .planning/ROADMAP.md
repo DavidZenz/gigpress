@@ -62,7 +62,13 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 **Canonical refs**: `admin/schedule-dates.php`, `admin/schedule-save.php`, `admin/bulk-fields.php`, `admin/bulk-apply.php`, `admin/reschedule-dates.php`, `admin/reschedule-apply.php`, `admin/csv.php`, `admin/csv-preview.php`, `admin/csv-export.php`, `admin/csv-mapping.php`, `tools/release/spreadsheet.py`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 5 plans
+
+- [ ] 26-01 — Resolve and save each scheduled performance in its own timezone
+- [ ] 26-02 — Review bulk timezone and venue changes and restore the original choices
+- [ ] 26-03 — Move and undo calendar dates using the saved show zone
+- [ ] 26-04 — Round-trip explicit show timezones alongside legacy CSV files
+- [ ] 26-05 — Verify mixed tours in installed WordPress and spreadsheet software
 
 ### Phase 27: Public Listings and Calendar Accuracy
 
@@ -100,6 +106,6 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 25. Timezone Foundations | 4/4 | Complete | 2026-12-27 |
-| 26. International Tour Management | 0/TBD | Not started | — |
+| 26. International Tour Management | 0/5 | In progress | — |
 | 27. Public Listings and Calendar Accuracy | 0/TBD | Not started | — |
 | 28. Calendar Interoperability and Release Qualification | 0/TBD | Not started | — |

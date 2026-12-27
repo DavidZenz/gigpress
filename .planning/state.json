@@ -11,7 +11,7 @@
     {
       "number": "26",
       "name": "International Tour Management",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "27",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 26",
-    "label": "Discuss Phase 26 — International Tour Management",
-    "reason": "The six Phase 25 requirements passed. Choose how mixed-zone tours should work across scheduling, bulk changes, Undo and CSV."
+    "command": "/gsd:execute-phase 26",
+    "label": "Execute Phase 26 — International Tour Management",
+    "reason": "Five plans cover the four approved decisions. Start with Multiple dates."
   },
-  "updated_at": "2026-12-27T13:04:50Z"
+  "updated_at": "2026-12-27T14:09:01Z"
 }

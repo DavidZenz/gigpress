@@ -4,16 +4,16 @@ milestone: v2.9.0
 milestone_name: International Touring and Timezone Support
 current_phase: 26
 current_phase_name: International Tour Management
-status: Ready to discuss Phase 26
-stopped_at: Phase 25 complete, ready to discuss Phase 26
-last_updated: "2026-12-27T13:04:50Z"
+status: Ready to execute Phase 26
+stopped_at: Five Phase 26 plans verified, ready for plan 01
+last_updated: "2026-12-27T14:09:01Z"
 last_activity: 2026-12-27
-last_activity_desc: Verified six timezone requirements, four upgrade paths and all 129 compatibility jobs.
-state_head: b91b4af2cf6fe8e6eb1f4bf512652f263d6616e9
+last_activity_desc: Planned and checked all four international tour decisions.
+state_head: 7c512a4915de552d3287002d5573cb718542361e
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 4
+  total_plans: 9
   completed_plans: 4
   percent: 25
 ---
@@ -26,16 +26,16 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 25 passed all five criteria](phases/25-timezone-foundations/25-VERIFICATION.md). The next discussion covers [Phase 26](ROADMAP.md#phase-26-international-tour-management). Six of the [22 requirements](REQUIREMENTS.md) are complete.
+**Current focus** — [Phase 25 passed all five criteria](phases/25-timezone-foundations/25-VERIFICATION.md). Implementation begins with [Phase 26](ROADMAP.md#phase-26-international-tour-management). Six of the [22 requirements](REQUIREMENTS.md) are complete.
 
 ## Current Position
 
 Phase: 26 — International Tour Management
 Total Phases: 4
-Plan: Not started
+Plan: 01 of 05
 Progress: [███░░░░░░░] 25%
-Status: Ready to discuss Phase 26
-Last activity: 2026-12-27 — Verified timezone choices, clock changes, preservation and installed upgrades.
+Status: Ready to execute Phase 26
+Last activity: 2026-12-27 — Prepared five plans for mixed-zone tours.
 
 ## Accumulated Context
 
@@ -46,7 +46,7 @@ The [local rehearsal](phases/25-timezone-foundations/25-ZIP-ACCEPTANCE.md) passe
 ## Session Continuity
 
 Last Date: 2026-12-27
-Stopped At: Phase 25 complete, ready to discuss Phase 26
-Resume File: .planning/phases/25-timezone-foundations/25-HANDOFF.md
+Stopped At: Five Phase 26 plans verified, ready for plan 01
+Resume File: .planning/phases/26-international-tour-management/26-01-PLAN.md
 
-Start with `/gsd:discuss-phase 26` and the [handoff](phases/25-timezone-foundations/25-HANDOFF.md). Phase 26 covers scheduling, bulk editing, date moves, Undo and CSV. Phase 27 covers public output and Phase 28 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
+Start with `/gsd:execute-phase 26` and the [handoff](phases/25-timezone-foundations/25-HANDOFF.md). Phase 26 covers scheduling, bulk editing, date moves, Undo and CSV. Phase 27 covers public output and Phase 28 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
