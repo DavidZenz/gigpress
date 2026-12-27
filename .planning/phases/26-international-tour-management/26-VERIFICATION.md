@@ -1,0 +1,135 @@
+---
+phase: 26-international-tour-management
+verified: "2026-12-27T16:44:09Z"
+status: passed
+score: 5/5 must-haves verified
+covered_files:
+  - .github/workflows/compatibility.yml
+  - .github/workflows/release.yml
+  - .planning/phases/26-international-tour-management/26-01-PLAN.md
+  - .planning/phases/26-international-tour-management/26-01-SUMMARY.md
+  - .planning/phases/26-international-tour-management/26-02-PLAN.md
+  - .planning/phases/26-international-tour-management/26-02-SUMMARY.md
+  - .planning/phases/26-international-tour-management/26-03-PLAN.md
+  - .planning/phases/26-international-tour-management/26-03-SUMMARY.md
+  - .planning/phases/26-international-tour-management/26-04-PLAN.md
+  - .planning/phases/26-international-tour-management/26-04-SUMMARY.md
+  - .planning/phases/26-international-tour-management/26-05-PLAN.md
+  - .planning/phases/26-international-tour-management/26-05-SUMMARY.md
+  - .planning/phases/26-international-tour-management/26-CONTEXT.md
+  - .planning/phases/26-international-tour-management/26-DISCUSSION-LOG.md
+  - .planning/phases/26-international-tour-management/26-HANDOFF.md
+  - .planning/phases/26-international-tour-management/26-PATTERNS.md
+  - .planning/phases/26-international-tour-management/26-RESEARCH.md
+  - .planning/phases/26-international-tour-management/26-RESULTS.json
+  - .planning/phases/26-international-tour-management/26-REVIEW.md
+  - .planning/phases/26-international-tour-management/26-SECURITY.md
+  - .planning/phases/26-international-tour-management/26-TRANSITIONS.md
+  - .planning/phases/26-international-tour-management/26-UI-REVIEW.md
+  - .planning/phases/26-international-tour-management/26-UI-SPEC.md
+  - .planning/phases/26-international-tour-management/26-VALIDATION.md
+  - .planning/phases/26-international-tour-management/26-ZIP-ACCEPTANCE.md
+  - README.md
+  - admin/bulk-apply.php
+  - admin/bulk-edit.php
+  - admin/bulk-fields.php
+  - admin/bulk-screen.php
+  - admin/bulk-store.php
+  - admin/csv-custom-view.php
+  - admin/csv-custom.php
+  - admin/csv-export.php
+  - admin/csv-mapping.php
+  - admin/csv-preview.php
+  - admin/csv-profiles.php
+  - admin/csv-report.php
+  - admin/csv-selection.php
+  - admin/csv.php
+  - admin/db.php
+  - admin/handlers.php
+  - admin/import-export.php
+  - admin/new.php
+  - admin/reschedule-apply.php
+  - admin/reschedule-dates.php
+  - admin/reschedule-screen.php
+  - admin/reschedule.php
+  - admin/schedule-dates.php
+  - admin/schedule-save.php
+  - admin/schedule-screen.php
+  - admin/schedule.php
+  - admin/timezones.php
+  - admin/tour-time.php
+  - changelog.txt
+  - css/gigpress-admin.css
+  - docs/audits/2.4.5-package-manifest.json
+  - docs/audits/2.4.5-validation.json
+  - docs/releasing.md
+  - gigpress.php
+  - lib/calendar-state.php
+  - lib/event-time.php
+  - lib/mutation-lock.php
+  - readme.txt
+  - scripts/gigpress-admin.js
+  - tests/compat/README-international-tours.md
+  - tests/compat/administration-list.php
+  - tests/compat/browser-bootstrap.php
+  - tests/compat/bulk-editing.cjs
+  - tests/compat/bulk-editing.php
+  - tests/compat/csv-import.php
+  - tests/compat/csv-timezones.php
+  - tests/compat/custom-csv.cjs
+  - tests/compat/fixtures/csv/release-timezones.csv
+  - tests/compat/hardening-calendar-identities.php
+  - tests/compat/hardening-import-preview.php
+  - tests/compat/international-tours.cjs
+  - tests/compat/international-tours.php
+  - tests/compat/multiple-date-scheduling.php
+  - tests/compat/release-csv.cjs
+  - tests/compat/rescheduling.php
+  - tests/compat/run.sh
+  - tests/compat/selection-csv.cjs
+  - tests/compat/timezones.cjs
+  - tests/compat/timezones.php
+  - tests/compat/updates/browser.cjs
+  - tests/compat/updates/fixtures.py
+  - tests/compat/updates/preferences.php
+  - tests/compat/updates/run.sh
+  - tests/compat/updates/site.php
+  - tools/package-release.py
+  - tools/release/baseline.json
+  - tools/release/candidate.py
+  - tools/release/diagnostics.py
+  - tools/release/matrix.py
+  - tools/release/release.py
+  - tools/release/spreadsheet.py
+  - tools/release/test_release.py
+covered_digest: "v2:sha256:a814635415ea0d2c4b77b901b6e1c785976476301e3be4ec87636fce38003ae3"
+behavior_unverified: 0
+overrides_applied: 0
+decision_coverage:
+  honored: 4
+  total: 4
+  not_honored: []
+human_verification: []
+---
+
+# Phase 26 verification · International Tour Management
+
+All five [roadmap criteria](../../ROADMAP.md#phase-26-international-tour-management), six [requirements](../../REQUIREMENTS.md#international-tour-management) and four [approved decisions](26-CONTEXT.md) passed on `03944da`. The [validation map](26-VALIDATION.md) traces all ten planned tasks. The [clock sweep](26-TRANSITIONS.md) found no mismatches across 419 named zones on each supported PHP runtime.
+
+| Criterion | Coverage | Observed result |
+| --- | --- | --- |
+| 1. Review and create a mixed tour | DATE-06 · D-01 | The [entry case](../../../tests/compat/international-tours.php) distinguishes the two spring weekends, handles the autumn fold and tests both ends of a multi-day show. Correcting one row leaves the other choices intact. The UI created four independent shows. The original 100-date limit, duplicate slots, changed venue and retry tests passed. |
+| 2. Compare the effect before a bulk edit | BULK-06 · D-02 | The [browser flow](../../../tests/compat/international-tours.cjs) showed one venue-only change while preserving the London zone. Applying venue defaults changed two shows. Only reviewed IDs were eligible. [List tests](../../../tests/compat/bulk-editing.php) cover permissions, private selections, unselected neighbors and intervening edits. |
+| 3. Preserve local dates and restore safely | MOVE-03, BULK-07 · D-02, D-03 | [Row comparisons](../../../tests/compat/international-tours.php) preserved the original clock, second, identity, span, unspecified time and relationships through moves. Linked conflicts stopped a group. Undo restored unchanged rows and left later edits alone. The installed editor showed the original six instants and the fourth untimed show. |
+| 4. Keep both transfer formats usable | CSV-13, CSV-14 · D-04 | [Existing mappings and site time](../../../tests/compat/updates/preferences.php) survived update. [Calc](../../../tools/release/spreadsheet.py) confirmed both widths, zero formulas and byte-identical re-export. A loss acknowledgment was required for named shows downloaded in 23 columns. |
+| 5. Explain stale data and recover | DATE-06, BULK-06, BULK-07, CSV-14 · D-01 through D-04 | After an injected insert mismatch, two shows were saved, one rolled back and only that show was retried. Bulk retry also addressed only the failed show. [CSV](../../../tests/compat/csv-timezones.php) distinguished duplicate, conflict, invalid clock and changed review, with no overwrite or unintended venue changes. |
+
+## Supporting records
+
+- Plans [01](26-01-SUMMARY.md), [02](26-02-SUMMARY.md), [03](26-03-SUMMARY.md), [04](26-04-SUMMARY.md) and [05](26-05-SUMMARY.md) link the decisions to their commits. All five plan structures, implementation files and key links passed GSD checks.
+- [Code review](26-REVIEW.md), [security verification](26-SECURITY.md) and [interface review](26-UI-REVIEW.md) have no open blockers. English Chromium tests include keyboard and script-free use. They do not measure screen-reader announcements.
+- [All 129 jobs](26-RESULTS.json) passed against one clean source revision. [Package verification](26-ZIP-ACCEPTANCE.md) covers both identical builds, four upgrade paths, two visitor installations, six spreadsheet and capacity sites and known core diagnostics.
+
+## Scope of the result
+
+The tracked plugin remains at 2.8.0 with development database version 1.7. The private test ZIP used 2.9.0 metadata. No tag, release, approval or deployment was created. [The next phase](26-HANDOFF.md) covers public views, day membership and calendar accuracy.
