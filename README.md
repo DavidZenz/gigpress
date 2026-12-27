@@ -21,7 +21,7 @@ Get updates from [this repository’s releases](https://github.com/DavidZenz/gig
 1. **Updating an existing site?** Back up the database, plugin directory and theme overrides. Test the update on a staging copy first. Keep the existing GigPress data in place.
 2. Download the `gigpress-<version>.zip` **release asset**. GitHub’s automatic source archives include development files and use a different directory name.
 3. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, select the ZIP and choose **Install Now**. For an update, choose **Replace current with uploaded**. Activate GigPress if needed.
-4. Check the site timezone under **Settings → General**. GigPress uses it for show times and calendar exports.
+4. Check the site timezone under **Settings → General**. It supplies the default timezone for shows and calendar exports.
 
 On a site with an existing archive, check a past show, an upcoming show and any custom templates after updating. Keep the calendar identity options in your database backup. The [calendar migration guide](docs/calendar-identity-migration.md) explains how large archives initialize and how existing subscriptions keep their event IDs.
 
@@ -55,6 +55,21 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 | Either of two artists on tour 3 at either venue | `[gigpress_ical_all artist="12,15" tour="3" venue="7,9"]` |
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
+
+### Choose the timezone for a show
+
+**In development for 2.9.0.** Existing shows keep following the timezone under **Settings → General**, including a manually selected offset. You can leave every venue and show on site time.
+
+1. In **GigPress → Venues**, set **Default timezone** to a city such as `America/New_York`, UTC or WordPress site time. The same choice is available when you create a venue while adding a show.
+2. Enter the local date and time printed on the ticket. A new show starts with **Use venue default**. You can choose a different **Show timezone** for a single performance.
+3. Choose **Preview time** to check the local offset, UTC and the time at your site. For example, on July 15, 2027, 20:00 in New York is midnight UTC on July 16 and 02:00 in Vienna. For a multi-day show, check both dates. If a clock change skips or repeats a time, choose an unambiguous time before saving.
+4. Save the show. A new related post scheduled for a timed show uses that instant. Changing the show later leaves the existing post alone.
+
+**Edit** and **Copy** start with the saved timezone, even if you switch venues. To apply a different venue’s timezone, choose **Use venue default** again. Changing a timezone keeps the local date and clock. Changing a venue default leaves existing shows alone. To follow future changes to the site timezone, choose **WordPress site time**.
+
+**Not specified** keeps the event date-only. Use `00:00:00` for midnight. GigPress reserves `00:00:01` for an unspecified time.
+
+For now, use the individual editor for shows outside the site timezone. Multiple dates, date moves and the standard 23-column CSV still use the site-time workflow. The CSV has no field for a saved show timezone.
 
 ### Schedule several dates at once
 
