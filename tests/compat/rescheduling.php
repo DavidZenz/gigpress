@@ -125,7 +125,7 @@ function gigpress_move_preview_checks() {
         $checks['move_exact_occupants'] = $rows[$c]['match'] === $cancelled && $rows[$d]['match'] === $sold
             && str_contains(gigpress_move_test_html($review), '#' . $cancelled);
         gigpress_move_test_send($review, 'cancel');
-        return $checks;
+        return $checks + gigpress_international_moves();
     } finally { update_option('timezone_string', $previous); }
 }
 

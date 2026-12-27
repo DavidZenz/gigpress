@@ -144,3 +144,75 @@ function gigpress_international_bulk(): array {
         update_option('timezone_string', $site);
     }
 }
+
+function gigpress_international_moves(): array {
+    global $wpdb;
+    $site = get_option('timezone_string');
+    $checks = array();
+    try {
+        update_option('timezone_string', 'Europe/Vienna');
+        $fixture = gigpress_move_test_seed(array(
+            array('2027-03-13', '02:30:01'), array('2027-03-27', '02:30:02'), array('2027-10-30', '02:30:03'),
+            array('2027-11-06', '01:30:04'), array('2027-03-12', '02:30:05', '2027-03-13'),
+            array('2027-03-12', '20:00:17', '2027-03-13'), array('2027-03-13', '00:00:01', '2027-03-16'),
+            array('2027-03-13', '00:00:00'), array('2027-03-13', '02:30:09'), array('2027-10-02', '02:15:00')));
+        $ids = $fixture['ids'];
+        foreach ($ids as $i => $id) {
+            $wpdb->update(GIGPRESS_SHOWS, array('show_timezone' => match ($i) {
+                8 => '', 9 => 'Australia/Lord_Howe', default => 'America/New_York',
+            }, 'show_multi' => in_array($i, array(4,5,6), true) ? 1 : 0), array('show_id' => $id));
+        }
+        $before = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, false);
+        $review = gigpress_move_test_review($fixture);
+        $rows = $review['record']['rows'];
+        $html = gigpress_move_test_html($review);
+        $checks['move_zone_dst_dates'] = array_column($rows, 'status') === array('conflict', 'pending', 'pending',
+            'conflict', 'conflict', 'pending', 'pending', 'pending', 'pending', 'conflict')
+            && str_contains($html, 'occurs twice on 2027-11-07 in America/New_York')
+            && str_contains($html, 'does not exist on 2027-10-03 in Australia/Lord_Howe');
+        if (!$checks['move_zone_dst_dates']) return $checks;
+        $checks['move_zone_boundary_previews'] = str_contains($html, '2027-03-14 01:00:17 UTC')
+            && str_contains($html, '2027-03-15 00:00:17 UTC') && str_contains($html, 'UTC-05:00') && str_contains($html, 'UTC-04:00')
+            && str_contains($html, 'Time not specified') && str_contains($html, '00:00:00');
+        $result = gigpress_move_test_send($review, 'confirm');
+        $expected = $before;
+        foreach (array(1,2,5,6,7,8) as $index) {
+            foreach (array('show_date','show_expire') as $column) {
+                $expected[$ids[$index]][$column] = gmdate('Y-m-d', strtotime($before[$ids[$index]][$column] . ' UTC +1 day'));
+            }
+        }
+        $checks['move_zone_exact_rows'] = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, false) === $expected;
+        $undo = gigpress_move_test_send($result, 'undo');
+        $checks['move_zone_exact_undo'] = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, false) === $before
+            && array_count_values(array_column($undo['record']['rows'], 'undo')) === array('restored' => 6);
+
+        $fixture = gigpress_move_test_seed(array(array('2027-07-14'), array('2027-07-15'), array('2027-07-17'), array('2027-07-19')));
+        list($one, $two, $three, $four) = $fixture['ids'];
+        foreach (array($one => 'America/New_York', $three => 'Asia/Kathmandu', $four => 'UTC') as $id => $zone) {
+            $wpdb->update(GIGPRESS_SHOWS, array('show_timezone' => $zone), array('show_id' => $id));
+        }
+        $before = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $fixture['ids'], false);
+        $review = gigpress_move_test_review($fixture);
+        update_option('timezone_string', 'Asia/Tokyo');
+        $result = gigpress_move_test_send($review, 'confirm');
+        $checks['move_zone_linked_stale_site'] = array_column($result['record']['rows'] ?? array(), 'status') === array('conflict','conflict','changed','changed')
+            && $result['record']['rows'][$one]['reason'] === 'linked' && $result['record']['rows'][$two]['reason'] === 'stale_clock';
+        if (!$checks['move_zone_linked_stale_site']) return $checks;
+        update_option('timezone_string', 'Europe/London');
+        $wpdb->update(GIGPRESS_SHOWS, array('show_timezone' => 'Europe/Paris'), array('show_id' => $three));
+        $undo = gigpress_move_test_send($result, 'undo');
+        $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $fixture['ids'], false);
+        $checks['move_zone_independent_undo'] = array_column($undo['record']['rows'], 'undo') === array('conflict', 'restored')
+            && $shows[$one] === $before[$one] && $shows[$two] === $before[$two] && $shows[$four] === $before[$four]
+            && $shows[$three]['show_date'] === '2027-07-18' && $shows[$three]['show_timezone'] === 'Europe/Paris';
+        $review = gigpress_move_test_review($fixture, 1, array($one, $two, $four));
+        $result = gigpress_move_test_send($review, 'confirm');
+        update_option('timezone_string', 'UTC');
+        $undo = gigpress_move_test_send($result, 'undo');
+        $checks['move_zone_linked_undo_site'] = array_column($undo['record']['rows'], 'undo') === array('conflict', 'conflict', 'restored')
+            && $undo['record']['rows'][$one]['undo_problem']['reason'] === 'linked';
+        return $checks;
+    } finally {
+        update_option('timezone_string', $site);
+    }
+}
