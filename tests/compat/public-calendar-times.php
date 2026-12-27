@@ -59,20 +59,8 @@ function gigpress_test_google_dates(DOMXPath $html, string $where = ''): string 
 function gigpress_check_public_calendar_times(): array {
 	require_once __DIR__ . '/public-feeds.php';
 	$checks = gigpress_check_public_feed_days();
-	// Repeat the July 2027 fixture in the next year with the same weekdays once it has expired.
-	$year = 2027;
-	while ("$year-03-12" <= GIGPRESS_NOW || gmdate('w', strtotime("$year-03-14 UTC")) !== '0') $year++;
-	$rows = array(
-		'span' => array('show_timezone' => 'America/New_York', 'show_date' => "$year-03-13", 'show_expire' => "$year-03-14",
-			'show_multi' => 1, 'show_time' => '20:00:17'),
-		'vienna' => array('show_timezone' => 'Europe/Vienna', 'show_date' => "$year-07-15"),
-		'london' => array('show_timezone' => 'Europe/London', 'show_date' => "$year-07-15"),
-		'newyork' => array('show_timezone' => 'America/New_York', 'show_date' => "$year-07-15"),
-		'midnight' => array('show_timezone' => 'America/New_York', 'show_date' => "$year-07-16", 'show_time' => '00:00:00'),
-		'cancel' => array('show_timezone' => 'UTC', 'show_date' => "$year-07-17", 'show_status' => 'cancelled'),
-		'dates' => array('show_timezone' => '', 'show_date' => "$year-07-19", 'show_expire' => "$year-07-20",
-			'show_multi' => 1, 'show_time' => '00:00:01'),
-	);
+	require_once __DIR__ . '/fixtures/public-clocks.php';
+	[$year, $rows] = gigpress_calendar_clock_rows();
 	return $checks + gigpress_public_zone_fixture($rows, static function ($ids, $artist) use ($year) {
 		$checks = array();
 		$list = gigpress_hardening_dom(gigpress_shows(array('artist' => $artist)));
