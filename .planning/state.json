@@ -16,7 +16,7 @@
     {
       "number": "27",
       "name": "Public Listings and Calendar Accuracy",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "28",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 27",
-    "label": "Discuss Phase 27 — Public Listings and Calendar Accuracy",
-    "reason": "Mixed-zone administration and CSV are verified. Next decide how to display and publish the same times."
+    "command": "/gsd:execute-phase 27",
+    "label": "Execute Phase 27 — Public Listings and Calendar Accuracy",
+    "reason": "Run the five plans in order, starting with the local date selection tests."
   },
-  "updated_at": "2026-12-27T16:44:33Z"
+  "updated_at": "2026-12-27T18:15:37.498Z"
 }

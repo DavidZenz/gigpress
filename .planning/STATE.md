@@ -4,16 +4,16 @@ milestone: v2.9.0
 milestone_name: International Touring and Timezone Support
 current_phase: 27
 current_phase_name: Public Listings and Calendar Accuracy
-status: Ready to discuss Phase 27
+status: Ready to execute Phase 27
 stopped_at: Phase 27 context gathered
-last_updated: "2026-12-27T18:11:22.232Z"
+last_updated: "2026-12-27T18:15:37.485Z"
 last_activity: 2026-12-27
 last_activity_desc: Verified mixed-zone tour workflows, guarded Undo and CSV transfer.
-state_head: 60b887eb3a979dc358e3dc6c998094896fcf472e
+state_head: 49b0c675c145bee6a364feb74ad0a7aaf0bd2bdf
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 9
+  total_plans: 14
   completed_plans: 9
   percent: 50
 ---
@@ -30,11 +30,11 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 27 — Public Listings and Calendar Accuracy
+Phase: 27 (Public Listings and Calendar Accuracy) — READY TO EXECUTE
 Total Phases: 4
-Plan: Not yet planned
+Plan: 0/5
 Progress: [█████░░░░░] 50%
-Status: Ready to discuss Phase 27
+Status: Ready to execute Phase 27
 Last activity: 2026-12-27 — Verified mixed-zone scheduling, bulk edits, date moves, Undo and CSV.
 
 ## Accumulated Context
@@ -49,4 +49,4 @@ Last Date: 2026-12-27T18:11:22.168Z
 Stopped At: Phase 27 context gathered
 Resume File: .planning/phases/27-public-listings-and-calendar-accuracy/27-CONTEXT.md
 
-Start with `/gsd:discuss-phase 27` and the [handoff](phases/26-international-tour-management/26-HANDOFF.md). Phase 27 covers public output and calendar accuracy. Phase 28 qualifies the full tour, calendar clients and release package. Keep the existing [release and approval process](../docs/releasing.md).
+Start with [the first plan](phases/27-public-listings-and-calendar-accuracy/27-01-PLAN.md). The [four approved decisions](phases/27-public-listings-and-calendar-accuracy/27-CONTEXT.md) cover six requirements. Phase 28 remains separate.
