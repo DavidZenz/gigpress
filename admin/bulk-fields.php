@@ -76,21 +76,26 @@ function gigpress_bulk_snapshot(array $ids, array $patch, bool $lock = false, ar
 	return compact('shows', 'artists', 'venues', 'tours');
 }
 
+/** In a 2.8 review an absent venue timezone meant site time, just like the new empty column. */
+function gigpress_review_venue_snapshot(?array $venue): ?array {
+	if (($venue['venue_timezone'] ?? null) === '') unset($venue['venue_timezone']);
+	return $venue;
+}
+
 /** Include fields outside the patch, so even a later notes or date edit blocks an overwrite. */
 function gigpress_bulk_fingerprint(array $show, array $data): string {
 	$artist = $data['artists'][$show['show_artist_id']] ?? null;
-	$venue = $data['venues'][$show['show_venue_id']] ?? null;
+	$venue = gigpress_review_venue_snapshot($data['venues'][$show['show_venue_id']] ?? null);
 	$tour = $data['tours'][$show['show_tour_id']] ?? null;
 	if (!$artist || !$venue || !isset(gigpress_list_statuses()[$show['show_status']])
 		|| ($show['show_tour_id'] && ($tour['tour_status'] ?? '') !== 'active')) return '';
-	// An empty new column carries the same meaning as an absent one in 2.8 reviews and Undo.
+	// Keep pre-upgrade show reviews and Undo comparable until a named choice is saved.
 	if (($show['show_timezone'] ?? null) === '') unset($show['show_timezone']);
-	if (($venue['venue_timezone'] ?? null) === '') unset($venue['venue_timezone']);
 	return hash('sha256', serialize(array($show, $artist, $venue, $tour)));
 }
 
 function gigpress_bulk_destination(array $patch, array $data): string {
-	$venue = $data['venues'][$patch['show_venue_id'] ?? 0] ?? null;
+	$venue = gigpress_review_venue_snapshot($data['venues'][$patch['show_venue_id'] ?? 0] ?? null);
 	$tour = $data['tours'][$patch['show_tour_id'] ?? 0] ?? null;
 	if ((isset($patch['show_venue_id']) && !$venue) || (!empty($patch['show_tour_id']) && ($tour['tour_status'] ?? '') !== 'active')) return '';
 	return hash('sha256', serialize(array($venue, $tour)));
