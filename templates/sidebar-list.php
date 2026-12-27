@@ -13,7 +13,7 @@
 <li class="<?php echo esc_attr($class); ?>">
 	<span class="gigpress-sidebar-date">
 		<?php echo $showdata['date']; ?>
-		<?php if($showdata['end_date']) echo ' - '.$showdata['end_date']; ?>
+		<?php if ($showdata['end_date']) : ?> - <span class="gigpress-end-date"><?php echo $showdata['end_date']; ?></span><?php endif; ?>
 	</span>
 	<?php if ($showdata['timezone_label'] !== '') : ?>
 		<span class="gigpress-sidebar-time"><?php echo $showdata['time_with_zone']; ?></span>

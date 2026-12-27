@@ -88,6 +88,12 @@ async function layout(page, target, surface, scripts) {
             return rect.left < -1 || rect.right > innerWidth + 1 || row.scrollWidth > row.clientWidth + 1;
         }));
         assert.equal(overflow, false, surface + ' overflow at ' + width + 'px');
+        const ends = await page.locator('.gigpress-end-date').evaluateAll(nodes => nodes.map(node => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return [node.textContent, range.getClientRects().length];
+        }));
+        assert.deepEqual(ends, [[year + '-03-14', 1], [year + '-07-20', 1]], surface + ' end dates at ' + width + 'px');
         if (scripts && process.env.GIGPRESS_CLOCK_AXE && [320, 1280].includes(width)) {
             if (!await page.evaluate(() => Boolean(window.axe))) await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
             const issues = await page.evaluate(async () => {

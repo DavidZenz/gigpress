@@ -34,7 +34,7 @@
 <?php endif; ?>
 	<li>
 		<span class="gigpress-related-label"><?php esc_html_e("Date", "gigpress"); ?>:</span>
-		<span class="gigpress-related-item"><?php echo $showdata['date']; ?><?php if($showdata['end_date']) : ?> - <?php echo $showdata['end_date']; ?><?php endif; ?>
+		<span class="gigpress-related-item"><?php echo $showdata['date']; ?><?php if ($showdata['end_date']) : ?> - <span class="gigpress-end-date"><?php echo $showdata['end_date']; ?></span><?php endif; ?>
 		</span>
 	</li>
 <?php if($showdata['time_with_zone']) : ?>

@@ -15,7 +15,7 @@
 	<tr class="gigpress-row <?php echo esc_attr($class); ?>" data-show-id="<?php echo (int) $showdata['id']; ?>">
 	
 		<td class="gigpress-date"><span class="gigpress-mobile-label"><?php esc_html_e("Date", "gigpress"); ?>:</span> <?php echo $showdata['date']; ?>
-			<?php if($showdata['end_date']) : ?> - <?php echo $showdata['end_date']; ?><?php endif; ?>
+			<?php if ($showdata['end_date']) : ?> - <span class="gigpress-end-date"><?php echo $showdata['end_date']; ?></span><?php endif; ?>
 			<?php if (in_array($showdata['status'], array('cancelled', 'soldout'), true)) : ?>
 				<span class="gigpress-event-status"><?php echo $showdata['ticket_link']; ?></span>
 			<?php endif; ?>

@@ -273,6 +273,16 @@ a.gigpress-address {
 	overflow-wrap: anywhere;
 }
 
+/* Move the complete end date to the next line before wrapping a long date format. */
+.gigpress-layout-bundled .gigpress-end-date,
+.gigpress-related-show .gigpress-end-date,
+.gigpress-sidebar-date .gigpress-end-date {
+	display: inline-block;
+	width: max-content;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+
 /* Keep short identifying columns readable when a long venue fills the wide table. */
 @media screen and (min-width: 42.0625em) {
 	.gigpress-layout-bundled th.gigpress-date,
