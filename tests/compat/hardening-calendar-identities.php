@@ -3,6 +3,7 @@ function gigpress_hardening_calendar_identities() {
 	global $wpdb, $gpo;
 	require_once __DIR__ . '/hardening-feeds.php';
 	require_once __DIR__ . '/public-feeds.php';
+	require_once __DIR__ . '/public-zone-revisions.php';
 	$original = $gpo; $settings = get_option('gigpress_settings');
 	$oldEmail = get_option('admin_email'); $oldZone = get_option('timezone_string'); $oldHome = get_option('home');
 	$checks = array(); $examples = array();
@@ -18,6 +19,7 @@ function gigpress_hardening_calendar_identities() {
 		update_option('timezone_string', 'UTC');
 		$gpo = array_replace($gpo, array('rss_limit' => 10000, 'ical_all_past_limit' => ''));
 		update_option('gigpress_settings', array_replace($settings, $gpo));
+		$checks += gigpress_check_zone_revisions();
 		delete_option('gigpress_calendar_identity_state');
 		foreach ($fixture['shows'] as $showId) delete_option(gigpress_calendar_state_key($showId));
 		$expectedLegacy = '20320903T193000Z-' . $id . '-' . $oldEmail;

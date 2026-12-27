@@ -116,4 +116,4 @@ function observeCalendars(page, base, artist, ids, snapshot, { wp, js, performer
     };
 }
 
-module.exports = { observeCalendars };
+module.exports = { observeCalendars, readCalendar: read };

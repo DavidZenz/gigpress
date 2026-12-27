@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
+const { readCalendar } = require('./tour-calendars.cjs');
 const { addVenue, venueForm } = require('./timezones.cjs');
 const session = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
 assert.equal(session.schema, 'gigpress-browser-session/v1');
@@ -103,6 +104,22 @@ async function select(page, ids, command) {
 
 async function editAndMove(page, scripts, links, ny) {
     const ids = links.map(link => new URL(link).searchParams.get('show_id'));
+    // Follow the same London event on the original subscription after each reviewed write.
+    const feed = base + '/?feed=gigpress-ical-filtered&artist=1';
+    const original = await readCalendar(page, feed);
+    const uid = [...original.keys()].find(value => value.startsWith('show-' + ids[2] + '@'));
+    assert.ok(uid, 'Missing London event before the bulk edit');
+    async function checkEvent(step, start, end) {
+        const events = await readCalendar(page, feed);
+        const event = events.get(uid);
+        assert.ok(event, 'Lost the original London UID after edit ' + step);
+        assert.equal(events.size, original.size);
+        assert.equal(event.sequence, original.get(uid).sequence + step);
+        assert.equal(event.start, start);
+        assert.equal(event.end, end);
+        assert.equal(event.status, 'CONFIRMED');
+    }
+    await checkEvent(0, '20270714T190017Z', '20270715T190017Z');
     await select(page, ids, 'Edit selected shows');
     const mode = page.locator('[name="gp_modes[show_timezone]"]');
     assert.equal(await mode.inputValue(), 'keep');
@@ -122,8 +139,10 @@ async function editAndMove(page, scripts, links, ny) {
     await layout(page, '.gp-bulk', scripts, 'bulk');
     await submit(page, 'Confirm changes');
     assert.match(await bulk.getByRole('status').innerText(), /Changed 2 · Unchanged 2 · Conflicts 0 · Failed 0/);
+    await checkEvent(1, '20270715T000017Z', '20270716T000017Z');
     await submit(page, 'Undo changes');
     assert.match(await bulk.getByRole('status').innerText(), /Restored 2 · Undo skipped 0 · Undo failed 0/);
+    await checkEvent(2, '20270714T190017Z', '20270715T190017Z');
     await select(page, ids, 'Reschedule selected shows');
     await page.getByLabel('Number of days').fill('1');
     await submit(page, 'Preview dates');
@@ -133,8 +152,10 @@ async function editAndMove(page, scripts, links, ny) {
     await layout(page, '.gp-move', scripts, 'move');
     await submit(page, 'Move 4 shows');
     assert.match(await move.getByRole('status').innerText(), /Moved 4 · Skipped 0 · Failed 0/);
+    await checkEvent(3, '20270715T190017Z', '20270716T190017Z');
     await submit(page, 'Undo rescheduling');
     assert.match(await move.getByRole('status').innerText(), /Restored 4 · Undo skipped 0 · Undo failed 0/);
+    await checkEvent(4, '20270714T190017Z', '20270715T190017Z');
     // Check both restored instants against fixed UTC expectations, independent of the browser and site zones.
     const expected = [
         ['2027-03-14 01:00:17', '2027-03-15 00:00:17'],
