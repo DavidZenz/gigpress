@@ -66,6 +66,10 @@ function gigpress_administration_entry_case($case) {
     } elseif ($case === 'entry-controls') {
         $checks = gigpress_administration_entry_control_checks($request);
     }
+    if ($case === 'entry-create') {
+        require_once __DIR__ . '/administration-timezones.php';
+        $checks += gigpress_timezone_entry_checks($request);
+    }
     return array('case' => $case, 'checks' => $checks);
 }
 
