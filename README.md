@@ -69,7 +69,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 **Not specified** keeps the event date-only. Use `00:00:00` for midnight. GigPress reserves `00:00:01` for an unspecified time.
 
-**International tours in 2.9.0 development** — You can also [schedule several dates](#schedule-several-dates-at-once), [edit a selection](#edit-several-shows-at-once), [move a tour](#reschedule-existing-shows) and [transfer show timezones by CSV](#move-shows-with-csv). Check the local and UTC times in admin before publishing. Public listing and calendar checks are still in progress.
+**International tours in 2.9.0 development** — You can also [schedule several dates](#schedule-several-dates-at-once), [edit a selection](#edit-several-shows-at-once), [move a tour](#reschedule-existing-shows) and [transfer show timezones by CSV](#move-shows-with-csv). Check the local and UTC times in admin before publishing.
 
 ### Schedule several dates at once
 
@@ -128,6 +128,14 @@ If Friday’s show moves into Saturday’s slot, Saturday’s show must also be 
 The original show IDs and links stay the same. Published blocks and shortcodes reflect the new dates when visitors reload them. Subscribers see the changes when their calendar app refreshes the same URL. Use **Edit selected shows** separately to mark a show cancelled or sold out.
 
 Open **GigPress → Shows → Rescheduling history** for your private results on this site for 24 hours. **Undo rescheduling** restores the original dates where possible. A later edit or an occupied original slot protects the whole affected group. **Retry failed Undo** retries only failed restores. Rescheduling uses the same InnoDB requirements as bulk editing.
+
+### What time will visitors see?
+
+**In development for 2.9.0.** The Shows block, shortcode, sidebar and related shows display the advertised clock for a performance with a saved timezone. Visitors in different countries see the same time. For a July show at 20:00, for example, they’ll see **20:00 New York time (UTC−04:00)** in a 24-hour format. If the offset changes during a multi-day show, both offsets appear. A show without a time lists only its dates.
+
+For shows with a saved timezone, **Today** and **Upcoming** use midnight in that timezone. A performance stays upcoming through its last local day. Shows that follow WordPress site time keep the existing 11:00 UTC rollover. GigPress sorts shows by advertised date and time, so a change of timezone alone won’t reorder the tour.
+
+If you use copied templates, see [show times and calendar actions](docs/public-template-adoption.md#show-times-and-calendar-actions) to add the new labels.
 
 ### Use the GigPress Shows block
 
@@ -197,6 +205,10 @@ Open **GigPress → Settings → Feeds** and find the **Calendar subscription bu
 4. Choose **Copy URL** and paste it into your calendar app’s subscription dialog. For **All dates**, you can also choose **Copy shortcode** and paste it into a WordPress post or page to publish the same link. If copying is unavailable, select the text and copy it manually.
 
 A subscription can pick up rescheduled or cancelled shows. Importing an ICS file once gives you a snapshot.
+
+**In development for 2.9.0.** Keep using your existing subscription URL. Google Calendar links and iCalendar files use the performance’s actual instant. The calendar app can display it in a different timezone. A date-only show on July 19–20 uses July 21 as the exclusive end in the file. RSS uses the local offset for timed shows and keeps a midnight date stamp for shows with no advertised hour.
+
+On a cancelled show, the bundled listing offers **Download cancellation (iCalendar)** and removes the ticket and Google Calendar links. The event keeps its ID on each subscription. When a published change affects the event, the next refresh carries a new revision. Unchanged refreshes keep the same revision.
 
 ### Reuse a selection
 

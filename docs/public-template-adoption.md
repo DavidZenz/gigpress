@@ -17,6 +17,25 @@ The table and its established hooks remain available to themes: `.gigpress-table
 
 The show partial continues to receive `$showdata` and `$class`, along with `$artist`, `$group_artists`, `$total_artists`, `$scope`, `$cols`, and `$gpo`. Heading and footer partials keep their existing caller variables. Custom partials can keep using their current filenames, variables, and hooks.
 
+## Show times and calendar actions
+
+For GigPress 2.9.0 development, the original `$showdata['time']` still contains just the formatted clock. To adopt the bundled labels, use `$showdata['time_with_zone']` in `shows-list.php` and `related.php`. It is an HTML text fragment ready for display. It stays empty for an unspecified time. Midnight is a valid clock.
+
+`$showdata['timezone_label']` contains only the escaped timezone text. It is empty for a show on site time or a date without a clock. The bundled `sidebar-list.php` adds the time line only when this label is present. Read the show’s saved timezone even if the venue now has a different default.
+
+`$showdata['is_upcoming']` includes the last advertised day and respects the show’s timezone. Use the existing `ticket_link` fragment for tickets, Sold Out and Cancelled. The calendar helper returns an empty string after expiry. For a cancellation, it offers only the iCalendar cancellation download. The existing `gcal` and `ical` fields are still available to older partials.
+
+```php
+if (!empty($showdata['time_with_zone'])) {
+    echo '<span class="gigpress-info-item">' . $showdata['time_with_zone'] . '</span>';
+}
+if (function_exists('gigpress_public_calendar_actions')) {
+    echo gigpress_public_calendar_actions($showdata);
+}
+```
+
+Replace the existing clock and calendar markup when adopting this example. Keep the date line, status and other show details in place. If the same partial also serves older plugin versions, retain your earlier markup as a fallback.
+
 ## Multiple IDs in show listings
 
 In GigPress 2.7.0, `$artist`, `$tour` and `$venue` still contain a positive integer for one selected ID or `false` otherwise. Keep the artist column visible for a flat listing of multiple artists. Use `$listing_filters` for the complete selection. Its optional `artist`, `tour` and `venue` entries are sorted arrays of distinct IDs.

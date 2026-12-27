@@ -37,6 +37,12 @@ No production deployment or subscriber migration is authorized by implementing t
 
 Only the exact stored `00:00:01` value means an unspecified clock time. Blank CSV time imports to that sentinel; `00:00:00` is actual midnight; other seconds, including `19:30:01` and `19:30:11`, remain timed. That reserved midnight second cannot also represent a timed event under the legacy storage format.
 
-All-day iCalendar/Google ends are exclusive: an event on June 10 uses June 11 as its end. JSON-LD unknown-time events use dates without a clock component; its multi-day end is the inclusive last date. Timed events use the WordPress site's timezone and the offset on each event date. Nonexistent spring-forward clock times are rejected for new form/CSV writes. An ambiguous fall-back time retains PHP/WordPress's deterministic timezone interpretation; the legacy schema cannot select the first versus second occurrence. No venue timezone or invented event duration is introduced. Existing daily archive cutoff semantics remain unchanged.
+For an all-day event on June 10, iCalendar and Google Calendar use June 11 as the exclusive end. Untimed JSON-LD events use dates and include the last advertised date. RSS uses local midnight as its timestamp for untimed events. A timed show with no separate end has no iCalendar end property. Its Google link repeats the start instant.
+
+**In development for 2.9.0.** An existing show with no explicit timezone follows WordPress, including manual offsets, and retains the 11:00 UTC daily cutoff. An explicit timezone, including UTC, stays with the show. GigPress uses midnight in that timezone to determine whether the last advertised day has ended. The venue default only affects a show when applied by the organizer.
+
+GigPress resolves each timed boundary separately. A multi-day show can have different offsets on its first and last dates. New clock choices must identify a single real instant. An existing ambiguous clock keeps the original PHP interpretation when displayed.
+
+An edit that changes the published instant, venue or status keeps the original event ID and advances the revision when the event is served. Selecting another timezone with the same offsets at both boundaries leaves the revision unchanged if all other event fields stay the same. See [public timezone acceptance](../tests/compat/README-public-timezones.md) for the checks on each subscription.
 
 Primary references: [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545.html), [Google Event dates](https://developers.google.com/search/docs/appearance/structured-data/event), [Google Calendar event end dates](https://developers.google.com/workspace/calendar/api/v3/reference/events).
