@@ -32,34 +32,43 @@ function gigpress_csv_export_predicate(array $state): array {
 	return array('state' => $state, 'from' => $from, 'where' => $sqlWhere, 'params' => $params);
 }
 
-function gigpress_csv_export_selection(array $state, bool $include_rows = true): array {
+function gigpress_csv_export_selection(array $state, bool $include_rows = true, bool $with_zones = false): array {
 	global $wpdb;
 	$query = gigpress_csv_export_predicate($state);
-	$countSql = 'SELECT COUNT(*)' . $query['from'] . $query['where'];
-	$rowsSql = "SELECT s.show_date AS `Date`, s.show_time AS `Time`, s.show_expire AS `End date`, a.artist_name AS `Artist`, a.artist_url AS `Artist URL`, v.venue_name AS `Venue`, v.venue_address AS `Address`, v.venue_city AS `City`, v.venue_state AS `State`, v.venue_postal_code AS `Postal code`, v.venue_country AS `Country`, v.venue_phone AS `Venue phone`, v.venue_url AS `Venue URL`, s.show_ages AS `Admittance`, s.show_price AS `Price`, s.show_tix_url AS `Ticket URL`, s.show_tix_phone AS `Ticket phone`, s.show_external_url AS `External URL`, s.show_notes AS `Notes`, t.tour_name AS `Tour`, s.show_status AS `Status`, s.show_related AS `Related ID`" . $query['from'] . $query['where'] . ' ORDER BY s.show_date DESC, s.show_time DESC, s.show_id DESC';
-	if ($query['params']) { $countSql = $wpdb->prepare($countSql, $query['params']); $rowsSql = $wpdb->prepare($rowsSql, $query['params']); }
-	$count = $wpdb->get_var($countSql);
-	$countError = $wpdb->last_error;
-	if (!$include_rows) return array('state' => $query['state'], 'count' => $countError === '' ? (int) $count : 0, 'rows' => array(), 'error' => $countError === '' ? null : __('The export selection could not be read. Reload the page and try again.', 'gigpress'));
-	$rows = $wpdb->get_results($rowsSql, ARRAY_A);
-	if ($countError !== '' || $wpdb->last_error !== '' || !is_array($rows)) return array('state' => $query['state'], 'count' => 0, 'rows' => array(), 'error' => __('The export selection could not be read. Reload the page and try again.', 'gigpress'));
-	$rows = array_map(function ($row) {
+	$failure = array('state' => $query['state'], 'count' => 0, 'zoned' => 0, 'rows' => array(),
+		'error' => __('The export selection could not be read. Reload the page and try again.', 'gigpress'));
+	if (!$include_rows) {
+		$sql = "SELECT COUNT(*) AS total, SUM(s.show_timezone <> '') AS zoned" . $query['from'] . $query['where'];
+		$counts = $wpdb->get_row($query['params'] ? $wpdb->prepare($sql, $query['params']) : $sql, ARRAY_A);
+		if ($wpdb->last_error !== '' || !$counts) return $failure;
+		return array('state' => $query['state'], 'count' => (int) $counts['total'], 'zoned' => (int) $counts['zoned'], 'rows' => array(), 'error' => null);
+	}
+	$rowsSql = "SELECT s.show_date AS `Date`, s.show_time AS `Time`, s.show_expire AS `End date`, a.artist_name AS `Artist`, a.artist_url AS `Artist URL`, v.venue_name AS `Venue`, v.venue_address AS `Address`, v.venue_city AS `City`, v.venue_state AS `State`, v.venue_postal_code AS `Postal code`, v.venue_country AS `Country`, v.venue_phone AS `Venue phone`, v.venue_url AS `Venue URL`, s.show_ages AS `Admittance`, s.show_price AS `Price`, s.show_tix_url AS `Ticket URL`, s.show_tix_phone AS `Ticket phone`, s.show_external_url AS `External URL`, s.show_notes AS `Notes`, t.tour_name AS `Tour`, s.show_status AS `Status`, s.show_related AS `Related ID`, s.show_timezone AS `Show timezone`" . $query['from'] . $query['where'] . ' ORDER BY s.show_date DESC, s.show_time DESC, s.show_id DESC';
+	$rows = $wpdb->get_results($query['params'] ? $wpdb->prepare($rowsSql, $query['params']) : $rowsSql, ARRAY_A);
+	if ($wpdb->last_error !== '' || !is_array($rows)) return $failure;
+	// Count the exact rows about to be sent. A separate count can become stale before the download.
+	$zoned = 0;
+	$rows = array_map(function ($row) use ($with_zones, &$zoned) {
+		$timezone = $row['Show timezone'];
+		unset($row['Show timezone']);
+		if ($timezone !== '') $zoned++;
 		$row['Time'] = gigpress_time_is_unspecified($row['Time'] ?? null) ? '' : (string) ($row['Time'] ?? '');
 		$row['End date'] = (string) ($row['Date'] ?? '') === (string) ($row['End date'] ?? '') ? '' : (string) ($row['End date'] ?? '');
 		$row['Status'] = (string) ($row['Status'] ?? '');
 		$row['Related ID'] = (string) ($row['Related ID'] ?? '');
 		$row['Related URL'] = !empty($row['Related ID']) ? gigpress_related_link((int) $row['Related ID'], 'url') : '';
+		if ($with_zones) $row['Show timezone'] = $timezone === '' ? 'site' : $timezone;
 		return $row;
 	}, $rows);
-	return array('state' => $query['state'], 'count' => (int) $count, 'rows' => $rows, 'error' => null);
+	return compact('rows', 'zoned', 'with_zones') + array('state' => $query['state'], 'count' => count($rows), 'error' => null);
 }
 
-function gigpress_csv_export_encode(array $rows): string {
+function gigpress_csv_export_encode(array $rows, bool $with_zones = false): string {
 	$lines = array();
 	$encode = function (array $values) {
 		return implode(',', array_map(function ($value) { return '"' . str_replace('"', '""', (string) $value) . '"'; }, $values));
 	};
-	$columns = gigpress_csv_columns();
+	$columns = gigpress_csv_columns($with_zones);
 	$lines[] = $encode($columns);
 	foreach ($rows as $record) {
 		$values = array();
@@ -81,17 +90,41 @@ function gigpress_csv_user_can_manage(): bool {
 	return current_user_can($capability);
 }
 
+/** Bind a lossy download to the user, site, filters and counts displayed in the warning. */
+function gigpress_csv_loss_action(array $selection): string {
+	return 'gigpress-csv-loss-' . hash('sha256', serialize(array(get_current_blog_id(), $selection['state'], $selection['count'], $selection['zoned'])));
+}
+
+function gigpress_csv_loss_token(array $selection): string {
+	return empty($selection['zoned']) ? '' : wp_create_nonce(gigpress_csv_loss_action($selection));
+}
+
+function gigpress_csv_export_warning(array $selection): string {
+	$count = $selection['zoned'] ?? 0;
+	return !$count ? '' : sprintf(_n(
+		'The 23-column CSV will drop the named timezone from %d show. Reimporting will use the destination site time.',
+		'The 23-column CSV will drop named timezones from %d shows. Reimporting will use the destination site time.',
+		$count, 'gigpress'), $count);
+}
+
+function gigpress_csv_download_allowed(array $selection): bool {
+	if (!empty($selection['with_zones']) || empty($selection['zoned'])) return true;
+	$token = $_POST['confirm_loss'] ?? null;
+	return is_string($token) && wp_verify_nonce(wp_unslash($token), gigpress_csv_loss_action($selection)) !== false;
+}
+
 function gigpress_export_preview() {
 	if (!gigpress_csv_user_can_manage()) wp_send_json_error(array('message' => __('You are not authorized to preview exports.', 'gigpress')), 403);
 	check_ajax_referer('gigpress-export-preview', '_ajax_nonce');
 	$selection = gigpress_csv_export_selection(gigpress_csv_export_state($_POST), false);
 	if (!empty($selection['error'])) wp_send_json_error(array('message' => (string) $selection['error']), 500);
-	wp_send_json_success(array('count' => (int) $selection['count']));
+	wp_send_json_success(array('count' => (int) $selection['count'], 'warning' => gigpress_csv_export_warning($selection),
+		'lossToken' => gigpress_csv_loss_token($selection)));
 }
 
 function gigpress_csv_emit_download(array $selection): void {
-	if (!gigpress_csv_export_authorized() || !empty($selection['error']) || empty($selection['count']) || empty($selection['rows'])) return;
-	$csv = gigpress_csv_export_encode($selection['rows']);
+	if (!gigpress_csv_export_authorized() || !gigpress_csv_download_allowed($selection) || !empty($selection['error']) || empty($selection['count']) || empty($selection['rows'])) return;
+	$csv = gigpress_csv_export_encode($selection['rows'], !empty($selection['with_zones']));
 	if (!headers_sent()) {
 		header('Content-Type: text/csv; charset=UTF-8');
 		header('Content-Disposition: attachment; filename="gigpress-export-' . gmdate('Y-m-d') . '.csv"');

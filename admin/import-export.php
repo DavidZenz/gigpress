@@ -90,11 +90,12 @@ function gigpress_import_export() {
 			<?php if (isset($importResult['custom'])) :
 				gigpress_csv_render_custom($importResult);
 			else : ?>
-			<p><?php esc_html_e('Upload a UTF-8 CSV file. Use the GigPress template for the standard 23 columns or map a custom CSV from another source.', 'gigpress'); ?></p>
+			<p><?php esc_html_e('Upload a UTF-8 CSV file. Use 23 columns for WordPress site time, 24 to include Show timezone, or map a custom file.', 'gigpress'); ?></p>
 			<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
 				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
 				<input type="hidden" name="action" value="gigpress_csv_template" />
-				<p><button class="button" type="submit"><?php esc_html_e('Download blank CSV template', 'gigpress'); ?></button></p>
+				<p><button class="button" type="submit"><?php esc_html_e('Download blank CSV template', 'gigpress'); ?></button>
+					<button class="button" type="submit" name="csv_format" value="zones"><?php esc_html_e('Download 24-column template with timezones', 'gigpress'); ?></button></p>
 			</form>
 			<form action="" enctype="multipart/form-data" method="post">
 				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
@@ -118,7 +119,7 @@ function gigpress_import_export() {
 			?>
 			<?php if (empty($importResult['custom']) && empty($importResult['preview'])) gigpress_csv_profile_manager($profileResult); ?>
 			<details class="gp-csv-help"><summary><?php esc_html_e('CSV column reference', 'gigpress'); ?></summary>
-				<p><?php esc_html_e('Keep these 23 columns in this exact order. Values are imported as text; leave optional fields blank when unused.', 'gigpress'); ?></p>
+				<p><?php esc_html_e('Keep the 23 columns in order. To include timezones, append Show timezone as column 24 and enter a named timezone such as America/New_York or the word site on every row. Without this column each show uses WordPress site time. Venue defaults stay unchanged.', 'gigpress'); ?></p>
 				<div class="gp-csv-reference-wrap" role="region" aria-label="<?php esc_attr_e('CSV column formats and examples', 'gigpress'); ?>" tabindex="0">
 					<table class="widefat striped gp-csv-reference">
 						<caption><?php esc_html_e('CSV columns, accepted formats, and examples', 'gigpress'); ?></caption>
@@ -154,14 +155,27 @@ function gigpress_import_export() {
 				<input type="hidden" name="artist_id" value="<?php echo esc_attr($state['artist_id']); ?>" />
 				<input type="hidden" name="tour_id" value="<?php echo esc_attr($state['tour_id']); ?>" />
 				<input type="hidden" name="scope" value="<?php echo esc_attr($state['scope']); ?>" />
-				<button type="submit" class="button button-secondary"><?php esc_html_e('Download CSV', 'gigpress'); ?></button>
+				<p><button type="submit" class="button button-secondary" name="csv_format" value="zones"><?php esc_html_e('Download CSV with timezones', 'gigpress'); ?></button>
+					<?php esc_html_e('24 columns including Show timezone', 'gigpress'); ?></p>
+				<?php if (($_GET['export_notice'] ?? '') === 'timezone') : ?>
+					<p class="notice notice-warning inline" role="alert"><?php esc_html_e('Review the current selection. Choose the 24-column file or confirm that you want to omit timezones.', 'gigpress'); ?></p>
+				<?php endif; ?>
+				<div id="gp-export-loss" role="status" aria-live="polite">
+					<p id="gp-export-warning"><?php echo esc_html(gigpress_csv_export_warning($selection)); ?></p>
+					<label <?php if (empty($selection['zoned'])) echo 'hidden'; ?>>
+						<input type="checkbox" name="confirm_loss" aria-describedby="gp-export-warning" value="<?php echo esc_attr(gigpress_csv_loss_token($selection)); ?>" <?php disabled(empty($selection['zoned'])); ?> />
+						<?php esc_html_e('I want to omit the named timezones.', 'gigpress'); ?>
+					</label>
+				</div>
+				<p><button type="submit" class="button button-secondary" aria-describedby="gp-export-warning"><?php esc_html_e('Download CSV', 'gigpress'); ?></button>
+					<?php esc_html_e('23 columns for site time', 'gigpress'); ?></p>
 			</form>
 			<a class="button" href="<?php echo esc_url(add_query_arg(array('page' => 'gigpress-import-export', 'reset_filters' => '1'), admin_url('admin.php'))); ?>"><?php esc_html_e('Reset filters', 'gigpress'); ?></a>
 			<details class="gp-csv-help"><summary><?php esc_html_e('Import spreadsheet values as text', 'gigpress'); ?></summary>
 				<ol>
 					<li><?php esc_html_e('In Excel, choose Data > From Text/CSV and select the downloaded file.', 'gigpress'); ?></li>
 					<li><?php esc_html_e('In the preview, set columns that need exact values to Text before loading.', 'gigpress'); ?></li>
-					<li><?php esc_html_e('When editing for re-import, save as UTF-8 CSV and keep the 23 headers in order.', 'gigpress'); ?></li>
+					<li><?php esc_html_e('When editing for re-import, save as UTF-8 CSV and keep all headers in order.', 'gigpress'); ?></li>
 				</ol>
 				<p><?php esc_html_e('These steps describe Excel text import; they are not universal spreadsheet-safety guarantees. Status 0 is exported unchanged and needs manual attention.', 'gigpress'); ?></p>
 			</details>

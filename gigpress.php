@@ -794,10 +794,10 @@ function gigpress_export() {
 		return false;
 	}
 	$state = gigpress_csv_export_state($_POST);
-	$selection = gigpress_csv_export_selection($state);
-	if (!empty($selection['error']) || empty($selection['count'])) {
+	$selection = gigpress_csv_export_selection($state, true, ($_POST['csv_format'] ?? '') === 'zones');
+	if (!empty($selection['error']) || empty($selection['count']) || !gigpress_csv_download_allowed($selection)) {
 		$args = array('page' => 'gigpress-import-export', 'artist_id' => $state['artist_id'], 'tour_id' => $state['tour_id'], 'scope' => $state['scope'],
-			'export_notice' => !empty($selection['error']) ? 'error' : 'no_matches');
+			'export_notice' => !empty($selection['error']) ? 'error' : (empty($selection['count']) ? 'no_matches' : 'timezone'));
 		wp_safe_redirect(add_query_arg($args, admin_url('admin.php')));
 		return false;
 	}

@@ -64,10 +64,21 @@ $gp(document).ready(function()
 					if (selection && input) input.value = selection.value;
 				});
 			};
+			var updateLossWarning = function(data) {
+				var warning = document.getElementById('gp-export-warning');
+				var confirmLoss = exportDownload.querySelector('[name="confirm_loss"]');
+				if (!warning || !confirmLoss) return;
+				confirmLoss.checked = false;
+				confirmLoss.value = data.lossToken || '';
+				confirmLoss.disabled = !confirmLoss.value;
+				confirmLoss.parentElement.hidden = confirmLoss.disabled;
+				warning.textContent = data.warning || '';
+			};
 			var refreshExportPreview = function() {
 				var revision = ++previewRevision;
 				if (previewRequest) previewRequest.abort();
 				syncExportDownload();
+				updateLossWarning({});
 				updateExportSummary(exportPreview.updating || '…');
 				exportFilters.classList.add('gp-js-ready');
 				previewRequest = $gp.ajax({
@@ -85,6 +96,7 @@ $gp(document).ready(function()
 					if (revision !== previewRevision) return;
 					if (response && response.success && response.data && Number.isInteger(Number(response.data.count)) && Number(response.data.count) >= 0) {
 						updateExportSummary(Number(response.data.count));
+						updateLossWarning(response.data);
 					} else {
 						updateExportSummary(exportPreview.error || '');
 						exportFilters.classList.remove('gp-js-ready');
