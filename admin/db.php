@@ -314,6 +314,29 @@ function gigpress_db_upgrade_140_verified(&$journal) {
 	return !gigpress_db_upgrade_should_fail('after_upgrade_140');
 }
 
+/** A lost response after saving settings may leave a finished journal on disk. */
+function gigpress_db_journal_finished($journal, string $version, array $paths): bool {
+	if (!is_array($journal) || ($journal['target'] ?? null) !== $version) return false;
+	$source = $journal['source'] ?? null;
+	if ($source === 'fresh') {
+		return $journal === array('source' => 'fresh', 'target' => GIGPRESS_DB_VERSION, 'completed' => array());
+	}
+	if (!is_string($source) || !isset($paths[$source]) || version_compare($source, $version, '>=')
+		|| !is_array($journal['pre_mutation_ids'] ?? null) || !is_array($journal['created_ids'] ?? null)
+		|| !is_array($journal['completed'] ?? null)) return false;
+	$steps = array_merge(array('schema'), $paths[$source]);
+	foreach ($steps as $step) {
+		if (($journal['completed'][$step] ?? null) !== true) return false;
+	}
+	return count($journal['completed']) === count($steps);
+}
+
+function gigpress_db_clear_journal(): bool {
+	if (gigpress_db_upgrade_should_fail('after_final_marker')) return false;
+	delete_option('gigpress_upgrade_state');
+	return get_option('gigpress_upgrade_state', false) === false;
+}
+
 function gigpress_db_bootstrap() {
 	global $wpdb, $gp_db, $default_settings, $gpo, $gigpress_db_bootstrap_result;
 	if (isset($gigpress_db_bootstrap_result)) return $gigpress_db_bootstrap_result;
@@ -366,18 +389,12 @@ function gigpress_db_bootstrap() {
 		add_option('gigpress_settings', $default_settings);
 		$gpo = get_option('gigpress_settings', array());
 		if ($gpo !== $default_settings) return gigpress_db_block('marker_unproven');
-		delete_option('gigpress_upgrade_state');
+		if (!gigpress_db_clear_journal()) return gigpress_db_block('journal_unproven');
 		return $gigpress_db_bootstrap_result = array('status' => 'ready', 'code' => 'fresh');
 	}
 	if (!$tablesExist) return gigpress_db_block('metadata_without_tables');
 	if (!is_array($settings) || !isset($settings['db_version']) || !is_string($settings['db_version'])) return gigpress_db_block('unsafe_metadata');
 	$version = $settings['db_version'];
-	if ($version === GIGPRESS_DB_VERSION) {
-		if (!gigpress_db_timezone_columns()) return gigpress_db_block('schema_unproven');
-		$gpo = gigpress_db_merge_settings($settings);
-		if ($gpo !== $settings) update_option('gigpress_settings', $gpo);
-		return $gigpress_db_bootstrap_result = array('status' => 'ready', 'code' => 'current');
-	}
 	$paths = array(
 		'1.0' => array('upgrade_110', 'upgrade_120', 'upgrade_130', 'upgrade_140', 'upgrade_160'),
 		'1.1' => array('upgrade_120', 'upgrade_130', 'upgrade_140', 'upgrade_160'),
@@ -387,8 +404,21 @@ function gigpress_db_bootstrap() {
 		'1.5' => array('upgrade_160'),
 		'1.6' => array(),
 	);
-	if (!isset($paths[$version])) return gigpress_db_block('unsafe_metadata');
 	$journal = get_option('gigpress_upgrade_state', false);
+	if ($version === GIGPRESS_DB_VERSION && !gigpress_db_timezone_columns()) return gigpress_db_block('schema_unproven');
+	if (is_array($journal) && ($journal['target'] ?? null) === $version && in_array($version, array('1.6', GIGPRESS_DB_VERSION), true)) {
+		// The previous release may also have stopped between the marker and cleanup.
+		if (!gigpress_db_journal_finished($journal, $version, $paths)) return gigpress_db_block('unsafe_metadata');
+		if (!gigpress_db_clear_journal()) return gigpress_db_block('journal_unproven');
+		$journal = false;
+	}
+	if ($version === GIGPRESS_DB_VERSION) {
+		if ($journal !== false) return gigpress_db_block('unsafe_metadata');
+		$gpo = gigpress_db_merge_settings($settings);
+		if ($gpo !== $settings) update_option('gigpress_settings', $gpo);
+		return $gigpress_db_bootstrap_result = array('status' => 'ready', 'code' => 'current');
+	}
+	if (!isset($paths[$version])) return gigpress_db_block('unsafe_metadata');
 	if ($journal === false) {
 		// No record conversion is needed from 1.6. Avoid copying a large archive's IDs into an option.
 		$journal = array('source' => $version, 'target' => GIGPRESS_DB_VERSION, 'completed' => array(),
@@ -402,6 +432,11 @@ function gigpress_db_bootstrap() {
 		unset($journal['completed']['schema']);
 		if (!gigpress_db_store_journal($journal)) return gigpress_db_block('journal_unproven');
 	} elseif (($journal['target'] ?? null) !== GIGPRESS_DB_VERSION) {
+		return gigpress_db_block('unsafe_metadata');
+	}
+	// The additive 1.6 migration has no data conversion or replacement settings.
+	if ($version === '1.6' && (count($journal) !== 5 || ($journal['pre_mutation_ids'] ?? null) !== array()
+		|| ($journal['created_ids'] ?? null) !== array() || !in_array($journal['completed'], array(array(), array('schema' => true)), true))) {
 		return gigpress_db_block('unsafe_metadata');
 	}
 	if (empty($journal['completed']['schema'])) {
@@ -431,7 +466,7 @@ function gigpress_db_bootstrap() {
 	update_option('gigpress_settings', $gpo);
 	$stored = get_option('gigpress_settings', array());
 	if ($stored !== $gpo) return gigpress_db_block('marker_unproven');
-	delete_option('gigpress_upgrade_state');
+	if (!gigpress_db_clear_journal()) return gigpress_db_block('journal_unproven');
 	return $gigpress_db_bootstrap_result = array('status' => 'ready', 'code' => 'upgraded');
 }
 

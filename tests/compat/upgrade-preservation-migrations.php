@@ -225,18 +225,25 @@ function gigpress_upgrade_preservation_run_current() {
 	$second = $boot();
 	$repeat = gigpress_upgrade_preservation_snapshot();
 	list($checks) = gigpress_upgrade_preservation_manifest_matches($fixture, $after, $before);
-	// Compare every original value. The marker and two new columns are the only differences allowed.
-	$original = $after;
-	foreach (array('shows' => 'show_timezone', 'venues' => 'venue_timezone') as $table => $column) {
-		unset($original['schema'][$table][$column]);
-		foreach (array_keys($original[$table]) as $index) unset($original[$table][$index][$column]);
-	}
-	$original['settings']['db_version'] = $before['settings']['db_version'];
-	$unchanged = $before === $original;
+	// Reseeding creates a different linked WordPress post each time. Compare each site to its own rows.
+	$preserved = static function (array $source, array $result): bool {
+		foreach (array('shows' => 'show_timezone', 'venues' => 'venue_timezone') as $table => $column) {
+			unset($result['schema'][$table][$column]);
+			foreach ($result[$table] as $index => $row) {
+				if (($row[$column] ?? null) !== '') return false;
+				unset($result[$table][$index][$column]);
+			}
+		}
+		if ($result['settings']['db_version'] !== '1.7') return false;
+		$result['settings']['db_version'] = $source['settings']['db_version'];
+		return $result === $source;
+	};
+	$unchanged = $preserved($before, $after);
 	$checks['upgraded_once'] = $first['status'] === 'ready' && $first['code'] === 'upgraded'
 		&& $second['code'] === 'current' && $unchanged && $after === $repeat;
 	foreach (array('before_schema', 'after_show_timezone', 'after_schema', 'before_final_marker') as $point) {
 		$seeded = upgrade_preservation_seed($fixture);
+		$source = gigpress_upgrade_preservation_snapshot();
 		$upgradeFailurePoint = $point;
 		$blocked = $boot();
 		$during = gigpress_upgrade_preservation_snapshot();
@@ -247,13 +254,14 @@ function gigpress_upgrade_preservation_run_current() {
 		$checks['retry_' . $point] = $seeded && $blocked['status'] === 'blocked'
 			&& ($during['settings']['db_version'] ?? '') === '1.6' && ($journal['target'] ?? '') === '1.7'
 			&& ($point !== 'after_show_timezone' || (isset($during['schema']['shows']['show_timezone']) && !isset($during['schema']['venues']['venue_timezone'])))
-			&& $retry['status'] === 'ready' && $repaired['schema'] === $after['schema']
+			&& $retry['status'] === 'ready' && $repaired['schema'] === $after['schema'] && $preserved($source, $repaired)
 			&& $repaired['settings'] === $after['settings'] && $boot()['code'] === 'current'
 			&& $repaired === gigpress_upgrade_preservation_snapshot() && !get_option('gigpress_upgrade_state', false);
 	}
 
 	// A process may exit after saving the final marker but before deleting its journal.
 	upgrade_preservation_seed($fixture);
+	$source = gigpress_upgrade_preservation_snapshot();
 	$upgradeFailurePoint = 'after_final_marker';
 	$pause = $boot();
 	$finished = get_option('gigpress_upgrade_state', false);
@@ -261,10 +269,12 @@ function gigpress_upgrade_preservation_run_current() {
 	$upgradeFailurePoint = null;
 	$checks['resume_after_verified_marker'] = $pause['status'] === 'blocked' && $finished
 		&& $stored === $after['settings'] && $boot()['code'] === 'current'
-		&& get_option('gigpress_settings') === $stored && get_option('gigpress_upgrade_state', false) === false;
+		&& get_option('gigpress_settings') === $stored && get_option('gigpress_upgrade_state', false) === false
+		&& $preserved($source, gigpress_upgrade_preservation_snapshot());
 
 	// An interrupted 2.8.0 cleanup must not cause any old data converters to run again.
 	upgrade_preservation_seed($fixture);
+	$source = gigpress_upgrade_preservation_snapshot();
 	$previous = array('source' => '1.5', 'target' => '1.6',
 		'completed' => array('schema' => true, 'upgrade_160' => true), 'created_ids' => array(),
 		'pre_mutation_ids' => gigpress_db_snapshot_ids(), 'settings' => array('db_version' => '1.5'));
@@ -273,7 +283,7 @@ function gigpress_upgrade_preservation_run_current() {
 	$retry = $boot();
 	$upgradeFailurePoint = null;
 	$checks['resume_after_previous_marker'] = $retry['status'] === 'ready'
-		&& gigpress_upgrade_preservation_snapshot() === $after && get_option('gigpress_upgrade_state', false) === false;
+		&& $preserved($source, gigpress_upgrade_preservation_snapshot()) && get_option('gigpress_upgrade_state', false) === false;
 
 	// This additive path never stores a replacement settings array. Reject an impossible journal.
 	upgrade_preservation_seed($fixture);
