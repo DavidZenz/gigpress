@@ -69,7 +69,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 **Not specified** keeps the event date-only. Use `00:00:00` for midnight. GigPress reserves `00:00:01` for an unspecified time.
 
-For now, use the individual editor for shows outside the site timezone. Multiple dates, date moves and the standard 23-column CSV still use the site-time workflow. The CSV has no field for a saved show timezone.
+**International tours in 2.9.0 development** — You can also [schedule several dates](#schedule-several-dates-at-once), [edit a selection](#edit-several-shows-at-once), [move a tour](#reschedule-existing-shows) and [transfer show timezones by CSV](#move-shows-with-csv). Check the local and UTC times in admin before publishing. Public listing and calendar checks are still in progress.
 
 ### Schedule several dates at once
 
@@ -77,8 +77,10 @@ Open **GigPress → Add a show → Multiple dates** to create up to 100 independ
 
 1. Choose **Individual dates** for an irregular tour. Enter one date per line as `YYYY-MM-DD`. Repeat a date for two performances on the same day. For a weekly schedule, choose any combination of weekdays. The end date counts, and exclusions use the same one-date-per-line format.
 2. Enter the local start time or leave it blank. **Length in days** includes the first and last day. Choose an existing artist and venue. You can also select an active tour and an existing post you can edit, then add ticket details and notes.
-3. Choose **Review dates** to check every date in order. **Change** adjusts one performance’s venue or time. **Use shared details** removes its override. **Edit schedule** changes the shared choices. Check the revised preview, especially if you removed or repeated a date. A local time that occurs twice or disappears during a clock change needs correction.
+3. Choose **Review dates** to check every date in order. **Change** adjusts one performance’s venue, local time or timezone. **Use shared details** removes its override. **Edit schedule** changes the shared choices. Check the revised preview, especially if you removed or repeated a date. A local time that occurs twice or disappears during a clock change needs correction.
 4. Choose **Create** with the displayed count within 15 minutes. Each saved show gets its own ID and edit link. Editing one leaves the others alone. **Cancel** leaves all shows unchanged.
+
+In 2.9.0, **Copy the venue default** takes the timezone from each performance’s venue when you save. A named override such as `Europe/London` or **WordPress site time** takes precedence. For a July tour, 20:00 in London is 19:00 UTC and 20:00 in New York is 00:00 UTC the next day. Check both ends of a multi-day performance. If a venue changes after review, check the skipped row and review it again.
 
 GigPress skips repeated performances and existing shows with the same artist, venue, date and time, including sold-out and cancelled shows. Shows in Trash do not count. GigPress checks again when you confirm and leaves existing shows untouched.
 
@@ -102,9 +104,11 @@ Use **Review selection** to see exactly which shows you checked. **Clear selecti
 ### Edit several shows at once
 
 1. Check shows on one or more pages and choose **Edit selected shows**. You can also start from **Review selection**.
-2. Choose **Set** for each field to change. You can set the status, an existing active tour, an existing venue, price, ticket URL or ticket phone. **Keep unchanged** preserves each show's own value. Choose **Clear** to remove a tour or ticket detail. Status and venue are required.
+2. Choose **Set** for each field to change. You can set the status, an existing active tour, an existing venue, price, ticket URL or ticket phone. In 2.9.0, you can also set the show timezone. **Keep unchanged** preserves each show's own value. Choose **Clear** to remove a tour or ticket detail. Status and venue are required.
 3. Choose **Review changes** and compare the current and proposed values for each show. Choose **Edit choices** to correct them, **Cancel** to return to the selection, or **Confirm changes** within 15 minutes.
-4. Check the result for each show. A conflict means the show or its destination changed. Check those shows again from the list. **Review failed shows** lets you retry only database failures.
+4. Check the result for each show. If the show, its destination or the interpretation of its clock changed, check the conflicting shows again from the list. **Review failed shows** lets you retry only database failures.
+
+In 2.9.0, changing the venue alone keeps the saved timezone. To change it, choose **Set** under **Show timezone**. Choose **Copy each destination venue’s default**, **WordPress site time** or a named timezone. The advertised date and local time stay fixed. Compare the UTC times in **Review changes**. Undo restores the previous timezone as well as any changed venue.
 
 Open **GigPress → Shows → Bulk edit history** to see your own results for 24 hours, even if a show no longer matches your filters. **Undo changes** restores each verified show's original values once. GigPress skips later edits and unavailable original venues or tours. If a restore fails, **Retry failed Undo** only retries those failures. Trash has its own Undo.
 
@@ -116,6 +120,8 @@ Bulk editing requires InnoDB for the WordPress options and GigPress tables so th
 2. Choose **Earlier** or **Later**, enter a whole number of days and select **Preview dates**. A move of seven days keeps the same weekday and local time, even across a clock change. Untimed shows stay untimed. Multi-day shows keep their length.
 3. Compare the original and proposed dates. Use **Change dates** to try another interval, **Cancel** to return to your selection, or **Move** with the displayed count to confirm within 15 minutes.
 4. Check the results. GigPress checks again when you confirm. It skips changed shows, missing or repeated local times and slots occupied by the same artist at the same venue, date and time. Cancelled and sold-out shows still occupy their slots.
+
+In 2.9.0 each performance uses its own saved timezone. Check the original and proposed offsets at both ends. A 20:00 show can move across a daylight saving change and still start at 20:00 locally. An unavailable or repeated local time needs correction before moving that show.
 
 If Friday’s show moves into Saturday’s slot, Saturday’s show must also be able to move. GigPress moves both together or leaves both in place. Other shows can still move.
 
@@ -226,12 +232,22 @@ Under **GigPress → Import/Export**, download the blank template or export exis
 
 Save the file as UTF-8. Each file can contain up to 5,000 shows and must fit within both 2 MB and the site’s upload limit. Repeat the header in each file if you split a schedule. Import spreadsheet columns as text to preserve leading zeroes, phone numbers and literal values.
 
-**GigPress CSV** — Keep all 23 headers in their original order. Choose **Validate and preview CSV**.
+**GigPress CSV** — Keep all 23 headers in their original order. This format uses WordPress site time, even at venues with a named default. Choose **Validate and preview CSV**.
+
+**Show timezones in 2.9.0** — Choose **Download CSV with timezones** or the 24-column template. The extra column comes last and is named `Show timezone`. Fill it on every row. Use a timezone from the show editor, such as `Europe/Vienna`, or enter `site` in lowercase. Blank values, abbreviations such as `CET` and numeric offsets such as `+01:00` need correction.
+
+| Show timezone | What the destination saves |
+| --- | --- |
+| `America/New_York` | New York local time, including clock changes |
+| `UTC` | The named UTC timezone |
+| `site` | The destination site’s WordPress timezone, including a manual offset |
+
+The 23-column **Download CSV** option warns how many named choices would be lost and asks you to confirm. If the destination site uses a different timezone, `site` still means the destination’s clock. Choose a named zone to preserve a specific city’s time. Importing shows leaves venue defaults unchanged.
 
 **Custom CSV** — Choose **Map custom CSV** for a promoter’s schedule with a header row and up to 100 columns.
 
 1. Check the first five records. If the columns look wrong, choose comma, semicolon or tab and select **Apply separator**.
-2. Check the suggested matches. Assign Date, Artist, Venue, City and Country once each. Use the country codes in GigPress, such as `AT` for Austria and `UK` for the United Kingdom. Map optional fields or choose **Ignore**. To associate existing posts, check **Include related-post associations** at upload and map the destination site's post IDs.
+2. Check the suggested matches. Assign Date, Artist, Venue, City and Country once each. Use the country codes in GigPress, such as `AT` for Austria and `UK` for the United Kingdom. Map optional fields or choose **Ignore**. In 2.9.0, map **Show timezone** to keep named choices. Existing profiles without this field use site time. To associate existing posts, check **Include related-post associations** at upload and map the destination site's post IDs.
 3. Choose `YYYY-MM-DD`, `DD.MM.YYYY`, `DD/MM/YYYY` or `MM/DD/YYYY` for all dates. Use 24-hour times such as `19:30` or `19:30:15`. Leave Time blank when unknown. Midnight is `00:00`.
 4. Choose **Review mapped shows** and open a row to compare values. For example, `03/04/2026` means 3 April with day first and 4 March with month first. Confirm the interpretation of ambiguous dates or use **Back to mapping** to change it without uploading again.
 
@@ -249,7 +265,7 @@ Both import paths start with every **Ready** row selected. Clear individual boxe
 | --- | --- |
 | Already exists | Open the matching show and check its date, time, artist and venue. |
 | Duplicate in file | Compare the earlier row indicated. Only the first matching row is eligible. |
-| Conflict | Compare venue details side by side and correct the differing fields in the source file. |
+| Conflict | Compare venue details or the two show timezones. A different zone for the same artist, venue, date and local time needs review. Correct the source or edit the existing show. |
 | Invalid | Fix the indicated field or check the mapping and date format. |
 
 When there are problems, use **Download correction CSV** during review or on the import results screen. The report lists source row numbers, fields, reasons and next steps. Correct the original schedule and retry the affected rows. Matching shows are never overwritten.
