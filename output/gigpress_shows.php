@@ -330,6 +330,9 @@ function gigpress_json_ld($showdata)
 	// Merge venue into show
 	$show_markup['location'] = $location_markup;
 
+	// The event remains visible after expiry or cancellation, without a sales offer.
+	if (!($showdata['is_upcoming'] ?? true) || ($showdata['status'] ?? '') === 'cancelled') return $show_markup;
+
 	// Create offer
 	$offer_markup = array("@type" => "Offer");
 

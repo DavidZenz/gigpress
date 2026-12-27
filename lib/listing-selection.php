@@ -90,14 +90,7 @@ function gigpress_listing_source(array $filters, string $scope): string {
 		. ' JOIN ' . GIGPRESS_VENUES . ' AS v ON v.venue_id = s.show_venue_id'
 		. ' LEFT JOIN ' . GIGPRESS_TOURS . ' AS t ON t.tour_id = s.show_tour_id'
 		. " WHERE s.show_status != 'deleted' AND ";
-	$sql .= match ($scope) {
-		'past' => 's.show_expire < %s',
-		'today' => 's.show_date <= %s AND s.show_expire >= %s',
-		'all' => "s.show_expire != ''",
-		default => 's.show_expire >= %s',
-	};
-	$params = $scope === 'all' ? array() : array(GIGPRESS_NOW);
-	if ($scope === 'today') $params[] = GIGPRESS_NOW;
-	$sql .= gigpress_ical_filter_sql('s', $filters, $params);
+	$params = array();
+	$sql .= gigpress_public_scope_sql($scope) . gigpress_ical_filter_sql('s', $filters, $params);
 	return $params ? $wpdb->prepare($sql, $params) : $sql;
 }

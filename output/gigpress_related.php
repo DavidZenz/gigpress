@@ -21,20 +21,10 @@ function gigpress_show_related($args = array(), $content = '') {
 		$scope = gigpress_public_choice($scope, array('upcoming', 'past', 'all'), 'all');
 		$sort = gigpress_public_sort($sort, 'ASC');
 
-		// Date conditionals based on scope
-		switch($scope) {
-			case 'upcoming':
-				$date_condition = ">= '" . GIGPRESS_NOW . "'";
-				break;
-			case 'past':
-				$date_condition = "< '" . GIGPRESS_NOW . "'";
-				break;
-			case 'all':
-				$date_condition = "!= ''";
-		}		
-		
+		$date_condition = gigpress_public_scope_sql($scope);
+		[, , $show_order] = gigpress_listing_order($scope, $sort, 'alphabetical');
 		$shows = $wpdb->get_results(
-			$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_related = %d AND show_expire " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY show_date " . $sort . ",show_expire " . $sort . ",show_time " . $sort, $post->ID)
+			$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_related = %d AND " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY " . $show_order, $post->ID)
 		);
 	
 		if($shows != FALSE) {

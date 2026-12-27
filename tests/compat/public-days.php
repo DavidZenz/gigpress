@@ -44,7 +44,7 @@ function gigpress_public_zone_ids(string $html): array {
 /** Pago Pago's day is always the old cutoff. Kiritimati is 25 hours ahead. */
 function gigpress_public_day_fixture(): array {
 	$west = GIGPRESS_NOW;
-	$east = (new DateTimeImmutable('now', new DateTimeZone('Pacific/Kiritimati')))->format('Y-m-d');
+	$east = (new DateTimeImmutable('@' . GIGPRESS_REQUEST_TIME))->setTimezone(new DateTimeZone('Pacific/Kiritimati'))->format('Y-m-d');
 	return array(
 		'expired' => array('show_date' => $west, 'show_time' => '01:00:00', 'show_timezone' => 'Pacific/Kiritimati'),
 		'west' => array('show_date' => $west, 'show_timezone' => 'Pacific/Pago_Pago'),
@@ -80,6 +80,20 @@ function gigpress_check_public_days(): array {
 			$counts = $counts && $label && str_ends_with(trim($label->textContent), "($count)");
 		}
 		$checks['day_menu_counts'] = $counts;
+		$period = substr(GIGPRESS_NOW, 0, 7);
+		$query = $_SERVER['QUERY_STRING'] ?? null;
+		unset($_SERVER['QUERY_STRING']);
+		try {
+			$_GET = array('gpv_tourclock_date' => $period, 'gpv_tourclock_artist' => (string) $artist);
+			$filtered = $list('today', array('visitor_filters' => 'artist,date', 'filter_id' => 'tourclock',
+				'limit' => '1', 'show_menu_count' => 'yes'));
+			$requested = array_filter(gigpress_public_day_fixture(), static fn($row) => str_starts_with($row['show_date'], $period));
+			$checks['day_visitor_period'] = gigpress_public_zone_ids($filtered) === array_values(array_intersect($today, array_intersect_key($ids, $requested)))
+				&& str_contains($filtered, 'value="' . $period . '" selected');
+		} finally {
+			$_GET = array();
+			if ($query !== null) $_SERVER['QUERY_STRING'] = $query;
+		}
 		$preview = gigpress_listing_preview_data(array('artist' => array((string) $artist), 'scope' => 'today', 'limit' => '2'));
 		$checks['day_builder_before_limit'] = !is_wp_error($preview) && $preview['total'] === 4 && $preview['displayed'] === 2
 			&& array_column($preview['sample'], 'id') === array_slice($today, 0, 2);
@@ -113,5 +127,16 @@ function gigpress_check_public_days(): array {
 		}
 		$checks['day_sql_' . $key] = $days === $expected;
 	}
+	// Include fractional offsets and all three simultaneous dates. Compare PHP and SQL against the timezone transition data.
+	$utc = strtotime('2027-01-01T10:35:00Z');
+	$days = $queries = array();
+	foreach (array_keys(gigpress_timezone_choices()) as $zone) {
+		$offset = (new DateTimeZone($zone))->getOffset(new DateTimeImmutable('@' . $utc));
+		$days[$zone] = gmdate('Y-m-d', $utc + $offset);
+		$queries[] = $wpdb->prepare('SELECT %s AS show_timezone', $zone);
+	}
+	$case = gigpress_public_day_sql('s', $utc);
+	$actual = $wpdb->get_results("SELECT show_timezone, $case AS today FROM (" . implode(' UNION ALL ', $queries) . ') AS s');
+	$checks['day_all_zones'] = count(array_unique($days)) === 3 && array_column($actual, 'today', 'show_timezone') == $days;
 	return $checks;
 }

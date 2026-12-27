@@ -45,7 +45,9 @@ define('GIGPRESS_DB_VERSION', '1.7');
 define('GIGPRESS_RSS', get_bloginfo('url') . '/?feed=gigpress');
 define('GIGPRESS_ICAL', get_bloginfo('url') . '/?feed=gigpress-ical');
 define('GIGPRESS_WEBCAL', str_replace('http://', 'webcal://', GIGPRESS_ICAL));
-define('GIGPRESS_NOW', gmdate( 'Y-m-d', ( time() + ( -11 * HOUR_IN_SECONDS ) ) ) );
+define('GIGPRESS_REQUEST_TIME', time());
+require_once __DIR__ . '/lib/public-day.php';
+define('GIGPRESS_NOW', gigpress_public_day(''));
 define('GIGPRESS_DEBUG', '');
 
 require_once __DIR__ . '/lib/updates.php';
@@ -357,8 +359,9 @@ function gigpress_prepare($show, $scope = 'public') {
 		// RSS requires a timestamp; midnight is a date anchor, not an invented show time.
 		$showdata['rss_date'] = ($dates['local_start'] ?? new DateTimeImmutable($show->show_date . ' 00:00:00', gigpress_event_timezone($show)))->format('D, d M Y H:i:s O');
 		$showdata['status'] = $show->show_status;
+		$showdata['is_upcoming'] = $show->show_expire >= gigpress_public_day($show->show_timezone ?? '');
 		switch($showdata['status']) {
-			case 'active': $showdata['ticket_link'] = ($show->show_tix_url && $show->show_expire >= GIGPRESS_NOW) ? '<a href="' . esc_url($show->show_tix_url)  . '"' . gigpress_target($show->show_tix_url) . ' class="gigpress-tickets-link">' . gigpress_public_text_fragment($gpo['buy_tickets_label']) . '</a>' : '';
+			case 'active': $showdata['ticket_link'] = ($show->show_tix_url && $showdata['is_upcoming']) ? '<a href="' . esc_url($show->show_tix_url)  . '"' . gigpress_target($show->show_tix_url) . ' class="gigpress-tickets-link">' . gigpress_public_text_fragment($gpo['buy_tickets_label']) . '</a>' : '';
 			break;
 			case 'soldout' : $showdata['ticket_link'] = '<strong class="gigpress-soldout">' . __("Sold Out", "gigpress") . '</strong>';
 			break;
