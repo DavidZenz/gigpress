@@ -2,11 +2,11 @@
 require_once __DIR__ . '/public-days.php';
 
 /** Read the same four public subscriptions through a series of published changes. */
-function gigpress_check_zone_revisions(): array {
+function gigpress_check_zone_revisions(int $otherVenue): array {
 	$year = max(2027, (int) gmdate('Y') + 1);
 	$date = "$year-07-14";
 	$row = array('show_date' => $date, 'show_timezone' => 'Europe/London', 'show_time' => '20:00:17');
-	return gigpress_public_zone_fixture(array('subscription' => $row), static function ($ids, $artist) use ($year, $date) {
+	return gigpress_public_zone_fixture(array('subscription' => $row), static function ($ids, $artist, $venue) use ($year, $date, $otherVenue) {
 		global $wpdb;
 		$id = $ids['subscription'];
 		$routes = array('gigpress-ical' => '', 'gigpress-ical-all' => '',
@@ -20,10 +20,16 @@ function gigpress_check_zone_revisions(): array {
 			'restore' => array(array('show_status' => 'active'), '0716T000017Z', 4),
 			'undo_move' => array(array('show_date' => $date, 'show_expire' => $date), '0715T000017Z', 5),
 			'undo_zone' => array(array('show_timezone' => 'Europe/London'), '0714T190017Z', 6),
-			'repeat' => array(array(), '0714T190017Z', 6),
+			'venue_default' => array(array(), '0714T190017Z', 6),
+			'venue_only' => array(array('show_venue_id' => $otherVenue), '0714T190017Z', 7),
+			'undo_venue' => array(array('show_venue_id' => $venue), '0714T190017Z', 8),
+			'repeat' => array(array(), '0714T190017Z', 8),
 		);
 		$checks = $uids = $previous = array();
 		foreach ($steps as $step => [$values, $start, $sequence]) {
+			if ($step === 'venue_default' && $wpdb->update(GIGPRESS_VENUES, array('venue_timezone' => 'UTC'), array('venue_id' => $venue)) !== 1) {
+				throw new RuntimeException('Calendar venue fixture failed.');
+			}
 			if ($values && $wpdb->update(GIGPRESS_SHOWS, $values, array('show_id' => $id)) !== 1) {
 				throw new RuntimeException('Calendar edit fixture failed.');
 			}
@@ -41,6 +47,7 @@ function gigpress_check_zone_revisions(): array {
 				$tag = $response['headers']['etag'] ?? '';
 				$ok = $ok && $response['status'] === 200 && $parsed['valid_envelope'] && count($matches) === 1
 					&& $uid !== '' && $uid === $uids[$route] && $tag !== ''
+					&& str_contains($event['SUMMARY']['decoded'] ?? '', $step === 'venue_only' ? 'Hardening Hall' : 'Clock Hall')
 					&& ($event['DTSTART;VALUE=DATE-TIME']['value'] ?? '') === $year . $start
 					&& ($event['STATUS']['value'] ?? '') === ($step === 'cancel' ? 'CANCELLED' : 'CONFIRMED')
 					&& ($event['SEQUENCE']['value'] ?? '') === (string) $sequence

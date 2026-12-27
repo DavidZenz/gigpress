@@ -258,6 +258,7 @@ PUBLIC_TIMEZONE_CHECKS = {
             'feed_rss_cancelled', 'feed_schema_cancelled',
         ),
         'calendar-identities': (
+            'revision_venue_default', 'revision_venue_only', 'revision_undo_venue',
             'revision_initial', 'revision_equivalent', 'revision_zone', 'revision_move',
             'revision_cancel', 'revision_restore', 'revision_undo_move', 'revision_undo_zone',
             'revision_repeat', 'revision_route_identities', 'revision_tied_pages',
