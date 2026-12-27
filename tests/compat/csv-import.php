@@ -153,6 +153,8 @@ function gigpress_csv_import_case($case) {
 		$checks['hostile_artist_name_preserved_byte_for_byte_in_storage'] = $storedHostileArtist === $hostileRow['Artist'];
 		$checks['hostile_artist_name_is_escaped_in_admin'] = strpos($artistAdminHtml, esc_html(wptexturize($hostileRow['Artist']))) !== false;
 		$checks['hostile_artist_event_handler_is_not_rendered'] = strpos($artistAdminHtml, '<img src=x onerror=alert(1)>') === false;
+		require_once __DIR__ . '/csv-timezones.php';
+		$checks += gigpress_check_csv_zones($fixture['base']);
 	} elseif ($case === 'import-retry') {
 		foreach (array(GIGPRESS_SHOWS, GIGPRESS_ARTISTS, GIGPRESS_VENUES, GIGPRESS_TOURS) as $table) $wpdb->query('DELETE FROM ' . $table);
 		$lateRow = $fixture['base']; $lateRow['Artist'] = 'Late Failure Band'; $lateRow['Venue'] = 'Late Failure Hall'; $lateRow['Tour'] = 'Late Failure Tour';
