@@ -127,8 +127,8 @@ async function workflow(browser, session, scripts) {
             assert.equal(await page.inputValue('#show_notes'), notes);
         }
         const text = await preview.innerText();
-        assert.match(text, /America\/New_York \(UTC-04:00\) · 2027-07-15 20:00:00/);
-        assert.match(text, /2027-07-16 00:00:00 UTC · Site 2027-07-16 02:00:00/);
+        assert.match(text, /America\/New_York \(UTC-04:00\)\s+Local 2027-07-15 20:00:00/);
+        assert.match(text, /2027-07-16 00:00:00 UTC\s+Site 2027-07-16 02:00:00/);
         assert.ok(await page.inputValue('[name="gp_time_confirm"]'));
         assert.equal(await preview.getAttribute('role'), 'status');
         await layout(page, '#show_form', 'Show preview');
@@ -166,6 +166,8 @@ async function workflow(browser, session, scripts) {
         assert.match(await page.locator('#gp_hh').getAttribute('aria-describedby'), /gp_hh-error/);
         await page.locator('#gigpress-errors a[href="#gp_hh"]').press('Enter');
         assert.ok(await page.locator('#gp_hh').evaluate(el => el === document.activeElement));
+        assert.ok(await page.locator('#gp_hh').evaluate(el => el.getBoundingClientRect().top >=
+            document.querySelector('.gp-entry-savebar').getBoundingClientRect().bottom), 'Correction must be visible below Save');
         await layout(page, '#show_form', 'Gap correction');
         await page.fill('#show_date', '2027-10-30');
         await page.locator('#show_multi').press('Space');
@@ -179,7 +181,7 @@ async function workflow(browser, session, scripts) {
         assert.equal(await page.inputValue('#gp_hh'), '03');
         await page.fill('#gp_sec', '17');
         await submit(page, manual);
-        assert.match(await preview.innerText(), /UTC\+02:00.*03:30:17[\s\S]+UTC\+01:00.*03:30:17/);
+        assert.match(await preview.innerText(), /UTC\+02:00\)\s+Local 2027-10-30 03:30:17[\s\S]+UTC\+01:00\)\s+Local 2027-10-31 03:30:17/);
         await submit(page, save);
         await page.getByRole('link', { name: 'Edit saved show' }).click();
         assert.equal(await zone.inputValue(), 'Europe/Vienna');
@@ -188,7 +190,7 @@ async function workflow(browser, session, scripts) {
         await page.goto(saved.href);
         await zone.selectOption('venue');
         await submit(page, manual);
-        assert.match(await preview.innerText(), /Europe\/London \(UTC\+01:00\) · 2027-07-15 20:00:00/);
+        assert.match(await preview.innerText(), /Europe\/London \(UTC\+01:00\)\s+Local 2027-07-15 20:00:00/);
         assert.match(await preview.innerText(), /2027-07-15 19:00:00 UTC/);
         await submit(page, save);
         assert.equal(await zone.inputValue(), 'Europe/London');

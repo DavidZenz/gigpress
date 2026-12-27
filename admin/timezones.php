@@ -98,11 +98,13 @@ function gigpress_show_clock_preview(array $clock, array $raw, ?array $existing)
 		$dates = $clock['dates'];
 		$times = array($dates['local_start']);
 		if ($fields['show_date'] !== $fields['show_expire']) $times[] = $dates['local_end'];
+		$utc = new DateTimeZone('UTC');
 		foreach ($times as $local) {
-			$lines[] = sprintf(__('%1$s (UTC%2$s) · %3$s', 'gigpress'), $name, $local->format('P'), $local->format('Y-m-d H:i:s'));
-			$lines[] = sprintf(__('Calendar %1$s UTC · Site %2$s', 'gigpress'),
-				$local->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
-				$local->setTimezone($site)->format('Y-m-d H:i:s'));
+			if ($lines) $lines[] = '';
+			$lines[] = sprintf(__('%1$s (UTC%2$s)', 'gigpress'), $name, $local->format('P'));
+			$lines[] = sprintf(__('Local %s', 'gigpress'), $local->format('Y-m-d H:i:s'));
+			$lines[] = sprintf(__('Calendar %s UTC', 'gigpress'), $local->setTimezone($utc)->format('Y-m-d H:i:s'));
+			$lines[] = sprintf(__('Site %s', 'gigpress'), $local->setTimezone($site)->format('Y-m-d H:i:s'));
 		}
 	}
 	$token = '';
@@ -145,7 +147,7 @@ function gigpress_related_post_dates(array $clock, bool $onShowDate): array {
 function gigpress_timezone_select(string $field, string $value, array $errors): void {
 	$show = $field === 'show_timezone';
 	$options = $show ? array('venue' => __('Use venue default', 'gigpress')) : array();
-	$options[''] = sprintf(__('WordPress site time (%s)', 'gigpress'), wp_timezone_string());
+	$options[''] = __('WordPress site time', 'gigpress');
 	$options['UTC'] = 'UTC';
 	$options += gigpress_timezone_choices();
 	// Keep invalid input visible for correction without turning it into a valid choice.
@@ -157,5 +159,6 @@ function gigpress_timezone_select(string $field, string $value, array $errors): 
 	$help = $show
 		? __('Changing the timezone keeps the local date and time. Choose “Use venue default” to copy the venue’s timezone when you save.', 'gigpress')
 		: __('New shows can use this timezone. Changing it leaves existing shows unchanged.', 'gigpress');
+	$help .= ' ' . sprintf(__('The site timezone is %s.', 'gigpress'), wp_timezone_string());
 	echo '<p class="description" id="' . esc_attr($field) . '-help">' . esc_html($help) . '</p>';
 }

@@ -10,7 +10,9 @@
 	max-width: 48em;
 }
 #wpcontent .gigpress select.gp-timezone { width: 30em; max-width: 100%; box-sizing: border-box; }
-.gigpress #gp-time-preview { white-space: pre-line; overflow-wrap: anywhere; }
+.gigpress #gp-time-preview { white-space: pre-line; line-height: 1.6; margin-top: .5em; overflow-wrap: anywhere; }
+.gigpress .gp-timezone + .description { overflow-wrap: anywhere; margin-bottom: .5em; }
+#show_form [id] { scroll-margin-top: 9em; }
 .gigpress-entry .gp-entry-savebar {
 	position: sticky;
 	top: 32px;
@@ -33,6 +35,7 @@
 .gigpress .gp-table input[type="text"], .gigpress .gp-table textarea { max-width: 100%; }
 @media screen and (max-width: 782px) {
 	.gigpress-entry .gp-entry-savebar { top: 46px; }
+	#show_form [id] { scroll-margin-top: 11em; }
 	.gigpress-entry .form-table, .gp-venues .form-table { table-layout: fixed; width: 100%; }
 	.gigpress-entry .form-table td, .gp-venues .form-table td { overflow-wrap: anywhere; }
 	#wpcontent .gigpress-entry select.can-add-new { width: 100%; }
