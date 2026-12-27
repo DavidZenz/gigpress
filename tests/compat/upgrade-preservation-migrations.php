@@ -278,6 +278,18 @@ function gigpress_upgrade_preservation_run_current() {
 	$checks['unknown_target_preserved'] = $boot()['status'] === 'blocked' && get_option('gigpress_upgrade_state') === $badJournal;
 	delete_option('gigpress_upgrade_state');
 	$checks['recovered'] = $boot()['status'] === 'ready';
+
+	// The first installation also has to survive a failure between DDL and saving settings.
+	foreach (gigpress_owned_tables() as $table) $wpdb->query("DROP TABLE `$table`");
+	delete_option('gigpress_settings');
+	$upgradeFailurePoint = 'after_schema';
+	$freshPause = $boot();
+	$freshJournal = get_option('gigpress_upgrade_state', false);
+	$upgradeFailurePoint = null;
+	$freshRetry = $boot();
+	$checks['fresh_resume_before_marker'] = $freshPause['status'] === 'blocked' && ($freshJournal['source'] ?? '') === 'fresh'
+		&& $freshRetry['code'] === 'fresh' && $boot()['code'] === 'current' && gigpress_db_timezone_columns()
+		&& get_option('gigpress_settings')['db_version'] === '1.7' && !get_option('gigpress_upgrade_state', false);
 	$ok = !in_array(false, $checks, true) && !get_option('gigpress_upgrade_state', false);
 	return array('status' => $ok ? 'PASS' : 'FAIL', 'checks' => $checks, 'unchanged' => $unchanged, 'repeat' => $after === $repeat, 'journal_absent' => !get_option('gigpress_upgrade_state', false));
 }

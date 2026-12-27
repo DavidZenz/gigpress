@@ -81,3 +81,33 @@ function gigpress_check_timezone_boundaries(object $sample): array {
 	$checks['historical_overlap_readable'] = gigpress_event_datetime('2027-10-31', '02:30:00')->format('H:i:s') === '02:30:00';
 	return $checks;
 }
+
+/** 2.8.0 reviews hashed the original columns in SQL order. Keep stale-write protection. */
+function gigpress_check_timezone_reviews(): array {
+	require_once WP_PLUGIN_DIR . '/gigpress/admin/schedule-dates.php';
+	$id = 17;
+	$data = array(
+		'shows' => array($id => array('show_id' => $id, 'show_venue_id' => 3, 'show_artist_id' => 1,
+			'show_tour_id' => 2, 'show_status' => 'active', 'show_timezone' => '')),
+		'venues' => array(3 => array('venue_id' => 3, 'venue_timezone' => '')),
+		'artists' => array(1 => array('artist_id' => 1)),
+		'tours' => array(2 => array('tour_id' => 2, 'tour_status' => 'active')),
+	);
+	$show = $data['shows'][$id];
+	$venueId = $show['show_venue_id'];
+	$venue = $data['venues'][$venueId];
+	$old = $show;
+	unset($old['show_timezone'], $venue['venue_timezone']);
+	$before = hash('sha256', serialize(array($old, $data['artists'][$show['show_artist_id']], $venue, $data['tours'][$show['show_tour_id']])));
+	$checks = array('legacy_bulk_and_undo_still_match' => gigpress_bulk_fingerprint($show, $data) === $before);
+	$show['show_timezone'] = 'Europe/London';
+	$checks['named_zone_invalidates_pending_edit'] = gigpress_bulk_fingerprint($show, $data) !== $before;
+	$row = array('state' => 'ready', 'venue' => $venueId, 'date' => '2037-02-13', 'time' => '19:30:01',
+		'stamp' => hash('sha256', serialize($venue)));
+	$data['signature'] = 'unchanged';
+	$checks['old_schedule_stamp_valid'] = gigpress_schedule_compare(array($row), $data, 'unchanged')[0]['state'] === 'ready';
+	$data['venues'][$venueId]['venue_timezone'] = 'Europe/London';
+	$checks['venue_default_change_stales_review'] = gigpress_schedule_compare(array($row), $data, 'unchanged')[0]['state'] === 'unavailable'
+		&& gigpress_bulk_fingerprint($data['shows'][$id], $data) !== $before;
+	return $checks;
+}

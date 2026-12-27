@@ -175,6 +175,8 @@ function gigpress_schedule_compare(array $rows, array $data, string $signature):
 		}
 		if ($row['state'] !== 'ready') continue;
 		$venue = $data['venues'][$row['venue']] ?? null;
+		// Keep pre-upgrade reviews valid until an actual default changes.
+		if (($venue['venue_timezone'] ?? null) === '') unset($venue['venue_timezone']);
 		$stamp = $venue ? hash('sha256', serialize($venue)) : '';
 		$key = gigpress_schedule_identity($row['venue'], $row['date'], $row['time']);
 		if ($signature === '' || $signature !== $data['signature'] || !$stamp || (isset($row['stamp']) && $row['stamp'] !== $stamp)) {

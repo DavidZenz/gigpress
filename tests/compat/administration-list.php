@@ -80,7 +80,8 @@ function gigpress_administration_list_case($case) {
     if ($case === 'list-bulk') {
         require_once __DIR__ . '/bulk-editing.php';
         require_once __DIR__ . '/rescheduling.php';
-        $checks = gigpress_administration_list_bulk() + gigpress_bulk_review_checks() + gigpress_bulk_field_checks()
+        require_once __DIR__ . '/timezones.php';
+        $checks = gigpress_check_timezone_reviews() + gigpress_administration_list_bulk() + gigpress_bulk_review_checks() + gigpress_bulk_field_checks()
             + gigpress_bulk_confirm_checks() + gigpress_bulk_storage_checks() + gigpress_bulk_undo_checks() + gigpress_bulk_lifetime_checks()
             + gigpress_bulk_large_checks() + gigpress_bulk_integrity_checks() + gigpress_bulk_calendar_checks()
             + gigpress_move_preview_checks() + gigpress_move_confirm_checks() + gigpress_move_group_checks()

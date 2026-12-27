@@ -83,6 +83,9 @@ function gigpress_bulk_fingerprint(array $show, array $data): string {
 	$tour = $data['tours'][$show['show_tour_id']] ?? null;
 	if (!$artist || !$venue || !isset(gigpress_list_statuses()[$show['show_status']])
 		|| ($show['show_tour_id'] && ($tour['tour_status'] ?? '') !== 'active')) return '';
+	// An empty new column carries the same meaning as an absent one in 2.8 reviews and Undo.
+	if (($show['show_timezone'] ?? null) === '') unset($show['show_timezone']);
+	if (($venue['venue_timezone'] ?? null) === '') unset($venue['venue_timezone']);
 	return hash('sha256', serialize(array($show, $artist, $venue, $tour)));
 }
 

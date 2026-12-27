@@ -69,7 +69,14 @@ function gigpress_hardening_uninstall() {
 	add_filter('query', $failure);
 	$failed = gigpress_uninstall(); remove_filter('query', $failure);
 	$checks['partial_cleanup_stops_and_keeps_recovery_metadata'] = $failed === false && $dropCount === 2 && is_array(get_option('gigpress_uninstall_state')) && is_array(get_option('gigpress_settings'));
+	// Recover a cleanup interrupted under the previous plugin with one old venue table left.
+	$previous = get_option('gigpress_uninstall_state');
+	$previous['settings']['db_version'] = '1.6';
+	update_option('gigpress_uninstall_state', $previous);
+	$wpdb->query('ALTER TABLE ' . GIGPRESS_VENUES . ' DROP COLUMN venue_timezone');
 	unset($GLOBALS['gigpress_db_bootstrap_result']); $recovered = gigpress_db_bootstrap();
+	$checks['previous_cleanup_rebuilds_timezone_fields'] = gigpress_db_timezone_columns()
+		&& get_option('gigpress_settings')['db_version'] === '1.7';
 	$checks['partial_cleanup_reinstall_usable_without_more_drops'] = $recovered['status'] === 'ready' && gigpress_db_tables_exist() && get_option('gigpress_uninstall_state', false) === false
 		&& get_option('gigpress_settings')['uninstall_remove_data'] === 0;
 	$checks['unrelated_post_survives_partial_cleanup'] = get_post_status($post) === 'publish';
