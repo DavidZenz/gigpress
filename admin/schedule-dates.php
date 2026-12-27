@@ -12,23 +12,13 @@ function gigpress_schedule_clock(string $value): ?string {
 	return strlen($value) === 5 ? $value . ':00' : $value;
 }
 
-/** A local time in a backward clock change has two possible instants. Require a correction. */
+/** Scheduling uses the site clock until a row has an explicit zone. */
 function gigpress_schedule_time_problem(string $date, string $time): string {
-	if (gigpress_time_is_unspecified($time)) return '';
-	try {
-		$local = gigpress_event_datetime($date, $time);
-	} catch (InvalidArgumentException $error) {
-		return sprintf(__('This time does not exist on %s. Choose another time.', 'gigpress'), $date);
-	}
-	$instant = $local->getTimestamp();
-	$changes = $local->getTimezone()->getTransitions($instant - DAY_IN_SECONDS, $instant + DAY_IN_SECONDS);
-	foreach ($changes ?: array() as $change) {
-		$delta = $local->getOffset() - $change['offset'];
-		if ($delta && $local->setTimestamp($instant + $delta)->format('Y-m-d H:i:s') === $date . ' ' . $time) {
-			return sprintf(__('This time occurs twice on %s. Choose another time.', 'gigpress'), $date);
-		}
-	}
-	return '';
+	return match (gigpress_clock_problem($date, $time, wp_timezone())) {
+		'gap' => sprintf(__('This time does not exist on %s. Choose another time.', 'gigpress'), $date),
+		'overlap' => sprintf(__('This time occurs twice on %s. Choose another time.', 'gigpress'), $date),
+		default => '',
+	};
 }
 
 function gigpress_schedule_lines(string $text, string $field, array &$errors): array {

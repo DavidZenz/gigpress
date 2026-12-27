@@ -355,7 +355,7 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['related_edit'] = (!empty($show->show_related)) ? gigpress_related_link($show->show_related, 'edit') : '';
 		$showdata['related_link'] = (!empty($show->show_related)) ? gigpress_related_link($show->show_related, 'view') : '';
 		// RSS requires a timestamp; midnight is a date anchor, not an invented show time.
-		$showdata['rss_date'] = ($dates['local_start'] ?? new DateTimeImmutable($show->show_date . ' 00:00:00', wp_timezone()))->format('D, d M Y H:i:s O');
+		$showdata['rss_date'] = ($dates['local_start'] ?? new DateTimeImmutable($show->show_date . ' 00:00:00', gigpress_event_timezone($show)))->format('D, d M Y H:i:s O');
 		$showdata['status'] = $show->show_status;
 		switch($showdata['status']) {
 			case 'active': $showdata['ticket_link'] = ($show->show_tix_url && $show->show_expire >= GIGPRESS_NOW) ? '<a href="' . esc_url($show->show_tix_url)  . '"' . gigpress_target($show->show_tix_url) . ' class="gigpress-tickets-link">' . gigpress_public_text_fragment($gpo['buy_tickets_label']) . '</a>' : '';
