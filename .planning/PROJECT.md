@@ -12,14 +12,14 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 [GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is the latest verified release. The [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts. That release uses WordPress site time for all performances.
 
-The [Phase 25 development build](phases/25-timezone-foundations/25-VERIFICATION.md) adds optional named venue defaults and saved show timezones. The editor previews the resulting local, UTC and site times before saving. Existing schedules retain the site clock, including manual offsets. The runtime version remains 2.8.0 while development continues.
+The [Phase 25 development build](phases/25-timezone-foundations/25-VERIFICATION.md) adds optional named venue defaults and saved show timezones. The editor previews the resulting local, UTC and site times before saving. Existing schedules retain the site clock, including manual offsets. The [Phase 26 build](phases/26-international-tour-management/26-VERIFICATION.md) keeps each advertised time through tour scheduling, bulk editing, date moves, Undo and CSV. The runtime version remains 2.8.0 while development continues.
 
 ## Current Milestone: v2.9.0 International Touring and Timezone Support
 
 Help organizers enter a performance at the time printed on the venue's ticket. Keep that local date and time consistent through edits, publication and calendar updates. Existing shows keep their current behavior unless an administrator explicitly changes it.
 
 - [Phase 25](phases/25-timezone-foundations/25-VERIFICATION.md) verified venue defaults, per-show choices and clock-change rules.
-- Phase 26 carries those choices through tour scheduling, bulk editing, rescheduling, Undo and CSV transfers.
+- [Phase 26](phases/26-international-tour-management/26-VERIFICATION.md) verified the tour workflows and both CSV formats.
 - Phase 27 aligns public listings, calendar links, subscriptions, RSS and structured data.
 - Phase 28 checks real clients, upgrades from 2.8.0 and the complete release package.
 
@@ -89,10 +89,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **DATE-01 through DATE-05** — Create up to 100 independent shows from a finite schedule. Review each performance, correct local times, skip conflicts and retry failed dates from private results. [Phase 23 passed all five criteria](milestones/v2.8.0-phases/23-multiple-date-scheduling/23-VERIFICATION.md).
 - ✓ **MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12** — Move exact selections by local calendar days, skip linked conflicts and undo verified changes. Preserve original listings, subscription identities and upgrades. [Phase 24 passed all five criteria](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md).
 - ✓ **ZONE-01 through ZONE-06** — Save venue defaults and show timezones, preview the local clock and its instant, reject ambiguous proposals and preserve existing site-time schedules. [Phase 25 passed all five criteria](phases/25-timezone-foundations/25-VERIFICATION.md).
+- ✓ **DATE-06, BULK-06, MOVE-03, BULK-07, CSV-13 and CSV-14** — Review mixed-zone performances, retain local dates and clocks through changes, restore only verified originals and transfer optional timezones alongside the classic CSV. [Phase 26 passed all five criteria](phases/26-international-tour-management/26-VERIFICATION.md).
 
 ### Active
 
-- [ ] Manage shows in different timezones without losing their local times, including during CSV transfer, moves and Undo.
 - [ ] Publish clear local times and consistent calendar instants while retaining existing event IDs, URLs and theme customizations.
 - [ ] Verify a tour across clock changes in real calendar software and on single-site and network upgrades from 2.8.0.
 
@@ -191,10 +191,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Apply a venue default on Add and keep the saved choice on Edit and Copy. | Later venue changes should leave confirmed bookings intact. | Phase 25 verified venue switches, explicit reapplication and reset to site time. |
 | Preserve the advertised local date and clock when the timezone changes. | The time printed on the ticket stays the same even if its UTC date changes. | Phase 25 verified Vienna, London, New York and the linked post instant. |
 | Require one possible instant at each proposed timed boundary. | A missing or repeated clock time needs an organizer’s correction. | Phase 25 retained legacy reads, true midnight, seconds, unknown clocks and inclusive end dates. |
+| Resolve each scheduled performance from its venue or explicit choice. | An organizer must see the actual local and UTC boundaries before creating a mixed tour. | Phase 26 verified correction, both boundaries, duplicate detection and retry. |
+| Keep each saved timezone on a bulk venue edit unless the organizer deliberately changes it. | A destination edit must preserve the advertised clock. | Phase 26 verified venue copy per show, site reset, named choices and guarded Undo. |
+| Move both local dates by calendar days and protect dependent rows as a group. | UTC offsets can differ between shows and between the start and end. | Phase 26 verified exact seconds, spans, linked conflicts and restoration after clock changes. |
+| Retain the 23 fields and offer an optional Show timezone column. | Existing files need their site-time meaning. Named choices must survive transfer or trigger a clear warning. | Phase 26 verified the two templates, native and custom import, warning and two matching Calc re-exports. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-27 after Phase 25.*
+*Last updated on 2026-12-27 after Phase 26.*

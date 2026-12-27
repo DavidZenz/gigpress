@@ -11,7 +11,7 @@
     {
       "number": "26",
       "name": "International Tour Management",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "27",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 26",
-    "label": "Execute Phase 26 — International Tour Management",
-    "reason": "Five plans cover the four approved decisions. Start with Multiple dates."
+    "command": "/gsd:discuss-phase 27",
+    "label": "Discuss Phase 27 — Public Listings and Calendar Accuracy",
+    "reason": "Mixed-zone administration and CSV are verified. Next decide how to display and publish the same times."
   },
-  "updated_at": "2026-12-27T14:09:01Z"
+  "updated_at": "2026-12-27T16:44:33Z"
 }

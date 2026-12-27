@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.9.0
 milestone_name: International Touring and Timezone Support
-current_phase: 26
-current_phase_name: International Tour Management
-status: Ready to execute Phase 26
-stopped_at: Five Phase 26 plans verified, ready for plan 01
-last_updated: "2026-12-27T14:09:01Z"
+current_phase: 27
+current_phase_name: Public Listings and Calendar Accuracy
+status: Ready to discuss Phase 27
+stopped_at: Phase 26 complete and verified
+last_updated: "2026-12-27T16:44:33Z"
 last_activity: 2026-12-27
-last_activity_desc: Planned and checked all four international tour decisions.
-state_head: 7c512a4915de552d3287002d5573cb718542361e
+last_activity_desc: Verified mixed-zone tour workflows, guarded Undo and CSV transfer.
+state_head: df4f523601b0bcc5129890000825ce818562c324
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 9
-  completed_plans: 4
-  percent: 25
+  completed_plans: 9
+  percent: 50
 ---
 
 # Project State
@@ -26,27 +26,27 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 25 passed all five criteria](phases/25-timezone-foundations/25-VERIFICATION.md). Implementation begins with [Phase 26](ROADMAP.md#phase-26-international-tour-management). Six of the [22 requirements](REQUIREMENTS.md) are complete.
+**Current focus** — [Phase 26 passed all five criteria](phases/26-international-tour-management/26-VERIFICATION.md). Twelve of the [22 requirements](REQUIREMENTS.md) are complete. [Phase 27](ROADMAP.md#phase-27-public-listings-and-calendar-accuracy) covers the visitor experience.
 
 ## Current Position
 
-Phase: 26 — International Tour Management
+Phase: 27 — Public Listings and Calendar Accuracy
 Total Phases: 4
-Plan: 01 of 05
-Progress: [███░░░░░░░] 25%
-Status: Ready to execute Phase 26
-Last activity: 2026-12-27 — Prepared five plans for mixed-zone tours.
+Plan: Not yet planned
+Progress: [█████░░░░░] 50%
+Status: Ready to discuss Phase 27
+Last activity: 2026-12-27 — Verified mixed-zone scheduling, bulk edits, date moves, Undo and CSV.
 
 ## Accumulated Context
 
-[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is published and verified. Its ZIP and manifest are [pinned for upgrades](../tools/release/baseline.json). Preserve existing site-time behavior, the 23-column CSV contract, show and calendar identities, public URLs and custom templates. Keep WordPress 7.0+ and PHP 8.3+ support.
+[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is published and verified. Its ZIP and manifest are [pinned for upgrades](../tools/release/baseline.json). Keep the existing site-time behavior, 23-column CSV, show and calendar identities, public URLs and custom templates. Support WordPress 7.0+ and PHP 8.3+.
 
-The [local rehearsal](phases/25-timezone-foundations/25-ZIP-ACCEPTANCE.md) passed 129 jobs on `11b9ca6`, including single-site and network upgrades on both WordPress lines. PHP 8.6.1 produced two previously observed WordPress 7.0 core deprecations. No open Phase 25 blockers. The tracked version is still 2.8.0. The complete international tour and client checks remain in Phase 28.
+The [local rehearsal](phases/26-international-tour-management/26-ZIP-ACCEPTANCE.md) passed 129 jobs on `03944da`. Four single-site and network upgrades retained data. The two spreadsheet formats preserved their values. PHP 8.6.1 reported the same two known WordPress 7.0 core deprecations. No open Phase 26 blockers. The tracked plugin version remains 2.8.0.
 
 ## Session Continuity
 
 Last Date: 2026-12-27
-Stopped At: Five Phase 26 plans verified, ready for plan 01
-Resume File: .planning/phases/26-international-tour-management/26-01-PLAN.md
+Stopped At: Phase 26 complete and verified
+Resume File: .planning/phases/26-international-tour-management/26-HANDOFF.md
 
-Start with `/gsd:execute-phase 26` and the [handoff](phases/25-timezone-foundations/25-HANDOFF.md). Phase 26 covers scheduling, bulk editing, date moves, Undo and CSV. Phase 27 covers public output and Phase 28 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
+Start with `/gsd:discuss-phase 27` and the [handoff](phases/26-international-tour-management/26-HANDOFF.md). Phase 27 covers public output and calendar accuracy. Phase 28 qualifies the full tour, calendar clients and release package. Keep the existing [release and approval process](../docs/releasing.md).

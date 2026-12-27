@@ -19,7 +19,7 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 ## Phases
 
 - [x] **Phase 25: Timezone Foundations** - Administrators can give a show the right local time without changing the meaning of existing schedules. (completed 2026-12-27)
-- [ ] **Phase 26: International Tour Management** - Organizers can schedule, change and transfer a tour across timezones while keeping each performance at its advertised local time.
+- [x] **Phase 26: International Tour Management** - Organizers can schedule, change and transfer a tour across timezones while keeping each performance at its advertised local time. (completed 2026-12-27)
 - [ ] **Phase 27: Public Listings and Calendar Accuracy** - Visitors can read the performance time at the venue and add the same event to their calendars from any supported public view.
 - [ ] **Phase 28: Calendar Interoperability and Release Qualification** - Maintainers can demonstrate that an international tour survives a real upgrade and refreshes correctly in calendar software.
 
@@ -62,13 +62,15 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 **Canonical refs**: `admin/schedule-dates.php`, `admin/schedule-save.php`, `admin/bulk-fields.php`, `admin/bulk-apply.php`, `admin/reschedule-dates.php`, `admin/reschedule-apply.php`, `admin/csv.php`, `admin/csv-preview.php`, `admin/csv-export.php`, `admin/csv-mapping.php`, `tools/release/spreadsheet.py`
 **UI hint**: yes
-**Plans**: 5 plans
+**Plans**: 5/5 plans complete
 
-- [ ] 26-01 — Resolve and save each scheduled performance in its own timezone
-- [ ] 26-02 — Review bulk timezone and venue changes and restore the original choices
-- [ ] 26-03 — Move and undo calendar dates using the saved show zone
-- [ ] 26-04 — Round-trip explicit show timezones alongside legacy CSV files
-- [ ] 26-05 — Verify mixed tours in installed WordPress and spreadsheet software
+- [x] 26-01 — Resolve and save each scheduled performance in its own timezone
+- [x] 26-02 — Review bulk timezone and venue changes and restore the original choices
+- [x] 26-03 — Move and undo calendar dates using the saved show zone
+- [x] 26-04 — Round-trip explicit show timezones alongside legacy CSV files
+- [x] 26-05 — Verify mixed tours in installed WordPress and spreadsheet software
+
+[Phase 26 verification](phases/26-international-tour-management/26-VERIFICATION.md) · [Installed and spreadsheet results](phases/26-international-tour-management/26-ZIP-ACCEPTANCE.md) · [Phase 27 handoff](phases/26-international-tour-management/26-HANDOFF.md)
 
 ### Phase 27: Public Listings and Calendar Accuracy
 
@@ -106,6 +108,6 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 25. Timezone Foundations | 4/4 | Complete | 2026-12-27 |
-| 26. International Tour Management | 0/5 | In progress | — |
+| 26. International Tour Management | 5/5 | Complete | 2026-12-27 |
 | 27. Public Listings and Calendar Accuracy | 0/TBD | Not started | — |
 | 28. Calendar Interoperability and Release Qualification | 0/TBD | Not started | — |

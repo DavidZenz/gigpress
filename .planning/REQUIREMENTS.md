@@ -17,12 +17,12 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### International Tour Management
 
-- [ ] **DATE-06**: An administrator can review and schedule independent dates at venues in different zones, with each row showing its local clock, zone and any conflict.
-- [ ] **BULK-06**: An administrator can review the effect of bulk venue or timezone changes on each selected performance and confirm only changes that still match the review.
-- [ ] **MOVE-03**: An administrator can move selected shows by calendar days across clock changes while preserving their local times, spans, show IDs and relationships.
-- [ ] **BULK-07**: An administrator can undo a confirmed bulk change or date move with its original timezone choice while protecting later edits.
-- [ ] **CSV-13**: An organizer can continue importing and exporting the existing 23-column CSV format and using saved mappings without a silent change of time interpretation.
-- [ ] **CSV-14**: An organizer can transfer explicit show timezone choices through CSV, review invalid or conflicting rows and recover the same local schedule after reimport.
+- [x] **DATE-06**: An administrator can review and schedule independent dates at venues in different zones, with each row showing its local clock, zone and any conflict.
+- [x] **BULK-06**: An administrator can review the effect of bulk venue or timezone changes on each selected performance and confirm only changes that still match the review.
+- [x] **MOVE-03**: An administrator can move selected shows by calendar days across clock changes while preserving their local times, spans, show IDs and relationships.
+- [x] **BULK-07**: An administrator can undo a confirmed bulk change or date move with its original timezone choice while protecting later edits.
+- [x] **CSV-13**: An organizer can continue importing and exporting the existing 23-column CSV format and using saved mappings without a silent change of time interpretation.
+- [x] **CSV-14**: An organizer can transfer explicit show timezone choices through CSV, review invalid or conflicting rows and recover the same local schedule after reimport.
 
 ### Public Listings and Calendar Accuracy
 
@@ -66,12 +66,12 @@ The [previous register](milestones/v2.8.0-REQUIREMENTS.md#future-requirements) r
 | ZONE-04 | Phase 25 | Complete |
 | ZONE-05 | Phase 25 | Complete |
 | ZONE-06 | Phase 25 | Complete |
-| DATE-06 | Phase 26 | Pending |
-| BULK-06 | Phase 26 | Pending |
-| MOVE-03 | Phase 26 | Pending |
-| BULK-07 | Phase 26 | Pending |
-| CSV-13 | Phase 26 | Pending |
-| CSV-14 | Phase 26 | Pending |
+| DATE-06 | Phase 26 | Complete |
+| BULK-06 | Phase 26 | Complete |
+| MOVE-03 | Phase 26 | Complete |
+| BULK-07 | Phase 26 | Complete |
+| CSV-13 | Phase 26 | Complete |
+| CSV-14 | Phase 26 | Complete |
 | PUB-08 | Phase 27 | Pending |
 | PUB-09 | Phase 27 | Pending |
 | FEED-10 | Phase 27 | Pending |
@@ -83,4 +83,4 @@ The [previous register](milestones/v2.8.0-REQUIREMENTS.md#future-requirements) r
 | UPD-09 | Phase 28 | Pending |
 | REL-13 | Phase 28 | Pending |
 
-All 22 requirements map to one phase each. [Phase 25 verified six](phases/25-timezone-foundations/25-VERIFICATION.md). The remaining 16 belong to Phases 26–28.
+All 22 requirements map to one phase each. [Phase 25 verified six](phases/25-timezone-foundations/25-VERIFICATION.md). [Phase 26 verified another six](phases/26-international-tour-management/26-VERIFICATION.md). Twelve are complete. The remaining ten belong to Phases 27 and 28.
