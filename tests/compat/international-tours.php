@@ -65,3 +65,82 @@ function gigpress_international_dates(array $input): array {
         $wpdb->delete(GIGPRESS_VENUES, array('venue_id' => $ny));
     }
 }
+
+function gigpress_international_bulk(): array {
+    global $wpdb;
+    $site = get_option('timezone_string');
+    $checks = array();
+    try {
+        update_option('timezone_string', 'Europe/Vienna');
+        $fixture = gigpress_administration_list_seed(4);
+        list($first, $second, $last, $neighbor) = $fixture['ids'];
+        $venue = $fixture['state']['venue_id'];
+        $wpdb->update(GIGPRESS_VENUES, array('venue_timezone' => 'Europe/London'), array('venue_id' => $venue));
+        $wpdb->insert(GIGPRESS_VENUES, array('venue_name' => 'West Stage', 'venue_city' => 'New York', 'venue_country' => 'US',
+            'venue_timezone' => 'America/New_York'));
+        $other = (string) $wpdb->insert_id;
+        foreach (array($first => 'Europe/Vienna', $second => '', $last => 'UTC') as $id => $zone) {
+            $wpdb->update(GIGPRESS_SHOWS, array('show_date' => '2027-03-13', 'show_expire' => '2027-03-14', 'show_multi' => '1',
+                'show_time' => $id === $first ? '02:30:27' : ($id === $second ? '20:00:17' : '00:00:01'),
+                'show_timezone' => $zone), array('show_id' => $id));
+        }
+        $ids = array($first, $second, $last);
+        $before = gigpress_bulk_test_snapshot();
+        $review = gigpress_bulk_test_review($fixture, array('show_venue_id' => $other), $ids);
+        $html = gigpress_bulk_test_html($review);
+        $checks['bulk_zone_keep_preview'] = str_contains($html, 'WordPress site time (Europe/Vienna)')
+            && str_contains($html, '2027-03-14 19:00:17 UTC') && str_contains($html, 'Time not specified') && $before === gigpress_bulk_test_snapshot();
+        if (!$checks['bulk_zone_keep_preview']) return $checks;
+        $result = gigpress_bulk_test_send($review, 'confirm');
+        $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $fixture['ids'], false);
+        $checks['bulk_zone_keep_on_move'] = array_column($shows, 'show_timezone') === array('Europe/Vienna', '', 'UTC', '')
+            && array_column($shows, 'show_venue_id') === array($other, $other, $other, (string) $venue);
+        gigpress_bulk_test_send($result, 'undo');
+        $checks['bulk_zone_undo_venue'] = $before === gigpress_bulk_test_snapshot();
+        $patch = array('show_venue_id' => $other, 'show_timezone' => 'venue');
+        $review = gigpress_bulk_test_review($fixture, $patch, $ids);
+        $html = gigpress_bulk_test_html($review);
+        $checks['bulk_zone_copy_preview'] = array_column($review['record']['rows'], 'status') === array('conflict', 'pending', 'pending')
+            && str_contains($html, 'does not exist on 2027-03-14 in America/New_York')
+            && str_contains($html, '2027-03-14 01:00:17 UTC') && str_contains($html, '2027-03-15 00:00:17 UTC');
+        $result = gigpress_bulk_test_send($review, 'confirm');
+        $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $fixture['ids'], false);
+        $checks['bulk_zone_resolved_write'] = array_column($shows, 'show_timezone') === array('Europe/Vienna', 'America/New_York', 'America/New_York', '')
+            && $shows[$first]['show_venue_id'] === (string) $venue && $shows[$second]['show_time'] === '20:00:17' && $shows[$last]['show_time'] === '00:00:01';
+        $wpdb->update(GIGPRESS_SHOWS, array('show_timezone' => 'Asia/Tokyo'), array('show_id' => $last));
+        $undo = gigpress_bulk_test_send($result, 'undo');
+        $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $fixture['ids'], false);
+        $checks['bulk_zone_undo_later_edit'] = array_column($undo['record']['rows'], 'undo') === array('restored', 'conflict')
+            && $shows[$second]['show_timezone'] === '' && $shows[$second]['show_venue_id'] === (string) $venue
+            && $shows[$last]['show_timezone'] === 'Asia/Tokyo' && $shows[$last]['show_venue_id'] === $other;
+        $fixture['state']['venue_id'] = 0;
+        $review = gigpress_bulk_test_review($fixture, array('show_timezone' => 'venue'), array($first, $last));
+        $result = gigpress_bulk_test_send($review, 'confirm');
+        $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, false);
+        $checks['bulk_zone_each_venue'] = array_column($shows, 'show_timezone') === array('Europe/London', '', 'America/New_York');
+        gigpress_bulk_test_send($result, 'undo');
+        $review = gigpress_bulk_test_review($fixture, array('show_timezone' => 'site'), array($first));
+        $result = gigpress_bulk_test_send($review, 'confirm');
+        $checks['bulk_zone_choose_site'] = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, false)[$first]['show_timezone'] === '';
+        gigpress_bulk_test_send($result, 'undo');
+        $bad = gigpress_bulk_test_review($fixture, array('show_timezone' => 'CET'), array($first));
+        $checks['bulk_zone_no_abbreviations'] = isset($bad['error']) && $bad['error']->get_error_code() === 'show_timezone';
+        $review = gigpress_bulk_test_review($fixture, array('show_timezone' => 'Asia/Kathmandu'), $ids);
+        update_option('timezone_string', 'America/Toronto');
+        $result = gigpress_bulk_test_fault($review, 'confirm', gigpress_bulk_test_fail_show($last));
+        $checks['bulk_zone_stale_site'] = array_column($result['record']['rows'], 'status') === array('changed', 'conflict', 'failed');
+        $retry = gigpress_bulk_test_send($result, 'retry');
+        $saved = gigpress_bulk_test_send($retry, 'confirm');
+        $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $fixture['ids'], false);
+        $checks['bulk_zone_retry_one'] = array_keys($saved['record']['rows']) === array($last)
+            && array_column($shows, 'show_timezone') === array('Asia/Kathmandu', '', 'Asia/Kathmandu', '');
+        $review = gigpress_bulk_test_review($fixture, $patch, array($second));
+        $wpdb->update(GIGPRESS_VENUES, array('venue_timezone' => 'UTC'), array('venue_id' => $other));
+        $before = gigpress_bulk_test_snapshot();
+        $result = gigpress_bulk_test_send($review, 'confirm');
+        $checks['bulk_zone_stale_destination'] = $result['record']['rows'][$second]['status'] === 'conflict' && $before === gigpress_bulk_test_snapshot();
+        return $checks;
+    } finally {
+        update_option('timezone_string', $site);
+    }
+}

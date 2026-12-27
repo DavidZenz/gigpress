@@ -12,7 +12,7 @@ function gigpress_bulk_test_post($page, $command, $changes = array()) {
     $post = array('gp_bulk' => $record['token'], 'gp_complete' => '1',
         'gp_command' => array($command => wp_create_nonce(gigpress_bulk_action($command, $record['token']))));
     if ($command === 'review') {
-        $post['gp_modes'] = array_fill_keys(array('show_status', 'show_tour_id', 'show_venue_id', 'show_price', 'show_tix_url', 'show_tix_phone'), 'keep');
+        $post['gp_modes'] = array_fill_keys(array('show_status', 'show_tour_id', 'show_venue_id', 'show_price', 'show_tix_url', 'show_tix_phone', 'show_timezone'), 'keep');
         $post['gp_values'] = array_fill_keys(array_keys($post['gp_modes']), '');
         foreach ($changes as $field => $value) {
             $post['gp_modes'][$field] = $value === null ? 'clear' : 'set';
@@ -51,7 +51,7 @@ function gigpress_bulk_review_checks() {
     $checks['bulk_exact_checked_ids'] = is_array($draft) && ($draft['record']['ids'] ?? null) === $selected;
     if (!$checks['bulk_exact_checked_ids']) return $checks;
     $html = gigpress_bulk_test_html($draft);
-    $checks['bulk_editor_defaults'] = gigpress_administration_list_document($html)->query('//select/option[@value="keep" and @selected]')->length === 6
+    $checks['bulk_editor_defaults'] = gigpress_administration_list_document($html)->query('//select/option[@value="keep" and @selected]')->length === 7
         && str_contains($html, 'Review changes');
     $review = gigpress_bulk_test_send($draft, 'review', array('show_price' => '24'));
     $rows = $review['record']['rows'];

@@ -51,13 +51,13 @@ async function screen(page, heading, screenshot, js) {
 
 async function editor(page, js) {
     await screen(page, 'Edit selected shows', 'fields', js);
-    assert.deepEqual(await page.locator('select[name^="gp_modes"]').evaluateAll(list => list.map(el => el.value)), Array(6).fill('keep'));
+    assert.deepEqual(await page.locator('select[name^="gp_modes"]').evaluateAll(list => list.map(el => el.value)), Array(7).fill('keep'));
     for (const [field, label] of Object.entries({status: 'Status', tour_id: 'Tour', venue_id: 'Venue', price: 'Price',
-        tix_url: 'Ticket URL', tix_phone: 'Ticket phone'})) {
-        const role = ['status', 'tour_id', 'venue_id'].includes(field) ? 'combobox' : 'textbox';
+        tix_url: 'Ticket URL', tix_phone: 'Ticket phone', timezone: 'Show timezone'})) {
+        const role = ['status', 'tour_id', 'venue_id', 'timezone'].includes(field) ? 'combobox' : 'textbox';
         assert.equal(await page.getByRole('combobox', { name: label + ' action', exact: true }).count(), 1, label + ' action');
         assert.equal(await page.getByRole(role, { name: 'New value for ' + label, exact: true }).count(), 1, label + ' value');
-        assert.equal(await mode(page, field).locator('[value="clear"]').count(), ['status', 'venue_id'].includes(field) ? 0 : 1);
+        assert.equal(await mode(page, field).locator('[value="clear"]').count(), ['status', 'venue_id', 'timezone'].includes(field) ? 0 : 1);
     }
     assert.ok(await value(page, 'venue_id').evaluate(el => el.offsetWidth >= el.parentElement.clientWidth - 1));
     await mode(page, 'status').focus();
