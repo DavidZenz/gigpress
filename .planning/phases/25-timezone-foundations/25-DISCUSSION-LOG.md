@@ -1,6 +1,6 @@
 # Phase 25 discussion
 
-December 27, 2026 · [Baseline and recommendations](25-BASELINE.md#four-open-decisions)
+December 27, 2026 · [Baseline and recommendations](25-BASELINE.md#decisions-after-the-baseline)
 
 The organizer approved all four recommendations together and requested planning and implementation.
 

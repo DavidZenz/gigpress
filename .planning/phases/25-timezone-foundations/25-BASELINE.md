@@ -1,6 +1,6 @@
 # Phase 25 · Timezone Foundations
 
-December 27, 2026 · Discussion open · [ZONE-01 to ZONE-06](../../REQUIREMENTS.md#timezone-foundations) · [Roadmap](../../ROADMAP.md#phase-25-timezone-foundations) · [Measurements](25-BASELINE.json)
+December 27, 2026 · [Four decisions approved](25-CONTEXT.md) · [ZONE-01 to ZONE-06](../../REQUIREMENTS.md#timezone-foundations) · [Roadmap](../../ROADMAP.md#phase-25-timezone-foundations) · [Measurements](25-BASELINE.json)
 
 ## Starting point
 
@@ -27,7 +27,7 @@ Changing only the WordPress site setting to New York moved the last start to mid
 
 ## What 2.8.0 accepts
 
-The [Add validator](../../../admin/handlers.php) and [CSV validator](../../../admin/csv.php) currently use [site-time parsing](../../../lib/event-time.php). [Scheduling](../../../admin/schedule-dates.php) and [moving dates](../../../admin/reschedule-dates.php) additionally check whether a time occurs twice.
+The [Add validator](../../../admin/handlers.php) and [CSV validator](../../../admin/csv.php) in 2.8.0 use [site-time parsing](../../../lib/event-time.php). [Scheduling](../../../admin/schedule-dates.php) and [moving dates](../../../admin/reschedule-dates.php) additionally check whether a time occurs twice.
 
 | Clock and date | Add and CSV | Schedule and move |
 | --- | --- | --- |
@@ -57,9 +57,9 @@ The same Vienna gap and overlap also occurred when only the last date of the per
 
 All eight combinations agreed. WordPress 7.0.9 on PHP 8.6.1 emitted two core deprecation messages in `wp-includes/pomo/streams.php` and `wp-includes/plugin.php`. The [evidence](25-BASELINE.json) records both. The final probes emitted no GigPress diagnostics. The checks exercised installed PHP functions, with no browser interactions or external calendar accounts.
 
-## Four open decisions
+## Decisions after the baseline
 
-These are recommendations for discussion. No decision is locked.
+The organizer approved all four recommendations. [Phase 25 verification](25-VERIFICATION.md) records the observed behavior after implementation.
 
 | Decision | Recommendation | Reason |
 | --- | --- | --- |
@@ -68,4 +68,4 @@ These are recommendations for discussion. No decision is locked.
 | Changing a show's timezone | Keep the entered date and clock. Show the resulting calendar time before save, including a different date in the site timezone when relevant. | Correcting London to New York usually means the ticket still says 20:00. |
 | Clock changes | Reject newly proposed missing or repeated times at either boundary and explain how to choose a valid time. Preserve untouched legacy records. | The existing scheduler already prevents accidental selection of an occurrence. |
 
-Use additive storage with no historical timezone inference as the recommended implementation direction. Validate the [upgrade and editor paths](../../research/ARCHITECTURE.md) before introducing bulk changes in Phase 26. Phase 27 owns public labels and day membership. Phase 28 verifies the complete package and subscriber experience.
+The [upgrade and editor checks](25-ZIP-ACCEPTANCE.md) verified additive storage without inferring historical timezones. Phase 26 will cover bulk changes and CSV. Phase 27 owns public labels and day membership. Phase 28 verifies the complete package and subscriber experience.
