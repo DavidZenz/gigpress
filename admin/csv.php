@@ -4,6 +4,7 @@
 const GIGPRESS_CSV_MAX_BYTES = 2 * 1024 * 1024;
 const GIGPRESS_CSV_MAX_ROWS = 5000;
 
+require_once __DIR__ . '/tour-time.php';
 require_once __DIR__ . '/csv-mapping.php';
 require_once __DIR__ . '/csv-custom.php';
 
@@ -12,8 +13,10 @@ function gigpress_csv_row_limit_error(): array {
 		'next_step' => __('Split the CSV into smaller files and try again.', 'gigpress'));
 }
 
-function gigpress_csv_columns() {
-	return array('Date', 'Time', 'End date', 'Artist', 'Artist URL', 'Venue', 'Address', 'City', 'State', 'Postal code', 'Country', 'Venue phone', 'Venue URL', 'Admittance', 'Price', 'Ticket URL', 'Ticket phone', 'External URL', 'Notes', 'Tour', 'Status', 'Related ID', 'Related URL');
+function gigpress_csv_columns(bool $with_zones = false): array {
+	$columns = array('Date', 'Time', 'End date', 'Artist', 'Artist URL', 'Venue', 'Address', 'City', 'State', 'Postal code', 'Country', 'Venue phone', 'Venue URL', 'Admittance', 'Price', 'Ticket URL', 'Ticket phone', 'External URL', 'Notes', 'Tour', 'Status', 'Related ID', 'Related URL');
+	if ($with_zones) $columns[] = 'Show timezone';
+	return $columns;
 }
 
 function gigpress_csv_reference() {
@@ -90,9 +93,9 @@ function gigpress_csv_detail($group, $row, $identity, $field, $reason, $next_ste
 
 function gigpress_csv_validate_headers(array $headers) {
 	if (isset($headers[0]) && is_string($headers[0])) $headers[0] = preg_replace('/\A\xEF\xBB\xBF/', '', $headers[0]);
-	$valid = array_values($headers) === gigpress_csv_columns();
+	$valid = array_values($headers) === gigpress_csv_columns() || array_values($headers) === gigpress_csv_columns(true);
 	return array('valid' => $valid, 'headers' => array_values($headers),
-		'error' => $valid ? null : __('The CSV headers must match the 23 GigPress columns in their established order.', 'gigpress'),
+		'error' => $valid ? null : __('Keep the 23 GigPress headers in order. Only Show timezone may follow as column 24.', 'gigpress'),
 		'next_step' => $valid ? null : __('Export a fresh GigPress CSV template and keep its headers unchanged.', 'gigpress'));
 }
 
@@ -146,7 +149,7 @@ function gigpress_csv_read_table(string $contents, string $separator, int $width
 }
 
 function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
-	$table = gigpress_csv_read_table($contents, ',', count(gigpress_csv_columns()), $max_rows);
+	$table = gigpress_csv_read_table($contents, ',', count(gigpress_csv_columns(true)), $max_rows);
 	if ($table['error']) return $table;
 	$headers = $table['headers'];
 	$rows = $table['rows'];
@@ -157,7 +160,7 @@ function gigpress_csv_decode(string $contents, ?int $max_rows = null) {
 		if (count($cells) !== count($headers)) {
 			$partial = array();
 			foreach ($headers as $cellIndex => $header) if (array_key_exists($cellIndex, $cells)) $partial[$header] = $cells[$cellIndex];
-			$records[] = gigpress_csv_detail('rejected', $index + 2, gigpress_csv_identity($partial), 'CSV record', __('This record has a different number of cells than the header.', 'gigpress'), __('Add or remove cells so this row has exactly 23 values.', 'gigpress'));
+			$records[] = gigpress_csv_detail('rejected', $index + 2, gigpress_csv_identity($partial), 'CSV record', __('This record has a different number of cells than the header.', 'gigpress'), sprintf(__('Add or remove cells so this row has exactly %d values.', 'gigpress'), count($headers)));
 			continue;
 		}
 		$records[] = array_combine($headers, $cells);
@@ -181,7 +184,7 @@ function gigpress_csv_parse_upload(string $path) {
 
 function gigpress_csv_validate_record(array $row, int $csv_row, bool $include_related) {
 	$values = array();
-	foreach (gigpress_csv_columns() as $column) {
+	foreach (gigpress_csv_columns(array_key_exists('Show timezone', $row)) as $column) {
 		$value = gigpress_csv_scalar($row, $column);
 		if ($value === null) return gigpress_csv_detail('rejected', $csv_row, gigpress_csv_identity($values), $column,
 			__('This value must be text.', 'gigpress'), __('Keep one text value in every CSV column.', 'gigpress'));
@@ -212,10 +215,15 @@ function gigpress_csv_validate_record(array $row, int $csv_row, bool $include_re
 	$end = $values['End date'] === '' ? $values['Date'] : $values['End date'];
 	$endOk = preg_match('/\A([0-9]{4})-([0-9]{2})-([0-9]{2})\z/', $end, $endDate) && checkdate((int) $endDate[2], (int) $endDate[3], (int) $endDate[1]) && $end >= $values['Date'];
 	if (!$endOk) return gigpress_csv_detail('rejected', $csv_row, $identity, 'End date', __('Use a valid date on or after Date.', 'gigpress'), __('Correct End date or leave it blank for a single-day show.', 'gigpress'));
-	if (!gigpress_time_is_unspecified($time)) {
-		try { gigpress_event_datetime($values['Date'], $time); gigpress_event_datetime($end, $time); }
-		catch (InvalidArgumentException $error) { return gigpress_csv_detail('rejected', $csv_row, $identity, 'Time', __('This clock time does not exist on the selected dates in the site timezone.', 'gigpress'), __('Choose a valid local time, or leave Time blank.', 'gigpress')); }
+	$choice = $values['Show timezone'] ?? 'site';
+	if ($choice === '' || ($choice !== 'site' && !gigpress_timezone_valid($choice))) {
+		return gigpress_csv_detail('rejected', $csv_row, $identity, 'Show timezone', __('Invalid show timezone.', 'gigpress'),
+			__('Enter a named timezone such as America/New_York or the exact word site for WordPress site time.', 'gigpress'));
 	}
+	$timezone = $choice === 'site' ? '' : $choice;
+	$clock = gigpress_tour_clock($values['Date'], $end, $time, $timezone);
+	if ($clock['problem']) return gigpress_csv_detail('rejected', $csv_row, $identity, $clock['reason'] === 'range' ? 'Date' : 'Time',
+		$clock['problem'], __('Check both local dates and the show timezone, or leave Time blank.', 'gigpress'));
 	foreach (array('Artist', 'Venue', 'City', 'Country') as $required) if ($values[$required] === '') return gigpress_csv_detail('rejected', $csv_row, $identity, $required, __('This field is required.', 'gigpress'), __('Fill in this required show identity field.', 'gigpress'));
 	$status = $values['Status'] === '' ? 'active' : strtolower($values['Status']);
 	if (!in_array($status, gigpress_csv_statuses(), true)) {
@@ -230,6 +238,7 @@ function gigpress_csv_validate_record(array $row, int $csv_row, bool $include_re
 		$related = $postId;
 	}
 	return array('group' => 'prepared', 'row' => $csv_row, 'identity' => $identity, 'values' => $values, 'date' => $values['Date'], 'time' => $time,
+		'timezone' => $timezone, 'clock_signature' => $clock['signature'], 'description' => $clock['description'],
 		'end_date' => $end, 'multi' => $values['End date'] === '' ? 0 : 1, 'status' => $status, 'related' => $related);
 }
 
@@ -266,10 +275,31 @@ function gigpress_csv_persist_record(array $prepared, bool $preview = false) {
 	});
 }
 
+/** Same local slot, different saved meaning. Leave both the show and venue alone. */
+function gigpress_csv_zone_conflict(array $prepared, string $existing, ?int $earlier = null): array {
+	return gigpress_csv_detail('conflict', $prepared['row'], $prepared['identity'], 'Show timezone',
+		$earlier === null ? __('A saved show has this local time with a different timezone.', 'gigpress')
+			: sprintf(__('Row %d has this local time with a different timezone.', 'gigpress'), $earlier),
+		__('Check the timezone or change the performance details and preview the file again.', 'gigpress'))
+		+ array('differences' => array('Show timezone' => array($existing === '' ? 'site' : $existing,
+			$prepared['timezone'] === '' ? 'site' : $prepared['timezone'])))
+		+ ($earlier === null ? array() : array('earlier_row' => $earlier));
+}
+
+function gigpress_csv_clock_changed(array $prepared): array {
+	return gigpress_csv_detail('conflict', $prepared['row'], $prepared['identity'], 'Show timezone',
+		__('The timezone or local clock changed after review.', 'gigpress'),
+		__('Check the local time and preview the row again.', 'gigpress'));
+}
+
 function gigpress_csv_write_record(array $prepared, bool $preview = false) {
 	global $wpdb;
 	if (($prepared['group'] ?? '') !== 'prepared' || !isset($prepared['values'])) return gigpress_csv_detail('failed', $prepared['row'] ?? 0, $prepared['identity'] ?? '', '', __('The row could not be prepared.', 'gigpress'), __('Correct the row and retry the import.', 'gigpress'));
 	$v = $prepared['values']; $row = (int) $prepared['row']; $identity = (string) ($prepared['identity'] ?? gigpress_csv_identity($v));
+	if (!$preview) {
+		$clock = gigpress_tour_clock($prepared['date'], $prepared['end_date'], $prepared['time'], $prepared['timezone']);
+		if (!$clock['signature'] || $clock['signature'] !== $prepared['clock_signature']) return gigpress_csv_clock_changed($prepared);
+	}
 	$artistQ = gigpress_csv_query_value($wpdb->prepare('SELECT artist_id FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_name = %s LIMIT 1', $v['Artist']), 'artist_id');
 	$venueQ = gigpress_csv_query_value($wpdb->prepare('SELECT venue_id FROM ' . GIGPRESS_VENUES . ' WHERE venue_name = %s AND venue_city = %s AND venue_country = %s LIMIT 1', $v['Venue'], $v['City'], $v['Country']), 'venue_id');
 	if (!$artistQ['ok'] || !$venueQ['ok']) return gigpress_csv_detail('failed', $row, $identity, '', __('A related record could not be checked.', 'gigpress'), __('Retry the import; no matching show was changed.', 'gigpress'));
@@ -293,9 +323,17 @@ function gigpress_csv_write_record(array $prepared, bool $preview = false) {
 		$tourId = (int) $tourQ['value'];
 	}
 	if ($artistId && $venueId) {
-		$duplicateQ = gigpress_csv_query_value($wpdb->prepare("SELECT show_id FROM " . GIGPRESS_SHOWS . " WHERE show_artist_id = %d AND show_date = %s AND show_time = %s AND show_venue_id = %d AND show_status != 'deleted' LIMIT 1", $artistId, $prepared['date'], $prepared['time'], $venueId), 'show_id');
-		if (!$duplicateQ['ok']) return gigpress_csv_detail('failed', $row, $identity, '', __('The matching show could not be checked.', 'gigpress'), __('Retry the import after the database issue is resolved.', 'gigpress'));
-		if ((int) $duplicateQ['value'] > 0) return array_merge(gigpress_csv_detail('duplicate', $row, $identity, 'Artist, Date, Time, Venue', __('A matching show already exists and was left unchanged.', 'gigpress'), __('Review the existing show or change its date, time, artist, or venue before retrying.', 'gigpress')), array('show_id' => (int) $duplicateQ['value']));
+		// Prefer a conflicting choice if older data contains more than one occupant of the slot.
+		$duplicate = $wpdb->get_row($wpdb->prepare("SELECT show_id, show_timezone FROM " . GIGPRESS_SHOWS
+			. " WHERE show_artist_id = %d AND show_date = %s AND show_time = %s AND show_venue_id = %d AND show_status != 'deleted'"
+			. " ORDER BY (show_timezone <> %s) DESC, show_id LIMIT 1", $artistId, $prepared['date'], $prepared['time'], $venueId, $prepared['timezone']), ARRAY_A);
+		if ($wpdb->last_error !== '') return gigpress_csv_detail('failed', $row, $identity, '', __('The matching show could not be checked.', 'gigpress'), __('Retry the import after the database issue is resolved.', 'gigpress'));
+		if ($duplicate) {
+			$detail = $duplicate['show_timezone'] !== $prepared['timezone']
+				? gigpress_csv_zone_conflict($prepared, $duplicate['show_timezone'])
+				: gigpress_csv_detail('duplicate', $row, $identity, 'Artist, Date, Time, Venue', __('A matching show already exists and was left unchanged.', 'gigpress'), __('Review the existing show or change its date, time, artist, or venue before retrying.', 'gigpress'));
+			return $detail + array('show_id' => (int) $duplicate['show_id']);
+		}
 	}
 	if ($preview) return gigpress_csv_detail('ready', $row, $identity, '', __('Ready to import. Missing related records will be created.', 'gigpress'), __('Confirm the reviewed rows to import them.', 'gigpress'));
 	if (!$artistId) {
@@ -313,7 +351,7 @@ function gigpress_csv_write_record(array $prepared, bool $preview = false) {
 		$created = gigpress_csv_verified_insert(GIGPRESS_VENUES, $venue, array_fill(0, count($venue), '%s'), 'venue_id', $expectedVenue, __('Venue could not be saved.', 'gigpress'), $row, $identity);
 		if (!$created['ok']) return $created['detail']; $venueId = $created['id'];
 	}
-	$show = array('show_date' => $prepared['date'], 'show_time' => $prepared['time'], 'show_multi' => $prepared['multi'], 'show_expire' => $prepared['end_date'],
+	$show = array('show_timezone' => $prepared['timezone'], 'show_date' => $prepared['date'], 'show_time' => $prepared['time'], 'show_multi' => $prepared['multi'], 'show_expire' => $prepared['end_date'],
 		'show_artist_id' => $artistId, 'show_venue_id' => $venueId, 'show_tour_id' => $tourId, 'show_ages' => $v['Admittance'], 'show_price' => $v['Price'],
 		'show_tix_url' => $v['Ticket URL'], 'show_tix_phone' => $v['Ticket phone'], 'show_external_url' => $v['External URL'], 'show_notes' => $v['Notes'],
 		'show_status' => $prepared['status'], 'show_related' => (string) $prepared['related']);

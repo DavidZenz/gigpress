@@ -91,6 +91,7 @@ function gigpress_csv_mapping_request(array $review, string $token, string $acti
 	}
 	unset($table);
 	list($items, $review['accepted']) = gigpress_csv_preview_rows($records, $review['include_related']);
+	$review['timezone'] = wp_timezone_string();
 	$review['page'] = 1;
 	$review['omitted'] = array();
 	$review['custom']['stage'] = 'review';

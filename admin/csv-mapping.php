@@ -41,7 +41,7 @@ function gigpress_csv_suggest_mapping(array $headers): array {
 	$known = array('band' => 'Artist', 'artist name' => 'Artist', 'location' => 'Venue', 'venue name' => 'Venue',
 		'town' => 'City', 'show date' => 'Date', 'start date' => 'Date', 'show time' => 'Time', 'start time' => 'Time',
 		'country code' => 'Country', 'zip' => 'Postal code', 'zip code' => 'Postal code', 'tour name' => 'Tour');
-	foreach (gigpress_csv_columns() as $field) $known[strtolower($field)] = $field;
+	foreach (gigpress_csv_columns(true) as $field) $known[strtolower($field)] = $field;
 	$map = array();
 	foreach ($headers as $label) {
 		$key = strtolower(trim(preg_replace('/[\s_-]+/', ' ', $label)));
@@ -57,7 +57,7 @@ function gigpress_csv_suggest_mapping(array $headers): array {
 
 function gigpress_csv_mapping_errors(array $headers, array $map, string $format): array {
 	$errors = array();
-	$fields = gigpress_csv_columns();
+	$fields = gigpress_csv_columns(true);
 	$assigned = array();
 	if (count($map) !== count($headers)) $errors[] = __('Review every source column, including the ones to ignore.', 'gigpress');
 	foreach ($headers as $i => $label) {

@@ -67,13 +67,16 @@ function gigpress_csv_preview_rows(array $records, bool $include_related): array
 					sprintf(__('Venue details differ from row %d.', 'gigpress'), $earlier['row']),
 					__('Reconcile the venue details and preview the file again.', 'gigpress'))
 					+ array('differences' => $differences, 'earlier_row' => $earlier['row']);
+			} elseif (isset($seen[$key]) && $seen[$key]['timezone'] !== $prepared['timezone']) {
+				$item = gigpress_csv_zone_conflict($prepared, $seen[$key]['timezone'], $seen[$key]['row']);
 			} elseif (isset($seen[$key])) {
 				$item = gigpress_csv_detail('duplicate', $row, $prepared['identity'], 'Artist, Date, Time, Venue',
-					sprintf(__('Row %d has the same artist, date, time and venue.', 'gigpress'), $seen[$key]),
+					sprintf(__('Row %d has the same artist, date, time and venue.', 'gigpress'), $seen[$key]['row']),
 					__('Only the first matching row is eligible. Remove the duplicate or correct the source.', 'gigpress'));
 			} else {
-				$accepted[] = array('row' => $row, 'values' => $raw);
-				$seen[$key] = $row;
+				$accepted[] = array('row' => $row, 'values' => $raw, 'clock_signature' => $prepared['clock_signature'],
+					'description' => $prepared['description']);
+				$seen[$key] = array('row' => $row, 'timezone' => $prepared['timezone']);
 				$venues[$venueKey] ??= array('row' => $row, 'fields' => $venueDetail);
 			}
 		}
@@ -112,7 +115,9 @@ function gigpress_csv_confirm_preview(): array {
 		$review = get_user_meta($user, $key, true);
 	}
 	if (!gigpress_csv_preview_is_owned($review, $user) || !hash_equals($review['token_hash'] ?? '', hash('sha256', $token))) return $failure();
-	if (($review['expires'] ?? 0) < time() || ($review['timezone'] ?? '') !== wp_timezone_string()) { delete_user_meta($user, $key, wp_slash($review)); return $failure(); }
+	$site_changed = ($review['timezone'] ?? '') !== wp_timezone_string();
+	// Older reviews lack per-row clock facts and must still expire on a site timezone change.
+	if (($review['expires'] ?? 0) < time() || ($site_changed && !isset($review['accepted'][0]['clock_signature']))) { delete_user_meta($user, $key, wp_slash($review)); return $failure(); }
 	if (!gigpress_require_database_ready()) return $failure();
 	$action = $_POST['gpaction'];
 	$stored = $review;
@@ -143,6 +148,11 @@ function gigpress_csv_confirm_preview(): array {
 	foreach ($review['accepted'] as $record) {
 		if (isset($review['omitted'][$record['row']])) continue;
 		$prepared = gigpress_csv_validate_record($record['values'], (int) $record['row'], (bool) $review['include_related']);
+		if (isset($record['clock_signature']) && ($record['clock_signature'] !== ($prepared['clock_signature'] ?? '')
+			|| ($site_changed && $prepared['timezone'] === ''))) {
+			$outcomes[] = gigpress_csv_clock_changed($prepared);
+			continue;
+		}
 		$outcomes[] = $prepared['group'] === 'prepared' ? gigpress_csv_persist_record($prepared) : $prepared;
 	}
 	return gigpress_csv_finish_review($review, $outcomes);
@@ -181,7 +191,7 @@ function gigpress_csv_template_download(): void {
 	nocache_headers();
 	header('Content-Type: text/csv; charset=UTF-8');
 	header('Content-Disposition: attachment; filename="gigpress-template.csv"');
-	echo gigpress_csv_export_encode(array());
+	echo gigpress_csv_export_encode(array(), ($_POST['csv_format'] ?? '') === 'zones');
 	exit;
 }
 

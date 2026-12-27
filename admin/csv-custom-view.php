@@ -125,7 +125,7 @@ function gigpress_csv_render_mapping(array $result, array $table): void {
 	<form method="post">
 		<?php gigpress_csv_step_fields($result['token']); ?>
 		<h4><?php esc_html_e('Match fields', 'gigpress'); ?></h4>
-		<p><?php esc_html_e('Check the suggested matches. Map Date, Artist, Venue, City and Country once each. Ignore any columns you do not need.', 'gigpress'); ?></p>
+		<p><?php esc_html_e('Check the suggested matches. Map Date, Artist, Venue, City and Country once each. Map Show timezone for named zones or site. If omitted, all times use WordPress site time. Ignore any columns you do not need.', 'gigpress'); ?></p>
 		<p><label for="gp-date-format"><?php esc_html_e('Date format for all dates', 'gigpress'); ?></label>
 			<select id="gp-date-format" name="date_format" required>
 				<option value=""><?php esc_html_e('Choose a format', 'gigpress'); ?></option>
@@ -146,7 +146,7 @@ function gigpress_csv_render_mapping(array $result, array $table): void {
 					<td><select id="gp-map-<?php echo (int) $i; ?>" name="mapping[<?php echo (int) $i; ?>]" required>
 						<option value=""><?php esc_html_e('Resolve this match', 'gigpress'); ?></option>
 						<option value="-" <?php selected($destination, '-'); ?>><?php esc_html_e('Ignore', 'gigpress'); ?></option>
-						<?php foreach (gigpress_csv_columns() as $field) : ?>
+						<?php foreach (gigpress_csv_columns(true) as $field) : ?>
 							<option <?php selected($destination, $field); ?> value="<?php echo esc_attr($field); ?>"><?php echo esc_html($field); ?></option>
 						<?php endforeach; ?>
 					</select></td>

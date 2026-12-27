@@ -11,6 +11,13 @@ function gigpress_csv_review_screen(array $review, string $token, array $errors 
 	$result = array('token' => $token, 'errors' => $errors, 'page' => $review['page'] ?? 1,
 		'include_related' => $review['include_related'], 'accepted_count' => count($review['accepted']),
 		'omitted' => $review['omitted'] ?? array());
+	$first = 2 + ($result['page'] - 1) * GIGPRESS_CSV_REVIEW_PAGE_SIZE;
+	foreach ($review['accepted'] as $record) {
+		$row = $record['row'];
+		if ($row >= $first && $row < $first + GIGPRESS_CSV_REVIEW_PAGE_SIZE && isset($record['description'])) {
+			$result['clocks'][$row] = $record['description'];
+		}
+	}
 	if (isset($review['custom'])) return $result + array('custom' => $review['custom']);
 	$items = $review['issues'];
 	foreach ($review['accepted'] as $record) {
@@ -76,7 +83,7 @@ function gigpress_csv_issue_html(array $item): string {
 function gigpress_csv_difference_html(array $item): string {
 	$html = '';
 	if (!empty($item['differences'])) {
-		$source = isset($item['earlier_row']) ? sprintf(__('Row %d', 'gigpress'), $item['earlier_row']) : __('Saved venue', 'gigpress');
+		$source = isset($item['earlier_row']) ? sprintf(__('Row %d', 'gigpress'), $item['earlier_row']) : (isset($item['show_id']) ? __('Saved show', 'gigpress') : __('Saved venue', 'gigpress'));
 		$html .= '<table class="widefat striped gp-csv-values"><thead><tr><th scope="col">' . esc_html__('Field', 'gigpress') .
 			'</th><th scope="col">' . esc_html($source) . '</th><th scope="col">' . esc_html__('This row', 'gigpress') . '</th></tr></thead><tbody>';
 		foreach ($item['differences'] as $label => $pair) {
@@ -90,6 +97,7 @@ function gigpress_csv_difference_html(array $item): string {
 }
 
 function gigpress_csv_choice(array $result, int $row): void {
+	if (isset($result['clocks'][$row])) echo '<p class="description">' . esc_html($result['clocks'][$row]) . '</p>';
 	?>
 	<label class="gp-csv-choice"><input type="checkbox" name="selected[]" value="<?php echo $row; ?>" <?php checked(!isset($result['omitted'][$row])); ?> />
 		<?php echo esc_html(sprintf(__('Select row %d', 'gigpress'), $row)); ?></label>
