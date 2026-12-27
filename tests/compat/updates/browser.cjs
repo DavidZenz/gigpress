@@ -139,6 +139,7 @@ async function run(browser) {
     const result = await update(page);
     assert.equal(result.success, true, result.data?.errorMessage);
     await reuse(target);
+    await require('../timezones.cjs').upgradedVenue(page, base);
     await visitor.close();
     await page.goto(admin + 'plugins.php');
     assert.equal(await page.locator(row).count(), 0);
@@ -148,6 +149,7 @@ async function run(browser) {
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
+        timezoneUpgradePreserved: true, venueTimezoneWorkflow: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),
             manifest_sha256: digest(`gigpress-${previous}.manifest.json`) },

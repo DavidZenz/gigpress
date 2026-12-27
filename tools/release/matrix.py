@@ -162,10 +162,54 @@ RESCHEDULING_CHECKS = {
     },
 }
 
+TIMEZONE_CHECKS = {
+    'administration-workflows': {
+        'entry-create': (
+            'clock_preview_is_read_only', 'clock_preview_utc_site_and_offset',
+            'clock_preview_requires_nonce', 'clock_review_missing', 'clock_review_wrong',
+            'clock_review_clock', 'clock_review_zone', 'inline_default_saved_once',
+            'related_post_follows_instant', 'venue_edit_independent',
+            'old_form_preserves_choice_across_venue_switch', 'edit_selected_stored_zone',
+            'copy_selected_stored_zone', 'stale_venue_preview_requires_review',
+            'reapply_default_preserves_ticket', 'existing_related_post_unchanged',
+            'explicit_reset_to_site', 'named_override', 'clear_venue_default_only',
+            'bad_show_zone_0', 'bad_venue_zone_0', 'bad_show_zone_1', 'bad_venue_zone_1',
+            'bad_show_zone_2', 'bad_venue_zone_2', 'bad_show_zone_3', 'bad_venue_zone_3',
+            'bad_show_zone_4', 'bad_venue_zone_4', 'bad_show_zone_5', 'bad_venue_zone_5',
+            'invalid_inline_zone_no_side_effects', 'bad_local_boundary_0', 'bad_local_boundary_1',
+            'bad_local_boundary_2', 'bad_local_boundary_3', 'bad_local_boundary_4',
+            'bad_local_boundary_5', 'preview_each_boundary_offset', 'precise_clock_20',
+            'precise_clock_00', 'precise_clock_na', 'clock_retry_preserves_related_records',
+            'unchanged_legacy_overlap_editable', 'copy_requires_unambiguous_time',
+            'clock_preview_requires_permission',
+        ),
+        'list-bulk': (
+            'legacy_bulk_and_undo_still_match', 'named_zone_invalidates_pending_edit',
+            'old_schedule_stamp_valid', 'venue_default_change_stales_review',
+        ),
+    },
+    'hardening': {
+        'time-calendar': (
+            'clock_Europe_Vienna', 'clock_Europe_London', 'clock_America_New_York',
+            'clock_Asia_Kathmandu', 'clock_UTC', 'zoned_start_20270327T190000Z',
+            'zoned_start_20271030T180000Z', 'zoned_start_20270327', 'zoned_start_20270714T220000Z',
+            'zoned_start_20270715T173001Z', 'named_zone_independent_of_site',
+            'empty_zone_uses_manual_site_offset', 'missing_zone_uses_manual_site_offset',
+            'explicit_zone_contract', 'named_zone_allowed_UTC', 'named_zone_allowed_Europe_Vienna',
+            'named_zone_allowed_America_Argentina_Buenos_Aires', 'unsupported_zone_rejected',
+            'invalid_stored_zone_does_not_use_site', 'proposed_clock_0', 'proposed_clock_1',
+            'proposed_clock_2', 'proposed_clock_3', 'proposed_clock_4', 'proposed_clock_5',
+            'proposed_clock_6', 'proposed_clock_7', 'proposed_clock_8', 'proposed_clock_9',
+            'proposed_clock_10', 'historical_overlap_readable',
+        ),
+    },
+}
+
 ADMIN_CHECKS = {
     'bulk_editing': BULK_CHECKS,
     'multiple_date_scheduling': SCHEDULE_CHECKS,
     'rescheduling': RESCHEDULING_CHECKS,
+    'timezones': TIMEZONE_CHECKS,
 }
 
 
@@ -408,6 +452,10 @@ def execute(args, env, pins, commit, log):
                 require(result == 'PASS: twelve-show rescheduling, Undo, published listings and repeated calendar '
                         'refreshes with and without scripts', 'installed rescheduling browser checks')
                 evidence['rescheduling_browser'] = True
+                result = run('node', 'tests/compat/timezones.cjs', session)
+                require(result == 'PASS: venue defaults, show timezones, local clock preview and recovery '
+                        'with and without scripts', 'installed timezone browser checks')
+                evidence['timezones_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -516,7 +564,8 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                             and site['native'] == f"{pin['version']} -> {target}" and site['calendarIDs'] == 52
                             and all(site.get(key) is True for key in (
                                 'csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
-                                'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved'))
+                                'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
+                                'timezoneUpgradePreserved', 'venueTimezoneWorkflow'))
                             and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
                             and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')

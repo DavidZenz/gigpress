@@ -34,6 +34,15 @@ if ($task === 'network') {
 		$ok = activate_plugin($plugin, '', true);
 		if (is_wp_error($ok) || !is_plugin_active_for_network($plugin)) throw new RuntimeException('Network activation failed');
 	}
+	// Include a real midnight, a second-accurate performance and the remaining untimed dates.
+	update_option('timezone_string', '');
+	update_option('gmt_offset', 5.75);
+	$seed = get_option('gigpress_browser_fixture');
+	foreach (array('00:00:00', '20:00:17') as $index => $time) {
+		if ($wpdb->update(GIGPRESS_SHOWS, array('show_time' => $time), array('show_id' => $seed['ids'][$index])) !== 1) {
+			throw new RuntimeException('Cannot seed legacy clocks');
+		}
+	}
 	$fixture = require '/compat/fixtures/csv/import-records.php';
 	gigpress_csv_create_preview(array($fixture['base']), false);
 	update_site_option('auto_update_plugins', is_multisite() ? array('other/other.php', $plugin) : array('other/other.php'));
@@ -68,6 +77,26 @@ if ($task === 'network') {
 	foreach (array(GIGPRESS_SHOWS,GIGPRESS_VENUES,GIGPRESS_ARTISTS,GIGPRESS_TOURS) as $table) {
 		$state[$table] = $wpdb->get_results("SELECT * FROM $table ORDER BY 1", ARRAY_A);
 		if (!$state[$table]) throw new RuntimeException('Missing records');
+	}
+	// Compare every original value. Accept exactly the verified schema additions and marker transition.
+	$zoned = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.9.0', '>=');
+	$expected = $zoned ? '1.7' : '1.6';
+	if (($state['settings']['db_version'] ?? null) !== $expected || GIGPRESS_DB_VERSION !== $expected
+		|| get_option('gigpress_upgrade_state', false) !== false || wp_timezone_string() !== '+05:45') {
+		throw new RuntimeException('Unexpected timezone upgrade state');
+	}
+	unset($state['settings']['db_version']);
+	foreach (array(GIGPRESS_SHOWS => 'show_timezone', GIGPRESS_VENUES => 'venue_timezone') as $table => $column) {
+		foreach ($state[$table] as $i => $row) {
+			if ($zoned ? ($row[$column] ?? null) !== '' : array_key_exists($column, $row)) {
+				throw new RuntimeException('Unexpected timezone choice on an existing row');
+			}
+			unset($state[$table][$i][$column]);
+			if ($table === GIGPRESS_SHOWS) $state['starts'][] = gigpress_event_dates((object) $row)['ical_start'];
+		}
+	}
+	if ($state['starts'] !== array_merge(array('20320505T181500Z', '20320506T141517Z'), array_fill(0, 24, '20320506'))) {
+		throw new RuntimeException('Original midnight, seconds or date-only semantics changed');
 	}
 	$review = get_user_meta($admin->ID, gigpress_csv_preview_key(), true);
 	if (empty($review['accepted']) || $review['expires'] <= time()) throw new RuntimeException('Missing CSV review');

@@ -120,6 +120,7 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['bulk_editing_browser'] = True
                 row['multiple_date_scheduling_browser'] = True
                 row['rescheduling_browser'] = True
+                row['timezones_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -150,7 +151,7 @@ def passing_report(commit, checksum, manifest_checksum):
                                      manual=f"{release.LEGACY['version']} -> {pin['version']}",
                                      csvProfileReused=True, calendarPresetReused=True, listingPresetReused=True,
                                      showPreferencesPreserved=True, publishedListingsPreserved=True,
-                                     themeOverridePreserved=True,
+                                     themeOverridePreserved=True, timezoneUpgradePreserved=True, venueTimezoneWorkflow=True,
                                      retry=True, unavailable=True, inactive=True, subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
         rows.append(row)
@@ -294,7 +295,7 @@ class ReleaseTest(unittest.TestCase):
                     matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_admin_workflows_require_each_named_check(self):
-        self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling', 'rescheduling'})
+        self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling', 'rescheduling', 'timezones'})
         for workflow, scenarios in matrix.ADMIN_CHECKS.items():
             error = 'missing ' + workflow.replace('_', ' ') + ' checks'
             for scenario, required in scenarios.items():
@@ -420,7 +421,8 @@ class ReleaseTest(unittest.TestCase):
         for row in self.report['results']:
             for index, site in enumerate(row.get('sites', [])):
                 for key in ('csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
-                            'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved'):
+                            'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
+                            'timezoneUpgradePreserved', 'venueTimezoneWorkflow'):
                     for value in (None, False, 'true', 1):
                         data = deepcopy(self.report)
                         changed = next(item for item in data['results'] if item['name'] == row['name'])['sites'][index]
