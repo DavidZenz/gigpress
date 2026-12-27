@@ -10,16 +10,23 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-[v2.8.0 Show Management and Tour Scheduling](milestones/v2.8.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) passed all 22 requirements across Phases 21–24 with no waivers. Administrators can search for shows, select specific performances across pages, review and undo bulk changes, schedule independent dates and move shows without replacing calendar events.
+[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is the latest verified release. The [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts. Schedules use the WordPress site timezone, including shows at venues abroad. The same 20:00 entry needs a different calendar instant in Vienna, London and New York.
 
-The [installed exercise](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) moved three of twelve performances, cancelled one other and marked two sold out. Six controls and every unrelated row stayed unchanged. The [rehearsal](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) passed all 129 jobs, including four upgrades from 2.7.1. The [release workflow](../docs/releasing.md) separately validates the versioned candidate before deployment approval.
+## Current Milestone: v2.9.0 International Touring and Timezone Support
 
-## Next Milestone Goals
+Help organizers enter a performance at the time printed on the venue's ticket. Keep that local date and time consistent through edits, publication and calendar updates. Existing shows keep their current behavior unless an administrator explicitly changes it.
 
-No new scope is committed. Define fresh requirements before planning Phase 25.
+- Phase 25 establishes venue defaults, per-show choices and clock-change rules.
+- Phase 26 carries those choices through tour scheduling, bulk editing, rescheduling, Undo and CSV transfers.
+- Phase 27 aligns public listings, calendar links, subscriptions, RSS and structured data.
+- Phase 28 checks real clients, upgrades from 2.8.0 and the complete release package.
 
 <details>
 <summary>Previous milestones</summary>
+
+[v2.8.0 Show Management and Tour Scheduling](milestones/v2.8.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) passed all 22 requirements across Phases 21–24 with no waivers. Administrators can search for shows, select specific performances across pages, review and undo bulk changes, schedule independent dates and move shows without replacing calendar events.
+
+The [installed exercise](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) moved three of twelve performances, cancelled one other and marked two sold out. Six controls and every unrelated row stayed unchanged. The [rehearsal](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) passed all 129 jobs, including four upgrades from 2.7.1. The release followed on December 27, 2026.
 
 [GigPress 2.7.1](https://github.com/DavidZenz/gigpress/releases/tag/2.7.1) was the published upgrade baseline at closeout. The [release workflow](https://github.com/DavidZenz/gigpress/actions/runs/51926487822) passed all 129 jobs at `da34881`, and the public ZIP and manifest matched the reviewed files. Undo now preserves each show's status. Older Trash operations lack the history needed to recover an unknown status.
 
@@ -82,7 +89,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-No active requirements. The [v2.8.0 register](milestones/v2.8.0-REQUIREMENTS.md) records all 22 completed requirements.
+- [ ] Choose a named timezone for a venue or performance while preserving the original site-time behavior of existing shows.
+- [ ] Manage shows in different timezones without losing their local times, including during CSV transfer, moves and Undo.
+- [ ] Publish clear local times and consistent calendar instants while retaining existing event IDs, URLs and theme customizations.
+- [ ] Verify a tour across clock changes in real calendar software and on single-site and network upgrades from 2.8.0.
 
 ### Out of Scope
 
@@ -181,4 +191,4 @@ No active requirements. The [v2.8.0 register](milestones/v2.8.0-REQUIREMENTS.md)
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-26 after auditing and archiving v2.8.0.*
+*Last updated on 2026-12-26 at the start of v2.9.0.*

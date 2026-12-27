@@ -1,33 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.8.0 — Show Management and Tour Scheduling",
-  "phases": [
-    {
-      "number": "21",
-      "name": "Advanced Show Management",
-      "status": "complete"
-    },
-    {
-      "number": "22",
-      "name": "Bulk Editing",
-      "status": "complete"
-    },
-    {
-      "number": "23",
-      "name": "Multiple-date Scheduling",
-      "status": "complete"
-    },
-    {
-      "number": "24",
-      "name": "Rescheduling and Calendar Continuity",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v2.9.0",
+  "phases": [],
   "next": {
-    "command": "/gsd:new-milestone",
-    "label": "Define the next milestone",
-    "reason": "v2.8.0 verified and archived. No active phases."
+    "command": "/gsd:discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-26T21:20:54Z"
+  "updated_at": "2026-12-27T07:15:01.793Z"
 }

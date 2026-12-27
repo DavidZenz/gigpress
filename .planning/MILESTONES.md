@@ -10,7 +10,9 @@
 - Added rescheduling by local calendar days. Moves and Undo preserve each show's identity on existing pages and in calendar subscriptions.
 - Tested the installed package through four upgrades from 2.7.1, a twelve-date tour and 128 calendar refreshes. The [rehearsal](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) passed all 129 jobs.
 
-The implementation spans 102 commits from `59f3443` through `b75d5b0` on December 26. Outside planning, 58 files changed with 6,429 insertions and 336 deletions. The [compatibility run](https://github.com/DavidZenz/gigpress/actions/runs/52009140321) passed all ten jobs. The audit found no gaps or overrides. The published baseline at closeout was 2.7.1. Publication requires separate review of the versioned candidate.
+The implementation spans 102 commits from `59f3443` through `b75d5b0` on December 26. Outside planning, 58 files changed with 6,429 insertions and 336 deletions. The [compatibility run](https://github.com/DavidZenz/gigpress/actions/runs/52009140321) passed all ten jobs. The audit found no gaps or overrides. The published baseline at closeout was 2.7.1.
+
+[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) shipped on December 27, 2026 at `0046ae9`. The [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs. Both public downloads matched the reviewed ZIP and manifest.
 
 [Audit](milestones/v2.8.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.8.0-ROADMAP.md) · [Requirements](milestones/v2.8.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.8.0-phases/) · [Research](milestones/v2.8.0-research/SUMMARY.md) · [Results](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json)
 
