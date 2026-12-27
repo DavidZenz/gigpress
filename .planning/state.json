@@ -6,7 +6,7 @@
     {
       "number": "25",
       "name": "Timezone Foundations",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "26",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 25",
-    "label": "Execute Phase 25",
-    "reason": "All four approved choices and six requirements are covered by the four plans."
+    "command": "/gsd:discuss-phase 26",
+    "label": "Discuss Phase 26 — International Tour Management",
+    "reason": "The six Phase 25 requirements passed. Choose how mixed-zone tours should work across scheduling, bulk changes, Undo and CSV."
   },
-  "updated_at": "2026-12-27T11:01:13.288Z"
+  "updated_at": "2026-12-27T13:04:50Z"
 }

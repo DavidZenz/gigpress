@@ -18,7 +18,7 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 ## Phases
 
-- [ ] **Phase 25: Timezone Foundations** - Administrators can give a show the right local time without changing the meaning of existing schedules.
+- [x] **Phase 25: Timezone Foundations** - Administrators can give a show the right local time without changing the meaning of existing schedules. (completed 2026-12-27)
 - [ ] **Phase 26: International Tour Management** - Organizers can schedule, change and transfer a tour across timezones while keeping each performance at its advertised local time.
 - [ ] **Phase 27: Public Listings and Calendar Accuracy** - Visitors can read the performance time at the venue and add the same event to their calendars from any supported public view.
 - [ ] **Phase 28: Calendar Interoperability and Release Qualification** - Maintainers can demonstrate that an international tour survives a real upgrade and refreshes correctly in calendar software.
@@ -39,12 +39,14 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 **Canonical refs**: `admin/db.php`, `admin/venues.php`, `admin/new.php`, `admin/handlers.php`, `lib/event-time.php`, `admin/schedule-dates.php`, `lib/calendar-state.php`, `tests/compat/hardening-time-calendar.php`, `tests/compat/upgrade-preservation-migrations.php`
 **UI hint**: yes
-**Plans**: 4 plans
+**Plans**: 4/4 plans complete
 
-- [ ] 25-01 — Resolve and validate local performance times
-- [ ] 25-02 — Upgrade venue and show storage without changing legacy dates
-- [ ] 25-03 — Save venue defaults and preview show timezones
-- [ ] 25-04 — Verify an installed upgrade and the organizer workflow
+- [x] 25-01 — Resolve and validate local performance times
+- [x] 25-02 — Upgrade venue and show storage without changing legacy dates
+- [x] 25-03 — Save venue defaults and preview show timezones
+- [x] 25-04 — Verify an installed upgrade and the organizer workflow
+
+[Phase 25 verification](phases/25-timezone-foundations/25-VERIFICATION.md) · [Installed upgrade results](phases/25-timezone-foundations/25-ZIP-ACCEPTANCE.md) · [Phase 26 handoff](phases/25-timezone-foundations/25-HANDOFF.md)
 
 ### Phase 26: International Tour Management
 
@@ -97,7 +99,7 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 25. Timezone Foundations | 0/4 | In progress | — |
+| 25. Timezone Foundations | 4/4 | Complete | 2026-12-27 |
 | 26. International Tour Management | 0/TBD | Not started | — |
 | 27. Public Listings and Calendar Accuracy | 0/TBD | Not started | — |
 | 28. Calendar Interoperability and Release Qualification | 0/TBD | Not started | — |

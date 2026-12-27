@@ -2,18 +2,18 @@
 
 Defined 2026-12-27 · International Touring and Timezone Support
 
-Site owners can manage show information and reliably publish it on their WordPress sites. Keep WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.8.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0). Editor choices and transfer formats will be settled during the relevant phase discussions.
+Site owners can manage show information and reliably publish it on their WordPress sites. Keep WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.8.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0). The [single-show editor decisions](phases/25-timezone-foundations/25-CONTEXT.md) are settled. Phase 26 will cover tour workflows and transfer formats.
 
 ## v2.9.0 Requirements
 
 ### Timezone Foundations
 
-- [ ] **ZONE-01**: An administrator can set, change and clear a named default timezone for a venue, including a venue created while adding a show.
-- [ ] **ZONE-02**: An administrator can see the effective timezone when adding, editing or copying a show and choose site time, the venue default or an individual named zone.
-- [ ] **ZONE-03**: An organizer can change a venue default or edit unrelated show details without silently moving a published performance.
-- [ ] **ZONE-04**: An administrator can recognize and correct an invalid zone, a skipped clock time or a repeated clock time at either end of a proposed performance before saving.
-- [ ] **ZONE-05**: An organizer can preserve real midnight, seconds, an unspecified time and inclusive multi-day dates when saving and reopening a show.
-- [ ] **ZONE-06**: A site owner can upgrade existing data or resume an interrupted upgrade while preserving original records and site-time behavior, including manual WordPress offsets.
+- [x] **ZONE-01**: An administrator can set, change and clear a named default timezone for a venue, including a venue created while adding a show.
+- [x] **ZONE-02**: An administrator can see the effective timezone when adding, editing or copying a show and choose site time, the venue default or an individual named zone.
+- [x] **ZONE-03**: An organizer can change a venue default or edit unrelated show details without silently moving a published performance.
+- [x] **ZONE-04**: An administrator can recognize and correct an invalid zone, a skipped clock time or a repeated clock time at either end of a proposed performance before saving.
+- [x] **ZONE-05**: An organizer can preserve real midnight, seconds, an unspecified time and inclusive multi-day dates when saving and reopening a show.
+- [x] **ZONE-06**: A site owner can upgrade existing data or resume an interrupted upgrade while preserving original records and site-time behavior, including manual WordPress offsets.
 
 ### International Tour Management
 
@@ -60,12 +60,12 @@ The [previous register](milestones/v2.8.0-REQUIREMENTS.md#future-requirements) r
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| ZONE-01 | Phase 25 | Pending |
-| ZONE-02 | Phase 25 | Pending |
-| ZONE-03 | Phase 25 | Pending |
-| ZONE-04 | Phase 25 | Pending |
-| ZONE-05 | Phase 25 | Pending |
-| ZONE-06 | Phase 25 | Pending |
+| ZONE-01 | Phase 25 | Complete |
+| ZONE-02 | Phase 25 | Complete |
+| ZONE-03 | Phase 25 | Complete |
+| ZONE-04 | Phase 25 | Complete |
+| ZONE-05 | Phase 25 | Complete |
+| ZONE-06 | Phase 25 | Complete |
 | DATE-06 | Phase 26 | Pending |
 | BULK-06 | Phase 26 | Pending |
 | MOVE-03 | Phase 26 | Pending |
@@ -83,4 +83,4 @@ The [previous register](milestones/v2.8.0-REQUIREMENTS.md#future-requirements) r
 | UPD-09 | Phase 28 | Pending |
 | REL-13 | Phase 28 | Pending |
 
-22 requirements mapped once each across four phases. None unmapped.
+All 22 requirements map to one phase each. [Phase 25 verified six](phases/25-timezone-foundations/25-VERIFICATION.md). The remaining 16 belong to Phases 26–28.

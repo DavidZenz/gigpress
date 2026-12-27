@@ -10,13 +10,15 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is the latest verified release. The [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts. Schedules use the WordPress site timezone, including shows at venues abroad. The same 20:00 entry needs a different calendar instant in Vienna, London and New York.
+[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is the latest verified release. The [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts. That release uses WordPress site time for all performances.
+
+The [Phase 25 development build](phases/25-timezone-foundations/25-VERIFICATION.md) adds optional named venue defaults and saved show timezones. The editor previews the resulting local, UTC and site times before saving. Existing schedules retain the site clock, including manual offsets. The runtime version remains 2.8.0 while development continues.
 
 ## Current Milestone: v2.9.0 International Touring and Timezone Support
 
 Help organizers enter a performance at the time printed on the venue's ticket. Keep that local date and time consistent through edits, publication and calendar updates. Existing shows keep their current behavior unless an administrator explicitly changes it.
 
-- Phase 25 establishes venue defaults, per-show choices and clock-change rules.
+- [Phase 25](phases/25-timezone-foundations/25-VERIFICATION.md) verified venue defaults, per-show choices and clock-change rules.
 - Phase 26 carries those choices through tour scheduling, bulk editing, rescheduling, Undo and CSV transfers.
 - Phase 27 aligns public listings, calendar links, subscriptions, RSS and structured data.
 - Phase 28 checks real clients, upgrades from 2.8.0 and the complete release package.
@@ -86,10 +88,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **BULK-01 through BULK-05** — Review status, tour, venue and ticket changes for each checked show. Protect later edits, retry failed rows and restore verified changes from private history. [Phase 22 passed all five criteria](milestones/v2.8.0-phases/22-bulk-editing/22-VERIFICATION.md).
 - ✓ **DATE-01 through DATE-05** — Create up to 100 independent shows from a finite schedule. Review each performance, correct local times, skip conflicts and retry failed dates from private results. [Phase 23 passed all five criteria](milestones/v2.8.0-phases/23-multiple-date-scheduling/23-VERIFICATION.md).
 - ✓ **MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12** — Move exact selections by local calendar days, skip linked conflicts and undo verified changes. Preserve original listings, subscription identities and upgrades. [Phase 24 passed all five criteria](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md).
+- ✓ **ZONE-01 through ZONE-06** — Save venue defaults and show timezones, preview the local clock and its instant, reject ambiguous proposals and preserve existing site-time schedules. [Phase 25 passed all five criteria](phases/25-timezone-foundations/25-VERIFICATION.md).
 
 ### Active
 
-- [ ] Choose a named timezone for a venue or performance while preserving the original site-time behavior of existing shows.
 - [ ] Manage shows in different timezones without losing their local times, including during CSV transfer, moves and Undo.
 - [ ] Publish clear local times and consistent calendar instants while retaining existing event IDs, URLs and theme customizations.
 - [ ] Verify a tour across clock changes in real calendar software and on single-site and network upgrades from 2.8.0.
@@ -185,10 +187,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Move linked slots as one group and protect later work on confirmation and Undo. | An occupied slot is available only if the show using it can move too. | Phase 24 verified independent progress, group rollback, 15-minute reviews and 24-hour private Undo. |
 | Retain published pages and refresh the original calendar URLs. | Visitors and subscribers should continue to use existing links. | Phase 24 verified six exact changes on a twelve-date tour and 128 client refreshes across four subscriptions. |
 | Qualify the complete milestone on the installed ZIP before deciding on publication. | Site owners need their data to survive both successful and failed updates. | Phase 24 verified four upgrade paths from 2.7.1, two matching builds and all 129 jobs. |
+| Offer WordPress site time and named choices, including UTC. | Manual offsets must still work. The date determines the effective offset. | Phase 25 verified native and live previews with keyboard operation. |
+| Apply a venue default on Add and keep the saved choice on Edit and Copy. | Later venue changes should leave confirmed bookings intact. | Phase 25 verified venue switches, explicit reapplication and reset to site time. |
+| Preserve the advertised local date and clock when the timezone changes. | The time printed on the ticket stays the same even if its UTC date changes. | Phase 25 verified Vienna, London, New York and the linked post instant. |
+| Require one possible instant at each proposed timed boundary. | A missing or repeated clock time needs an organizer’s correction. | Phase 25 retained legacy reads, true midnight, seconds, unknown clocks and inclusive end dates. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-27 at the start of v2.9.0.*
+*Last updated on 2026-12-27 after Phase 25.*
