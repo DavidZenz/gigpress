@@ -46,7 +46,7 @@ function gigpress_move_apply(array $record): array|WP_Error {
 	$eligible = $undo ? gigpress_bulk_restorable($record)
 		: array_filter($record['rows'], static fn($row) => $row['status'] === 'pending');
 	if (!$eligible) return gigpress_bulk_invalid('move');
-	if ($record['timezone'] !== wp_timezone_string()) {
+	if ($record['timezone'] !== wp_timezone_string() && !array_filter(array_column($eligible, 'timezone'), 'strlen')) {
 		return new WP_Error('timezone', __('The site timezone changed. Review the dates and local times again.', 'gigpress'));
 	}
 

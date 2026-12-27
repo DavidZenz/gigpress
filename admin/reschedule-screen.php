@@ -5,7 +5,7 @@ function gigpress_move_editor(array $record, array $input, ?WP_Error $error): vo
 	$direction = $input['gp_direction'] ?? ($offset < 0 ? 'earlier' : 'later');
 	$days = $input['gp_days'] ?? (string) abs($offset);
 	?>
-	<p><?php echo esc_html(sprintf(__('Move the start and end by the same number of calendar days. Times stay local to %s. Shows without a time stay untimed.', 'gigpress'), wp_timezone_string())); ?></p>
+	<p><?php echo esc_html(sprintf(__('Move the start and end by the same number of calendar days. Each show keeps its timezone and local time. Site time uses %s. Shows without a time stay untimed.', 'gigpress'), wp_timezone_string())); ?></p>
 	<div class="gp-bulk-fields gp-bulk-inputs">
 		<label><?php esc_html_e('Direction', 'gigpress'); ?>
 			<select name="gp_direction"<?php if ($error?->get_error_code() === 'direction') : ?> aria-invalid="true" aria-describedby="gp-move-error"<?php endif; ?>>
@@ -34,6 +34,7 @@ function gigpress_move_reason(array $row): string {
 		'duplicate' => __('Another selected show has the same artist, venue, date and time.', 'gigpress'),
 		'occupied' => sprintf(__('Show #%d matched this artist, venue, date and time.', 'gigpress'), $row['match']),
 		'linked' => __('Another show in this group cannot move.', 'gigpress'),
+		'stale_clock' => __('The timezone or clock changed. Review the dates again.', 'gigpress'),
 		'stale' => __('This show or its details changed. Review it again from Shows.', 'gigpress'),
 		'write' => __('The dates could not be saved and were left unchanged.', 'gigpress'),
 		'removed' => __('The previously matching show was removed.', 'gigpress'),
@@ -41,9 +42,10 @@ function gigpress_move_reason(array $row): string {
 	};
 }
 
-function gigpress_move_date_label(array $dates, ?string $time): string {
+function gigpress_move_date_label(array $dates, ?string $time, string $clock = ''): string {
 	$span = $dates['show_date'];
 	if ($dates['show_expire'] !== $span) $span .= ' – ' . $dates['show_expire'];
+	if ($clock !== '') return $span . ' · ' . $clock;
 	return $span . ' · ' . (gigpress_time_is_unspecified($time) ? __('Time not specified', 'gigpress') : $time);
 }
 
@@ -67,12 +69,12 @@ function gigpress_move_rows(array $record): void {
 			<div class="gp-move-dates">
 				<?php if (isset($row['original'])) : ?>
 					<div><strong><?php echo esc_html($restored ? __('Restored dates', 'gigpress') : __('Original dates', 'gigpress')); ?></strong>
-						<?php echo esc_html(gigpress_move_date_label($row['original'], $row['time'])); ?></div>
+						<?php echo esc_html(gigpress_move_date_label($row['original'], $row['time'], $row['original_clock'] ?? '')); ?></div>
 				<?php endif; ?>
 				<?php if (isset($row['target'])) : ?>
 					<div><strong><?php echo esc_html($restored ? __('Before Undo', 'gigpress')
 						: ($row['status'] === 'changed' ? __('Moved to', 'gigpress') : __('Proposed dates', 'gigpress'))); ?></strong>
-						<?php echo esc_html(gigpress_move_date_label($row['target'], $row['time'])); ?></div>
+						<?php echo esc_html(gigpress_move_date_label($row['target'], $row['time'], $row['target_clock'] ?? '')); ?></div>
 				<?php endif; ?>
 			</div>
 			<?php if (!$restored) : ?>
@@ -97,8 +99,8 @@ function gigpress_move_preview(array $record): void {
 	?>
 	<p><?php echo esc_html(sprintf(__('Will move %1$d · Will skip %2$d', 'gigpress'), $ready, $counts['conflict'] ?? 0)); ?></p>
 	<p><?php echo esc_html(sprintf($ready
-		? __('Local dates in %1$s. Confirm within 15 minutes, by %2$s. New conflicts will be skipped.', 'gigpress')
-		: __('Local dates in %1$s. No shows can move to these dates. This review expires at %2$s.', 'gigpress'),
+		? __('Each show keeps its local time. Site time uses %1$s. Confirm within 15 minutes, by %2$s. New conflicts will be skipped.', 'gigpress')
+		: __('Each show keeps its local time. Site time uses %1$s. No shows can move to these dates. This review expires at %2$s.', 'gigpress'),
 		$record['timezone'], wp_date('Y-m-d H:i:s T', $record['expires']))); ?></p>
 	<?php if (!empty($counts['conflict'])) : ?>
 		<p><?php esc_html_e('Change the day count or cancel to adjust individual shows and review the selection again.', 'gigpress'); ?></p>

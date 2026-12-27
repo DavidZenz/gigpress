@@ -14,15 +14,6 @@ function gigpress_schedule_clock(string $value): ?string {
 	return strlen($value) === 5 ? $value . ':00' : $value;
 }
 
-/** Scheduling uses the site clock until a row has an explicit zone. */
-function gigpress_schedule_time_problem(string $date, string $time): string {
-	return match (gigpress_clock_problem($date, $time, wp_timezone())) {
-		'gap' => sprintf(__('This time does not exist on %s. Choose another time.', 'gigpress'), $date),
-		'overlap' => sprintf(__('This time occurs twice on %s. Choose another time.', 'gigpress'), $date),
-		default => '',
-	};
-}
-
 function gigpress_schedule_lines(string $text, string $field, array &$errors): array {
 	$dates = array();
 	if (strlen($text) > 4096) {
