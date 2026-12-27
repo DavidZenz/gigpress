@@ -1,5 +1,5 @@
 'use strict';
-// Run last on the disposable visitor site. These shows change listing and calendar counts.
+// Run after the listing counts on the disposable visitor site. These shows change listing and calendar counts.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
@@ -41,19 +41,26 @@ async function venueForm(page, url, expected, choice) {
     assert.match(await page.locator('#message').innerText(), /successfully updated/);
 }
 
-async function addVenue(page, base, title) {
+async function addVenue(page, base, title, city = 'New York', country = 'US') {
     const url = base + '/wp-admin/admin.php?page=gigpress-venues';
     await page.goto(url);
     await layout(page, '.gp-venues form', 'Venue');
     await page.fill('#venue_name', title);
-    await page.fill('#venue_city', 'New York');
-    await page.selectOption('#venue_country', 'US');
+    await page.fill('#venue_city', city);
+    await page.selectOption('#venue_country', country);
     const zone = page.getByLabel('Default timezone', { exact: true });
     assert.equal(await zone.inputValue(), '');
     await zone.selectOption('America/New_York');
     await submit(page, page.getByRole('button', { name: 'Add venue', exact: true }));
     assert.match(await page.locator('#message').innerText(), /successfully added/);
     const link = page.locator('.gp-venues tr').filter({ hasText: title }).locator('a.edit');
+    const next = page.locator('.gp-venues .tablenav-pages a.next').first();
+    while (!await link.count() && await next.count()) {
+        const previous = page.url();
+        await Promise.all([page.waitForNavigation({ waitUntil: 'load' }), next.press('Enter')]);
+        assert.notEqual(page.url(), previous);
+    }
+    assert.equal(await link.count(), 1, 'Expected one edit link for the new venue');
     const edit = new URL(await link.getAttribute('href'), base);
     assert.equal(edit.origin, base);
     assert.match(edit.searchParams.get('venue_id'), /^\d+$/);
@@ -68,7 +75,7 @@ async function upgradedVenue(page, base) {
     await page.goto(edit.href);
     assert.equal(await page.inputValue('#venue_timezone'), '');
 }
-module.exports = { upgradedVenue };
+module.exports = { upgradedVenue, addVenue, venueForm };
 
 async function workflow(browser, session, scripts) {
     const context = await browser.newContext({ javaScriptEnabled: scripts, reducedMotion: 'reduce',

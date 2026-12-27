@@ -23,6 +23,12 @@ function gigpress_international_dates(array $input): array {
         $checks['dates_zone_end_fold'] = ($fold['record']['rows'][0]['state'] ?? '') === 'invalid'
             && str_contains($fold['html'], 'occurs twice on 2027-11-07') && str_contains($fold['html'], 'America/New_York');
         gigpress_dates_send('cancel', $fold['record']);
+        $halfHour = gigpress_dates_send('review', array(), array_replace($input, array('timezone' => 'Australia/Lord_Howe',
+            'clock' => '02:15:17', 'dates' => "2027-10-03\n2027-10-04")));
+        $checks['dates_zone_partial_gap'] = array_column($halfHour['record']['rows'], 'state') === array('invalid', 'ready')
+            && str_contains($halfHour['html'], 'does not exist on 2027-10-03 in Australia/Lord_Howe')
+            && str_contains($halfHour['html'], '2027-10-03 15:15:17 UTC') && str_contains($halfHour['html'], 'UTC+11:00');
+        gigpress_dates_send('cancel', $halfHour['record']);
         $bad = gigpress_dates_send('review', array(), array_replace($input, array('timezone' => '+01:00')));
         $checks['dates_zone_reject_invalid'] = !empty($bad['errors']['timezone']) && !isset($bad['record']['token']);
 
@@ -58,6 +64,19 @@ function gigpress_international_dates(array $input): array {
         update_option('timezone_string', 'Europe/London');
         $result = gigpress_dates_send('confirm', $changed);
         $checks['dates_zone_site_recheck'] = array_column($result['record']['rows'] ?? array(), 'state') === array('saved', 'unavailable');
+        update_option('timezone_string', '');
+        $offset = static fn() => 5.75;
+        add_filter('pre_option_gmt_offset', $offset, 99);
+        try {
+            $review = gigpress_dates_send('review', array(), array_replace($input, array('timezone' => '')))['record'];
+            $manual = gigpress_dates_send('update_0', $review, array('venue' => $ny, 'clock' => '20:00:37', 'timezone' => 'UTC'));
+            $checks['dates_zone_manual_site'] = array_column($manual['record']['rows'], 'timezone') === array('UTC', '')
+                && str_contains($manual['html'], 'WordPress site time (+05:45)') && str_contains($manual['html'], '2027-07-26 14:15:37 UTC')
+                && str_contains($manual['html'], '2027-07-25 20:00:37 UTC');
+            gigpress_dates_send('cancel', $manual['record']);
+        } finally {
+            remove_filter('pre_option_gmt_offset', $offset, 99);
+        }
         return $checks;
     } finally {
         update_option('timezone_string', 'Europe/Vienna');
@@ -86,7 +105,15 @@ function gigpress_international_bulk(): array {
         }
         $ids = array($first, $second, $last);
         $before = gigpress_bulk_test_snapshot();
-        $review = gigpress_bulk_test_review($fixture, array('show_venue_id' => $other), $ids);
+        // A 2.8 form did not have either timezone input. A partial control pair is still invalid.
+        $draft = gigpress_bulk_test_list(gigpress_list_state($fixture['state']), $ids);
+        $legacy = gigpress_bulk_test_post($draft, 'review', array('show_venue_id' => $other));
+        unset($legacy['gp_modes']['show_timezone']);
+        $incomplete = gigpress_bulk_patch($legacy['gp_modes'], $legacy['gp_values']);
+        unset($legacy['gp_values']['show_timezone']);
+        $review = gigpress_bulk_submit($legacy);
+        $checks['bulk_zone_upgrade_form'] = is_wp_error($incomplete)
+            && ($review['record']['patch'] ?? null) === array('show_venue_id' => $other);
         $html = gigpress_bulk_test_html($review);
         $checks['bulk_zone_keep_preview'] = str_contains($html, 'WordPress site time (Europe/Vienna)')
             && str_contains($html, '2027-03-14 19:00:17 UTC') && str_contains($html, 'Time not specified') && $before === gigpress_bulk_test_snapshot();
@@ -139,6 +166,13 @@ function gigpress_international_bulk(): array {
         $before = gigpress_bulk_test_snapshot();
         $result = gigpress_bulk_test_send($review, 'confirm');
         $checks['bulk_zone_stale_destination'] = $result['record']['rows'][$second]['status'] === 'conflict' && $before === gigpress_bulk_test_snapshot();
+        $review = gigpress_bulk_test_review($fixture, array('show_timezone' => 'Europe/Paris'), array($second, $last));
+        $applied = gigpress_bulk_test_send($review, 'confirm');
+        update_option('timezone_string', 'Europe/Vienna');
+        $undo = gigpress_bulk_test_send($applied, 'undo');
+        $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', array($second, $last), false);
+        $checks['bulk_zone_undo_stale_site'] = array_column($undo['record']['rows'], 'undo') === array('conflict', 'restored')
+            && array_column($shows, 'show_timezone') === array('Europe/Paris', 'Asia/Kathmandu');
         return $checks;
     } finally {
         update_option('timezone_string', $site);
