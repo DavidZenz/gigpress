@@ -43,6 +43,6 @@ For an all-day event on June 10, iCalendar and Google Calendar use June 11 as th
 
 GigPress resolves each timed boundary separately. A multi-day show can have different offsets on its first and last dates. New clock choices must identify a single real instant. An existing ambiguous clock keeps the original PHP interpretation when displayed.
 
-An edit that changes the published instant, venue or status keeps the original event ID and advances the revision when the event is served. Selecting another timezone with the same offsets at both boundaries leaves the revision unchanged if all other event fields stay the same. See [public timezone acceptance](../tests/compat/README-public-timezones.md) for the checks on each subscription.
+An edit that changes the published instant, venue or status keeps the original event ID and advances the revision when the event is served. Selecting another timezone with the same offsets at both boundaries leaves the revision unchanged if all other event fields stay the same.
 
 Primary references: [RFC 5545](https://www.rfc-editor.org/rfc/rfc5545.html), [Google Event dates](https://developers.google.com/search/docs/appearance/structured-data/event), [Google Calendar event end dates](https://developers.google.com/workspace/calendar/api/v3/reference/events).
