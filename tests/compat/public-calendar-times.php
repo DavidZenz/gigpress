@@ -52,6 +52,7 @@ function gigpress_test_google_dates(DOMXPath $html, string $where = ''): string 
 	$link = $html->query($where . '//a[contains(@href,"google.com/calendar/event")]')->item(0);
 	if (!$link) return '';
 	parse_str((string) wp_parse_url($link->getAttribute('href'), PHP_URL_QUERY), $query);
+	if (($query['action'] ?? '') !== 'TEMPLATE' || ($query['trp'] ?? '') !== 'true') return '';
 	return $query['dates'] ?? '';
 }
 

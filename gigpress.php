@@ -387,7 +387,7 @@ function gigpress_prepare($show, $scope = 'public') {
 			. '&amp;sprop=name:' . urlencode($calendarArtist)
 			. '&amp;location=' . urlencode($showdata['calendar_location'])
 			. '&amp;details=' . urlencode($showdata['calendar_details'])
-			. '&amp;trp=true;'
+			. '&amp;trp=true'
 			. '"' . gigpress_target() . '>' . esc_html__("Add to Google Calendar", "gigpress") . '</a>';
 		$showdata['plain'] = gigpress_prepare_plain_values($show);
 	}
