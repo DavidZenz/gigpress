@@ -1,6 +1,6 @@
 ---
 phase: 26-international-tour-management
-verified: "2026-12-27T16:44:09Z"
+verified: "2026-12-27T19:34:55Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -29,12 +29,16 @@ covered_files:
   - .planning/phases/26-international-tour-management/26-UI-SPEC.md
   - .planning/phases/26-international-tour-management/26-VALIDATION.md
   - .planning/phases/26-international-tour-management/26-ZIP-ACCEPTANCE.md
+  - .planning/phases/27-public-listings-and-calendar-accuracy/27-RESULTS.json
+  - .planning/phases/27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md
+  - .planning/phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md
   - README.md
   - admin/bulk-apply.php
   - admin/bulk-edit.php
   - admin/bulk-fields.php
   - admin/bulk-screen.php
   - admin/bulk-store.php
+  - admin/calendar-builder.php
   - admin/csv-custom-view.php
   - admin/csv-custom.php
   - admin/csv-export.php
@@ -60,16 +64,31 @@ covered_files:
   - admin/tour-time.php
   - changelog.txt
   - css/gigpress-admin.css
+  - css/gigpress.css
   - docs/audits/2.4.5-package-manifest.json
   - docs/audits/2.4.5-validation.json
+  - docs/calendar-identity-migration.md
+  - docs/public-template-adoption.md
   - docs/releasing.md
   - gigpress.php
   - lib/calendar-state.php
   - lib/event-time.php
+  - lib/listing-preview.php
+  - lib/listing-selection.php
   - lib/mutation-lock.php
+  - lib/public-day.php
+  - output/feed.php
+  - output/gigpress_related.php
+  - output/gigpress_shows.php
+  - output/gigpress_sidebar.php
+  - output/ical.php
   - readme.txt
   - scripts/gigpress-admin.js
+  - templates/related.php
+  - templates/shows-list.php
+  - templates/sidebar-list.php
   - tests/compat/README-international-tours.md
+  - tests/compat/README-public-timezones.md
   - tests/compat/administration-list.php
   - tests/compat/browser-bootstrap.php
   - tests/compat/bulk-editing.cjs
@@ -78,17 +97,26 @@ covered_files:
   - tests/compat/csv-timezones.php
   - tests/compat/custom-csv.cjs
   - tests/compat/fixtures/csv/release-timezones.csv
+  - tests/compat/fixtures/public-clocks.php
   - tests/compat/hardening-calendar-identities.php
   - tests/compat/hardening-import-preview.php
+  - tests/compat/hardening-time-calendar.php
   - tests/compat/international-tours.cjs
   - tests/compat/international-tours.php
   - tests/compat/multiple-date-scheduling.php
+  - tests/compat/public-calendar-times.php
+  - tests/compat/public-days.php
+  - tests/compat/public-feeds.php
+  - tests/compat/public-times.php
+  - tests/compat/public-timezones.cjs
+  - tests/compat/public-zone-revisions.php
   - tests/compat/release-csv.cjs
   - tests/compat/rescheduling.php
   - tests/compat/run.sh
   - tests/compat/selection-csv.cjs
   - tests/compat/timezones.cjs
   - tests/compat/timezones.php
+  - tests/compat/tour-calendars.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/fixtures.py
   - tests/compat/updates/preferences.php
@@ -102,7 +130,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:a814635415ea0d2c4b77b901b6e1c785976476301e3be4ec87636fce38003ae3"
+covered_digest: "v2:sha256:cebfb41f0b373d92f72203fb62f3d647d1cb2873956e947682ff7ad8ea2c315d"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -129,6 +157,14 @@ All five [roadmap criteria](../../ROADMAP.md#phase-26-international-tour-managem
 - Plans [01](26-01-SUMMARY.md), [02](26-02-SUMMARY.md), [03](26-03-SUMMARY.md), [04](26-04-SUMMARY.md) and [05](26-05-SUMMARY.md) link the decisions to their commits. All five plan structures, implementation files and key links passed GSD checks.
 - [Code review](26-REVIEW.md), [security verification](26-SECURITY.md) and [interface review](26-UI-REVIEW.md) have no open blockers. English Chromium tests include keyboard and script-free use. They do not measure screen-reader announcements.
 - [All 129 jobs](26-RESULTS.json) passed against one clean source revision. [Package verification](26-ZIP-ACCEPTANCE.md) covers both identical builds, four upgrade paths, two visitor installations, six spreadsheet and capacity sites and known core diagnostics.
+
+## Phase 27 recheck · December 27, 2026
+
+The [Phase 27 rehearsal](../27-public-listings-and-calendar-accuracy/27-RESULTS.json) repeated all five tour criteria on `7721422` after changes to ten covered files. The original `03944da` results remain above.
+
+- Nine administration jobs each passed 11 mixed entry and 21 bulk checks. Nine import jobs each passed 18 timezone transfer checks. [Spreadsheet acceptance](../27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md) retained both CSV formats including the optional timezone, with no formulas and matching re-exports.
+- Both [installed browser runs](../../../tests/compat/international-tours.cjs) repeated the creation, bulk edit, move and Undo paths, now following the published subscription through the edits. [Additional route checks](../../../tests/compat/public-zone-revisions.php) distinguish an effective clock change from a venue-only change and compare ID, revision and start on Undo.
+- The [clock sweep](../27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md) repeated invalid end, span and date-only checks on every PHP line. All six tour requirements remain verified.
 
 ## Scope of the result
 

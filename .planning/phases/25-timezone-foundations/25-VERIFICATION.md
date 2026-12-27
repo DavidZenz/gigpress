@@ -1,6 +1,6 @@
 ---
 phase: 25-timezone-foundations
-verified: "2026-12-27T16:44:03Z"
+verified: "2026-12-27T19:34:54Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -31,9 +31,13 @@ covered_files:
   - .planning/phases/25-timezone-foundations/25-ZIP-ACCEPTANCE.md
   - .planning/phases/26-international-tour-management/26-RESULTS.json
   - .planning/phases/26-international-tour-management/26-TRANSITIONS.md
+  - .planning/phases/27-public-listings-and-calendar-accuracy/27-RESULTS.json
+  - .planning/phases/27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md
+  - .planning/phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md
   - README.md
   - admin/bulk-apply.php
   - admin/bulk-fields.php
+  - admin/calendar-builder.php
   - admin/csv.php
   - admin/db.php
   - admin/handlers.php
@@ -46,22 +50,36 @@ covered_files:
   - admin/venues.php
   - changelog.txt
   - css/gigpress-admin.css
+  - css/gigpress.css
   - docs/audits/2.4.5-package-manifest.json
   - docs/audits/2.4.5-validation.json
+  - docs/calendar-identity-migration.md
+  - docs/public-template-adoption.md
   - docs/releasing.md
   - gigpress.php
   - lib/calendar-state.php
   - lib/event-time.php
+  - lib/listing-preview.php
   - lib/listing-selection.php
   - lib/mutation-lock.php
+  - lib/public-day.php
+  - output/feed.php
+  - output/gigpress_related.php
+  - output/gigpress_shows.php
+  - output/gigpress_sidebar.php
   - output/ical.php
   - readme.txt
   - scripts/gigpress-admin.js
+  - templates/related.php
+  - templates/shows-list.php
+  - templates/sidebar-list.php
+  - tests/compat/README-public-timezones.md
   - tests/compat/README-timezones.md
   - tests/compat/administration-entry.php
   - tests/compat/administration-list.php
   - tests/compat/administration-timezones.php
   - tests/compat/browser-bootstrap.php
+  - tests/compat/fixtures/public-clocks.php
   - tests/compat/fixtures/upgrade-preservation/1.0.php
   - tests/compat/fixtures/upgrade-preservation/1.1.php
   - tests/compat/fixtures/upgrade-preservation/1.2.php
@@ -69,13 +87,22 @@ covered_files:
   - tests/compat/fixtures/upgrade-preservation/1.4.php
   - tests/compat/fixtures/upgrade-preservation/1.5.php
   - tests/compat/fixtures/upgrade-preservation/1.6.php
+  - tests/compat/hardening-calendar-identities.php
   - tests/compat/hardening-time-calendar.php
   - tests/compat/hardening-uninstall.php
+  - tests/compat/international-tours.cjs
   - tests/compat/probe.php
+  - tests/compat/public-calendar-times.php
+  - tests/compat/public-days.php
+  - tests/compat/public-feeds.php
   - tests/compat/public-migrated.php
+  - tests/compat/public-times.php
+  - tests/compat/public-timezones.cjs
+  - tests/compat/public-zone-revisions.php
   - tests/compat/run.sh
   - tests/compat/timezones.cjs
   - tests/compat/timezones.php
+  - tests/compat/tour-calendars.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/fixtures.py
   - tests/compat/updates/preferences.php
@@ -90,7 +117,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:336fe48548ac42a242e4332e9a61a7e6fd74e254fc59aedd08537f74bf3fc833"
+covered_digest: "v2:sha256:267274a6b56f8bcd42f36f2a8e2fc5cde0672a114a30d8af8b4f4060ebb41243"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -124,6 +151,14 @@ The original Phase 25 results above remain attached to `11b9ca6`. The [Phase 26 
 - The 16 hardening jobs retained all 31 timezone assertions per job. All nine administration runs passed the 46 entry and six list checks for Phase 25 alongside the new cases. Both installed visitor sites repeated the editor and venue lifecycle with and without JavaScript.
 - The [packaged transition sweep](../26-international-tour-management/26-TRANSITIONS.md) repeated all 568,720 original clock probes and checked preview instants, multi-day ends and date-only shows. All four PHP versions agreed with their transition tables. The event helper and database migration code were unchanged.
 - The [four WordPress upgrades](../26-international-tour-management/26-ZIP-ACCEPTANCE.md) retained the original calendar IDs, start values and saved review comparisons. The full 129-job rehearsal passed. All six Phase 25 requirements remain verified.
+
+## Phase 27 recheck · December 27, 2026
+
+The [Phase 27 rehearsal](../27-public-listings-and-calendar-accuracy/27-RESULTS.json) repeated the five foundation checks on `7721422` after changes to 11 covered files. The original build and both sets of prior evidence remain documented above.
+
+- The 16 full hardening jobs each retained the original 31 clock assertions. Nine administration jobs repeated the 46 entry and six list checks. Both installed WordPress lines passed the editor and venue lifecycle checks.
+- With the new labels and day rule, the [packaged helpers](../27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md) passed 568,720 earlier probes and the additional day, offset and date-only checks across all 419 timezone choices on each supported PHP line. This includes the original 11:00 UTC rule for site-time rows.
+- [Four upgrades](../27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md) preserved published listings, custom templates, review fingerprints and 52 calendar IDs per site. All six foundation requirements remain verified.
 
 ## Scope of the result
 
