@@ -236,6 +236,36 @@ INTERNATIONAL_TOUR_CHECKS = {
     },
 }
 
+PUBLIC_TIMEZONE_CHECKS = {
+    'hardening': {
+        'time-calendar': (
+            'day_today_local', 'day_upcoming_local', 'day_past_local', 'day_all_and_tickets',
+            'day_limit_before_display', 'day_reverse_ties', 'day_menu_counts', 'day_visitor_period',
+            'day_builder_before_limit', 'day_sidebar_limit', 'day_sidebar_groups', 'day_related',
+            'day_sql_jul', 'day_sql_new_year', 'day_sql_new_york', 'day_sql_before_cutoff',
+            'day_sql_cutoff', 'day_all_zones', 'label_Europe_Vienna', 'label_Europe_London',
+            'label_America_New_York', 'label_Asia_Kathmandu', 'label_America_Argentina_Buenos_Aires',
+            'label_UTC', 'label_site', 'label_both_offsets', 'label_unknown', 'label_midnight',
+            'label_view_list', 'label_view_block', 'label_view_sidebar', 'label_view_related',
+            'label_cancel_list', 'label_cancel_block', 'label_cancel_related', 'label_author_samples',
+            'feed_day_sample', 'feed_day_counts', 'feed_day_filtered_cap', 'feed_day_ical_limit',
+            'feed_day_single', 'feed_day_rss_limit', 'feed_day_order', 'feed_day_unlimited',
+            'feed_clock_xml', 'feed_calendar_span', 'feed_schema_span', 'feed_rss_span',
+            'feed_calendar_vienna', 'feed_schema_vienna', 'feed_rss_vienna', 'feed_calendar_london',
+            'feed_schema_london', 'feed_rss_london', 'feed_calendar_newyork', 'feed_schema_newyork',
+            'feed_rss_newyork', 'feed_calendar_midnight', 'feed_schema_midnight', 'feed_rss_midnight',
+            'feed_calendar_dates', 'feed_schema_dates', 'feed_rss_dates', 'feed_rss_clock_label',
+            'feed_rss_cancelled', 'feed_schema_cancelled',
+        ),
+        'calendar-identities': (
+            'revision_initial', 'revision_equivalent', 'revision_zone', 'revision_move',
+            'revision_cancel', 'revision_restore', 'revision_undo_move', 'revision_undo_zone',
+            'revision_repeat', 'revision_route_identities', 'revision_tied_pages',
+            'revision_page_boundaries', 'revision_tied_http', 'revision_tied_cancellations',
+        ),
+    },
+}
+
 # Independently encoded canonical export for the 24-field fixture, ordered newest first.
 ZONE_CSV_SHA256 = '3aff676d4da52d8e2cd01d9c11d5268af149b95c8b11a05aaac3abf823d3d05b'
 
@@ -245,6 +275,7 @@ ADMIN_CHECKS = {
     'rescheduling': RESCHEDULING_CHECKS,
     'timezones': TIMEZONE_CHECKS,
     'international_tours': INTERNATIONAL_TOUR_CHECKS,
+    'public_timezones': PUBLIC_TIMEZONE_CHECKS,
 }
 
 
@@ -495,6 +526,10 @@ def execute(args, env, pins, commit, log):
                 require(result == 'PASS: international tour scheduling, zone changes, moves, Undo and CSV '
                         'with and without scripts', 'installed international tour browser checks')
                 evidence['international_tours_browser'] = True
+                result = run('node', 'tests/compat/public-timezones.cjs', session)
+                require(result == 'PASS: public show clocks, statuses and keyboard calendar downloads '
+                        'in four views with and without scripts', 'installed public timezone browser checks')
+                evidence['public_timezones_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')

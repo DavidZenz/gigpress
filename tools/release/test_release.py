@@ -122,6 +122,7 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['rescheduling_browser'] = True
                 row['timezones_browser'] = True
                 row['international_tours_browser'] = True
+                row['public_timezones_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -301,7 +302,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_admin_workflows_require_each_named_check(self):
         self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling', 'rescheduling',
-                                                    'timezones', 'international_tours'})
+                                                    'timezones', 'international_tours', 'public_timezones'})
         for workflow, scenarios in matrix.ADMIN_CHECKS.items():
             error = 'missing ' + workflow.replace('_', ' ') + ' checks'
             for scenario, required in scenarios.items():
