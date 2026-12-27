@@ -62,6 +62,8 @@ function gigpress_hardening_time_calendar() {
 		$checks += gigpress_check_timezone_boundaries($show);
 		require_once __DIR__ . '/public-days.php';
 		$checks += gigpress_check_public_days();
+		require_once __DIR__ . '/public-times.php';
+		$checks += gigpress_check_public_times($show);
 		$rejected = false; try { gigpress_event_datetime('2032-03-28', '02:30:00'); } catch (InvalidArgumentException $error) { $rejected = true; }
 		$checks['nonexistent_dst_time_is_not_silently_shifted'] = $rejected;
 		$show->show_date = $show->show_expire = '2032-09-03'; $show->show_time = '19:30:01';
