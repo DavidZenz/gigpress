@@ -9,7 +9,7 @@ function gigpress_schedule_defaults(): array {
 	$clock = $settings['default_time'] ?? '';
 	return array(
 		'mode' => 'individual', 'dates' => '', 'from' => '', 'through' => '', 'weekdays' => array(), 'exclude' => '',
-		'clock' => gigpress_time_is_unspecified($clock) ? '' : $clock, 'length' => '1',
+		'timezone' => 'venue', 'clock' => gigpress_time_is_unspecified($clock) ? '' : $clock, 'length' => '1',
 		'show_artist_id' => (string) (gigpress_list_positive_id($settings['default_artist'] ?? '') ?: ''),
 		'show_venue_id' => (string) (gigpress_list_positive_id($settings['default_venue'] ?? '') ?: ''),
 		'show_tour_id' => (string) (gigpress_list_positive_id($settings['default_tour'] ?? '') ?: 0),
@@ -67,25 +67,33 @@ function gigpress_schedule_change(string $command, array $record, array $input):
 	$overrides = $record['overrides'];
 	$key = $row['key'];
 	if ($parts[1] === 'change') {
-		$input = array('venue' => $row['venue'], 'clock' => gigpress_time_is_unspecified($row['time']) ? '' : $row['time']);
+		$input = array('venue' => $row['venue'], 'timezone' => $row['choice'] ?? '', 'clock' => gigpress_time_is_unspecified($row['time']) ? '' : $row['time']);
 		return array('kind' => 'change') + compact('record', 'index', 'input');
 	}
 	if ($parts[1] === 'reset') {
 		unset($overrides[$key]);
 	} else {
-		if (count($input) !== 2 || !is_string($input['venue'] ?? null) || !is_string($input['clock'] ?? null)) return gigpress_schedule_invalid();
+		$input += array('timezone' => $row['choice'] ?? '');
+		if (count($input) !== 3 || !is_string($input['timezone']) || !is_string($input['venue'] ?? null) || !is_string($input['clock'] ?? null)) return gigpress_schedule_invalid();
 		$venue = $input['venue'];
-		if (!gigpress_list_positive_id($venue) || !gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array($venue), false)) {
+		$venues = gigpress_list_positive_id($venue) ? gigpress_bulk_records(GIGPRESS_VENUES, 'venue_id', array($venue), false) : array();
+		if (!isset($venues[$venue])) {
 			$errors['venue'] = __('Choose an existing venue.', 'gigpress');
 		}
 		$time = gigpress_schedule_clock($input['clock']);
 		if ($time === null) $errors['clock'] = __('Choose a valid time or leave it empty.', 'gigpress');
-		else {
-			$problem = gigpress_schedule_time_problem($row['date'], $time) ?: gigpress_schedule_time_problem($row['end'], $time);
-			if ($problem) $errors['clock'] = $problem;
+		$timezone = $input['timezone'];
+		if ($timezone !== 'venue' && !gigpress_timezone_valid($timezone)) {
+			$errors['timezone'] = __('Choose the venue default, WordPress site time or a named timezone.', 'gigpress');
+		}
+		if (!$errors) {
+			$zone = gigpress_tour_zone($timezone, $venues[$venue]);
+			$clock = gigpress_tour_clock($row['date'], $row['end'], $time, $zone);
+			if ($clock['problem']) $errors['clock'] = $clock['problem'];
 		}
 		if ($errors) return array('kind' => 'change') + compact('record', 'index', 'input', 'errors');
-		$overrides[$key] = array_diff_assoc(compact('venue', 'time'), array(
+		$overrides[$key] = array_diff_assoc(compact('venue', 'time', 'timezone'), array(
+			'timezone' => $record['input']['timezone'] ?? '',
 			'venue' => $record['input']['show_venue_id'], 'time' => gigpress_schedule_clock($record['input']['clock'])));
 		if (!$overrides[$key]) unset($overrides[$key]);
 	}

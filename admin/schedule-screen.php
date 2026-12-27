@@ -89,6 +89,7 @@ function gigpress_schedule_entry(array $form): void {
 	global $wpdb;
 	$form += array('input' => gigpress_schedule_defaults(), 'record' => array());
 	$record = $form['record'];
+	$form['input'] += array('timezone' => '');
 	$artists = array('' => __('Select an artist', 'gigpress'));
 	foreach (fetch_gigpress_artists() ?: array() as $artist) $artists[$artist->artist_id] = sprintf('%s (#%d)', $artist->artist_name, $artist->artist_id);
 	$tours = array('0' => __('No tour', 'gigpress'));
@@ -105,7 +106,9 @@ function gigpress_schedule_entry(array $form): void {
 	gigpress_schedule_dates_form($form);
 	echo '<div class="gp-dates-pair">';
 	gigpress_schedule_field($form, 'clock', __('Time (optional)', 'gigpress'), 'time',
-		sprintf(__('Site time in %s. Leave blank for an unspecified time.', 'gigpress'), wp_timezone_string()));
+		__('Enter the advertised local time. Leave blank for an unspecified time.', 'gigpress'));
+	gigpress_schedule_field($form, 'timezone', __('Show timezone', 'gigpress'), gigpress_tour_zone_choices(),
+		__('Copy each venue’s default once or choose a shared timezone. You can change one performance in review.', 'gigpress'));
 	gigpress_schedule_field($form, 'length', __('Length in days', 'gigpress'), 'number', __('Count the first and last day. Use 1 for a single day.', 'gigpress'));
 	echo '</div></div><div class="gp-dates-panel"><h2>' . esc_html__('Shared details', 'gigpress') . '</h2><div class="gp-dates-pair">';
 	gigpress_schedule_field($form, 'show_artist_id', __('Artist', 'gigpress'), $artists);
@@ -142,8 +145,9 @@ function gigpress_schedule_change_form(array $result): void {
 	$row = $record['rows'][$index];
 	gigpress_schedule_form($record);
 	echo '<div class="gp-dates-panel"><h2>' . esc_html(sprintf(__('Performance on %s', 'gigpress'), $row['date'])) . '</h2>';
-	echo '<p>' . esc_html($row['label'] . ' · ' . $record['timezone']) . '</p><div class="gp-dates-pair">';
+	echo '<p>' . esc_html($row['label'] . ' · ' . ($row['description'] ?? $record['timezone'])) . '</p><div class="gp-dates-pair">';
 	gigpress_schedule_field($result, 'venue', __('Venue for this show', 'gigpress'), gigpress_schedule_venues());
+	gigpress_schedule_field($result, 'timezone', __('Timezone for this show', 'gigpress'), gigpress_tour_zone_choices());
 	gigpress_schedule_field($result, 'clock', __('Time for this show', 'gigpress'), 'time', __('Leave blank for an unspecified time.', 'gigpress'));
 	echo '</div><div class="gp-bulk-actions">';
 	gigpress_schedule_button('update_' . $index, __('Update review', 'gigpress'), $record, true);
@@ -159,6 +163,7 @@ function gigpress_schedule_rows(array $record): void {
 	foreach ($record['rows'] as $index => $row) {
 		$range = $row['date'] === $row['end'] ? $row['date'] : $row['date'] . ' – ' . $row['end'];
 		$time = gigpress_time_is_unspecified($row['time']) ? __('Time not specified', 'gigpress') : $row['time'];
+		if (!empty($row['description'])) $time = $row['description'] . ($row['state'] === 'invalid' ? ' · ' . $time : '');
 		$description = 'gp-dates-performance-' . $index;
 		echo '<li data-state="' . esc_attr($row['state']) . '"><span id="' . esc_attr($description) . '"><strong>' . esc_html($range) . '</strong> · ' . esc_html($time) . '<br />' . esc_html($row['label']);
 		if ($editable && isset($record['overrides'][$row['key']])) echo '<br /><em>' . esc_html__('Individual details', 'gigpress') . '</em>';
@@ -181,7 +186,7 @@ function gigpress_schedule_comparison(array $record): void {
 	$total = count($record['rows']);
 	echo '<p class="gp-dates-counts">' . esc_html(sprintf(__('Total %1$d · Ready %2$d · Skipped %3$d · Needs correction %4$d', 'gigpress'),
 		$total, $ready, $total - $ready - $invalid, $invalid)) . '</p>';
-	echo '<p>' . esc_html(sprintf(__('Site time in %1$s. Confirm by %2$s. No shows have been saved.', 'gigpress'),
+	echo '<p>' . esc_html(sprintf(__('WordPress site time is %1$s. Review each local time below. Confirm by %2$s. No shows have been saved.', 'gigpress'),
 		$record['timezone'], wp_date('H:i:s', $record['expires']))) . '</p>';
 	if (isset($record['parent'])) echo '<p>' . esc_html__('This review contains only the failed dates from the earlier result.', 'gigpress') . '</p>';
 	if ($invalid) echo '<p class="gigpress-field-error">' . esc_html__('Correct the highlighted times before saving.', 'gigpress') . '</p>';

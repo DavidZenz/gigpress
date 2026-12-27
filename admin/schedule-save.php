@@ -6,6 +6,7 @@ function gigpress_schedule_insert(array $shared, array $row): int {
 		'show_ages', 'show_tix_phone', 'show_tix_url', 'show_external_url', 'show_notes');
 	if (count($shared) !== count($fields) || array_diff_key($shared, array_flip($fields))) throw new RuntimeException('invalid_schedule');
 	$show = $shared + array('show_venue_id' => $row['venue'], 'show_date' => $row['date'], 'show_time' => $row['time'],
+		'show_timezone' => $row['timezone'] ?? '',
 		'show_multi' => $row['date'] !== $row['end'] ? '1' : '0', 'show_expire' => $row['end']);
 	// A replacement wpdb connection cannot own the original transaction and advisory lock.
 	$sql = 'INSERT INTO ' . GIGPRESS_SHOWS . ' (' . implode(',', array_keys($show)) . ') SELECT '
@@ -40,7 +41,7 @@ function gigpress_schedule_insert(array $shared, array $row): int {
 function gigpress_schedule_confirm(array $record): array|WP_Error {
 	$states = array_column($record['rows'], 'state');
 	if (!in_array('ready', $states, true) || in_array('invalid', $states, true)) return gigpress_schedule_invalid();
-	if ($record['timezone'] !== wp_timezone_string()) {
+	if ($record['timezone'] !== wp_timezone_string() && !array_filter(array_column($record['rows'], 'timezone'), 'strlen')) {
 		return new WP_Error('timezone', __('The site timezone changed. Review the dates and local times again.', 'gigpress'));
 	}
 	return gigpress_bulk_transaction($record, static function ($review, $report) {
@@ -84,7 +85,7 @@ function gigpress_schedule_compact_report(array $report): array {
 /** Only failed occurrences from this report can enter a second review. */
 function gigpress_schedule_retry(array $report): array|WP_Error {
 	$rows = gigpress_schedule_failures($report);
-	if (!$rows || $report['timezone'] !== wp_timezone_string()) return gigpress_schedule_invalid();
+	if (!$rows || ($report['timezone'] !== wp_timezone_string() && !array_filter(array_column($rows, 'timezone'), 'strlen'))) return gigpress_schedule_invalid();
 	foreach ($rows as &$row) {
 		$row['state'] = 'ready';
 		$row['problem'] = '';

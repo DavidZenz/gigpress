@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/tour-time.php';
+
 /** Expand calendar dates before looking up shows or creating any records. */
 const GIGPRESS_SCHEDULE_LIMIT = 100;
 
@@ -160,6 +162,26 @@ function gigpress_schedule_snapshot(array $shared, array $rows, bool $lock = fal
 	return compact('venues', 'signature', 'names', 'matches');
 }
 
+/** Bind the reviewed interpretation to this occurrence, including the site's actual fallback. */
+function gigpress_schedule_resolve(array &$row, ?array $venue): void {
+	$timezone = gigpress_tour_zone($row['choice'], $venue);
+	$clock = gigpress_tour_clock($row['date'], $row['end'], $row['time'], $timezone);
+	if (isset($row['clock_signature'])) {
+		if (!$clock['signature'] || $row['clock_signature'] !== $clock['signature']) {
+			$row['state'] = 'unavailable';
+			$row['problem'] = __('The timezone or local time changed. Review this performance again.', 'gigpress');
+		}
+		return;
+	}
+	$row['timezone'] = $timezone;
+	$row['clock_signature'] = $clock['signature'];
+	$row['description'] = $clock['description'];
+	if ($clock['problem']) {
+		$row['state'] = 'invalid';
+		$row['problem'] = $clock['problem'];
+	}
+}
+
 /** Classify the full proposal. Rechecks may only reduce the reviewed set of ready dates. */
 function gigpress_schedule_compare(array $rows, array $data, string $signature): array {
 	$seen = array();
@@ -174,7 +196,11 @@ function gigpress_schedule_compare(array $rows, array $data, string $signature):
 			}
 		}
 		if ($row['state'] !== 'ready') continue;
-		$venue = gigpress_review_venue_snapshot($data['venues'][$row['venue']] ?? null);
+		$source = $data['venues'][$row['venue']] ?? null;
+		// Earlier private reviews contain only site-time rows. Keep their original comparison stamp.
+		if (isset($row['choice'])) gigpress_schedule_resolve($row, $source);
+		if ($row['state'] !== 'ready') continue;
+		$venue = gigpress_review_venue_snapshot($source);
 		$stamp = $venue ? hash('sha256', serialize($venue)) : '';
 		$key = gigpress_schedule_identity($row['venue'], $row['date'], $row['time']);
 		if ($signature === '' || $signature !== $data['signature'] || !$stamp || (isset($row['stamp']) && $row['stamp'] !== $stamp)) {
@@ -198,6 +224,10 @@ function gigpress_schedule_compare(array $rows, array $data, string $signature):
 
 function gigpress_schedule_review(array $input, array &$errors, array $overrides = array()): array {
 	$dates = gigpress_schedule_expand($input, $errors);
+	$choice = $input['timezone'] ?? '';
+	if ($choice !== 'venue' && !gigpress_timezone_valid($choice)) {
+		$errors['timezone'] = __('Choose the venue default, WordPress site time or a named timezone.', 'gigpress');
+	}
 	$sharedTime = gigpress_schedule_clock($input['clock']);
 	if ($sharedTime === null) $errors['clock'] = __('Enter a time as HH:MM or HH:MM:SS. Leave it empty for an unspecified time. 00:00:01 is reserved.', 'gigpress');
 	if (!preg_match('/\A[1-9]\d{0,6}\z/', $input['length'])) $errors['length'] = __('Enter a positive number of days.', 'gigpress');
@@ -217,10 +247,8 @@ function gigpress_schedule_review(array $input, array &$errors, array $overrides
 		$key = $date . '/' . $counts[$date];
 		$time = $overrides[$key]['time'] ?? $sharedTime;
 		$venue = $overrides[$key]['venue'] ?? $input['show_venue_id'];
-		$problem = gigpress_schedule_time_problem($date, $time);
-		if (!$problem && $end !== $date) $problem = gigpress_schedule_time_problem($end, $time);
-		$state = $problem ? 'invalid' : 'ready';
-		$rows[] = compact('date', 'end', 'time', 'venue', 'state', 'problem', 'key');
+		$rows[] = compact('date', 'end', 'time', 'venue', 'key') + array(
+			'choice' => $overrides[$key]['timezone'] ?? $choice, 'state' => 'ready', 'problem' => '');
 	}
 	usort($rows, static fn($a, $b) => array($a['date'], $a['time']) <=> array($b['date'], $b['time']));
 	$overrides = array_intersect_key($overrides, array_flip(array_column($rows, 'key')));
