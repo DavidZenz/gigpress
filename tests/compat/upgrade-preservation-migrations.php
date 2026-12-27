@@ -252,6 +252,38 @@ function gigpress_upgrade_preservation_run_current() {
 			&& $repaired === gigpress_upgrade_preservation_snapshot() && !get_option('gigpress_upgrade_state', false);
 	}
 
+	// A process may exit after saving the final marker but before deleting its journal.
+	upgrade_preservation_seed($fixture);
+	$upgradeFailurePoint = 'after_final_marker';
+	$pause = $boot();
+	$finished = get_option('gigpress_upgrade_state', false);
+	$stored = get_option('gigpress_settings');
+	$upgradeFailurePoint = null;
+	$checks['resume_after_verified_marker'] = $pause['status'] === 'blocked' && $finished
+		&& $stored === $after['settings'] && $boot()['code'] === 'current'
+		&& get_option('gigpress_settings') === $stored && get_option('gigpress_upgrade_state', false) === false;
+
+	// An interrupted 2.8.0 cleanup must not cause any old data converters to run again.
+	upgrade_preservation_seed($fixture);
+	$previous = array('source' => '1.5', 'target' => '1.6',
+		'completed' => array('schema' => true, 'upgrade_160' => true), 'created_ids' => array(),
+		'pre_mutation_ids' => gigpress_db_snapshot_ids(), 'settings' => array('db_version' => '1.5'));
+	update_option('gigpress_upgrade_state', $previous);
+	$upgradeFailurePoint = 'before_upgrade_160';
+	$retry = $boot();
+	$upgradeFailurePoint = null;
+	$checks['resume_after_previous_marker'] = $retry['status'] === 'ready'
+		&& gigpress_upgrade_preservation_snapshot() === $after && get_option('gigpress_upgrade_state', false) === false;
+
+	// This additive path never stores a replacement settings array. Reject an impossible journal.
+	upgrade_preservation_seed($fixture);
+	$unexpected = array('source' => '1.6', 'target' => '1.7', 'completed' => array(),
+		'pre_mutation_ids' => array(), 'created_ids' => array(), 'settings' => array('db_version' => '1.6'));
+	update_option('gigpress_upgrade_state', $unexpected);
+	$checks['reject_conflicting_settings'] = $boot()['status'] === 'blocked'
+		&& get_option('gigpress_upgrade_state') === $unexpected && get_option('gigpress_settings') === $before['settings'];
+	delete_option('gigpress_upgrade_state');
+
 	// An unrelated column with the same name must not be silently converted.
 	upgrade_preservation_seed($fixture);
 	$wpdb->query('ALTER TABLE ' . GIGPRESS_VENUES . " ADD venue_timezone VARCHAR(12) NOT NULL DEFAULT 'unexpected'");
