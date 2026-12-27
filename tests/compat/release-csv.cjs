@@ -15,7 +15,9 @@ async function submitForm(page, button) {
     assert.equal(response?.status(), 200);
 }
 
-async function transfer(browser, session, input, output) {
+async function transfer(browser, session, input, output, mode = 'classic') {
+    const zones = mode !== 'classic';
+    const count = zones ? 4 : 2;
     const data = JSON.parse(fs.readFileSync(session, 'utf8'));
     assert.match(data.url, /^http:\/\/127\.0\.0\.1:\d+$/);
     const context = await browser.newContext({ javaScriptEnabled: false, acceptDownloads: true });
@@ -47,17 +49,39 @@ async function transfer(browser, session, input, output) {
     await page.locator('#gp-import-file').setInputFiles(input);
     await submitForm(page, imports.getByRole('button', { name: 'Validate and preview CSV', exact: true }));
     const rows = await page.locator('#gp-import-review li strong').allTextContents();
-    assert.equal(rows.length, 2);
-    assert(rows.every(row => row.includes('Ready')));
+    assert.equal(rows.length, mode === 'source' ? 8 : count);
+    assert(rows.slice(0, count).every(row => row.includes('Ready')));
+    if (zones) {
+        const review = await page.locator('#gp-import-review').innerText();
+        for (const text of ['America/New_York', 'Europe/London', 'WordPress site time', '2027-03-15 00:00:17 UTC', 'Time not specified']) {
+            assert.ok(review.includes(text), text);
+        }
+    }
+    if (mode === 'source') {
+        assert.match(rows[4], /Row 6 · Invalid/);
+        assert.match(rows[5], /Row 7 · Conflict/);
+        assert.match(rows[6], /Row 8 · Invalid/);
+        assert.match(rows[7], /Row 9 · Ready/);
+        await page.getByLabel('Select row 9', { exact: true }).press('Space');
+    }
     assert.match(await summary.innerText(), /matching shows: 26\./);
     await submitForm(page, imports.getByRole('button', { name: 'Import selected rows', exact: true }));
-    assert.match(await page.locator('.gp-csv-result-counts').innerText(), /^2 imported/);
-    assert.match(await summary.innerText(), /matching shows: 28\./);
+    assert.ok((await page.locator('.gp-csv-result-counts').innerText()).startsWith(count + ' imported'));
+    if (mode === 'source') assert.match(await page.locator('#gp-import-result').innerText(), /3 skipped during review · 1 ready row left unselected/);
+    assert.ok((await summary.innerText()).includes('matching shows: ' + (26 + count) + '.'));
     await page.locator('#gp-export-artist').selectOption({ label: 'Closeout Band' });
     await page.locator('#gp-export-tour').selectOption({ label: 'Closeout Tour' });
     await submitForm(page, exports.getByRole('button', { name: 'Apply filters', exact: true }));
-    assert.match(await summary.innerText(), /Closeout Band.*Closeout Tour.*matching shows: 2\./);
-    const submit = exports.getByRole('button', { name: 'Download CSV', exact: true });
+    assert.match(await summary.innerText(), /Closeout Band.*Closeout Tour/);
+    assert.ok((await summary.innerText()).includes('matching shows: ' + count + '.'));
+    if (zones) {
+        assert.match(await exports.locator('#gp-export-warning').innerText(), /named timezones from 3 shows/);
+        await submitForm(page, exports.getByRole('button', { name: 'Download CSV', exact: true }));
+        assert.match(page.url(), /export_notice=timezone/);
+        assert.match(await exports.getByRole('alert').innerText(), /Review the current selection/);
+        assert.ok((await summary.innerText()).includes('matching shows: 4.'));
+    }
+    const submit = exports.getByRole('button', { name: zones ? 'Download CSV with timezones' : 'Download CSV', exact: true });
     await submit.waitFor({ state: 'visible' });
     assert.ok(await submit.isEnabled());
     // Trigger the native POST with a keyboard gesture and require a real download.

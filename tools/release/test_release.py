@@ -121,6 +121,7 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['multiple_date_scheduling_browser'] = True
                 row['rescheduling_browser'] = True
                 row['timezones_browser'] = True
+                row['international_tours_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -139,7 +140,10 @@ def passing_report(commit, checksum, manifest_checksum):
         if kind == 'spreadsheet':
             row['csv'] = dict(sites=3, fields=23, formulas=0, selection_rows=5000,
                               mapped_sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'],
-                              sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'])
+                              sha256=matrix.BASELINE['csv_confirmation']['reexport_sha256'],
+                              timezones=dict(sites=2, fields=24, formulas=0, imported=4, rejected=2,
+                                             conflicts=1, unselected=1, sha256=matrix.ZONE_CSV_SHA256,
+                                             reexport_sha256=matrix.ZONE_CSV_SHA256))
         if kind in ('cell', 'upgrade'):
             wp, branch = params[:2]
             php = pins[branch]['php']
@@ -296,7 +300,8 @@ class ReleaseTest(unittest.TestCase):
                     matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_admin_workflows_require_each_named_check(self):
-        self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling', 'rescheduling', 'timezones'})
+        self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling', 'rescheduling',
+                                                    'timezones', 'international_tours'})
         for workflow, scenarios in matrix.ADMIN_CHECKS.items():
             error = 'missing ' + workflow.replace('_', ' ') + ' checks'
             for scenario, required in scenarios.items():
@@ -434,6 +439,20 @@ class ReleaseTest(unittest.TestCase):
                         with self.subTest(wp=site['wordpress'], mode=site['mode'], field=key, value=value), \
                                 self.assertRaisesRegex(ValueError, 'missing ZIP upgrade evidence'):
                             matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_timezone_spreadsheet_evidence(self):
+        for key in ('timezones', 'sites', 'fields', 'formulas', 'imported', 'rejected', 'conflicts',
+                    'unselected', 'sha256', 'reexport_sha256'):
+            for value in (None, True, 'wrong', False, 23):
+                data = deepcopy(self.report)
+                csv = next(r['csv'] for r in data['results'] if r['name'] == 'spreadsheet-roundtrip')
+                target = csv if key == 'timezones' else csv['timezones']
+                if value is None:
+                    del target[key]
+                else:
+                    target[key] = value
+                with self.subTest(key=key, value=value), self.assertRaisesRegex(ValueError, 'timezone spreadsheet'):
+                    matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_requires_custom_csv_evidence(self):
         for job in ('spreadsheet-roundtrip', 'lint-8.3'):

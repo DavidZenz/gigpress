@@ -206,11 +206,45 @@ TIMEZONE_CHECKS = {
     },
 }
 
+INTERNATIONAL_TOUR_CHECKS = {
+    'administration-workflows': {
+        'entry-create': (
+            'dates_venue_zone_transitions', 'dates_zone_correction', 'dates_zone_end_fold',
+            'dates_zone_reject_invalid', 'dates_zone_mixed_review', 'dates_zone_rollback',
+            'dates_zone_retry_exact', 'dates_zone_venue_recheck', 'dates_zone_site_recheck',
+            'dates_zone_partial_gap', 'dates_zone_manual_site',
+        ),
+        'list-bulk': (
+            'bulk_zone_keep_preview', 'bulk_zone_keep_on_move', 'bulk_zone_undo_venue',
+            'bulk_zone_copy_preview', 'bulk_zone_resolved_write', 'bulk_zone_undo_later_edit',
+            'bulk_zone_each_venue', 'bulk_zone_choose_site', 'bulk_zone_no_abbreviations',
+            'bulk_zone_stale_site', 'bulk_zone_retry_one', 'bulk_zone_stale_destination',
+            'bulk_zone_upgrade_form', 'bulk_zone_undo_stale_site',
+            'move_zone_dst_dates', 'move_zone_boundary_previews', 'move_zone_exact_rows',
+            'move_zone_exact_undo', 'move_zone_linked_stale_site', 'move_zone_independent_undo',
+            'move_zone_linked_undo_site',
+        ),
+    },
+    'csv-workflows': {
+        'import-rows': (
+            'csv_zone_header', 'csv_zone_encode_exact', 'csv_zone_width', 'csv_zone_identifiers',
+            'csv_zone_preview', 'csv_zone_save_selected', 'csv_zone_report', 'csv_zone_conflict_existing',
+            'csv_zone_site_changed', 'csv_zone_late_conflict', 'csv_zone_venue_unchanged', 'csv_zone_mapped',
+            'csv_zone_mapped_exact', 'csv_zone_loss_count', 'csv_zone_prevent_loss', 'csv_zone_exported',
+            'csv_zone_acknowledged_legacy', 'csv_zone_stale_warning',
+        ),
+    },
+}
+
+# Independently encoded canonical export for the 24-field fixture, ordered newest first.
+ZONE_CSV_SHA256 = '3aff676d4da52d8e2cd01d9c11d5268af149b95c8b11a05aaac3abf823d3d05b'
+
 ADMIN_CHECKS = {
     'bulk_editing': BULK_CHECKS,
     'multiple_date_scheduling': SCHEDULE_CHECKS,
     'rescheduling': RESCHEDULING_CHECKS,
     'timezones': TIMEZONE_CHECKS,
+    'international_tours': INTERNATIONAL_TOUR_CHECKS,
 }
 
 
@@ -457,6 +491,10 @@ def execute(args, env, pins, commit, log):
                 require(result == 'PASS: venue defaults, show timezones, local clock preview and recovery '
                         'with and without scripts', 'installed timezone browser checks')
                 evidence['timezones_browser'] = True
+                result = run('node', 'tests/compat/international-tours.cjs', session)
+                require(result == 'PASS: international tour scheduling, zone changes, moves, Undo and CSV '
+                        'with and without scripts', 'installed international tour browser checks')
+                evidence['international_tours_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -549,6 +587,12 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                     and csv.get('selection_rows') == 5000 and csv.get('mapped_sha256') == csv['sha256']
                     and csv['sha256'] == BASELINE['csv_confirmation']['reexport_sha256'],
                     'spreadsheet evidence mismatch')
+            zones = csv.get('timezones')
+            counts = dict(sites=2, fields=24, formulas=0, imported=4, rejected=2, conflicts=1, unselected=1)
+            require(isinstance(zones, dict)
+                    and all(type(zones.get(k)) is int and zones[k] == v for k, v in counts.items())
+                    and zones.get('sha256') == zones.get('reexport_sha256') == ZONE_CSV_SHA256,
+                    'missing timezone spreadsheet evidence')
         if kind in ('cell', 'upgrade'):
             wp, branch = params[:2]
             php = report['pins'][branch]['php']
