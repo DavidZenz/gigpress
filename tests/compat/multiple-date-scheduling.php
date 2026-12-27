@@ -94,7 +94,8 @@ function gigpress_dates_checks(array $request): array {
         $checks = array_merge($checks, gigpress_dates_comparison_checks($input, $otherVenue));
         $checks = array_merge($checks, gigpress_dates_confirm_checks($input, $weekly, $otherVenue, $request));
         if (!empty($checks['dates_saved_twelve'])) $checks = array_merge($checks, gigpress_dates_transaction_checks($input));
-        return $checks;
+        require_once __DIR__ . '/international-tours.php';
+        return array_merge($checks, gigpress_international_dates($input));
     } finally {
         if ($method === null) unset($_SERVER['REQUEST_METHOD']);
         else $_SERVER['REQUEST_METHOD'] = $method;
