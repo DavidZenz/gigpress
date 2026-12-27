@@ -1,6 +1,6 @@
 ---
 phase: 25-timezone-foundations
-verified: "2026-12-27T13:04:00Z"
+verified: "2026-12-27T16:44:03Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -29,6 +29,8 @@ covered_files:
   - .planning/phases/25-timezone-foundations/25-UI-SPEC.md
   - .planning/phases/25-timezone-foundations/25-VALIDATION.md
   - .planning/phases/25-timezone-foundations/25-ZIP-ACCEPTANCE.md
+  - .planning/phases/26-international-tour-management/26-RESULTS.json
+  - .planning/phases/26-international-tour-management/26-TRANSITIONS.md
   - README.md
   - admin/bulk-apply.php
   - admin/bulk-fields.php
@@ -40,6 +42,7 @@ covered_files:
   - admin/schedule-dates.php
   - admin/schedule-save.php
   - admin/timezones.php
+  - admin/tour-time.php
   - admin/venues.php
   - changelog.txt
   - css/gigpress-admin.css
@@ -87,7 +90,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:66bd788a329c6f5ca20f2655e40884d33a6de2e555388acb48e3a36129f10bcf"
+covered_digest: "v2:sha256:336fe48548ac42a242e4332e9a61a7e6fd74e254fc59aedd08537f74bf3fc833"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -113,6 +116,14 @@ All five [roadmap criteria](../../ROADMAP.md#phase-25-timezone-foundations) pass
 
 - The [validation record](25-VALIDATION.md) traces failures and fixes across four plans covering [clocks](25-01-SUMMARY.md), [storage](25-02-SUMMARY.md), [editing](25-03-SUMMARY.md) and [installation](25-04-SUMMARY.md). All 129 jobs passed against the [same source](25-RESULTS.json). Both builds of the private test ZIP matched.
 - [Code review](25-REVIEW.md), [security verification](25-SECURITY.md) and [interface review](25-UI-REVIEW.md) have no open blockers. Keyboard and browser tests used Chromium. Automated accessibility scans leave screen-reader behavior unmeasured.
+
+## Phase 26 recheck · December 27, 2026
+
+The original Phase 25 results above remain attached to `11b9ca6`. The [Phase 26 run](../26-international-tour-management/26-RESULTS.json) rechecked all five criteria at `03944da` after edits to 16 covered files. The verification digest now includes the shared tour helper and the new evidence.
+
+- The 16 hardening jobs retained all 31 timezone assertions per job. All nine administration runs passed the 46 entry and six list checks for Phase 25 alongside the new cases. Both installed visitor sites repeated the editor and venue lifecycle with and without JavaScript.
+- The [packaged transition sweep](../26-international-tour-management/26-TRANSITIONS.md) repeated all 568,720 original clock probes and checked preview instants, multi-day ends and date-only shows. All four PHP versions agreed with their transition tables. The event helper and database migration code were unchanged.
+- The [four WordPress upgrades](../26-international-tour-management/26-ZIP-ACCEPTANCE.md) retained the original calendar IDs, start values and saved review comparisons. The full 129-job rehearsal passed. All six Phase 25 requirements remain verified.
 
 ## Scope of the result
 
