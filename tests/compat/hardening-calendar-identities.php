@@ -20,6 +20,7 @@ function gigpress_hardening_calendar_identities() {
 		$gpo = array_replace($gpo, array('rss_limit' => 10000, 'ical_all_past_limit' => ''));
 		update_option('gigpress_settings', array_replace($settings, $gpo));
 		$checks += gigpress_check_zone_revisions();
+		$checks += gigpress_check_zone_pages($fixture['artist']);
 		delete_option('gigpress_calendar_identity_state');
 		foreach ($fixture['shows'] as $showId) delete_option(gigpress_calendar_state_key($showId));
 		$expectedLegacy = '20320903T193000Z-' . $id . '-' . $oldEmail;

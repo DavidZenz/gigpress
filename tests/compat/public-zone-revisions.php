@@ -63,3 +63,40 @@ function gigpress_check_zone_revisions(): array {
 		return $checks;
 	});
 }
+
+/** Exercise both 100-row cursor boundaries inside one tie, with two eligible historical rows. */
+function gigpress_check_zone_pages(int $otherArtist): array {
+	$day = gigpress_public_day_fixture();
+	$old = array('show_date' => GIGPRESS_NOW, 'show_timezone' => 'Pacific/Kiritimati');
+	$rows = array('omit' => $old, 'first' => $old, 'second' => $old,
+		'outside' => array('show_artist_id' => $otherArtist) + $old,
+		'deleted' => array('show_status' => 'deleted') + $old, 'west' => $day['west'], 'ongoing' => $day['ongoing']);
+	$future = (new DateTimeImmutable(GIGPRESS_NOW))->modify('+15 days')->format('Y-m-d');
+	$zones = array('Europe/London', 'America/New_York', '', 'UTC', 'Europe/Vienna');
+	for ($i = 0; $i < 205; $i++) {
+		$rows['tie' . $i] = array('show_date' => $future, 'show_timezone' => $zones[$i % 5],
+			'show_status' => $i % 13 === 0 ? 'cancelled' : 'active');
+		if ($i === 95) $rows['neighbor'] = array('show_artist_id' => $otherArtist, 'show_date' => $future);
+	}
+	return gigpress_public_zone_fixture($rows, static function ($ids, $artist, $venue) {
+		$expected = array_values(array_diff_key($ids, array_flip(array('omit', 'outside', 'deleted', 'neighbor'))));
+		$filters = array('artist' => array($artist), 'venue' => array($venue));
+		$actual = array();
+		foreach (gigpress_ical_all_rows(2, $filters) as $row) $actual[] = (int) $row->show_id;
+		$checks['revision_tied_pages'] = count($expected) === 209 && $actual === $expected;
+		$checks['revision_page_boundaries'] = array_slice($actual, 99, 2) === array($ids['tie95'], $ids['tie96'])
+			&& array_slice($actual, 199, 2) === array($ids['tie195'], $ids['tie196']);
+		$settings = get_option('gigpress_settings');
+		try {
+			update_option('gigpress_settings', array_replace($settings, array('ical_all_past_limit' => '2')));
+			$query = '&artist=' . $artist . '&venue=' . $venue;
+			$response = gigpress_hardening_feed_http('gigpress-ical-filtered', array(), 'GET', $query);
+			$parsed = gigpress_public_feeds_parse_ical($response['body']);
+			$checks['revision_tied_http'] = $response['status'] === 200 && $parsed['valid_envelope']
+				&& count($parsed['events']) === 209 && gigpress_public_feeds_ical_ids($parsed) === $expected;
+			$checks['revision_tied_cancellations'] = count(array_filter($parsed['events'],
+				static fn($event) => ($event['STATUS']['value'] ?? '') === 'CANCELLED')) === 16;
+		} finally { update_option('gigpress_settings', $settings); }
+		return $checks;
+	});
+}
