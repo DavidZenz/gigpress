@@ -113,7 +113,7 @@ function gigpress_international_bulk(): array {
         $checks['bulk_zone_undo_later_edit'] = array_column($undo['record']['rows'], 'undo') === array('restored', 'conflict')
             && $shows[$second]['show_timezone'] === '' && $shows[$second]['show_venue_id'] === (string) $venue
             && $shows[$last]['show_timezone'] === 'Asia/Tokyo' && $shows[$last]['show_venue_id'] === $other;
-        $fixture['state']['venue_id'] = 0;
+        unset($fixture['state']['venue_id']);
         $review = gigpress_bulk_test_review($fixture, array('show_timezone' => 'venue'), array($first, $last));
         $result = gigpress_bulk_test_send($review, 'confirm');
         $shows = gigpress_bulk_records(GIGPRESS_SHOWS, 'show_id', $ids, false);
