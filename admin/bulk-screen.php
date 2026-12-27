@@ -117,7 +117,7 @@ function gigpress_bulk_rows(array $record): void {
 				}); ?></strong></p>
 			<?php endif; ?>
 			<?php foreach ($row['values'] ?? array() as $field => $values) : ?>
-				<div class="gp-bulk-difference">
+				<div class="gp-bulk-difference<?php if ($field === 'show_timezone') echo ' gp-tour-clock'; ?>">
 					<strong><?php echo esc_html($fields[$field]); ?></strong>
 					<?php gigpress_bulk_difference($row, $field, $values, $record['stage'] === 'review'); ?>
 				</div>

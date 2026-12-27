@@ -145,7 +145,9 @@ function gigpress_schedule_change_form(array $result): void {
 	$row = $record['rows'][$index];
 	gigpress_schedule_form($record);
 	echo '<div class="gp-dates-panel"><h2>' . esc_html(sprintf(__('Performance on %s', 'gigpress'), $row['date'])) . '</h2>';
-	echo '<p>' . esc_html($row['label'] . ' · ' . ($row['description'] ?? $record['timezone'])) . '</p><div class="gp-dates-pair">';
+	echo '<p class="gp-tour-clock">' . esc_html($row['label'] . ' · ' . ($row['description'] ?? $record['timezone'])) . '</p>';
+	if ($row['problem'] !== '') echo '<p><strong>' . esc_html($row['problem']) . '</strong></p>';
+	echo '<div class="gp-dates-pair">';
 	gigpress_schedule_field($result, 'venue', __('Venue for this show', 'gigpress'), gigpress_schedule_venues());
 	gigpress_schedule_field($result, 'timezone', __('Timezone for this show', 'gigpress'), gigpress_tour_zone_choices());
 	gigpress_schedule_field($result, 'clock', __('Time for this show', 'gigpress'), 'time', __('Leave blank for an unspecified time.', 'gigpress'));
@@ -165,7 +167,7 @@ function gigpress_schedule_rows(array $record): void {
 		$time = gigpress_time_is_unspecified($row['time']) ? __('Time not specified', 'gigpress') : $row['time'];
 		if (!empty($row['description'])) $time = $row['description'] . ($row['state'] === 'invalid' ? ' · ' . $time : '');
 		$description = 'gp-dates-performance-' . $index;
-		echo '<li data-state="' . esc_attr($row['state']) . '"><span id="' . esc_attr($description) . '"><strong>' . esc_html($range) . '</strong> · ' . esc_html($time) . '<br />' . esc_html($row['label']);
+		echo '<li data-state="' . esc_attr($row['state']) . '"><span class="gp-tour-clock" id="' . esc_attr($description) . '"><strong>' . esc_html($range) . '</strong><br />' . esc_html($time) . '<br />' . esc_html($row['label']);
 		if ($editable && isset($record['overrides'][$row['key']])) echo '<br /><em>' . esc_html__('Individual details', 'gigpress') . '</em>';
 		echo '</span><span>' . esc_html($row['problem'] ?: __('Ready', 'gigpress'));
 		if (isset($row['match']) || isset($row['show_id'])) {

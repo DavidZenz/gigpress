@@ -21,7 +21,8 @@ function gigpress_csv_render_import_result(array $result): string {
 	$summary = array(); foreach ($counts as $group => $count) $summary[] = $count . ' ' . $labels[$group];
 	$html .= esc_html(implode(' · ', $summary)) . '</p>';
 	if (!empty($result['review_skipped']) || !empty($result['unselected'])) {
-		$html .= '<p>' . esc_html(sprintf(__('%1$d skipped during review · %2$d ready rows left unselected', 'gigpress'),
+		$html .= '<p>' . esc_html(sprintf(_n('%1$d skipped during review · %2$d ready row left unselected',
+			'%1$d skipped during review · %2$d ready rows left unselected', $result['unselected'], 'gigpress'),
 			$result['review_skipped'], $result['unselected'])) . '</p>';
 	}
 	if (!empty($result['report_token'])) $html .= gigpress_csv_report_form($result['report_token'], true);
@@ -94,7 +95,7 @@ function gigpress_import_export() {
 			<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
 				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
 				<input type="hidden" name="action" value="gigpress_csv_template" />
-				<p><button class="button" type="submit"><?php esc_html_e('Download blank CSV template', 'gigpress'); ?></button>
+				<p class="gp-csv-actions"><button class="button" type="submit"><?php esc_html_e('Download blank CSV template', 'gigpress'); ?></button>
 					<button class="button" type="submit" name="csv_format" value="zones"><?php esc_html_e('Download 24-column template with timezones', 'gigpress'); ?></button></p>
 			</form>
 			<form action="" enctype="multipart/form-data" method="post">
@@ -155,7 +156,7 @@ function gigpress_import_export() {
 				<input type="hidden" name="artist_id" value="<?php echo esc_attr($state['artist_id']); ?>" />
 				<input type="hidden" name="tour_id" value="<?php echo esc_attr($state['tour_id']); ?>" />
 				<input type="hidden" name="scope" value="<?php echo esc_attr($state['scope']); ?>" />
-				<p><button type="submit" class="button button-secondary" name="csv_format" value="zones"><?php esc_html_e('Download CSV with timezones', 'gigpress'); ?></button>
+				<p class="gp-csv-actions"><button type="submit" class="button button-secondary" name="csv_format" value="zones"><?php esc_html_e('Download CSV with timezones', 'gigpress'); ?></button>
 					<?php esc_html_e('24 columns including Show timezone', 'gigpress'); ?></p>
 				<?php if (($_GET['export_notice'] ?? '') === 'timezone') : ?>
 					<p class="notice notice-warning inline" role="alert"><?php esc_html_e('Review the current selection. Choose the 24-column file or confirm that you want to omit timezones.', 'gigpress'); ?></p>
@@ -167,7 +168,7 @@ function gigpress_import_export() {
 						<?php esc_html_e('I want to omit the named timezones.', 'gigpress'); ?>
 					</label>
 				</div>
-				<p><button type="submit" class="button button-secondary" aria-describedby="gp-export-warning"><?php esc_html_e('Download CSV', 'gigpress'); ?></button>
+				<p class="gp-csv-actions"><button type="submit" class="button button-secondary" aria-describedby="gp-export-warning"><?php esc_html_e('Download CSV', 'gigpress'); ?></button>
 					<?php esc_html_e('23 columns for site time', 'gigpress'); ?></p>
 			</form>
 			<a class="button" href="<?php echo esc_url(add_query_arg(array('page' => 'gigpress-import-export', 'reset_filters' => '1'), admin_url('admin.php'))); ?>"><?php esc_html_e('Reset filters', 'gigpress'); ?></a>

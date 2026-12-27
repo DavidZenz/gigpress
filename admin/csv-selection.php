@@ -97,7 +97,7 @@ function gigpress_csv_difference_html(array $item): string {
 }
 
 function gigpress_csv_choice(array $result, int $row): void {
-	if (isset($result['clocks'][$row])) echo '<p class="description">' . esc_html($result['clocks'][$row]) . '</p>';
+	if (isset($result['clocks'][$row])) echo '<p class="description gp-tour-clock">' . esc_html($result['clocks'][$row]) . '</p>';
 	?>
 	<label class="gp-csv-choice"><input type="checkbox" name="selected[]" value="<?php echo $row; ?>" <?php checked(!isset($result['omitted'][$row])); ?> />
 		<?php echo esc_html(sprintf(__('Select row %d', 'gigpress'), $row)); ?></label>

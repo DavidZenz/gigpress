@@ -46,8 +46,8 @@ function gigpress_tour_clock(string $date, string $end, string $time, string $ti
 		$utc = new DateTimeZone('UTC');
 		foreach ($date === $end ? array('local_start') : array('local_start', 'local_end') as $key) {
 			$local = $dates[$key];
-			$description .= ' · ' . sprintf(__('Local %1$s (UTC%2$s) → %3$s UTC', 'gigpress'),
-				$local->format('Y-m-d H:i:s'), $local->format('P'), $local->setTimezone($utc)->format('Y-m-d H:i:s'));
+			$description .= "\n" . sprintf(__('Local %1$s (UTC%2$s)', 'gigpress'), $local->format('Y-m-d H:i:s'), $local->format('P'));
+			$description .= "\n" . sprintf(__('→ %s UTC', 'gigpress'), $local->setTimezone($utc)->format('Y-m-d H:i:s'));
 		}
 	}
 	return compact('signature', 'description') + array('problem' => '');

@@ -45,7 +45,7 @@ function gigpress_move_reason(array $row): string {
 function gigpress_move_date_label(array $dates, ?string $time, string $clock = ''): string {
 	$span = $dates['show_date'];
 	if ($dates['show_expire'] !== $span) $span .= ' – ' . $dates['show_expire'];
-	if ($clock !== '') return $span . ' · ' . $clock;
+	if ($clock !== '') return $span . "\n" . $clock;
 	return $span . ' · ' . (gigpress_time_is_unspecified($time) ? __('Time not specified', 'gigpress') : $time);
 }
 
@@ -69,12 +69,12 @@ function gigpress_move_rows(array $record): void {
 			<div class="gp-move-dates">
 				<?php if (isset($row['original'])) : ?>
 					<div><strong><?php echo esc_html($restored ? __('Restored dates', 'gigpress') : __('Original dates', 'gigpress')); ?></strong>
-						<?php echo esc_html(gigpress_move_date_label($row['original'], $row['time'], $row['original_clock'] ?? '')); ?></div>
+						<span class="gp-tour-clock"><?php echo esc_html(gigpress_move_date_label($row['original'], $row['time'], $row['original_clock'] ?? '')); ?></span></div>
 				<?php endif; ?>
 				<?php if (isset($row['target'])) : ?>
 					<div><strong><?php echo esc_html($restored ? __('Before Undo', 'gigpress')
 						: ($row['status'] === 'changed' ? __('Moved to', 'gigpress') : __('Proposed dates', 'gigpress'))); ?></strong>
-						<?php echo esc_html(gigpress_move_date_label($row['target'], $row['time'], $row['target_clock'] ?? '')); ?></div>
+						<span class="gp-tour-clock"><?php echo esc_html(gigpress_move_date_label($row['target'], $row['time'], $row['target_clock'] ?? '')); ?></span></div>
 				<?php endif; ?>
 			</div>
 			<?php if (!$restored) : ?>
