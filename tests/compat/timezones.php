@@ -100,6 +100,14 @@ function gigpress_check_timezone_reviews(): array {
 	unset($old['show_timezone'], $venue['venue_timezone']);
 	$before = hash('sha256', serialize(array($old, $data['artists'][$show['show_artist_id']], $venue, $data['tours'][$show['show_tour_id']])));
 	$checks = array('legacy_bulk_and_undo_still_match' => gigpress_bulk_fingerprint($show, $data) === $before);
+	// The confirmation and retry also compare the destination, independently of the current show.
+	$patch = array('show_venue_id' => 4, 'show_tour_id' => 2);
+	$target = array('venue_id' => 4, 'venue_name' => 'Tour Hall');
+	$destination = hash('sha256', serialize(array($target, $data['tours'][2])));
+	$data['venues'][4] = $target + array('venue_timezone' => '');
+	$checks['legacy_bulk_destination_still_matches'] = gigpress_bulk_destination($patch, $data) === $destination;
+	$data['venues'][4]['venue_timezone'] = 'America/New_York';
+	$checks['new_destination_zone_stales_review'] = gigpress_bulk_destination($patch, $data) !== $destination;
 	$show['show_timezone'] = 'Europe/London';
 	$checks['named_zone_invalidates_pending_edit'] = gigpress_bulk_fingerprint($show, $data) !== $before;
 	$row = array('state' => 'ready', 'venue' => $venueId, 'date' => '2037-02-13', 'time' => '19:30:01',

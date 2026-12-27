@@ -152,7 +152,8 @@ def passing_report(commit, checksum, manifest_checksum):
                                      csvProfileReused=True, calendarPresetReused=True, listingPresetReused=True,
                                      showPreferencesPreserved=True, publishedListingsPreserved=True,
                                      themeOverridePreserved=True, timezoneUpgradePreserved=True, venueTimezoneWorkflow=True,
-                                     retry=True, unavailable=True, inactive=True, subscriber='no update action',
+                                     reviewFingerprintsPreserved=True, retry=True, unavailable=True, inactive=True,
+                                     subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
         rows.append(row)
     return dict(commit=commit, version=target, builds=2, sha256=checksum, status='PASS', purpose='release',
@@ -422,7 +423,7 @@ class ReleaseTest(unittest.TestCase):
             for index, site in enumerate(row.get('sites', [])):
                 for key in ('csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
                             'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
-                            'timezoneUpgradePreserved', 'venueTimezoneWorkflow'):
+                            'timezoneUpgradePreserved', 'venueTimezoneWorkflow', 'reviewFingerprintsPreserved'):
                     for value in (None, False, 'true', 1):
                         data = deepcopy(self.report)
                         changed = next(item for item in data['results'] if item['name'] == row['name'])['sites'][index]

@@ -185,6 +185,7 @@ TIMEZONE_CHECKS = {
         ),
         'list-bulk': (
             'legacy_bulk_and_undo_still_match', 'named_zone_invalidates_pending_edit',
+            'legacy_bulk_destination_still_matches', 'new_destination_zone_stales_review',
             'old_schedule_stamp_valid', 'venue_default_change_stales_review',
         ),
     },
@@ -565,7 +566,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                             and all(site.get(key) is True for key in (
                                 'csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
                                 'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
-                                'timezoneUpgradePreserved', 'venueTimezoneWorkflow'))
+                                'timezoneUpgradePreserved', 'venueTimezoneWorkflow', 'reviewFingerprintsPreserved'))
                             and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
                             and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')

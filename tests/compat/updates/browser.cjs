@@ -76,6 +76,8 @@ async function run(browser) {
     assert.equal(preferences.date, '2036-05-04');
     assert.match(preferences.digest, /^[0-9a-f]{64}$/);
     assert.equal(preferences.ids.length, 26);
+    assert.deepEqual(Object.keys(preferences.reviews), ['destination', 'schedule', ...preferences.ids.map(id => 'show-' + id)]);
+    for (const digest of Object.values(preferences.reviews)) assert.match(digest, /^[0-9a-f]{64}$/);
     assert.deepEqual(Object.keys(preferences.pages), ['block', 'shortcode']);
     const visitor = await browser.newPage({ javaScriptEnabled: false });
     await visitor.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
@@ -149,7 +151,7 @@ async function run(browser) {
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
-        timezoneUpgradePreserved: true, venueTimezoneWorkflow: true,
+        timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),
             manifest_sha256: digest(`gigpress-${previous}.manifest.json`) },

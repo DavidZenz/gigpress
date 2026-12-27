@@ -80,6 +80,17 @@ foreach (array('block', 'shortcode') as $type) {
 }
 if (!is_file($theme_file)) throw new RuntimeException('Theme override missing.');
 $ids = array_map('intval', $wpdb->get_col('SELECT show_id FROM ' . GIGPRESS_SHOWS . ' ORDER BY show_date, show_expire, show_time, show_id'));
+// Compare the values used by 2.8.0 to recognize unchanged reviews, without making any writes.
+$patch = array('show_venue_id' => $fixture['venue'], 'show_tour_id' => $fixture['tour']);
+$bulk = gigpress_bulk_snapshot($ids, $patch);
+$rows = array(array('state' => 'ready', 'venue' => $fixture['venue'], 'date' => '2037-02-13', 'time' => '19:30:01'));
+$schedule = gigpress_schedule_snapshot(array('show_artist_id' => $fixture['artist'], 'show_tour_id' => $fixture['tour'],
+	'show_related' => 0), $rows);
+$proposal = gigpress_schedule_compare($rows, $schedule, $schedule['signature']);
+$reviews = array('destination' => gigpress_bulk_destination($patch, $bulk), 'schedule' => $proposal[0]['stamp'] ?? '');
+foreach ($ids as $id) $reviews['show-' . $id] = gigpress_bulk_fingerprint($bulk['shows'][$id], $bulk);
+if (in_array('', $reviews, true)) throw new RuntimeException('Missing venue or show review data.');
 echo wp_json_encode(array('version' => GIGPRESS_VERSION, 'events' => $preview['total'], 'date' => $mapped['Date'],
+	'reviews' => $reviews,
 	'pages' => $pages, 'ids' => $ids, 'digest' => hash('sha256', serialize(array($profiles, $presets, $preview['url'],
 		$preview['shortcode'], $listings, $published, get_stylesheet(), hash_file('sha256', $theme_file))))));
