@@ -46,7 +46,8 @@ function gigpress_calendar_sample(array $filters, bool $all_dates, array $counts
 	$sample = array();
 	foreach ($shows as $show) {
 		$date = mysql2date(get_option('date_format'), $show->show_date);
-		if ($show->show_time !== '00:00:01') $date .= ' ' . mysql2date(get_option('time_format'), $show->show_date . ' ' . $show->show_time);
+		$clock = gigpress_public_sample_clock($show);
+		if ($clock !== '') $date .= ' ' . $clock;
 		$line = implode(' · ', array($date, $show->artist_name, $show->venue_name, '#' . $show->show_id));
 		$sample[] = $show->show_status === 'cancelled' ? sprintf(__('Cancelled — %s', 'gigpress'), $line) : $line;
 	}

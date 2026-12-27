@@ -603,6 +603,11 @@ span.gigpress-sidebar-date {
 	display: block;
 }
 
+span.gigpress-sidebar-time {
+	display: block;
+	overflow-wrap: anywhere;
+}
+
 /* Sold Out shows in the sidebar */
 ul.gigpress-listing strong.gigpress-soldout, ul.gigpress-listing a.gigpress-tickets-link {
 	display: block;

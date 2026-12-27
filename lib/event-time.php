@@ -93,3 +93,27 @@ function gigpress_event_dates(object $show): array {
 		'iso_start' => $untimed ? $date->format('Y-m-d') : $start->format('Y-m-d\TH:i:sP'),
 		'iso_end' => $untimed ? $last->format('Y-m-d') : $end->format('Y-m-d\TH:i:sP'));
 }
+
+/** Plain timezone context for the ticket clock. Site-time and date-only rows keep their original presentation. */
+function gigpress_public_timezone_label(object $show, array $dates): string {
+	$name = $show->show_timezone ?? '';
+	if ($name === '' || $dates['untimed']) return '';
+	$offset = static fn(DateTimeImmutable $value) => 'UTC' . str_replace('-', '−', $value->format('P'));
+	$start = $offset($dates['local_start']);
+	if ($name === 'UTC') return $start;
+	$end = $offset($dates['local_end']);
+	/* translators: 1: UTC offset on the first date, 2: UTC offset on the last date. */
+	$offsets = $start === $end ? $start : sprintf(__('start %1$s, end %2$s', 'gigpress'), $start, $end);
+	/* translators: 1: city in the saved timezone, 2: UTC offset or start and end offsets. */
+	return sprintf(__('%1$s time (%2$s)', 'gigpress'), str_replace('_', ' ', basename($name)), $offsets);
+}
+
+/** Keep the WordPress time format used by both author previews, in the show's own timezone. */
+function gigpress_public_sample_clock(object $show): string {
+	if (gigpress_time_is_unspecified($show->show_time)) return '';
+	$format = get_option('time_format');
+	if (($show->show_timezone ?? '') === '') return mysql2date($format, $show->show_date . ' ' . $show->show_time);
+	$dates = gigpress_event_dates($show);
+	$start = $dates['local_start'];
+	return wp_date($format, $start->getTimestamp(), $start->getTimezone()) . ' ' . gigpress_public_timezone_label($show, $dates);
+}

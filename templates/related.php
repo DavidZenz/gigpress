@@ -37,10 +37,10 @@
 		<span class="gigpress-related-item"><?php echo $showdata['date']; ?><?php if($showdata['end_date']) : ?> - <?php echo $showdata['end_date']; ?><?php endif; ?>
 		</span>
 	</li>
-<?php if($showdata['time']) : ?>
+<?php if($showdata['time_with_zone']) : ?>
 	<li>
 			<span class="gigpress-related-label"><?php esc_html_e("Time", "gigpress"); ?>:</span>
-		<span class="gigpress-related-item"><?php echo $showdata['time']; ?></span>
+		<span class="gigpress-related-item"><?php echo $showdata['time_with_zone']; ?></span>
 	</li>
 <?php endif; ?>
 	
@@ -104,7 +104,7 @@
 			<span class="gigpress-related-item"><?php echo $showdata['notes']; ?></span>
 		</li>
 	<?php endif; ?>
-	<li>
-		<?php echo $showdata['gcal']; ?> | <?php echo $showdata['ical']; ?> 
-	</li>
+	<?php if ($showdata['is_upcoming']) : ?>
+		<li><?php echo gigpress_public_calendar_actions($showdata); ?></li>
+	<?php endif; ?>
 </ul>

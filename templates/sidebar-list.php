@@ -15,6 +15,9 @@
 		<?php echo $showdata['date']; ?>
 		<?php if($showdata['end_date']) echo ' - '.$showdata['end_date']; ?>
 	</span>
+	<?php if ($showdata['timezone_label'] !== '') : ?>
+		<span class="gigpress-sidebar-time"><?php echo $showdata['time_with_zone']; ?></span>
+	<?php endif; ?>
 	<span>
 	<?php if( ! $group_artists && ! $artist && $total_artists > 1) : ?>
 		<span class="gigpress-sidebar-artist"><?php echo $showdata['artist']; ?></span> 

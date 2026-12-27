@@ -371,6 +371,8 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['ticket_url'] = (!empty($show->show_tix_url)) ? esc_url($show->show_tix_url) : '';
 		$showdata['ticket_phone'] = gigpress_public_text_fragment($show->show_tix_phone);
 		$showdata['time'] = $dates['untimed'] ? '' : gigpress_public_text_fragment($dates['local_start']->format($gpo['time_format']));
+		$showdata['timezone_label'] = esc_html(gigpress_public_timezone_label($show, $dates));
+		$showdata['time_with_zone'] = $showdata['time'] . ($showdata['timezone_label'] === '' ? '' : ' ' . $showdata['timezone_label']);
 		$showdata['tour'] = gigpress_public_text_fragment($show->tour_name);
 		$showdata['tour_id'] = $show->tour_id;
 		if($showdata['related_url']) { $showdata['permalink'] = $showdata['related_url']; }
@@ -386,11 +388,20 @@ function gigpress_prepare($show, $scope = 'public') {
 			. '&amp;location=' . urlencode($showdata['calendar_location'])
 			. '&amp;details=' . urlencode($showdata['calendar_details'])
 			. '&amp;trp=true;'
-			. '"' . gigpress_target() . '>' . __("Add to Google Calendar", "gigpress") . '</a>';	
+			. '"' . gigpress_target() . '>' . esc_html__("Add to Google Calendar", "gigpress") . '</a>';
 		$showdata['plain'] = gigpress_prepare_plain_values($show);
 	}
 		
 	return $showdata;
+}
+
+/** Bundled views use the same event action and keep the original theme fields available. */
+function gigpress_public_calendar_actions(array $showdata): string {
+	if (!$showdata['is_upcoming']) return '';
+	$cancelled = $showdata['status'] === 'cancelled';
+	$label = $cancelled ? __('Download cancellation (iCalendar)', 'gigpress') : __('Download iCalendar', 'gigpress');
+	$ical = '<a href="' . esc_url(GIGPRESS_ICAL . '&show_id=' . (int) $showdata['id']) . '">' . esc_html($label) . '</a>';
+	return $cancelled ? $ical : $showdata['gcal'] . ' | ' . $ical;
 }
 
 /** Return unformatted destination values without changing the source show row. */

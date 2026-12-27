@@ -44,8 +44,8 @@
 				<div class="gigpress-primary-actions"><?php echo $showdata['ticket_link']; ?></div>
 			<?php endif; ?>
 		
-			<?php if($showdata['time']) : ?>
-				<span class="gigpress-info-item"><span class="gigpress-info-label"><?php esc_html_e("Time", "gigpress"); ?>:</span> <?php echo $showdata['time']; ?>.</span>
+			<?php if($showdata['time_with_zone']) : ?>
+				<span class="gigpress-info-item"><span class="gigpress-info-label"><?php esc_html_e("Time", "gigpress"); ?>:</span> <?php echo $showdata['time_with_zone']; ?>.</span>
 			<?php endif; ?>
 			
 			<?php if($showdata['price']) : ?>
@@ -76,11 +76,8 @@
 				<span class="gigpress-info-item"><?php echo $showdata['related_link']; ?></span> 
 			<?php endif; ?>
 			
-			<?php if ($scope !== 'past') : ?>
-				<span class="gigpress-info-item gigpress-calendar-actions"><?php
-				if ($showdata['status'] !== 'cancelled') echo $showdata['gcal'] . ' | ';
-				echo str_replace(__('Download iCal', 'gigpress'), $showdata['status'] === 'cancelled' ? __('Download cancellation (iCalendar)', 'gigpress') : __('Download iCalendar', 'gigpress'), $showdata['ical']);
-				?></span>
+			<?php if ($showdata['is_upcoming']) : ?>
+				<span class="gigpress-info-item gigpress-calendar-actions"><?php echo gigpress_public_calendar_actions($showdata); ?></span>
 			<?php endif; ?>
 
 			<?php if($showdata['external_link']) : ?>

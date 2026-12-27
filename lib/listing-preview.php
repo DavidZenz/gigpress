@@ -101,7 +101,7 @@ function gigpress_listing_sample(string $source, array $settings, bool $grouped,
 	global $wpdb;
 	if (!$size) return array();
 	[, $artist_sort, $show_order] = gigpress_listing_order($settings['scope'], $settings['sort'], $settings['artist_order']);
-	$sql = 'SELECT s.show_id, s.show_date, s.show_expire, s.show_time, s.show_status,
+	$sql = 'SELECT s.show_id, s.show_date, s.show_expire, s.show_time, s.show_timezone, s.show_status,
 		a.artist_name, v.venue_name, v.venue_city' . $source;
 	$limit = (int) $settings['limit'];
 	if (!$grouped || !$limit || $limit >= $size) {
@@ -124,7 +124,8 @@ function gigpress_listing_sample(string $source, array $settings, bool $grouped,
 function gigpress_listing_sample_item(object $row): array {
 	$date = mysql2date(get_option('date_format'), $row->show_date);
 	if ($row->show_expire > $row->show_date) $date .= ' – ' . mysql2date(get_option('date_format'), $row->show_expire);
-	if ($row->show_time !== '00:00:01') $date .= ' ' . mysql2date(get_option('time_format'), $row->show_date . ' ' . $row->show_time);
+	$clock = gigpress_public_sample_clock($row);
+	if ($clock !== '') $date .= ' ' . $clock;
 	$status = match ($row->show_status) {
 		'cancelled' => __('Cancelled', 'gigpress'),
 		'soldout' => __('Sold Out', 'gigpress'),
