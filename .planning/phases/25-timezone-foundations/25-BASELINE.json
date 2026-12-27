@@ -1,0 +1,411 @@
+{
+  "date": "2026-12-27",
+  "subject": "GigPress 2.8.0 baseline for Phase 25",
+  "release": {
+    "tag": "2.8.0",
+    "revision": "0046ae91d50aed507dfff30acc2c12a68a2d319d",
+    "run": "https://github.com/DavidZenz/gigpress/actions/runs/52011791284",
+    "zip_bytes": 624691,
+    "zip_sha256": "83c5bfc2b0dee5cd1809ddccccf8061251387b07e9d36196d5cb9f8ea8b22263",
+    "manifest_bytes": 14166,
+    "manifest_sha256": "46ab2dbad78955700d0cad6f06c4524b7aa17d020bdab6da40c91132fa6f67ef",
+    "installed_files": 140
+  },
+  "fixture": {
+    "case": "visitor",
+    "script": "tests/compat/run.sh",
+    "database": "11.4.5-MariaDB-ubu2404",
+    "schema": "1.6",
+    "existing_show_rows": 31,
+    "columns_in_legacy_csv": 23,
+    "transaction_rolled_back_each_time": true,
+    "scope": "Installed plugin PHP functions, synthetic show objects and WordPress options. No browser or client acceptance."
+  },
+  "wordpress_archives_sha256": {
+    "wordpress-7.0.9.tar.gz": "786bf2fc7b2dfa0e2cc5d7833b1e360bfec304d56bae841626b5bb9863e5ac8c",
+    "wordpress-7.1.5.tar.gz": "053857d980eaee8702c617c685948becb9be2523ba0dcbc98e4dbb2300367c79"
+  },
+  "cells": [
+    {
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "php_timezone_rules": "2026.1",
+      "wordpress_image": "sha256:02ef7e6591ddaf2d34d17412c4b2119a49097a125739e59ff4cac4c7866e47e8",
+      "core_diagnostics": []
+    },
+    {
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "php_timezone_rules": "2026.6",
+      "wordpress_image": "sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311",
+      "core_diagnostics": []
+    },
+    {
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "php_timezone_rules": "2026.6",
+      "wordpress_image": "sha256:3c32072a5633d6bb7ecaa3ed81f55c340c591523ea72622e53a1c8ab9b4f0f07",
+      "core_diagnostics": []
+    },
+    {
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "php_timezone_rules": "2026.6",
+      "wordpress_image": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410",
+      "core_diagnostics": [
+        "PHP Deprecated:  Returning a value from a constructor is deprecated in /var/www/html/wp-includes/pomo/streams.php on line 317",
+        "PHP Deprecated:  Function spl_object_hash() is deprecated since 8.6, consider using spl_object_id() instead in /var/www/html/wp-includes/plugin.php on line 1014"
+      ]
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "php_timezone_rules": "2026.1",
+      "wordpress_image": "sha256:02ef7e6591ddaf2d34d17412c4b2119a49097a125739e59ff4cac4c7866e47e8",
+      "core_diagnostics": []
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "php_timezone_rules": "2026.6",
+      "wordpress_image": "sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311",
+      "core_diagnostics": []
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "php_timezone_rules": "2026.6",
+      "wordpress_image": "sha256:3c32072a5633d6bb7ecaa3ed81f55c340c591523ea72622e53a1c8ab9b4f0f07",
+      "core_diagnostics": []
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "php_timezone_rules": "2026.6",
+      "wordpress_image": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410",
+      "core_diagnostics": []
+    }
+  ],
+  "observations_shared_by_all_cells": {
+    "vienna_site": {
+      "date": "2027-07-15",
+      "clock": "20:00:00",
+      "cities": [
+        "London",
+        "New York",
+        "Vienna"
+      ],
+      "actual_for_all": {
+        "display": "20:00:00",
+        "ical_start": "20270715T180000Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T20:00:00+02:00",
+        "iso_end": "2027-07-15T20:00:00+02:00",
+        "google_start": "20270715T180000Z",
+        "google_end": "20270715T180000Z",
+        "rss_date": "Thu, 15 Jul 2027 20:00:00 +0200"
+      },
+      "expected_utc_for_individual_named_zones": {
+        "London": "20270715T190000Z",
+        "New York": "20270716T000000Z",
+        "Vienna": "20270715T180000Z"
+      }
+    },
+    "site_change": {
+      "sequence_of_site_zones": [
+        "Europe/Vienna",
+        "Europe/Vienna",
+        "America/New_York",
+        "America/New_York",
+        "Europe/Vienna"
+      ],
+      "new_york_result": {
+        "display": "20:00:00",
+        "ical_start": "20270716T000000Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T20:00:00-04:00",
+        "iso_end": "2027-07-15T20:00:00-04:00",
+        "google_start": "20270716T000000Z",
+        "google_end": "20270716T000000Z",
+        "rss_date": "Thu, 15 Jul 2027 20:00:00 -0400"
+      },
+      "revision_relative_to_first_read": [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "distinct_ids_within_each_family": {
+        "all_uid": 1,
+        "regular_uid": 1,
+        "stable_uid": 1
+      }
+    },
+    "change_weekends_utc": {
+      "local_dates": [
+        "2027-03-13",
+        "2027-03-20",
+        "2027-03-30"
+      ],
+      "clock": "20:00:00",
+      "by_site": {
+        "America/New_York": [
+          "20270314T010000Z",
+          "20270321T000000Z",
+          "20270331T000000Z"
+        ],
+        "Europe/Vienna": [
+          "20270313T190000Z",
+          "20270320T190000Z",
+          "20270330T180000Z"
+        ]
+      }
+    },
+    "clock_validation": [
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-03-28",
+        "last": "2027-03-28",
+        "time": "02:30:00",
+        "parser_offset_or_error": "rejected",
+        "add_form_error_fields": [
+          "gp_hh"
+        ],
+        "csv_outcome": "rejected",
+        "csv_error_field": "Time",
+        "schedule_clock_error": true,
+        "reschedule_error": "clock"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-10-31",
+        "last": "2027-10-31",
+        "time": "02:30:00",
+        "parser_offset_or_error": "+01:00",
+        "add_form_error_fields": [],
+        "csv_outcome": "prepared",
+        "csv_error_field": "",
+        "schedule_clock_error": true,
+        "reschedule_error": "clock"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-03-28",
+        "last": "2027-03-28",
+        "time": "03:30:00",
+        "parser_offset_or_error": "+02:00",
+        "add_form_error_fields": [],
+        "csv_outcome": "prepared",
+        "csv_error_field": "",
+        "schedule_clock_error": false,
+        "reschedule_error": ""
+      },
+      {
+        "zone": "Australia/Lord_Howe",
+        "start": "2027-10-03",
+        "last": "2027-10-03",
+        "time": "02:15:00",
+        "parser_offset_or_error": "rejected",
+        "add_form_error_fields": [
+          "gp_hh"
+        ],
+        "csv_outcome": "rejected",
+        "csv_error_field": "Time",
+        "schedule_clock_error": true,
+        "reschedule_error": "clock"
+      },
+      {
+        "zone": "Australia/Lord_Howe",
+        "start": "2027-04-04",
+        "last": "2027-04-04",
+        "time": "01:45:00",
+        "parser_offset_or_error": "+10:30",
+        "add_form_error_fields": [],
+        "csv_outcome": "prepared",
+        "csv_error_field": "",
+        "schedule_clock_error": true,
+        "reschedule_error": "clock"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2040-10-28",
+        "last": "2040-10-28",
+        "time": "02:30:00",
+        "parser_offset_or_error": "+01:00",
+        "add_form_error_fields": [],
+        "csv_outcome": "prepared",
+        "csv_error_field": "",
+        "schedule_clock_error": true,
+        "reschedule_error": "clock"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-03-27",
+        "last": "2027-03-28",
+        "time": "02:30:00",
+        "parser_offset_or_error": "rejected",
+        "add_form_error_fields": [
+          "gp_hh"
+        ],
+        "csv_outcome": "rejected",
+        "csv_error_field": "Time",
+        "schedule_clock_error": true,
+        "reschedule_error": "clock"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-10-30",
+        "last": "2027-10-31",
+        "time": "02:30:00",
+        "parser_offset_or_error": "+01:00",
+        "add_form_error_fields": [],
+        "csv_outcome": "prepared",
+        "csv_error_field": "",
+        "schedule_clock_error": true,
+        "reschedule_error": "clock"
+      },
+      {
+        "zone": "+05:45",
+        "start": "2027-10-31",
+        "last": "2027-10-31",
+        "time": "02:30:00",
+        "parser_offset_or_error": "+05:45",
+        "add_form_error_fields": [],
+        "csv_outcome": "prepared",
+        "csv_error_field": "",
+        "schedule_clock_error": false,
+        "reschedule_error": ""
+      }
+    ],
+    "boundary_cases": [
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-03-27",
+        "last": "2027-03-29",
+        "time": "20:00:00",
+        "display": "20:00:00",
+        "ical_start": "20270327T190000Z",
+        "ical_end": "20270329T180000Z",
+        "iso_start": "2027-03-27T20:00:00+01:00",
+        "iso_end": "2027-03-29T20:00:00+02:00",
+        "google_start": "20270327T190000Z",
+        "google_end": "20270329T180000Z",
+        "rss_date": "Sat, 27 Mar 2027 20:00:00 +0100"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-10-30",
+        "last": "2027-11-01",
+        "time": "20:00:00",
+        "display": "20:00:00",
+        "ical_start": "20271030T180000Z",
+        "ical_end": "20271101T190000Z",
+        "iso_start": "2027-10-30T20:00:00+02:00",
+        "iso_end": "2027-11-01T20:00:00+01:00",
+        "google_start": "20271030T180000Z",
+        "google_end": "20271101T190000Z",
+        "rss_date": "Sat, 30 Oct 2027 20:00:00 +0200"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-03-27",
+        "last": "2027-03-29",
+        "time": "00:00:01",
+        "display": "",
+        "ical_start": "20270327",
+        "ical_end": "20270330",
+        "iso_start": "2027-03-27",
+        "iso_end": "2027-03-29",
+        "google_start": "20270327",
+        "google_end": "20270330",
+        "rss_date": "Sat, 27 Mar 2027 00:00:00 +0100"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-07-15",
+        "last": "2027-07-15",
+        "time": "00:00:00",
+        "display": "00:00:00",
+        "ical_start": "20270714T220000Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T00:00:00+02:00",
+        "iso_end": "2027-07-15T00:00:00+02:00",
+        "google_start": "20270714T220000Z",
+        "google_end": "20270714T220000Z",
+        "rss_date": "Thu, 15 Jul 2027 00:00:00 +0200"
+      },
+      {
+        "zone": "Europe/Vienna",
+        "start": "2027-07-15",
+        "last": "2027-07-15",
+        "time": "19:30:01",
+        "display": "19:30:01",
+        "ical_start": "20270715T173001Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T19:30:01+02:00",
+        "iso_end": "2027-07-15T19:30:01+02:00",
+        "google_start": "20270715T173001Z",
+        "google_end": "20270715T173001Z",
+        "rss_date": "Thu, 15 Jul 2027 19:30:01 +0200"
+      },
+      {
+        "zone": "Asia/Kathmandu",
+        "start": "2027-07-15",
+        "last": "2027-07-15",
+        "time": "20:00:00",
+        "display": "20:00:00",
+        "ical_start": "20270715T141500Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T20:00:00+05:45",
+        "iso_end": "2027-07-15T20:00:00+05:45",
+        "google_start": "20270715T141500Z",
+        "google_end": "20270715T141500Z",
+        "rss_date": "Thu, 15 Jul 2027 20:00:00 +0545"
+      },
+      {
+        "zone": "+05:45",
+        "start": "2027-07-15",
+        "last": "2027-07-15",
+        "time": "20:00:00",
+        "display": "20:00:00",
+        "ical_start": "20270715T141500Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T20:00:00+05:45",
+        "iso_end": "2027-07-15T20:00:00+05:45",
+        "google_start": "20270715T141500Z",
+        "google_end": "20270715T141500Z",
+        "rss_date": "Thu, 15 Jul 2027 20:00:00 +0545"
+      },
+      {
+        "zone": "Pacific/Kiritimati",
+        "start": "2027-07-15",
+        "last": "2027-07-15",
+        "time": "00:30:00",
+        "display": "00:30:00",
+        "ical_start": "20270714T103000Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T00:30:00+14:00",
+        "iso_end": "2027-07-15T00:30:00+14:00",
+        "google_start": "20270714T103000Z",
+        "google_end": "20270714T103000Z",
+        "rss_date": "Thu, 15 Jul 2027 00:30:00 +1400"
+      },
+      {
+        "zone": "Pacific/Pago_Pago",
+        "start": "2027-07-15",
+        "last": "2027-07-15",
+        "time": "23:30:00",
+        "display": "23:30:00",
+        "ical_start": "20270716T103000Z",
+        "ical_end": "",
+        "iso_start": "2027-07-15T23:30:00-11:00",
+        "iso_end": "2027-07-15T23:30:00-11:00",
+        "google_start": "20270716T103000Z",
+        "google_end": "20270716T103000Z",
+        "rss_date": "Thu, 15 Jul 2027 23:30:00 -1100"
+      }
+    ],
+    "untimed_last_date_9999_12_31_reschedule_error": "range"
+  }
+}
