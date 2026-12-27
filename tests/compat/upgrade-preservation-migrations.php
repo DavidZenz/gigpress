@@ -114,6 +114,8 @@ function gigpress_upgrade_preservation_manifest_matches($fixture, $snapshot, $so
         'venue_state' => ($snapshot['venues'][0]['venue_state'] ?? null) === $expected['venue_state'],
 		'journal_removed' => !get_option('gigpress_upgrade_state', false),
 		'schema' => $schemaMatches,
+		'legacy_show_site_time' => array_column($snapshot['shows'], 'show_timezone') === array_fill(0, count($snapshot['shows']), ''),
+		'legacy_venue_site_time' => array_column($snapshot['venues'], 'venue_timezone') === array_fill(0, count($snapshot['venues']), ''),
 		'schema_rejects_wrong_type_default' => !gigpress_upgrade_preservation_schema_matches($wrongDefinition['shows'] ?? array(), $currentSchema['shows']),
 	);
 	if ($source !== null) {
@@ -210,19 +212,74 @@ function gigpress_upgrade_preservation_run_versions($versions) {
 }
 
 function gigpress_upgrade_preservation_run_current() {
-	global $upgrade_preservation_seed;
+	global $wpdb, $upgradeFailurePoint;
 	$fixture = gigpress_upgrade_preservation_fixture('1.6');
 	if (!is_array($fixture) || !upgrade_preservation_seed($fixture)) return array('status' => 'FAIL');
+	$boot = function () {
+		unset($GLOBALS['gigpress_db_bootstrap_result']);
+		return gigpress_db_bootstrap();
+	};
 	$before = gigpress_upgrade_preservation_snapshot();
-	unset($GLOBALS['gigpress_db_bootstrap_result']);
-	$first = gigpress_db_bootstrap();
+	$first = $boot();
 	$after = gigpress_upgrade_preservation_snapshot();
-	unset($GLOBALS['gigpress_db_bootstrap_result']);
-	$second = gigpress_db_bootstrap();
+	$second = $boot();
 	$repeat = gigpress_upgrade_preservation_snapshot();
-	list($checks, $matches) = gigpress_upgrade_preservation_manifest_matches($fixture, $after, $before);
-	$ok = $first['status'] === 'ready' && $first['code'] === 'current' && $second['code'] === 'current' && $before === $after && $after === $repeat && $matches && !get_option('gigpress_upgrade_state', false);
-	return array('status' => $ok ? 'PASS' : 'FAIL', 'checks' => $checks, 'unchanged' => $before === $after, 'repeat' => $after === $repeat, 'journal_absent' => !get_option('gigpress_upgrade_state', false));
+	list($checks) = gigpress_upgrade_preservation_manifest_matches($fixture, $after, $before);
+	// Compare every original value. The marker and two new columns are the only differences allowed.
+	$original = $after;
+	foreach (array('shows' => 'show_timezone', 'venues' => 'venue_timezone') as $table => $column) {
+		unset($original['schema'][$table][$column]);
+		foreach (array_keys($original[$table]) as $index) unset($original[$table][$index][$column]);
+	}
+	$original['settings']['db_version'] = $before['settings']['db_version'];
+	$unchanged = $before === $original;
+	$checks['upgraded_once'] = $first['status'] === 'ready' && $first['code'] === 'upgraded'
+		&& $second['code'] === 'current' && $unchanged && $after === $repeat;
+	foreach (array('before_schema', 'after_show_timezone', 'after_schema', 'before_final_marker') as $point) {
+		$seeded = upgrade_preservation_seed($fixture);
+		$upgradeFailurePoint = $point;
+		$blocked = $boot();
+		$during = gigpress_upgrade_preservation_snapshot();
+		$journal = get_option('gigpress_upgrade_state', false);
+		$upgradeFailurePoint = null;
+		$retry = $boot();
+		$repaired = gigpress_upgrade_preservation_snapshot();
+		$checks['retry_' . $point] = $seeded && $blocked['status'] === 'blocked'
+			&& ($during['settings']['db_version'] ?? '') === '1.6' && ($journal['target'] ?? '') === '1.7'
+			&& ($point !== 'after_show_timezone' || (isset($during['schema']['shows']['show_timezone']) && !isset($during['schema']['venues']['venue_timezone'])))
+			&& $retry['status'] === 'ready' && $repaired['schema'] === $after['schema']
+			&& $repaired['settings'] === $after['settings'] && $boot()['code'] === 'current'
+			&& $repaired === gigpress_upgrade_preservation_snapshot() && !get_option('gigpress_upgrade_state', false);
+	}
+
+	// An unrelated column with the same name must not be silently converted.
+	upgrade_preservation_seed($fixture);
+	$wpdb->query('ALTER TABLE ' . GIGPRESS_VENUES . " ADD venue_timezone VARCHAR(12) NOT NULL DEFAULT 'unexpected'");
+	$bad = $boot();
+	$checks['incompatible_definition_blocks_marker'] = $bad['status'] === 'blocked'
+		&& (get_option('gigpress_settings')['db_version'] ?? '') === '1.6'
+		&& $wpdb->get_var('SELECT venue_timezone FROM ' . GIGPRESS_VENUES . ' LIMIT 1') === 'unexpected';
+
+	// Resume a journal written by 2.8.0 after its schema step.
+	upgrade_preservation_seed(gigpress_upgrade_preservation_fixture('1.5'));
+	$upgradeFailurePoint = 'after_upgrade_160';
+	$pause = $boot();
+	$pending = get_option('gigpress_upgrade_state', false);
+	$pending['target'] = '1.6';
+	update_option('gigpress_upgrade_state', $pending);
+	$upgradeFailurePoint = null;
+	$resume = $boot();
+	$checks['resume_previous_target'] = $pause['status'] === 'blocked' && $resume['status'] === 'ready'
+		&& get_option('gigpress_settings')['db_version'] === '1.7' && !get_option('gigpress_upgrade_state', false);
+
+	upgrade_preservation_seed($fixture);
+	$badJournal = array('source' => '1.6', 'target' => '9.0', 'completed' => array());
+	update_option('gigpress_upgrade_state', $badJournal);
+	$checks['unknown_target_preserved'] = $boot()['status'] === 'blocked' && get_option('gigpress_upgrade_state') === $badJournal;
+	delete_option('gigpress_upgrade_state');
+	$checks['recovered'] = $boot()['status'] === 'ready';
+	$ok = !in_array(false, $checks, true) && !get_option('gigpress_upgrade_state', false);
+	return array('status' => $ok ? 'PASS' : 'FAIL', 'checks' => $checks, 'unchanged' => $unchanged, 'repeat' => $after === $repeat, 'journal_absent' => !get_option('gigpress_upgrade_state', false));
 }
 
 function gigpress_upgrade_preservation_run_settings_repeat() {

@@ -301,7 +301,7 @@ function upgrade_preservation_current_schema() {
             $column('show_tour_restore', 'int(1)', 'YES', '', '0'), $column('show_address', 'varchar(255)', 'YES'),
             $column('show_locale', 'varchar(255)', 'YES'), $column('show_country', 'varchar(2)', 'YES'),
             $column('show_venue', 'varchar(255)', 'YES'), $column('show_venue_url', 'varchar(255)', 'YES'),
-            $column('show_venue_phone', 'varchar(255)', 'YES'),
+            $column('show_venue_phone', 'varchar(255)', 'YES'), $column('show_timezone', 'varchar(64)', 'NO', '', ''),
         ),
         'artists' => array(
             $column('artist_id', 'int(4)', 'NO', 'PRI', null, 'auto_increment'), $column('artist_name', 'varchar(255)', 'NO'),
@@ -313,6 +313,7 @@ function upgrade_preservation_current_schema() {
             $column('venue_address', 'varchar(255)', 'YES'), $column('venue_city', 'varchar(255)', 'NO'),
             $column('venue_state', 'varchar(255)', 'YES'), $column('venue_postal_code', 'varchar(32)', 'YES'),
             $column('venue_country', 'varchar(2)', 'NO'), $column('venue_url', 'varchar(255)', 'YES'), $column('venue_phone', 'varchar(255)', 'YES'),
+            $column('venue_timezone', 'varchar(64)', 'NO', '', ''),
         ),
         'tours' => array(
             $column('tour_id', 'int(4)', 'NO', 'PRI', null, 'auto_increment'), $column('tour_name', 'varchar(255)', 'NO'),
