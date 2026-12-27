@@ -33,18 +33,26 @@
 .gigpress .gp-table input[type="text"], .gigpress .gp-table textarea { max-width: 100%; }
 @media screen and (max-width: 782px) {
 	.gigpress-entry .gp-entry-savebar { top: 46px; }
-	.gigpress-entry .form-table { table-layout: fixed; width: 100%; }
-	.gigpress-entry .form-table td { overflow-wrap: anywhere; }
+	.gigpress-entry .form-table, .gp-venues .form-table { table-layout: fixed; width: 100%; }
+	.gigpress-entry .form-table td, .gp-venues .form-table td { overflow-wrap: anywhere; }
 	#wpcontent .gigpress-entry select.can-add-new { width: 100%; }
-	.gigpress-entry input[type="text"], .gigpress-entry input[type="search"], .gigpress-entry textarea { width: 100%; }
+	.gigpress-entry input[type="text"], .gigpress-entry input[type="search"], .gigpress-entry textarea,
+	.gp-venues .form-table input[type="text"] { width: 100%; box-sizing: border-box; }
+	/* WordPress adds side margins to controls, even when they fill their cell. */
+	#wpcontent .gigpress select.gp-timezone, #wpcontent .gigpress-entry select.can-add-new,
+	.gigpress-entry .gp-table input[type="text"], .gigpress-entry .gp-table input[type="search"],
+	.gp-venues .gp-table input[type="text"] { margin-inline: 0; }
+	.gp-venues .tablenav { height: auto; }
 }
 
-.gigpress-entry .gigpress-field-error {
+.gp-venues .gp-venues-list { max-width: 100%; overflow-x: auto; }
+.gp-venues .gp-venues-list:focus-visible { outline: 2px solid #2271b1; }
+.gigpress .gigpress-field-error {
 	color: #b32d2e;
 	font-weight: 600;
 }
 
-.gigpress-entry [aria-invalid="true"] {
+.gigpress-entry [aria-invalid="true"], .gp-venues .gp-timezone[aria-invalid="true"] {
 	border-color: #b32d2e;
 }
 

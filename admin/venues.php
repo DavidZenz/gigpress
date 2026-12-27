@@ -93,7 +93,7 @@ function gigpress_venues() {
 	
 		<?php if(isset($load_error)) echo $load_error; ?>
 
-		<h3><?php _e("Add an venue", "gigpress"); ?></h3>
+		<h3><?php _e("Add a venue", "gigpress"); ?></h3>
 		
 		<form method="post" action="<?php echo admin_url('admin.php?page=gigpress-venues' . $url_args); ?>">
 		<input type="hidden" name="gpaction" value="add" />		
@@ -169,7 +169,7 @@ function gigpress_venues() {
 		
 		</form>
 	
-	<h3><?php _e("All venues", "gigpress"); ?></h3>
+	<h3 id="gp-venues-heading"><?php _e("All venues", "gigpress"); ?></h3>
 		
 	<div class="tablenav">
 		<div class="alignleft">
@@ -187,6 +187,7 @@ function gigpress_venues() {
 		<div class="clear"></div>
 	</div>
 	
+	<div class="gp-venues-list" tabindex="0" role="region" aria-labelledby="gp-venues-heading">
 	<table class="widefat">
 		<thead>
 			<tr>
@@ -255,6 +256,7 @@ function gigpress_venues() {
 			</tr>
 		</tfoot>
 	</table>
+	</div>
 	
 	<div class="tablenav">
 	<?php if(isset($pagination)) echo $pagination['output']; ?>
