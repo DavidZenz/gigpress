@@ -12,7 +12,7 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 [GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is the latest verified release. The [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts. That release uses WordPress site time for all performances.
 
-The [Phase 25 development build](phases/25-timezone-foundations/25-VERIFICATION.md) adds optional named venue defaults and saved show timezones. The editor previews the resulting local, UTC and site times before saving. Existing schedules retain the site clock, including manual offsets. The [Phase 26 build](phases/26-international-tour-management/26-VERIFICATION.md) keeps each advertised time through tour scheduling, bulk editing, date moves, Undo and CSV. The runtime version remains 2.8.0 while development continues.
+The [Phase 25 development build](phases/25-timezone-foundations/25-VERIFICATION.md) adds optional named venue defaults and saved show timezones. The editor previews the resulting local, UTC and site times before saving. Existing schedules retain the site clock, including manual offsets. The [Phase 26 build](phases/26-international-tour-management/26-VERIFICATION.md) keeps each advertised time through tour scheduling, bulk editing, date moves, Undo and CSV. The [Phase 27 build](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md) uses each saved show clock and local day in visitor listings and calendars. The runtime version remains 2.8.0 while development continues.
 
 ## Current Milestone: v2.9.0 International Touring and Timezone Support
 
@@ -20,7 +20,7 @@ Help organizers enter a performance at the time printed on the venue's ticket. K
 
 - [Phase 25](phases/25-timezone-foundations/25-VERIFICATION.md) verified venue defaults, per-show choices and clock-change rules.
 - [Phase 26](phases/26-international-tour-management/26-VERIFICATION.md) verified the tour workflows and both CSV formats.
-- Phase 27 aligns public listings, calendar links, subscriptions, RSS and structured data.
+- [Phase 27](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md) verified the local clock, date selection and calendar updates across all four public views.
 - Phase 28 checks real clients, upgrades from 2.8.0 and the complete release package.
 
 <details>
@@ -90,10 +90,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12** — Move exact selections by local calendar days, skip linked conflicts and undo verified changes. Preserve original listings, subscription identities and upgrades. [Phase 24 passed all five criteria](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md).
 - ✓ **ZONE-01 through ZONE-06** — Save venue defaults and show timezones, preview the local clock and its instant, reject ambiguous proposals and preserve existing site-time schedules. [Phase 25 passed all five criteria](phases/25-timezone-foundations/25-VERIFICATION.md).
 - ✓ **DATE-06, BULK-06, MOVE-03, BULK-07, CSV-13 and CSV-14** — Review mixed-zone performances, retain local dates and clocks through changes, restore only verified originals and transfer optional timezones alongside the classic CSV. [Phase 26 passed all five criteria](phases/26-international-tour-management/26-VERIFICATION.md).
+- ✓ **PUB-08, PUB-09, FEED-10, FEED-11, FEED-12 and PUB-10** — Show advertised local times, select each performance through its final day and publish consistent event dates, instants and cancellations on existing URLs. [Phase 27 passed all five criteria](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md).
 
 ### Active
 
-- [ ] Publish clear local times and consistent calendar instants while retaining existing event IDs, URLs and theme customizations.
 - [ ] Verify a tour across clock changes in real calendar software and on single-site and network upgrades from 2.8.0.
 
 ### Out of Scope
@@ -195,10 +195,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Keep each saved timezone on a bulk venue edit unless the organizer deliberately changes it. | A destination edit must preserve the advertised clock. | Phase 26 verified venue copy per show, site reset, named choices and guarded Undo. |
 | Move both local dates by calendar days and protect dependent rows as a group. | UTC offsets can differ between shows and between the start and end. | Phase 26 verified exact seconds, spans, linked conflicts and restoration after clock changes. |
 | Retain the 23 fields and offer an optional Show timezone column. | Existing files need their site-time meaning. Named choices must survive transfer or trigger a clear warning. | Phase 26 verified the two templates, native and custom import, warning and two matching Calc re-exports. |
+| Show a readable local timezone and the offset on the performance date. | A visitor should see the clock printed on the ticket wherever they open the listing. | Phase 27 verified all four bundled views, without scripts as well as with them, and preserved owner templates. |
+| Use each saved timezone’s local date through the inclusive end. Retain the 11:00 UTC site-time cutoff. | Straddling midnight must give the same answer in totals, filters, pages and calendars. | Phase 27 verified both sides of the date line and archive page boundaries. |
+| Derive timed event boundaries independently and keep unknown clocks date-only. | A multi-day performance can end at another UTC offset. | Phase 27 verified both offsets, real midnight, the RSS date anchor and exclusive calendar ends. |
+| Preserve existing subscription URLs and IDs. Revise the published event when its contents change. | Subscribers need changes, cancellations and Undo under the same identity. | Phase 27 verified four subscription routes and kept revisions stable through equivalent edits. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-27 after Phase 26.*
+*Last updated on 2026-12-27 after Phase 27.*

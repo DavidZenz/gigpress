@@ -26,12 +26,12 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Public Listings and Calendar Accuracy
 
-- [ ] **PUB-08**: A visitor can identify the advertised local time and timezone of a zoned show in bundled listings, including shortcode, block, sidebar and related-show views.
-- [ ] **PUB-09**: A visitor can browse date scopes, filters and pages consistently near midnight across zones without missing or repeating eligible performances.
-- [ ] **FEED-10**: A visitor can use a Google Calendar link or iCalendar download to add the correct timed instant or inclusive set of untimed dates.
-- [ ] **FEED-11**: A subscriber can refresh an existing calendar URL after a timezone edit, move, cancellation or Undo and receive eligible changes under the original event identities.
-- [ ] **FEED-12**: An RSS reader can interpret a timed performance with the offset for its local date while existing untimed entries retain their established date behavior.
-- [ ] **PUB-10**: A site owner can publish structured event data with the correct local date and offset for each timed boundary and date-only values for untimed shows.
+- [x] **PUB-08**: A visitor can identify the advertised local time and timezone of a zoned show in bundled listings, including shortcode, block, sidebar and related-show views.
+- [x] **PUB-09**: A visitor can browse date scopes, filters and pages consistently near midnight across zones without missing or repeating eligible performances.
+- [x] **FEED-10**: A visitor can use a Google Calendar link or iCalendar download to add the correct timed instant or inclusive set of untimed dates.
+- [x] **FEED-11**: A subscriber can refresh an existing calendar URL after a timezone edit, move, cancellation or Undo and receive eligible changes under the original event identities.
+- [x] **FEED-12**: An RSS reader can interpret a timed performance with the offset for its local date while existing untimed entries retain their established date behavior.
+- [x] **PUB-10**: A site owner can publish structured event data with the correct local date and offset for each timed boundary and date-only values for untimed shows.
 
 ### Calendar Interoperability and Release Qualification
 
@@ -72,15 +72,15 @@ The [previous register](milestones/v2.8.0-REQUIREMENTS.md#future-requirements) r
 | BULK-07 | Phase 26 | Complete |
 | CSV-13 | Phase 26 | Complete |
 | CSV-14 | Phase 26 | Complete |
-| PUB-08 | Phase 27 | Pending |
-| PUB-09 | Phase 27 | Pending |
-| FEED-10 | Phase 27 | Pending |
-| FEED-11 | Phase 27 | Pending |
-| FEED-12 | Phase 27 | Pending |
-| PUB-10 | Phase 27 | Pending |
+| PUB-08 | Phase 27 | Complete |
+| PUB-09 | Phase 27 | Complete |
+| FEED-10 | Phase 27 | Complete |
+| FEED-11 | Phase 27 | Complete |
+| FEED-12 | Phase 27 | Complete |
+| PUB-10 | Phase 27 | Complete |
 | TOUR-01 | Phase 28 | Pending |
 | ICAL-02 | Phase 28 | Pending |
 | UPD-09 | Phase 28 | Pending |
 | REL-13 | Phase 28 | Pending |
 
-All 22 requirements map to one phase each. [Phase 25 verified six](phases/25-timezone-foundations/25-VERIFICATION.md). [Phase 26 verified another six](phases/26-international-tour-management/26-VERIFICATION.md). Twelve are complete. The remaining ten belong to Phases 27 and 28.
+All 22 requirements map to one phase each. [Phase 25 verified six](phases/25-timezone-foundations/25-VERIFICATION.md). [Phase 26 verified another six](phases/26-international-tour-management/26-VERIFICATION.md). [Phase 27 verified the six public and calendar requirements](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md). Eighteen are complete. Phase 28 owns the final four.

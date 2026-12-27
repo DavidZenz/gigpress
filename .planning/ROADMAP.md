@@ -20,7 +20,7 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 - [x] **Phase 25: Timezone Foundations** - Administrators can give a show the right local time without changing the meaning of existing schedules. (completed 2026-12-27)
 - [x] **Phase 26: International Tour Management** - Organizers can schedule, change and transfer a tour across timezones while keeping each performance at its advertised local time. (completed 2026-12-27)
-- [ ] **Phase 27: Public Listings and Calendar Accuracy** - Visitors can read the performance time at the venue and add the same event to their calendars from any supported public view.
+- [x] **Phase 27: Public Listings and Calendar Accuracy** - Visitors can read the performance time at the venue and add the same event to their calendars from any supported public view. (completed 2026-12-27)
 - [ ] **Phase 28: Calendar Interoperability and Release Qualification** - Maintainers can demonstrate that an international tour survives a real upgrade and refreshes correctly in calendar software.
 
 ## Phase Details
@@ -86,13 +86,15 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 **Canonical refs**: `gigpress.php`, `lib/event-time.php`, `lib/listing-selection.php`, `lib/calendar-state.php`, `output/gigpress_shows.php`, `output/gigpress_sidebar.php`, `output/gigpress_related.php`, `output/ical.php`, `output/feed.php`, `tests/compat/hardening-calendar-identities.php`, `tests/compat/visitor-filters.cjs`
 **UI hint**: yes
-**Plans**: 5 plans
+**Plans**: 5/5 plans complete
 
-- [ ] 27-01 — Use the correct local day before counting and limiting public shows
-- [ ] 27-02 — Publish readable show clocks without changing theme overrides
-- [ ] 27-03 — Align calendars, RSS and structured data with the published performance
-- [ ] 27-04 — Verify existing subscriptions across tour edits and tied calendar pages
-- [ ] 27-05 — Verify the installed visitor experience and compatibility suite
+- [x] 27-01 — Use the correct local day before counting and limiting public shows
+- [x] 27-02 — Publish readable show clocks without changing theme overrides
+- [x] 27-03 — Align calendars, RSS and structured data with the published performance
+- [x] 27-04 — Verify existing subscriptions across tour edits and tied calendar pages
+- [x] 27-05 — Verify the installed visitor experience and compatibility suite
+
+[Phase 27 verification](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md) · [Installed results](phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md) · [Phase 28 handoff](phases/27-public-listings-and-calendar-accuracy/27-HANDOFF.md)
 
 ### Phase 28: Calendar Interoperability and Release Qualification
 
@@ -115,5 +117,5 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 | --- | --- | --- | --- |
 | 25. Timezone Foundations | 4/4 | Complete | 2026-12-27 |
 | 26. International Tour Management | 5/5 | Complete | 2026-12-27 |
-| 27. Public Listings and Calendar Accuracy | 0/5 | In progress | — |
+| 27. Public Listings and Calendar Accuracy | 5/5 | Complete | 2026-12-27 |
 | 28. Calendar Interoperability and Release Qualification | 0/TBD | Not started | — |

@@ -16,7 +16,7 @@
     {
       "number": "27",
       "name": "Public Listings and Calendar Accuracy",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "28",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 27",
-    "label": "Execute Phase 27 — Public Listings and Calendar Accuracy",
-    "reason": "Run the five plans in order, starting with the local date selection tests."
+    "command": "/gsd:discuss-phase 28",
+    "label": "Discuss Phase 28 — Calendar Interoperability and Release Qualification",
+    "reason": "The public clocks, calendar revisions and upgrades passed. Decide how to qualify the same international tour in two clients and the final candidate."
   },
-  "updated_at": "2026-12-27T18:15:37.498Z"
+  "updated_at": "2026-12-27T19:35:27Z"
 }

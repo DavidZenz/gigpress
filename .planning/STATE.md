@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.9.0
 milestone_name: International Touring and Timezone Support
-current_phase: 27
-current_phase_name: Public Listings and Calendar Accuracy
-status: Ready to execute Phase 27
-stopped_at: Phase 27 context gathered
-last_updated: "2026-12-27T18:15:37.485Z"
+current_phase: 28
+current_phase_name: Calendar Interoperability and Release Qualification
+status: Ready to discuss Phase 28
+stopped_at: Phase 27 complete and verified
+last_updated: "2026-12-27T19:35:27Z"
 last_activity: 2026-12-27
-last_activity_desc: Verified mixed-zone tour workflows, guarded Undo and CSV transfer.
-state_head: 49b0c675c145bee6a364feb74ad0a7aaf0bd2bdf
+last_activity_desc: Verified public listings, calendar revisions and timezones in the installed plugin.
+state_head: 9f2c3f52660ea73e0ad1de56fb3920a80a3e82ec
 progress:
   total_phases: 4
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 14
-  completed_plans: 9
-  percent: 50
+  completed_plans: 14
+  percent: 75
 ---
 
 # Project State
@@ -26,27 +26,27 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 26 passed all five criteria](phases/26-international-tour-management/26-VERIFICATION.md). Twelve of the [22 requirements](REQUIREMENTS.md) are complete. [Phase 27](ROADMAP.md#phase-27-public-listings-and-calendar-accuracy) covers the visitor experience.
+**Current focus** — [Phase 27 passed all five criteria](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md). Eighteen of the [22 requirements](REQUIREMENTS.md) are complete. [Phase 28](ROADMAP.md#phase-28-calendar-interoperability-and-release-qualification) qualifies the international tour, calendar clients and release package.
 
 ## Current Position
 
-Phase: 27 (Public Listings and Calendar Accuracy) — READY TO EXECUTE
+Phase: 28 (Calendar Interoperability and Release Qualification) — READY TO DISCUSS
 Total Phases: 4
-Plan: 0/5
-Progress: [█████░░░░░] 50%
-Status: Ready to execute Phase 27
-Last activity: 2026-12-27 — Verified mixed-zone scheduling, bulk edits, date moves, Undo and CSV.
+Plan: 0/TBD
+Progress: [███████▌░░] 75%
+Status: Ready to discuss Phase 28
+Last activity: 2026-12-27 — Verified public listings, dates, links, subscriptions, RSS and structured data.
 
 ## Accumulated Context
 
-[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is published and verified. Its ZIP and manifest are [pinned for upgrades](../tools/release/baseline.json). Keep the existing site-time behavior, 23-column CSV, show and calendar identities, public URLs and custom templates. Support WordPress 7.0+ and PHP 8.3+.
+[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is published and verified. Its ZIP and manifest are [pinned for upgrades](../tools/release/baseline.json). Keep site-time behavior, the 23-column CSV, show and calendar identities, public URLs and custom templates. Support WordPress 7.0+ and PHP 8.3+.
 
-The [local rehearsal](phases/26-international-tour-management/26-ZIP-ACCEPTANCE.md) passed 129 jobs on `03944da`. Four single-site and network upgrades retained data. The two spreadsheet formats preserved their values. PHP 8.6.1 reported the same two known WordPress 7.0 core deprecations. No open Phase 26 blockers. The tracked plugin version remains 2.8.0.
+The [local rehearsal](phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md) passed 129 jobs on `7721422`. Four upgrades from 2.8.0 preserved published schedules and calendar identities. Both installed WordPress lines passed the visitor checks. PHP 8.6.1 reported the two known WordPress 7.0 core deprecations. No open Phase 27 blockers. The tracked plugin version remains 2.8.0.
 
 ## Session Continuity
 
-Last Date: 2026-12-27T18:11:22.168Z
-Stopped At: Phase 27 context gathered
-Resume File: .planning/phases/27-public-listings-and-calendar-accuracy/27-CONTEXT.md
+Last Date: 2026-12-27
+Stopped At: Phase 27 complete and verified
+Resume File: .planning/phases/27-public-listings-and-calendar-accuracy/27-HANDOFF.md
 
-Start with [the first plan](phases/27-public-listings-and-calendar-accuracy/27-01-PLAN.md). The [four approved decisions](phases/27-public-listings-and-calendar-accuracy/27-CONTEXT.md) cover six requirements. Phase 28 remains separate.
+Start with `/gsd:discuss-phase 28` and the [handoff](phases/27-public-listings-and-calendar-accuracy/27-HANDOFF.md). Phase 28 follows the same tour through its whole lifecycle and compares two subscriber timezones in two calendar clients. Repeat upgrades and package checks on the final source. Keep the existing [release and approval process](../docs/releasing.md).
