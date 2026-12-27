@@ -68,6 +68,11 @@ async function schedule(page, scripts, ny, london) {
     assert.equal(await named(page, 'Create 4 shows').count(), 0);
     await submit(page, 'Change #1');
     assert.match(await page.locator('.gp-dates').innerText(), /does not exist on 2027-03-14 in America\/New_York/);
+    await dates(page, 'venue').focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await dates(page, 'timezone').evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Tab');
+    assert.ok(await dates(page, 'clock').evaluate(el => el === document.activeElement));
     await layout(page, '.gp-dates', scripts, 'change');
     await dates(page, 'clock').fill('20:00:17');
     await submit(page, 'Update review');
@@ -197,7 +202,18 @@ async function csv(page, scripts, suffix) {
     }
     assert.equal(await ack.isChecked(), false);
     assert.match(await warning.innerText(), /drop the named timezone from 1 show\./);
+    await named(page, 'Download CSV with timezones').focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await ack.evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Tab');
+    assert.ok(await named(page, 'Download CSV').evaluate(el => el === document.activeElement));
     await layout(page, '.gp-export-panel', scripts, 'export');
+    // A native submit without the acknowledgment must retain the filters and offer a way back.
+    await submit(page, 'Download CSV');
+    assert.equal(new URL(page.url()).searchParams.get('export_notice'), 'timezone');
+    assert.match(await page.locator('.gp-csv-download [role=alert]').innerText(), /Choose the 24-column file/);
+    assert.equal(await filter.locator('option:checked').innerText(), artist);
+    assert.equal(await ack.isChecked(), false);
     const extended = await download(page, 'Download CSV with timezones');
     assert.ok(extended.startsWith(template));
     const data = extended.trimEnd().split('\r\n');
