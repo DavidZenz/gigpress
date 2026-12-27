@@ -5,15 +5,17 @@ require_once __DIR__ . '/calendar-presets.php';
 /** Count the same eligible rows as the two feeds without rendering or priming events. */
 function gigpress_calendar_counts(array $filters, bool $all_dates): array {
 	global $wpdb;
-	$params = array(GIGPRESS_NOW, GIGPRESS_NOW);
-	$sql = "SELECT COUNT(CASE WHEN s.show_expire < %s THEN 1 END) AS past,
-		COUNT(CASE WHEN s.show_expire >= %s THEN 1 END) AS upcoming
+	$params = array();
+	$past = gigpress_public_scope_sql('past');
+	$upcoming = gigpress_public_scope_sql('upcoming');
+	$sql = "SELECT COUNT(CASE WHEN $past THEN 1 END) AS past,
+		COUNT(CASE WHEN $upcoming THEN 1 END) AS upcoming
 		FROM " . GIGPRESS_SHOWS . " AS s
 		INNER JOIN " . GIGPRESS_ARTISTS . " AS a ON a.artist_id = s.show_artist_id
 		INNER JOIN " . GIGPRESS_VENUES . " AS v ON v.venue_id = s.show_venue_id
 		WHERE s.show_status != 'deleted'";
 	$sql .= gigpress_ical_filter_sql('s', $filters, $params);
-	$rows = gigpress_feed_rows($wpdb->prepare($sql, $params));
+	$rows = gigpress_feed_rows($params ? $wpdb->prepare($sql, $params) : $sql);
 	if (!isset($rows[0]->past, $rows[0]->upcoming)) throw new RuntimeException('Calendar counts unavailable.');
 	$limit = $all_dates ? gigpress_ical_past_limit() : gigpress_ical_upcoming_limit();
 	$past = $all_dates ? (int) $rows[0]->past : 0;

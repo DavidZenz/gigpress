@@ -26,12 +26,13 @@ function gigpress_feed_cdata($value) {
 function gigpress_feed_description($showdata, $show) {
 	$plain = isset($showdata['plain']) && is_array($showdata['plain']) ? $showdata['plain'] : array();
 	$html = '<ul>';
+	if (in_array($showdata['status'], array('cancelled', 'soldout'), true)) $html .= '<li>' . $showdata['ticket_link'] . '</li>';
 	$html .= '<li><strong>' . esc_html((string) $GLOBALS['gpo']['artist_label']) . ':</strong> ' . esc_html($plain['artist'] ?? '') . '</li>';
 	if (!empty($plain['tour'])) $html .= '<li><strong>' . esc_html((string) $GLOBALS['gpo']['tour_label']) . ':</strong> ' . esc_html($plain['tour']) . '</li>';
 	$html .= '<li><strong>' . esc_html__('Date', 'gigpress') . ':</strong> ' . esc_html(mysql2date($GLOBALS['gpo']['date_format_long'], $show->show_date));
 	if ($show->show_expire !== $show->show_date) $html .= ' - ' . esc_html(mysql2date($GLOBALS['gpo']['date_format_long'], $show->show_expire));
 	$html .= '</li>';
-	if (!empty($showdata['time'])) $html .= '<li><strong>' . esc_html__('Time', 'gigpress') . ':</strong> ' . esc_html($showdata['time']) . '</li>';
+	if (!empty($showdata['time_with_zone'])) $html .= '<li><strong>' . esc_html__('Time', 'gigpress') . ':</strong> ' . esc_html($showdata['time_with_zone']) . '</li>';
 	$city = (string) ($plain['city'] ?? '');
 	if (!empty($plain['state'])) $city .= ', ' . $plain['state'];
 	$html .= '<li><strong>' . esc_html__('City', 'gigpress') . ':</strong> ' . esc_html($city) . '</li>';
@@ -42,7 +43,7 @@ function gigpress_feed_description($showdata, $show) {
 	if (!empty($plain['price'])) $html .= '<li><strong>' . esc_html__('Admission', 'gigpress') . ':</strong> ' . esc_html($plain['price']) . '</li>';
 	if (!empty($plain['admittance'])) $html .= '<li><strong>' . esc_html__('Age restrictions', 'gigpress') . ':</strong> ' . esc_html($plain['admittance']) . '</li>';
 	if (!empty($plain['ticket_phone'])) $html .= '<li><strong>' . esc_html__('Box office', 'gigpress') . ':</strong> ' . esc_html($plain['ticket_phone']) . '</li>';
-	if (!empty($plain['ticket_url'])) {
+	if ($showdata['status'] === 'active' && $showdata['is_upcoming'] && !empty($plain['ticket_url'])) {
 		$html .= '<li><a href="' . esc_url($plain['ticket_url']) . '">' . esc_html($plain['ticket_label'] ?? '') . '</a></li>';
 	}
 	if (!empty($showdata['external_url'])) {
@@ -54,19 +55,8 @@ function gigpress_feed_description($showdata, $show) {
 	if (!empty($showdata['related_url'])) {
 		$html .= '<li><a href="' . esc_url($showdata['related_url']) . '">' . esc_html($GLOBALS['gpo']['related']) . '</a></li>';
 	}
-	$calendarStart = (string) ($showdata['calendar_start'] ?? '');
-	$calendarEnd = (string) ($showdata['calendar_end'] ?? '');
-	$calendarSummary = (string) ($showdata['calendar_summary'] ?? '');
-	$calendarLocation = (string) ($showdata['calendar_location'] ?? '');
-	$calendarDetails = (string) ($showdata['calendar_details'] ?? '');
-	$gcal = 'https://www.google.com/calendar/event?action=TEMPLATE&text=' . rawurlencode($calendarSummary)
-		. '&dates=' . rawurlencode($calendarStart . '/' . $calendarEnd)
-		. '&sprop=website:' . rawurlencode(GIGPRESS_URL)
-		. '&sprop=name:' . rawurlencode(gigpress_calendar_plain_text($plain['artist'] ?? ''))
-		. '&location=' . rawurlencode($calendarLocation)
-		. '&details=' . rawurlencode($calendarDetails) . '&trp=true';
-	$ical = GIGPRESS_ICAL . '&show_id=' . (int) ($showdata['id'] ?? 0);
-	$html .= '<li><a href="' . esc_url($gcal) . '">' . esc_html__('Add to Google Calendar', 'gigpress') . '</a> | <a href="' . esc_url($ical) . '">' . esc_html__('Download iCalendar', 'gigpress') . '</a></li>';
+	$actions = gigpress_public_calendar_actions($showdata);
+	if ($actions !== '') $html .= '<li>' . $actions . '</li>';
 	return $html . '</ul>';
 }
 
@@ -75,19 +65,12 @@ function gigpress_feed() {
 }
 
 function gigpress_feed_body() {
-	global $wpdb, $gpo;
+	global $gpo;
 	$charset = get_bloginfo('charset');
 	echo '<?xml version="1.0" encoding="' . gigpress_feed_xml($charset) . '"?>' . "\n";
 
-	$filter = '';
-	$filter .= isset($_GET['tour']) ? $wpdb->prepare('AND s.show_tour_id = %d ', absint($_GET['tour'])) : '';
-	$filter .= isset($_GET['artist']) ? $wpdb->prepare('AND s.show_artist_id = %d ', absint($_GET['artist'])) : '';
-	$filter .= isset($_GET['venue']) ? $wpdb->prepare('AND s.show_venue_id = %d ', absint($_GET['venue'])) : '';
-	$limit = (!empty($gpo['rss_limit'])) ? $gpo['rss_limit'] : 100;
-	$shows = gigpress_feed_rows(
-		$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_expire >= '" . GIGPRESS_NOW . "' AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $filter . "ORDER BY show_date ASC,show_time ASC LIMIT %d", $limit)
-	);
-	$shows = is_array($shows) ? $shows : array();
+	$filters = array_intersect_key($_GET, array_flip(array('artist', 'tour', 'venue')));
+	$shows = gigpress_ical_upcoming_rows($filters, gigpress_ical_upcoming_limit());
 
 	$channelTitle = (string) ($gpo['rss_title'] ?? '');
 	$channelDescription = $channelTitle;

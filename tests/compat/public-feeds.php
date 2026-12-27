@@ -229,9 +229,10 @@ function gigpress_public_feeds_query_evidence_case() {
 		$unlimitedSql = gigpress_ical_all_page_sql(0);
 		$positiveCap = 300;
 		$positiveSql = gigpress_ical_all_page_sql($positiveCap);
+		$pastScope = gigpress_public_scope_sql('past', 'past_s');
 		$rankSql = $wpdb->prepare(
-			'SELECT past_s.show_id FROM ' . GIGPRESS_SHOWS . ' AS past_s INNER JOIN ' . GIGPRESS_ARTISTS . ' AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN ' . GIGPRESS_VENUES . ' AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != \'deleted\' AND past_s.show_expire < %s ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d',
-			(string) GIGPRESS_NOW, $positiveCap
+			'SELECT past_s.show_id FROM ' . GIGPRESS_SHOWS . ' AS past_s INNER JOIN ' . GIGPRESS_ARTISTS . ' AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN ' . GIGPRESS_VENUES . ' AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != \'deleted\' AND ' . $pastScope . ' ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d',
+			$positiveCap
 		);
 		$multiCap = 10000;
 		$firstPage = $wpdb->get_results(gigpress_ical_all_page_sql($multiCap));

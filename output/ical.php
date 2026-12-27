@@ -84,17 +84,19 @@ function gigpress_ical_upcoming_limit(): int {
 	return !empty($gpo['rss_limit']) ? (int) $gpo['rss_limit'] : 100;
 }
 
-/** Both the public Upcoming feed and its sample retain the legacy sort order. */
+/** Upcoming subscriptions, downloads, RSS and previews share eligibility and tie breakers. */
 function gigpress_ical_upcoming_rows(array $input, int $limit): array {
 	global $wpdb;
 	$where = '';
 	foreach (array('show_id' => 'show_id', 'artist' => 'show_artist_id', 'tour' => 'show_tour_id', 'venue' => 'show_venue_id') as $key => $column) {
 		if (isset($input[$key])) $where .= $wpdb->prepare(" AND s.$column = %d", absint($input[$key]));
 	}
+	$eligible = gigpress_public_scope_sql('upcoming');
+	[, , $order] = gigpress_listing_order('upcoming', 'asc', 'alphabetical');
 	$sql = "SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS . " AS s LEFT JOIN " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id
 		WHERE show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id" . $where . "
-		AND s.show_expire >= %s ORDER BY s.show_date ASC, s.show_expire ASC, s.show_time ASC LIMIT %d";
-	return gigpress_feed_rows($wpdb->prepare($sql, GIGPRESS_NOW, $limit));
+		AND $eligible ORDER BY $order LIMIT %d";
+	return gigpress_feed_rows($wpdb->prepare($sql, $limit));
 }
 
 function gigpress_ical() {
@@ -186,11 +188,10 @@ function gigpress_ical_all_page_sql(int $cap, ?array $cursor = null, array $filt
 	$membership = "s.show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id";
 	if ($cap > 0) {
 		$pastFilter = gigpress_ical_filter_sql('past_s', $filters, $params);
-		$capJoin = " LEFT JOIN (SELECT past_s.show_id AS selected_past_show_id FROM " . GIGPRESS_SHOWS . " AS past_s INNER JOIN " . GIGPRESS_ARTISTS . " AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN " . GIGPRESS_VENUES . " AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != 'deleted'{$pastFilter} AND past_s.show_expire < %s ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d) AS capped_past ON capped_past.selected_past_show_id = s.show_id";
-		$params[] = (string) GIGPRESS_NOW;
+		$past = gigpress_public_scope_sql('past', 'past_s');
+		$capJoin = " LEFT JOIN (SELECT past_s.show_id AS selected_past_show_id FROM " . GIGPRESS_SHOWS . " AS past_s INNER JOIN " . GIGPRESS_ARTISTS . " AS past_a ON past_s.show_artist_id = past_a.artist_id INNER JOIN " . GIGPRESS_VENUES . " AS past_v ON past_s.show_venue_id = past_v.venue_id WHERE past_s.show_status != 'deleted'{$pastFilter} AND $past ORDER BY past_s.show_expire DESC, past_s.show_date DESC, past_s.show_time DESC, past_s.show_id DESC LIMIT %d) AS capped_past ON capped_past.selected_past_show_id = s.show_id";
 		$params[] = $cap;
-		$membership .= ' AND (s.show_expire >= %s OR capped_past.selected_past_show_id IS NOT NULL)';
-		$params[] = (string) GIGPRESS_NOW;
+		$membership .= ' AND (' . gigpress_public_scope_sql('upcoming') . ' OR capped_past.selected_past_show_id IS NOT NULL)';
 	}
 	$membership .= gigpress_ical_filter_sql('s', $filters, $params);
 	if (is_array($cursor) && count($cursor) === 4) {
