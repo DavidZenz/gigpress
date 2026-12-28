@@ -1,5 +1,22 @@
 # Project retrospective
 
+## v2.9.0 International Touring and Timezone Support
+
+Four phases, 19 plans and 38 tasks covered local time entry, international tours, publication and subscribed calendars. The [audit](milestones/v2.9.0-MILESTONE-AUDIT.md) verified all 22 requirements.
+
+### What worked
+
+- One saved show timezone kept the editor, CSV, tour changes and publication consistent. Testing the two ends of each performance separately exposed errors that a single UTC offset would hide.
+- Testing site-time schedules alongside named zones protected existing installations. The [upgrade comparisons](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md#upgrade-and-tour) followed the same records through a rejected package and a successful retry.
+- Comparing the two subscribed [calendar clients](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) with an independent expectation for each stage checked the event times a subscriber actually sees. Unchanged reads also checked for unnecessary revisions and duplicates.
+
+### What to carry forward
+
+- Keep manual offsets, midnight, unspecified times, folds, clock gaps and half-hour transitions in the test inventory. Recheck both the first and last day when paging through a mixed-zone archive.
+- Retain the client versions and refresh method with the results. An explicit refresh cannot establish when a client will poll on its own.
+- Count the tasks in the plans and compare them with the validation tables. The archive generator still reports zero tasks for these summaries. Verify every relocated evidence link and keep the raw reports byte-identical.
+- Keep the two WordPress 7.0 core deprecations under PHP 8.6 visible. Recheck them when the runtime pins change.
+
 ## v2.8.0 Show Management and Tour Scheduling
 
 Four phases, 16 plans and 32 tasks covered finding shows, reviewing edits, scheduling independent performances and moving dates. The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) confirmed all 22 requirements.
@@ -90,3 +107,4 @@ Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The 
 | Flexible imports and calendar management | 13–16 | 12 | Four native upgrades, three matching CSV transfers, a 5,000-row import and anonymous calendar checks |
 | Public listings and WordPress integration | 17–20 | 13 | Shared previews, installed blocks, independent filtered links, calendar refresh and 129 rehearsal jobs |
 | Show management and tour scheduling | 21–24 | 16 | Exact selections, independent dates, Undo, upgrade recovery and repeated calendar refreshes |
+| International touring and timezone support | 25–28 | 19 | Local-day and offset checks, both CSV widths, four installed upgrades and two subscribed calendar clients |

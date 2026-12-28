@@ -2,14 +2,12 @@
 gsd_state_version: "1.0"
 milestone: v2.9.0
 milestone_name: International Touring and Timezone Support
-current_phase: 28
-current_phase_name: Calendar Interoperability and Release Qualification
-status: completed
-stopped_at: Phase 28 complete — all phases complete
-last_updated: "2026-12-28T09:25:00Z"
+status: Awaiting next milestone
+stopped_at: Milestone v2.9.0 verified and archived
+last_updated: "2026-12-28T11:20:07Z"
 last_activity: 2026-12-28
-last_activity_desc: All four phases verified and ready for milestone audit
-state_head: 1fdf0e2c268437b482cf64614d428968b1df5380
+last_activity_desc: Milestone v2.9.0 completed and archived
+state_head: 11ad0a55e26001ca2a989d4ef73fcae303b53964
 progress:
   total_phases: 4
   completed_phases: 4
@@ -26,27 +24,12 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 28 passed all four criteria](phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md). All [22 requirements](REQUIREMENTS.md) and 19 plans have passed their phase checks. The milestone is ready for its separate audit.
+**Current focus** — [v2.9.0](milestones/v2.9.0-ROADMAP.md) is verified and archived. Publication requires validation and approval of the release candidate.
 
 ## Current Position
 
-Phase: 28 (Calendar Interoperability and Release Qualification) — COMPLETE
-Total Phases: 4
-Plan: 5 of 5 complete
-Progress: [██████████] 100%
-Status: All phases complete
-Last activity: 2026-12-28 — Phase 28 complete
-
-## Accumulated Context
-
-[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is published and verified. Its ZIP and manifest are [pinned for upgrades](../tools/release/baseline.json). Keep site-time behavior, the 23-column CSV, show and calendar identities, public URLs and custom templates. Support WordPress 7.0+ and PHP 8.3+.
-
-The [local rehearsal](phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md) passed all 129 jobs on `2095b8e`. Four upgrades from the pinned 2.8.0 installation preserved existing schedules and calendar identities. The [two clients](phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) agreed on 176 refreshes without duplicates. Phases 25–27 were reverified on the same package. PHP 8.6.1 reported the two known WordPress 7.0 core deprecations. The plugin version remains 2.8.0.
+The [audit](milestones/v2.9.0-MILESTONE-AUDIT.md) passed all 22 requirements across 19 plans and four phases. The [rehearsal](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json) passed all 129 jobs. Both [calendar clients](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) matched the installed tour. No unresolved items or waivers remain.
 
 ## Session Continuity
 
-Last Date: 2026-12-28T09:25:00Z
-Stopped At: Phase 28 complete — all phases complete
-Resume File: .planning/phases/28-calendar-interoperability-and-release-qualification/28-HANDOFF.md
-
-Run the [v2.9.0 milestone audit](phases/28-calendar-interoperability-and-release-qualification/28-HANDOFF.md) next. The [release workflow](../docs/releasing.md) and protected deployment are separate actions.
+Follow the [release guide](../docs/releasing.md) for publication. The last published baseline at closeout was 2.8.0. Start the next milestone with fresh requirements and Phase 29.

@@ -1,5 +1,21 @@
 # GigPress milestones
 
+## v2.9.0 International Touring and Timezone Support (2026-12-28)
+
+**Verified and archived** · 4 phases · 19 plans · 38 tasks · 22 of 22 requirements satisfied
+
+- Added optional venue timezones and a saved choice for each performance. Existing shows continue to follow WordPress site time. Organizers can preview the result and correct skipped or repeated local times before saving.
+- Kept local clocks, dates, relationships and IDs through scheduling, bulk edits, date moves and Undo. Added a 24-column CSV for timezone transfer and preserved the original 23-column format.
+- Published advertised times and offsets in the bundled listings. Event-day selection now follows each named timezone. Calendar downloads, Google links, RSS and structured data use the same event dates.
+- Followed twelve performances through eleven stages on both WordPress lines. Two subscribed clients in two display zones matched 176 refreshes and 2,112 displayed events.
+- Tested four single-site and network upgrades from 2.8.0. All 129 jobs passed on a [reproducible rehearsal package](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md).
+
+The implementation spans 117 commits from `4c8aa8d` through `b680234` on December 27–28. Outside planning, 107 files changed with 4,956 insertions and 444 deletions. The audit found no gaps or overrides. The published baseline at closeout was 2.8.0.
+
+[Audit](milestones/v2.9.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.9.0-ROADMAP.md) · [Requirements](milestones/v2.9.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.9.0-phases/) · [Research](milestones/v2.9.0-research/SUMMARY.md) · [Results](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json)
+
+---
+
 ## v2.8.0 Show Management and Tour Scheduling (2026-12-26)
 
 **Verified and archived** · 4 phases · 16 plans · 32 tasks · 22 of 22 requirements satisfied

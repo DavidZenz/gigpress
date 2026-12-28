@@ -2,7 +2,7 @@
 
 ## What This Is
 
-GigPress is a WordPress plugin for managing artists, venues, tours, and shows, then publishing show information on a site. Administrators can select shows across pages, review changes, schedule independent performances and reschedule shows while keeping existing links. Site owners can import schedules with saved mappings and publish live listings using shortcodes or a WordPress block. Visitors can filter a schedule, share a view and subscribe to the selected artists, tours and venues.
+GigPress helps WordPress site owners manage artists, venues, tours and shows. Organizers can schedule independent performances across timezones, review bulk changes, move dates and transfer schedules by CSV. Shortcodes, the Shows block and bundled templates publish each performance at its advertised local time. Visitors can filter a schedule, share a view and subscribe to the selected artists, tours and venues.
 
 ## Core Value
 
@@ -10,18 +10,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) is the latest verified release. The [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts. That release uses WordPress site time for all performances.
+The [v2.9.0 milestone](milestones/v2.9.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.9.0-MILESTONE-AUDIT.md) confirmed 22 requirements across 19 plans and 38 tasks. Organizers can give venues a default timezone, save a performance in a different zone or continue using WordPress site time. Existing schedules retain their original behavior. The same choice follows a show through tour edits, Undo, CSV, public listings and calendar updates.
 
-The [Phase 25 development build](phases/25-timezone-foundations/25-VERIFICATION.md) adds optional named venue defaults and saved show timezones. The editor previews the resulting local, UTC and site times before saving. Existing schedules retain the site clock, including manual offsets. The [Phase 26 build](phases/26-international-tour-management/26-VERIFICATION.md) keeps each advertised time through tour scheduling, bulk editing, date moves, Undo and CSV. The [Phase 27 build](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md) uses each saved show clock and local day in visitor listings and calendars. The [Phase 28 rehearsal](phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md) passed all 129 jobs and four installed upgrade checks. The tracked runtime version remains 2.8.0 pending the milestone audit and release decision.
+The [installed rehearsal](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md) passed 129 jobs and four upgrades from 2.8.0. [khal and Thunderbird](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) agreed on 176 refreshes across two subscriber timezones. The [release workflow](../docs/releasing.md) validates a fresh build of the versioned commit for separate approval.
 
-## Current Milestone: v2.9.0 International Touring and Timezone Support
-
-Help organizers enter a performance at the time printed on the venue's ticket. Keep that local date and time consistent through edits, publication and calendar updates. Existing shows keep their current behavior unless an administrator explicitly changes it.
-
-- [Phase 25](phases/25-timezone-foundations/25-VERIFICATION.md) verified venue defaults, per-show choices and clock-change rules.
-- [Phase 26](phases/26-international-tour-management/26-VERIFICATION.md) verified the tour workflows and both CSV formats.
-- [Phase 27](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md) verified the local clock, date selection and calendar updates across all four public views.
-- [Phase 28](phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md) verified the tour on both WordPress lines with khal and Thunderbird in Los Angeles and Auckland.
+[GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) was the published baseline at closeout. Its [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts.
 
 <details>
 <summary>Previous milestones</summary>
@@ -88,14 +81,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **BULK-01 through BULK-05** — Review status, tour, venue and ticket changes for each checked show. Protect later edits, retry failed rows and restore verified changes from private history. [Phase 22 passed all five criteria](milestones/v2.8.0-phases/22-bulk-editing/22-VERIFICATION.md).
 - ✓ **DATE-01 through DATE-05** — Create up to 100 independent shows from a finite schedule. Review each performance, correct local times, skip conflicts and retry failed dates from private results. [Phase 23 passed all five criteria](milestones/v2.8.0-phases/23-multiple-date-scheduling/23-VERIFICATION.md).
 - ✓ **MOVE-01, MOVE-02, PUB-07, FEED-09, UPD-08 and REL-12** — Move exact selections by local calendar days, skip linked conflicts and undo verified changes. Preserve original listings, subscription identities and upgrades. [Phase 24 passed all five criteria](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-VERIFICATION.md).
-- ✓ **ZONE-01 through ZONE-06** — Save venue defaults and show timezones, preview the local clock and its instant, reject ambiguous proposals and preserve existing site-time schedules. [Phase 25 passed all five criteria](phases/25-timezone-foundations/25-VERIFICATION.md).
-- ✓ **DATE-06, BULK-06, MOVE-03, BULK-07, CSV-13 and CSV-14** — Review mixed-zone performances, retain local dates and clocks through changes, restore only verified originals and transfer optional timezones alongside the classic CSV. [Phase 26 passed all five criteria](phases/26-international-tour-management/26-VERIFICATION.md).
-- ✓ **PUB-08, PUB-09, FEED-10, FEED-11, FEED-12 and PUB-10** — Show advertised local times, select each performance through its final day and publish consistent event dates, instants and cancellations on existing URLs. [Phase 27 passed all five criteria](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md).
-- ✓ **TOUR-01, ICAL-02, UPD-09 and REL-13** — Follow twelve performances through an installed upgrade and transfer, verify the displayed event changes in two subscribed clients and retain the complete rehearsal evidence. [Phase 28 passed all four criteria](phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md).
+- ✓ **ZONE-01 through ZONE-06** — Save venue defaults and show timezones, preview the local clock and its instant, reject ambiguous proposals and preserve existing site-time schedules. [Phase 25 passed all five criteria](milestones/v2.9.0-phases/25-timezone-foundations/25-VERIFICATION.md).
+- ✓ **DATE-06, BULK-06, MOVE-03, BULK-07, CSV-13 and CSV-14** — Review mixed-zone performances, retain local dates and clocks through changes, restore only verified originals and transfer optional timezones alongside the classic CSV. [Phase 26 passed all five criteria](milestones/v2.9.0-phases/26-international-tour-management/26-VERIFICATION.md).
+- ✓ **PUB-08, PUB-09, FEED-10, FEED-11, FEED-12 and PUB-10** — Show advertised local times, select each performance through its final day and publish consistent event dates, instants and cancellations on existing URLs. [Phase 27 passed all five criteria](milestones/v2.9.0-phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md).
+- ✓ **TOUR-01, ICAL-02, UPD-09 and REL-13** — Follow twelve performances through an installed upgrade and transfer, verify the displayed event changes in two subscribed clients and retain the complete rehearsal evidence. [Phase 28 passed all four criteria](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md).
 
 ### Active
 
-All 22 development requirements have phase evidence. The [milestone audit handoff](phases/28-calendar-interoperability-and-release-qualification/28-HANDOFF.md) records the remaining review and release boundary.
+No active requirements. Define the next milestone before planning Phase 29.
 
 ### Out of Scope
 
@@ -105,7 +98,7 @@ All 22 development requirements have phase evidence. The [milestone audit handof
 
 ## Context
 
-- This is a brownfield WordPress plugin implemented in procedural PHP. The map in `.planning/codebase/` predates the new scheduling workflows. The [milestone audit](milestones/v2.8.0-MILESTONE-AUDIT.md) traces the current implementation at `b75d5b0`.
+- This is a brownfield WordPress plugin implemented in procedural PHP. The map in `.planning/codebase/` predates the new scheduling workflows. The [milestone audit](milestones/v2.9.0-MILESTONE-AUDIT.md) traces the timezone implementation at `b680234`.
 - The existing plugin manages shows, artists, venues, and tours; supports public listings and feeds; and provides CSV import/export.
 - The user reported this warning on WordPress 7.1.2 with PHP 8.2: `Warning: Undefined array key "separator-gigpress" in wp-admin/includes/menu.php on line 339`. A controlled fixture now reproduces the exact core warning and identifies its fixture callback; the unavailable live site's callback remains unproven. PHP 8.2 is not part of the support target.
 - UX opportunities were identified by reading the existing source. The preferred and conflict-order admin menus were visually checked in disposable WordPress 7.1.2/PHP 8.3 cells; no live-site UI audit was performed.
@@ -125,7 +118,7 @@ All 22 development requirements have phase evidence. The [milestone audit handof
 - **Compatibility policy**: Keep the minimums clear and track currently supported upstream releases — the user requested up-to-date compatibility.
 - **Data integrity**: Existing show and related records must remain usable through the upgrade — the plugin already manages site content and user data.
 - **Extension compatibility**: Preserve theme template overrides and existing public display customization where practical — these are established plugin behaviors.
-- **Scope**: Compatibility is the first priority; the five identified UX areas are included as secondary improvements in this first delivery — selected by the user.
+- **Timezones** — Keep existing site-time schedules and venue choices intact unless an organizer explicitly changes them.
 
 ## Key Decisions
 
@@ -200,12 +193,12 @@ All 22 development requirements have phase evidence. The [milestone audit handof
 | Use each saved timezone’s local date through the inclusive end. Retain the 11:00 UTC site-time cutoff. | Straddling midnight must give the same answer in totals, filters, pages and calendars. | Phase 27 verified both sides of the date line and archive page boundaries. |
 | Derive timed event boundaries independently and keep unknown clocks date-only. | A multi-day performance can end at another UTC offset. | Phase 27 verified both offsets, real midnight, the RSS date anchor and exclusive calendar ends. |
 | Preserve existing subscription URLs and IDs. Revise the published event when its contents change. | Subscribers need changes, cancellations and Undo under the same identity. | Phase 27 verified four subscription routes and kept revisions stable through equivalent edits. |
-| Compare subscribed events in Los Angeles and Auckland using khal and Thunderbird. | A venue's local time must survive different display timezones, update and Undo. | [The client observations](phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) matched 176 refreshes across two WordPress lines with zero duplicate events. |
-| Keep milestone qualification separate from publishing. | The rehearsal uses temporary version metadata and the live workflow requires an approved build. | [The exact manifest](phases/28-calendar-interoperability-and-release-qualification/28-MANIFEST.json) and [all 129 results](phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json) identify the tested package. |
+| Compare subscribed events in Los Angeles and Auckland using khal and Thunderbird. | A venue's local time must survive different display timezones, update and Undo. | [The client observations](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) matched 176 refreshes across two WordPress lines with zero duplicate events. |
+| Keep milestone qualification separate from publishing. | The rehearsal uses temporary version metadata and the live workflow requires an approved build. | [The exact manifest](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-MANIFEST.json) and [all 129 results](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json) identify the tested package. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-28 after Phase 28.*
+*Last updated on 2026-12-28 at v2.9.0 milestone closeout.*
