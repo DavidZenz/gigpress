@@ -21,13 +21,13 @@
     {
       "number": "28",
       "name": "Calendar Interoperability and Release Qualification",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 28",
-    "label": "Discuss Phase 28 — Calendar Interoperability and Release Qualification",
-    "reason": "The public clocks, calendar revisions and upgrades passed. Decide how to qualify the same international tour in two clients and the final candidate."
+    "command": "/gsd:execute-phase 28",
+    "label": "Execute Phase 28 — Calendar Interoperability and Release Qualification",
+    "reason": "Follow the pinned installation, international tour and client tests with a clean rehearsal."
   },
-  "updated_at": "2026-12-27T19:35:27Z"
+  "updated_at": "2026-12-28T08:08:42.373Z"
 }

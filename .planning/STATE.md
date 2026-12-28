@@ -4,18 +4,18 @@ milestone: v2.9.0
 milestone_name: International Touring and Timezone Support
 current_phase: 28
 current_phase_name: Calendar Interoperability and Release Qualification
-status: Ready to discuss Phase 28
+status: Ready to execute Phase 28
 stopped_at: Phase 28 context gathered
-last_updated: "2026-12-28T08:00:51.427Z"
+last_updated: "2026-12-28T08:09:05.930Z"
 last_activity: 2026-12-27
 last_activity_desc: Verified public listings, calendar revisions and timezones in the installed plugin.
-state_head: 92082e98e497d2b024ae040c51f8290855c3233e
+state_head: b28c98174711036c0b84c5b097b348f55b058c43
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 14
+  total_plans: 19
   completed_plans: 14
-  percent: 75
+  percent: 74
 ---
 
 # Project State
@@ -30,11 +30,11 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 28 (Calendar Interoperability and Release Qualification) — READY TO DISCUSS
+Phase: 28 (Calendar Interoperability and Release Qualification) — READY TO EXECUTE
 Total Phases: 4
-Plan: 0/TBD
-Progress: [████████░░] 75%
-Status: Ready to discuss Phase 28
+Plan: 0/5
+Progress: [███████░░░] 74%
+Status: Ready to execute Phase 28
 Last activity: 2026-12-27 — Verified public listings, dates, links, subscriptions, RSS and structured data.
 
 ## Accumulated Context
@@ -49,4 +49,4 @@ Last Date: 2026-12-28T08:00:51.187Z
 Stopped At: Phase 28 context gathered
 Resume File: .planning/phases/28-calendar-interoperability-and-release-qualification/28-CONTEXT.md
 
-Start with `/gsd:discuss-phase 28` and the [handoff](phases/27-public-listings-and-calendar-accuracy/27-HANDOFF.md). Phase 28 follows the same tour through its whole lifecycle and compares two subscriber timezones in two calendar clients. Repeat upgrades and package checks on the final source. Keep the existing [release and approval process](../docs/releasing.md).
+Start with [plan 01](phases/28-calendar-interoperability-and-release-qualification/28-01-PLAN.md) and the [approved decisions](phases/28-calendar-interoperability-and-release-qualification/28-CONTEXT.md). Phase 28 follows the same tour through its whole lifecycle and compares two subscriber timezones in two calendar clients. Repeat upgrades and package checks on the final source. Keep the existing [release and approval process](../docs/releasing.md).
