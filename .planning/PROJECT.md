@@ -30,8 +30,6 @@ The [installed rehearsal](milestones/v2.9.0-phases/28-calendar-interoperability-
 
 [GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) was the published baseline at closeout. Its [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts.
 
-<details>
-
 [v2.8.0 Show Management and Tour Scheduling](milestones/v2.8.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) passed all 22 requirements across Phases 21–24 with no waivers. Administrators can search for shows, select specific performances across pages, review and undo bulk changes, schedule independent dates and move shows without replacing calendar events.
 
 The [installed exercise](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-ZIP-ACCEPTANCE.md) moved three of twelve performances, cancelled one other and marked two sold out. Six controls and every unrelated row stayed unchanged. The [rehearsal](milestones/v2.8.0-phases/24-rescheduling-and-calendar-continuity/24-RESULTS.json) passed all 129 jobs, including four upgrades from 2.7.1. The release followed on December 27, 2026.

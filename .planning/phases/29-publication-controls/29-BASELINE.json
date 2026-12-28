@@ -1,0 +1,249 @@
+{
+  "measured": "2026-12-28",
+  "purpose": "Observed public behavior on the shipped 2.9.0 ZIP before any Phase 29 changes",
+  "release": {
+    "version": "2.9.0",
+    "sha256": "153ce45ff2477e85c0682221459209501aec38ddf9509bf12685e1311bdaf330",
+    "manifest_sha256": "fa200fe8735997d666d97d9d5885049bfb76eb913dbc77a1e779a248b8e722e7",
+    "commit": "e43f6035da789a880cbdb255d1f4cf8555629ffa",
+    "workflow_run": 52286577011,
+    "zip_bytes": 638892,
+    "manifest_bytes": 14450,
+    "files": 143,
+    "database_version": "1.7"
+  },
+  "environment": {
+    "wordpress_sha256": {
+      "wordpress-7.0.9.tar.gz": "786bf2fc7b2dfa0e2cc5d7833b1e360bfec304d56bae841626b5bb9863e5ac8c",
+      "wordpress-7.1.5.tar.gz": "053857d980eaee8702c617c685948becb9be2523ba0dcbc98e4dbb2300367c79"
+    },
+    "images": {
+      "8.3": {
+        "tag": "wordpress:php8.3-apache",
+        "image": "sha256:02ef7e6591ddaf2d34d17412c4b2119a49097a125739e59ff4cac4c7866e47e8",
+        "php": "8.3.38"
+      },
+      "8.4": {
+        "tag": "wordpress:php8.4-apache",
+        "image": "sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311",
+        "php": "8.4.29"
+      },
+      "8.5": {
+        "tag": "wordpress:php8.5-apache",
+        "image": "sha256:3c32072a5633d6bb7ecaa3ed81f55c340c591523ea72622e53a1c8ab9b4f0f07",
+        "php": "8.5.14"
+      },
+      "8.6": {
+        "tag": "wordpress:php8.6-apache",
+        "image": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410",
+        "php": "8.6.1"
+      },
+      "db": {
+        "tag": "mariadb:11.4.5",
+        "image": "sha256:49117dcc565cf51aa57ac5fca59ab31213402ff0eae6ffc13c46a37b938f7e4b"
+      }
+    },
+    "timezone": "Europe/Vienna",
+    "display_subscriptions": 0,
+    "output_schema_json": "y",
+    "user_level": "edit_posts",
+    "control_shows": 26,
+    "rss_limit": 100
+  },
+  "matrix": [
+    {
+      "wordpress": "7.0.9",
+      "php": "8.3.38",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    },
+    {
+      "wordpress": "7.0.9",
+      "php": "8.4.29",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    },
+    {
+      "wordpress": "7.0.9",
+      "php": "8.5.14",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    },
+    {
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.4.29",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.5.14",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    },
+    {
+      "wordpress": "7.1.5",
+      "php": "8.6.1",
+      "contributor_matches": true,
+      "author_matches": true,
+      "cleaned_sites": 2
+    }
+  ],
+  "common_observations": {
+    "contributor": {
+      "roles": {
+        "subscriber": {
+          "manage_shows": false,
+          "publish_posts": false
+        },
+        "contributor": {
+          "manage_shows": true,
+          "publish_posts": false
+        },
+        "author": {
+          "manage_shows": true,
+          "publish_posts": true
+        },
+        "editor": {
+          "manage_shows": true,
+          "publish_posts": true
+        },
+        "administrator": {
+          "manage_shows": true,
+          "publish_posts": true
+        }
+      },
+      "post_status": "draft",
+      "show_status": "active",
+      "local": "2032-05-06 20:00:00",
+      "anonymous": {
+        "shortcode": {
+          "http": 200,
+          "venue_visible": true,
+          "show_row": true,
+          "venue_in_schema": true,
+          "subscription_link": false
+        },
+        "block": {
+          "http": 200,
+          "venue_visible": true,
+          "show_row": true,
+          "venue_in_schema": true,
+          "subscription_link": false
+        },
+        "sidebar": {
+          "http": 200,
+          "venue_visible": true,
+          "show_row": false,
+          "venue_in_schema": false,
+          "subscription_link": false
+        },
+        "draft_post": {
+          "http": 404,
+          "draft_text_visible": false
+        },
+        "rss": {
+          "http": 200,
+          "matching_items": 1,
+          "repeat_http": 304
+        },
+        "upcoming": {
+          "http": 200,
+          "events": 27,
+          "matching_events": 1,
+          "repeat_http": 304
+        },
+        "all_dates": {
+          "http": 200,
+          "events": 27,
+          "matching_events": 1,
+          "repeat_http": 304
+        },
+        "stable": {
+          "http": 200,
+          "events": 27,
+          "matching_events": 1,
+          "repeat_http": 304
+        },
+        "filtered": {
+          "http": 200,
+          "events": 1,
+          "matching_events": 1,
+          "repeat_http": 304
+        },
+        "individual": {
+          "http": 200,
+          "events": 1,
+          "matching_events": 1,
+          "repeat_http": 304
+        }
+      }
+    },
+    "author": {
+      "pairs": {
+        "now": {
+          "show_status": "soldout",
+          "post_status": "publish"
+        },
+        "show": {
+          "show_status": "cancelled",
+          "post_status": "future"
+        }
+      },
+      "anonymous": {
+        "listing": {
+          "http": 200,
+          "now_visible": true,
+          "show_visible": true,
+          "now_schema": true
+        },
+        "all_dates": {
+          "http": 200,
+          "events": 28,
+          "now": [
+            "CONFIRMED"
+          ],
+          "show": [
+            "CANCELLED"
+          ]
+        },
+        "label": {
+          "http": 200,
+          "events": 0,
+          "entity_label": true
+        },
+        "published_post": {
+          "http": 200,
+          "now_visible": true,
+          "show_visible": false,
+          "now_schema": true
+        },
+        "future_post": {
+          "http": 404,
+          "now_visible": false,
+          "show_visible": false,
+          "now_schema": false
+        }
+      }
+    }
+  }
+}
