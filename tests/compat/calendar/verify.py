@@ -4,8 +4,12 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 from reader import display, require, view
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'tools/release'))
+from matrix import UPGRADES, validate_calendar_upgrade
 
 
 def same(left, right):
@@ -45,13 +49,24 @@ def verify_reader(reader, tour, references):
 
 def verify(matrix, reports):
     require(matrix['status'] == 'PASS' and not matrix['failed'] and not matrix['missing'], 'Incomplete matrix')
-    jobs = {row['name']: row for row in matrix['results'] if row['name'].startswith('upgrade-')}
-    require(len(jobs) == len(reports) == 2, 'Expected both WordPress lines')
+    upgrades = [row for row in matrix['results'] if row['name'].startswith('upgrade-')]
+    jobs = {row['name']: row for row in upgrades}
+    require(len(jobs) == len(upgrades) == len(reports) == len(UPGRADES), 'Expected one job per WordPress line')
     pairs = {(name, zone) for name in ('khal', 'Thunderbird') for zone in ('America/Los_Angeles', 'Pacific/Auckland')}
     for report in reports:
         candidate = report['candidate']
-        job = jobs.pop('upgrade-' + candidate['wordpress'])
-        require(job['status'] == 'PASS' and job['commit'] == matrix['commit'], 'Wrong upgrade revision')
+        wp = candidate['wordpress']
+        job = jobs.pop('upgrade-' + wp, None)
+        require(wp in dict(UPGRADES) and job and job['status'] == 'PASS' and job['commit'] == matrix['commit'],
+                'Missing, duplicate or stale upgrade revision')
+        php = matrix['pins'][dict(UPGRADES)[wp]]['php']
+        validate_calendar_upgrade(job['sites'], matrix['baseline']['version'], matrix['version'], wp, php,
+                                  matrix['sha256'], matrix['manifest_sha256'])
+        for site in job['sites']:
+            require(site['status'] == 'PASS' and site['wordpress'] == wp and site['php'] == php
+                    and site['baseline'] == matrix['baseline']
+                    and all(site[key] == matrix[key] for key in ('sha256', 'manifest_sha256')),
+                    'Reader result has no matching installed upgrade')
         tour = job['sites'][0]['tour']
         source = dict(tour, transfer={k: tour['transfer'][k] for k in ('columns', 'existing', 'sha256')})
         require(same(candidate, source) and candidate['target'] == matrix['version']

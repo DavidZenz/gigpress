@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
 const fs = require('node:fs');
 const { createHash } = require('node:crypto');
 const file = name => path.join(process.env.UPDATES_WORK, name);
@@ -60,8 +61,9 @@ async function run(browser) {
     assert.equal(state.active, true);
     const preserved = async version => {
         assert.deepEqual(snapshot(), { ...state, version });
-        assert.deepEqual(await calendar(page, 'all'), original);
-        assert.deepEqual(await calendar(page, 'stable'), stable);
+        // Never print historical UID values, which can include a site administrator's email.
+        assert.ok(isDeepStrictEqual(await calendar(page, 'all'), original), 'All-dates identities changed');
+        assert.ok(isDeepStrictEqual(await calendar(page, 'stable'), stable), 'Stable identities changed');
     };
     console.error('Testing manual ZIP replacement on ' + process.argv[2]);
     await page.goto(admin + 'plugin-install.php?tab=upload');
