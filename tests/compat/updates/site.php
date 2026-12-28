@@ -48,6 +48,17 @@ if ($task === 'network') {
 	update_site_option('auto_update_plugins', is_multisite() ? array('other/other.php', $plugin) : array('other/other.php'));
 } elseif (in_array($task, array('save-preferences', 'reuse-preferences'), true)) {
 	require __DIR__ . '/preferences.php';
+} elseif ($task === 'identities') {
+	$fixture = get_option('gigpress_browser_fixture');
+	$events = array();
+	foreach ($fixture['ids'] as $id) {
+		$show = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id));
+		$dates = gigpress_event_dates($show);
+		$event = gigpress_calendar_decode_state(get_option(gigpress_calendar_state_key($id)));
+		$events[] = array_intersect_key($event, array_flip(array('regular_uid', 'all_uid', 'stable_uid', 'sequence', 'modified')))
+			+ array('start' => $dates['ical_start'], 'end' => $dates['ical_end']);
+	}
+	echo wp_json_encode(array('artist' => (int) $fixture['artist'], 'events' => $events));
 } elseif ($task === 'cold') {
 	delete_site_transient('update_plugins');
 	delete_site_transient('gigpress_release_v1');
