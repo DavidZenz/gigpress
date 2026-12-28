@@ -70,6 +70,22 @@ async function run(browser) {
     await Promise.all([page.waitForNavigation(), page.click('.update-from-upload-overwrite')]);
     await preserved(previous);
 
+    if (process.argv[2] === 'tour') {
+        const upgrade = async () => {
+            site('cold');
+            await page.goto(admin + 'plugins.php');
+            await page.locator(row + ' .update-link').waitFor();
+            const result = await update(page);
+            assert.equal(result.success, true, 'Tour site update failed');
+        };
+        const visitor = await browser.newPage({ javaScriptEnabled: false });
+        await visitor.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+        const tour = await require('./journey.cjs').journey({ page, visitor, base, site, upgrade, previous, target, file });
+        execFileSync('docker', ['compose', 'exec', '-T', 'wordpress', 'test', '!', '-s', '/tmp/gigpress-browser-errors.log']);
+        console.log(JSON.stringify({ ...tour, wordpress: state.wordpress, php: state.php,
+            sha256: digest(`gigpress-${target}.zip`), manifest_sha256: digest(`gigpress-${target}.manifest.json`) }));
+        return;
+    }
     const preferences = JSON.parse(site('save-preferences'));
     assert.equal(preferences.version, previous);
     assert.equal(preferences.events, 26);

@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 wp=${1:-7.1.5}
 php=${2:-8.3}
 mode=${3:-both}
-[[ "$wp" =~ ^7\.[0-9]+\.[0-9]+$ && "$php" =~ ^8\.[3-9]$ && "$mode" =~ ^(single|network|both)$ ]]
+[[ "$wp" =~ ^7\.[0-9]+\.[0-9]+$ && "$php" =~ ^8\.[3-9]$ && "$mode" =~ ^(single|network|both|tour)$ ]]
 node -e 'require("playwright")'
 export UPDATES_IMAGE="${UPDATES_IMAGE:-wordpress:php${php}-apache}"
 export UPDATES_DB_PASSWORD="$(openssl rand -hex 32)" COMPAT_BROWSER_PASSWORD="$(openssl rand -hex 24)"
@@ -32,7 +32,7 @@ python3 -B fixtures.py "$UPDATES_WORK" >&2
 export UPDATES_LEGACY="$(jq -er .legacy "$UPDATES_WORK/transition.json")"
 chmod 644 "$UPDATES_WORK"/*.zip "$UPDATES_WORK"/*.json
 export COMPAT_EXPECTED_WP_VERSION="$wp"
-for kind in single network; do
+for kind in tour single network; do
     [[ "$mode" == both || "$mode" == "$kind" ]] || continue
     docker compose up -d --wait --wait-timeout 120 >&2
     port=$(docker compose port wordpress 80)
@@ -57,6 +57,11 @@ for kind in single network; do
     '
     docker compose exec -T -e COMPAT_BROWSER_URL -e COMPAT_BROWSER_PASSWORD -e COMPAT_EXPECTED_WP_VERSION \
         -e COMPAT_BROWSER_MODE=seed wordpress php /compat/browser-bootstrap.php | jq -e '.status == "PASS"' >/dev/null
-    node browser.cjs "$kind"
+    if [[ "$kind" == tour && "$mode" == both ]]; then
+        # The next site receives only the data file and sanitized comparisons.
+        node browser.cjs tour > "$UPDATES_WORK/tour.json"
+    else
+        node browser.cjs "$kind" "$mode"
+    fi
     docker compose down -v --remove-orphans >&2
 done

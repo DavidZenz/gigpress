@@ -14,8 +14,22 @@ require_once ABSPATH . 'wp-admin/includes/plugin.php';
 $admin = get_user_by('login', 'browser-admin');
 wp_set_current_user($admin->ID);
 $plugin = 'gigpress/gigpress.php';
+function gigpress_check_upgrade_files(): void {
+	$manifest = json_decode(file_get_contents('/releases/gigpress-' . GIGPRESS_VERSION . '.manifest.json'), true, 512, JSON_THROW_ON_ERROR);
+	$root = WP_PLUGIN_DIR . '/gigpress/';
+	$installed = array();
+	foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+		$installed[substr($file->getPathname(), strlen($root))] = hash_file('sha256', $file->getPathname());
+	}
+	ksort($installed);
+	ksort($manifest['contents']);
+	if ($manifest['version'] !== GIGPRESS_VERSION || $installed !== $manifest['contents']) throw new RuntimeException('Installed files differ from candidate manifest');
+}
+
 $task = $argv[1];
-if ($task === 'network') {
+if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', 'transfer-rows'), true)) {
+	require __DIR__ . '/journey.php';
+} elseif ($task === 'network') {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	// Match wp-admin/network.php before switching the single-site fixture to multisite.
 	foreach ($wpdb->tables('ms_global') as $table => $prefixed) $wpdb->$table = $prefixed;
@@ -73,15 +87,7 @@ if ($task === 'network') {
 		if (!in_array(GIGPRESS_VERSION, array($transition['previous'], $transition['target']), true)) {
 			throw new RuntimeException('Unexpected installed version');
 		}
-		$manifest = json_decode(file_get_contents('/releases/gigpress-' . GIGPRESS_VERSION . '.manifest.json'), true, 512, JSON_THROW_ON_ERROR);
-		$root = WP_PLUGIN_DIR . '/gigpress/';
-		$installed = array();
-		foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
-			$installed[substr($file->getPathname(), strlen($root))] = hash_file('sha256', $file->getPathname());
-		}
-		ksort($installed);
-		ksort($manifest['contents']);
-		if ($manifest['version'] !== GIGPRESS_VERSION || $installed !== $manifest['contents']) throw new RuntimeException('Installed files differ from candidate manifest');
+		gigpress_check_upgrade_files();
 	}
 	$state = array('network'=>is_plugin_active_for_network($plugin), 'active'=>is_plugin_active($plugin),
 		'auto'=>get_site_option('auto_update_plugins'), 'settings'=>get_option('gigpress_settings'));
