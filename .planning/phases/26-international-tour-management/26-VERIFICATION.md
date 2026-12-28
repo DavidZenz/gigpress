@@ -1,6 +1,6 @@
 ---
 phase: 26-international-tour-management
-verified: "2026-12-27T19:34:55Z"
+verified: "2026-12-28T09:21:28Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -32,6 +32,13 @@ covered_files:
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-RESULTS.json
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-MANIFEST.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-MEASUREMENTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-TRANSITIONS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md
   - README.md
   - admin/bulk-apply.php
   - admin/bulk-edit.php
@@ -87,12 +94,18 @@ covered_files:
   - templates/related.php
   - templates/shows-list.php
   - templates/sidebar-list.php
+  - tests/compat/README-calendar-acceptance.md
   - tests/compat/README-international-tours.md
   - tests/compat/README-public-timezones.md
   - tests/compat/administration-list.php
   - tests/compat/browser-bootstrap.php
   - tests/compat/bulk-editing.cjs
   - tests/compat/bulk-editing.php
+  - tests/compat/calendar/Dockerfile
+  - tests/compat/calendar/clients.cjs
+  - tests/compat/calendar/reader.py
+  - tests/compat/calendar/thunderbird.py
+  - tests/compat/calendar/verify.py
   - tests/compat/csv-import.php
   - tests/compat/csv-timezones.php
   - tests/compat/custom-csv.cjs
@@ -119,9 +132,14 @@ covered_files:
   - tests/compat/tour-calendars.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/fixtures.py
+  - tests/compat/updates/journey.cjs
+  - tests/compat/updates/journey.php
   - tests/compat/updates/preferences.php
   - tests/compat/updates/run.sh
   - tests/compat/updates/site.php
+  - tests/compat/updates/subscriptions.cjs
+  - tests/compat/updates/tour-data.cjs
+  - tests/compat/updates/transfer.cjs
   - tools/package-release.py
   - tools/release/baseline.json
   - tools/release/candidate.py
@@ -129,8 +147,9 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/spreadsheet.py
+  - tools/release/test_calendar_proof.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:cebfb41f0b373d92f72203fb62f3d647d1cb2873956e947682ff7ad8ea2c315d"
+covered_digest: "v2:sha256:2b98881c91a7227a7e95802dde9cd206b88e365e49f26078d07cf6ae232f0aa6"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -165,6 +184,14 @@ The [Phase 27 rehearsal](../27-public-listings-and-calendar-accuracy/27-RESULTS.
 - Nine administration jobs each passed 11 mixed entry and 21 bulk checks. Nine import jobs each passed 18 timezone transfer checks. [Spreadsheet acceptance](../27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md) retained both CSV formats including the optional timezone, with no formulas and matching re-exports.
 - Both [installed browser runs](../../../tests/compat/international-tours.cjs) repeated the creation, bulk edit, move and Undo paths, now following the published subscription through the edits. [Additional route checks](../../../tests/compat/public-zone-revisions.php) distinguish an effective clock change from a venue-only change and compare ID, revision and start on Undo.
 - The [clock sweep](../27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md) repeated invalid end, span and date-only checks on every PHP line. All six tour requirements remain verified.
+
+## Phase 28 recheck · December 28, 2026
+
+The [complete rehearsal](../28-calendar-interoperability-and-release-qualification/28-RESULTS.json) passed all 129 jobs on `2095b8e` after changes to the shared upgrade and release checks. The [runtime measurements](../28-calendar-interoperability-and-release-qualification/28-TRANSITIONS.json) use the same ZIP and PHP image digests.
+
+The [installed tour](../28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) exercised the same twelve IDs, including real midnight and an untimed two-day show, across eleven stages. The two WordPress lines agreed on the eleven change counts. All three Undo actions restored the advertised dates, zones and effective times. The 24-column file transferred all twelve shows to a separate installation. The existing 23-column, custom mapping and timezone spreadsheet checks passed as well as the 5,000-row selection case.
+
+The [Phase 26 sweep](26-TRANSITIONS.md#reproduce) checked 341,232 invalid ends plus 113,744 timed and 113,744 date-only spans across PHP 8.3–8.6. Each of the nine complete administration jobs included eleven scheduling and 21 bulk tour assertions. All six international tour requirements remain verified.
 
 ## Scope of the result
 

@@ -1,6 +1,6 @@
 ---
 phase: 25-timezone-foundations
-verified: "2026-12-27T19:34:54Z"
+verified: "2026-12-28T09:21:28Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -34,6 +34,13 @@ covered_files:
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-RESULTS.json
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-MANIFEST.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-MEASUREMENTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-TRANSITIONS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md
   - README.md
   - admin/bulk-apply.php
   - admin/bulk-fields.php
@@ -73,12 +80,18 @@ covered_files:
   - templates/related.php
   - templates/shows-list.php
   - templates/sidebar-list.php
+  - tests/compat/README-calendar-acceptance.md
   - tests/compat/README-public-timezones.md
   - tests/compat/README-timezones.md
   - tests/compat/administration-entry.php
   - tests/compat/administration-list.php
   - tests/compat/administration-timezones.php
   - tests/compat/browser-bootstrap.php
+  - tests/compat/calendar/Dockerfile
+  - tests/compat/calendar/clients.cjs
+  - tests/compat/calendar/reader.py
+  - tests/compat/calendar/thunderbird.py
+  - tests/compat/calendar/verify.py
   - tests/compat/fixtures/public-clocks.php
   - tests/compat/fixtures/upgrade-preservation/1.0.php
   - tests/compat/fixtures/upgrade-preservation/1.1.php
@@ -105,9 +118,14 @@ covered_files:
   - tests/compat/tour-calendars.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/fixtures.py
+  - tests/compat/updates/journey.cjs
+  - tests/compat/updates/journey.php
   - tests/compat/updates/preferences.php
   - tests/compat/updates/run.sh
   - tests/compat/updates/site.php
+  - tests/compat/updates/subscriptions.cjs
+  - tests/compat/updates/tour-data.cjs
+  - tests/compat/updates/transfer.cjs
   - tests/compat/upgrade-preservation-migrations.php
   - tools/package-release.py
   - tools/release/baseline.json
@@ -116,8 +134,9 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/spreadsheet.py
+  - tools/release/test_calendar_proof.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:267274a6b56f8bcd42f36f2a8e2fc5cde0672a114a30d8af8b4f4060ebb41243"
+covered_digest: "v2:sha256:983319112798c289a1adcf8dc3b5baf2bd18ffd32c2a717290ce8a4b81a0a72e"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -159,6 +178,14 @@ The [Phase 27 rehearsal](../27-public-listings-and-calendar-accuracy/27-RESULTS.
 - The 16 full hardening jobs each retained the original 31 clock assertions. Nine administration jobs repeated the 46 entry and six list checks. Both installed WordPress lines passed the editor and venue lifecycle checks.
 - With the new labels and day rule, the [packaged helpers](../27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md) passed 568,720 earlier probes and the additional day, offset and date-only checks across all 419 timezone choices on each supported PHP line. This includes the original 11:00 UTC rule for site-time rows.
 - [Four upgrades](../27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md) preserved published listings, custom templates, review fingerprints and 52 calendar IDs per site. All six foundation requirements remain verified.
+
+## Phase 28 recheck · December 28, 2026
+
+The [complete rehearsal](../28-calendar-interoperability-and-release-qualification/28-RESULTS.json) passed all 129 jobs on `2095b8e` after changes to the shared upgrade and release checks. The [runtime measurements](../28-calendar-interoperability-and-release-qualification/28-TRANSITIONS.json) use the same ZIP and PHP image digests.
+
+[Zone defaults and copy behavior](../../../tests/compat/timezones.cjs) passed on both installed WordPress lines. Each of the 16 complete hardening jobs checked all 31 clock assertions. The [four native upgrade checks](../28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md#upgrade-and-tour) retained the original site clocks, activation, schema, relationships, review fingerprints and 78 distinct feed UIDs per installation.
+
+The [Phase 25 sweep](25-TRANSITIONS.md#reproduce) ran against the extracted rehearsal ZIP on PHP 8.3–8.6. Across the four pinned runtimes it found no mismatches in 568,720 local clock probes at 113,744 transitions. The installed tour retained its original +05:45 clocks through upgrade and venue edits. Explicitly naming Kathmandu did not change the instant or revision. All six timezone requirements remain verified.
 
 ## Scope of the result
 

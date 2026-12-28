@@ -1,6 +1,6 @@
 ---
 phase: 27-public-listings-and-calendar-accuracy
-verified: "2026-12-27T19:35:15Z"
+verified: "2026-12-28T09:21:28Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -30,6 +30,13 @@ covered_files:
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-UI-SPEC.md
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-VALIDATION.md
   - .planning/phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACCEPTANCE.md
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-MANIFEST.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-MEASUREMENTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-TRANSITIONS.json
+  - .planning/phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md
   - README.md
   - admin/bulk-store.php
   - admin/calendar-builder.php
@@ -75,10 +82,16 @@ covered_files:
   - templates/shows-list.php
   - templates/sidebar-list-start.php
   - templates/sidebar-list.php
+  - tests/compat/README-calendar-acceptance.md
   - tests/compat/README-public-timezones.md
   - tests/compat/administration-timezones.php
   - tests/compat/browser-bootstrap.php
   - tests/compat/calendar-builder.cjs
+  - tests/compat/calendar/Dockerfile
+  - tests/compat/calendar/clients.cjs
+  - tests/compat/calendar/reader.py
+  - tests/compat/calendar/thunderbird.py
+  - tests/compat/calendar/verify.py
   - tests/compat/custom-csv.cjs
   - tests/compat/fixtures/public-clocks.php
   - tests/compat/hardening-archive-bench.php
@@ -110,9 +123,14 @@ covered_files:
   - tests/compat/tour-calendars.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/fixtures.py
+  - tests/compat/updates/journey.cjs
+  - tests/compat/updates/journey.php
   - tests/compat/updates/preferences.php
   - tests/compat/updates/run.sh
   - tests/compat/updates/site.php
+  - tests/compat/updates/subscriptions.cjs
+  - tests/compat/updates/tour-data.cjs
+  - tests/compat/updates/transfer.cjs
   - tests/compat/visitor-filters.cjs
   - tests/compat/visitor-filters.php
   - tools/package-release.py
@@ -122,8 +140,9 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/spreadsheet.py
+  - tools/release/test_calendar_proof.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:6f182ca970aeb51b8ab7a703cbc57be9c2d002f3f0138a4e9419e02dc8881fa9"
+covered_digest: "v2:sha256:c1b0215a8efe2f325cc9f37316b3de788ce21811e7f7f4ff01c9a5bb75341fda"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -150,6 +169,14 @@ All five [roadmap criteria](../../ROADMAP.md#phase-27-public-listings-and-calend
 - The plan summaries trace [day selection](27-01-SUMMARY.md), [public clocks](27-02-SUMMARY.md), [calendar output](27-03-SUMMARY.md), [revisions](27-04-SUMMARY.md) and [installed checks](27-05-SUMMARY.md) to their changes and tests. GSD verified each plan’s structure, files and links.
 - [Code review](27-REVIEW.md), [security verification](27-SECURITY.md) and [interface review](27-UI-REVIEW.md) found no open blockers. The interface checks used English Chromium. They did not measure spoken screen-reader output.
 - [All 129 jobs](27-RESULTS.json) passed against one source revision. [Package verification](27-ZIP-ACCEPTANCE.md) covers identical builds, four upgrades from 2.8.0, installed visitor checks, spreadsheets, archive performance and known WordPress core diagnostics.
+
+## Phase 28 recheck · December 28, 2026
+
+The [complete rehearsal](../28-calendar-interoperability-and-release-qualification/28-RESULTS.json) passed all 129 jobs on `2095b8e` after changes to the shared upgrade and release checks. The [runtime measurements](../28-calendar-interoperability-and-release-qualification/28-TRANSITIONS.json) use the same ZIP and PHP image digests.
+
+Both installed visitor jobs repeated the [public timezone checks](../../../tests/compat/README-public-timezones.md). Each of the 16 full hardening jobs covered all 66 public date and output assertions and 17 identity and paging assertions. The four upgrade installations retained all original subscription identities. The [calendar clients](../28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) agreed on local dates, instants and cancellations through 176 repeated refreshes. The paging exercise traversed 5,783 eligible rows once each across 58 pages.
+
+The [Phase 27 sweep](27-TRANSITIONS.md#reproduce) ran against the extracted ZIP on PHP 8.3–8.6. Its 422,322 local-day comparisons, 29,224 site cutoffs and 211,161 event checks of each kind returned no mismatches. The ZIP and manifest digests match the original Phase 27 run. All six public and feed requirements remain verified.
 
 ## Scope of the result
 
