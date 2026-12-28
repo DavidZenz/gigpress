@@ -35,10 +35,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Calendar Interoperability and Release Qualification
 
-- [ ] **TOUR-01**: A maintainer can follow the same international tour through entry, transfer, rescheduling, Undo and publication from the installed candidate ZIP.
-- [ ] **ICAL-02**: A maintainer can document how an additional calendar client displays and refreshes a subscribed international tour, with the existing repeatable client check as a reference.
-- [ ] **UPD-09**: An administrator can upgrade a verified 2.8.0 installation on a single site and a network while retaining schedules, settings, prior reviews, published views and calendar identities.
-- [ ] **REL-13**: A maintainer can reproduce the candidate ZIP and manifest and verify the full compatibility suite against the reviewed candidate before making a publication decision.
+- [x] **TOUR-01**: A maintainer can follow the same international tour through entry, transfer, rescheduling, Undo and publication from the installed candidate ZIP.
+- [x] **ICAL-02**: A maintainer can document how an additional calendar client displays and refreshes a subscribed international tour, with the existing repeatable client check as a reference.
+- [x] **UPD-09**: An administrator can upgrade a verified 2.8.0 installation on a single site and a network while retaining schedules, settings, prior reviews, published views and calendar identities.
+- [x] **REL-13**: A maintainer can reproduce the candidate ZIP and manifest and verify the full compatibility suite against the reviewed candidate before making a publication decision.
 
 The [previous register](milestones/v2.8.0-REQUIREMENTS.md#future-requirements) reserved ICAL-02 for more calendar-client evidence. Phase 28 covers observed behavior in an additional client. Each client still controls its refresh interval and how much history it displays.
 
@@ -78,9 +78,9 @@ The [previous register](milestones/v2.8.0-REQUIREMENTS.md#future-requirements) r
 | FEED-11 | Phase 27 | Complete |
 | FEED-12 | Phase 27 | Complete |
 | PUB-10 | Phase 27 | Complete |
-| TOUR-01 | Phase 28 | Pending |
-| ICAL-02 | Phase 28 | Pending |
-| UPD-09 | Phase 28 | Pending |
-| REL-13 | Phase 28 | Pending |
+| TOUR-01 | Phase 28 | Complete |
+| ICAL-02 | Phase 28 | Complete |
+| UPD-09 | Phase 28 | Complete |
+| REL-13 | Phase 28 | Complete |
 
-All 22 requirements map to one phase each. [Phase 25 verified six](phases/25-timezone-foundations/25-VERIFICATION.md). [Phase 26 verified another six](phases/26-international-tour-management/26-VERIFICATION.md). [Phase 27 verified the six public and calendar requirements](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md). Eighteen are complete. Phase 28 owns the final four.
+All 22 requirements map to one phase each. [Phase 25 verified six](phases/25-timezone-foundations/25-VERIFICATION.md). [Phase 26 verified another six](phases/26-international-tour-management/26-VERIFICATION.md). [Phase 27 verified the six public and calendar requirements](phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md). [Phase 28 verified the final four](phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md). All 22 have passed their phase checks. The milestone audit remains separate.

@@ -21,13 +21,13 @@
     {
       "number": "28",
       "name": "Calendar Interoperability and Release Qualification",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 28 · 18 of 19 milestone plans complete · qualification in progress"
+    "command": "/gsd:audit-milestone",
+    "label": "Audit v2.9.0",
+    "reason": "All four phases and 19 plans passed. Review the 22 requirements before archiving the milestone."
   },
-  "updated_at": "2026-12-28T08:44:51Z"
+  "updated_at": "2026-12-28T09:25:00Z"
 }

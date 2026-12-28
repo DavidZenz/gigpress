@@ -16,12 +16,14 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 [22 requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 25 baseline](phases/25-timezone-foundations/25-BASELINE.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
 
+All 19 plans across the four phases are complete. [The next step is the v2.9.0 milestone audit](phases/28-calendar-interoperability-and-release-qualification/28-HANDOFF.md).
+
 ## Phases
 
 - [x] **Phase 25: Timezone Foundations** - Administrators can give a show the right local time without changing the meaning of existing schedules. (completed 2026-12-27)
 - [x] **Phase 26: International Tour Management** - Organizers can schedule, change and transfer a tour across timezones while keeping each performance at its advertised local time. (completed 2026-12-27)
 - [x] **Phase 27: Public Listings and Calendar Accuracy** - Visitors can read the performance time at the venue and add the same event to their calendars from any supported public view. (completed 2026-12-27)
-- [ ] **Phase 28: Calendar Interoperability and Release Qualification** - Maintainers can demonstrate that an international tour survives a real upgrade and refreshes correctly in calendar software.
+- [x] **Phase 28: Calendar Interoperability and Release Qualification** - Maintainers can demonstrate that an international tour survives a real upgrade and refreshes correctly in calendar software. (completed 2026-12-28)
 
 ## Phase Details
 
@@ -109,13 +111,15 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 **Canonical refs**: `tests/compat/tour-calendars.cjs`, `tests/compat/tour-client.py`, `tests/compat/updates/browser.cjs`, `tools/release/baseline.json`, `tools/release/candidate.py`, `tools/release/matrix.py`, `docs/releasing.md`, `.github/workflows/release.yml`
 **UI hint**: no
-**Plans**: 4/5 plans executed
+**Plans**: 5/5 plans complete
 
 - [x] 28-01 — Check all four calendar routes through the installed upgrade
 - [x] 28-02 — Exercise one international tour from entry through Undo
 - [x] 28-03 — Observe subscriptions from Los Angeles and Auckland
 - [x] 28-04 — Require complete evidence and document reproduction
-- [ ] 28-05 — Qualify the final rehearsal and preserve the audit record
+- [x] 28-05 — Qualify the final rehearsal and preserve the audit record
+
+[Phase 28 verification](phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md) · [Installed results](phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md) · [Client checks](phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) · [Milestone audit handoff](phases/28-calendar-interoperability-and-release-qualification/28-HANDOFF.md)
 
 ## Progress
 
@@ -124,4 +128,4 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 | 25. Timezone Foundations | 4/4 | Complete | 2026-12-27 |
 | 26. International Tour Management | 5/5 | Complete | 2026-12-27 |
 | 27. Public Listings and Calendar Accuracy | 5/5 | Complete | 2026-12-27 |
-| 28. Calendar Interoperability and Release Qualification | 4/5 | In progress | — |
+| 28. Calendar Interoperability and Release Qualification | 5/5 | Complete | 2026-12-28 |
