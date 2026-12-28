@@ -128,6 +128,57 @@ function observer({ visitor, base, site }, fixture, ids) {
     return { observe, history };
 }
 
+async function applyDefaults(page, admin, fixture) {
+    const { venueForm } = require('../timezones.cjs');
+    for (const [i, row] of expected('zoned').entries()) {
+        if (row.zone) await venueForm(page,
+            admin + 'gigpress-venues&gpaction=edit&venue_id=' + fixture.venues[i], '', row.zone);
+    }
+}
+
+async function select(page, admin, ids, command) {
+    await page.goto(admin + 'gigpress-shows&scope=all&limit=300&gp_from=' + year + '-03-01&gp_through=' + year + '-12-20');
+    for (const id of ids) await page.locator('#gp-select-show-' + id).press('Space');
+    await submit(page, command);
+}
+
+async function change(page, admin, ids, field, value, count) {
+    await select(page, admin, ids, 'Edit selected shows');
+    await page.locator('[name="gp_modes[' + field + ']"]').selectOption('set');
+    await page.locator('[name="gp_values[' + field + ']"]').selectOption(value);
+    await submit(page, 'Review changes');
+    await submit(page, 'Confirm changes');
+    const status = await page.locator('.gp-bulk').getByRole('status').innerText();
+    assert.ok(status.includes('Changed ' + count + ' · Unchanged ' + (ids.length - count) + ' · Conflicts 0 · Failed 0'), status);
+}
+
+async function undo(page, count = 1) {
+    await submit(page, count === 1 ? 'Undo changes' : 'Undo rescheduling');
+    const status = await page.locator(count === 1 ? '.gp-bulk' : '.gp-move').getByRole('status').innerText();
+    assert.ok(status.includes('Restored ' + count + ' · Undo skipped 0 · Undo failed 0'), status);
+}
+
+async function revisions(page, admin, ids, observe) {
+    await change(page, admin, [ids[3]], 'show_timezone', 'America/New_York', 1);
+    await observe('edit');
+    await undo(page);
+    await observe('editUndo');
+
+    await select(page, admin, moves.map(i => ids[i]), 'Reschedule selected shows');
+    await page.getByLabel('Number of days').fill('2');
+    await submit(page, 'Preview dates');
+    await submit(page, 'Move 3 shows');
+    assert.match(await page.locator('.gp-move').getByRole('status').innerText(), /Moved 3 · Skipped 0 · Failed 0/);
+    await observe('move');
+    await undo(page, 3);
+    await observe('moveUndo');
+
+    await change(page, admin, [ids[4]], 'show_status', 'cancelled', 1);
+    await observe('cancel');
+    await undo(page);
+    await observe('cancelUndo');
+}
+
 async function journey(input) {
     const { page, base, site, upgrade, previous, target } = input;
     const admin = base + '/wp-admin/admin.php?page=';
@@ -139,7 +190,16 @@ async function journey(input) {
     await upgrade();
     assert.equal(site('journey-verify'), target);
     await observe('upgrade');
-    return { source: previous, target, year, shows: ids.length, history };
+    await applyDefaults(page, admin, fixture);
+    await observe('defaults');
+    // Naming Kathmandu changes a stored setting while keeping its +05:45 instant.
+    await change(page, admin, ids, 'show_timezone', 'venue', 10);
+    await observe('zoned');
+    const transfer = await require('./transfer.cjs').send(page, admin, input.file);
+    await observe('transfer');
+    await revisions(page, admin, ids, observe);
+    assert.deepEqual(history.map(entry => entry.stage), stages);
+    return { source: previous, target, year, shows: ids.length, history, transfer };
 }
 
 module.exports = { journey };

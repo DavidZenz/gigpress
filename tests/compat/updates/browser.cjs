@@ -161,6 +161,11 @@ async function run(browser) {
     assert.equal(result.success, true, result.data?.errorMessage);
     await reuse(target);
     await require('../timezones.cjs').upgradedVenue(page, base);
+    const tour = process.argv[3] === 'both' && !network ? await require('./transfer.cjs').receive({
+        page, visitor, base, site, file, candidate: { wordpress: state.wordpress, php: state.php,
+            source: previous, target, sha256: digest(`gigpress-${target}.zip`),
+            manifest_sha256: digest(`gigpress-${target}.manifest.json`) }
+    }) : undefined;
     await visitor.close();
     await page.goto(admin + 'plugins.php');
     assert.equal(await page.locator(row).count(), 0);
@@ -168,7 +173,7 @@ async function run(browser) {
     site('inactive');
     execFileSync('docker', ['compose','exec','-T','wordpress','test','!','-s','/tmp/gigpress-browser-errors.log']);
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
-        chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true, subscriptionRoutes,
+        chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true, subscriptionRoutes, tour,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
         timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
