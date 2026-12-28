@@ -33,7 +33,7 @@ function utc(date, clock, offset) {
     return new Date(ms).toISOString().slice(0, 19).replaceAll(/[-:]/g, '') + 'Z';
 }
 
-function expected(stage) {
+function expected(stage, tourYear = year) {
     if (!stages.includes(stage)) throw new Error('Unknown tour stage');
     const zoned = stages.indexOf(stage) >= stages.indexOf('zoned');
     return source.map(([month, clock, zone, first, final = first], index) => {
@@ -41,7 +41,7 @@ function expected(stage) {
         if (stage === 'edit' && index === 3) [zone, first, final] = [ny, -240, -240];
         const move = stage === 'move' && moves.includes(index);
         if (move && index === 0) first = final; // Two days later the spring change is already over.
-        const date = day(year + '-' + month, move ? 2 : 0), last = day(date, 1);
+        const date = day(tourYear + '-' + month, move ? 2 : 0), last = day(date, 1);
         const status = stage === 'cancel' && index === 4 ? 'cancelled' : 'active';
         return {
             date, last, clock: clock || '00:00:01', zone, status,

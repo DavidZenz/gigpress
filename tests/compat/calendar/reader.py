@@ -37,6 +37,22 @@ def display(rows, zone):
                'CANCELLED' if row['status'] == 'cancelled' else 'CONFIRMED', row['sequence'])
 
 
+def view(client, expected):
+    def label(point):
+        return point.strftime('%A, %B %-d, %Y at %H:%M' if isinstance(point, datetime)
+                              else '%A, %B %-d, %Y All Day')
+
+    def clock(point):
+        return point.strftime('%H:%M') if isinstance(point, datetime) else ''
+
+    if client == 'Thunderbird':
+        return sorted((name, label(first), label(last), status)
+                      for name, first, last, status, _ in expected)
+    require(client == 'khal', 'Unknown calendar reader')
+    return sorted((name, first.strftime('%Y-%m-%d'), last.strftime('%Y-%m-%d'),
+                   clock(first), clock(last), status) for name, first, last, status, _ in expected)
+
+
 def command(name, *args):
     exe = Path(sys.executable).parent / name
     return subprocess.check_output([exe, '-c', root / (name + '.conf'), *args],
@@ -96,11 +112,7 @@ def check(expected):
     actual = sorted(tuple(row[field] for field in fields)
                     for line in output.splitlines() if line for row in json.loads(line))
 
-    def clock(point):
-        return point.strftime('%H:%M') if isinstance(point, datetime) else ''
-
-    wanted = sorted((name, first.strftime('%Y-%m-%d'), last.strftime('%Y-%m-%d'),
-                     clock(first), clock(last), status) for name, first, last, status, _ in expected)
+    wanted = view('khal', expected)
     require(actual == wanted, f'khal display mismatch in {zone}: {set(actual) ^ set(wanted)}')
     return actual
 

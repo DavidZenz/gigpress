@@ -1,5 +1,4 @@
 """Observe a read-only Thunderbird subscription on an isolated virtual desktop."""
-from datetime import datetime
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
@@ -15,7 +14,7 @@ from uuid import uuid4
 
 import pyatspi
 
-from reader import display, require, validate
+from reader import display, require, validate, view
 
 
 def emit(**payload):
@@ -130,12 +129,7 @@ def open_calendar():
 
 
 def read_table(table, rows, zone):
-    def label(point):
-        return point.strftime('%A, %B %-d, %Y at %H:%M' if isinstance(point, datetime)
-                              else '%A, %B %-d, %Y All Day')
-
-    wanted = sorted((name, label(first), label(last), status)
-                    for name, first, last, status, _ in display(rows, zone))
+    wanted = view('Thunderbird', display(rows, zone))
     states = {'Canceled': 'CANCELLED', 'Confirmed': 'CONFIRMED'}
     deadline = time.monotonic() + 16
     previous = None
