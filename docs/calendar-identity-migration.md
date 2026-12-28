@@ -39,7 +39,7 @@ Only the exact stored `00:00:01` value means an unspecified clock time. Blank CS
 
 For an all-day event on June 10, iCalendar and Google Calendar use June 11 as the exclusive end. Untimed JSON-LD events use dates and include the last advertised date. RSS uses local midnight as its timestamp for untimed events. A timed show with no separate end has no iCalendar end property. Its Google link repeats the start instant.
 
-**In development for 2.9.0.** An existing show with no explicit timezone follows WordPress, including manual offsets, and retains the 11:00 UTC daily cutoff. An explicit timezone, including UTC, stays with the show. GigPress uses midnight in that timezone to determine whether the last advertised day has ended. The venue default only affects a show when applied by the organizer.
+An existing show with no explicit timezone follows WordPress, including manual offsets, and retains the 11:00 UTC daily cutoff. An explicit timezone, including UTC, stays with the show. GigPress uses midnight in that timezone to determine whether the last advertised day has ended. The venue default only affects a show when applied by the organizer.
 
 GigPress resolves each timed boundary separately. A multi-day show can have different offsets on its first and last dates. New clock choices must identify a single real instant. An existing ambiguous clock keeps the original PHP interpretation when displayed.
 

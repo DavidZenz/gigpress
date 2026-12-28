@@ -19,7 +19,7 @@ The show partial continues to receive `$showdata` and `$class`, along with `$art
 
 ## Show times and calendar actions
 
-For GigPress 2.9.0 development, the original `$showdata['time']` still contains just the formatted clock. To adopt the bundled labels, use `$showdata['time_with_zone']` in `shows-list.php` and `related.php`. It is an HTML text fragment ready for display. It stays empty for an unspecified time. Midnight is a valid clock.
+In GigPress 2.9.0, the original `$showdata['time']` still contains just the formatted clock. To adopt the bundled labels, use `$showdata['time_with_zone']` in `shows-list.php` and `related.php`. It is an HTML text fragment ready for display. It stays empty for an unspecified time. Midnight is a valid clock.
 
 `$showdata['timezone_label']` contains only the escaped timezone text. It is empty for a show on site time or a date without a clock. The bundled `sidebar-list.php` adds the time line only when this label is present. Read the show’s saved timezone even if the venue now has a different default.
 

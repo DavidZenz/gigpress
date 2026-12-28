@@ -2,6 +2,15 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.9.0 =
+
+* Set a default timezone for a venue or choose one for an individual show. Existing shows keep using WordPress site time until you change them. Changing a venue default leaves saved performances alone.
+* Preview the local time, UTC and your site’s time before saving. GigPress flags skipped or repeated times at either end of a performance when the clocks change.
+* Schedule a tour across timezones, review bulk changes and move dates while keeping the advertised local times. Undo restores the previous timezone and protects later edits.
+* Use the new 24-column CSV to transfer show timezones. The original 23-column format and saved mappings still work. GigPress warns before an export would lose named timezones.
+* Show the advertised local time and UTC offset in bundled listings. Calendar links, downloads, RSS and structured data use the offset for the performance date. Existing calendar subscriptions keep their URLs and event IDs.
+* Back up your site, then update from 2.8.0 under Plugins or Network Admin → Plugins. No conversion of existing schedules is required.
+
 = 2.8.0 =
 
 * Find shows by name, show number, date range, status, artist, tour or venue. Select performances across pages and review exactly which shows you checked.

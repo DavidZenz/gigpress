@@ -8,7 +8,9 @@ Under **Assets**, choose `gigpress-<version>.zip` for WordPress. The matching `.
 
 **Requires WordPress 7.0+ and PHP 8.3+.** Tested through WordPress 7.1.
 
-**New in 2.8.0** · [Find and select shows](#find-and-select-shows-in-the-admin-screen) · [Edit several shows](#edit-several-shows-at-once) · [Schedule multiple dates](#schedule-several-dates-at-once) · [Reschedule shows](#reschedule-existing-shows)
+**New in 2.9.0** · [Choose a show timezone](#choose-the-timezone-for-a-show) · [Check public show times](#what-time-will-visitors-see) · [Transfer timezones by CSV](#move-shows-with-csv) · [Share calendars](#share-a-calendar-or-rss-feed)
+
+**Manage a tour** · [Find and select shows](#find-and-select-shows-in-the-admin-screen) · [Edit several shows](#edit-several-shows-at-once) · [Schedule multiple dates](#schedule-several-dates-at-once) · [Reschedule shows](#reschedule-existing-shows)
 
 ## About this fork
 
@@ -21,7 +23,7 @@ Get updates from [this repository’s releases](https://github.com/DavidZenz/gig
 1. **Updating an existing site?** Back up the database, plugin directory and theme overrides. Test the update on a staging copy first. Keep the existing GigPress data in place.
 2. Download the `gigpress-<version>.zip` **release asset**. GitHub’s automatic source archives include development files and use a different directory name.
 3. In WordPress, open **Plugins → Add Plugin → Upload Plugin**, select the ZIP and choose **Install Now**. For an update, choose **Replace current with uploaded**. Activate GigPress if needed.
-4. Check the site timezone under **Settings → General**. It supplies the default timezone for shows and calendar exports.
+4. Check the site timezone under **Settings → General**. Shows use it unless you save a named timezone for the performance.
 
 On a site with an existing archive, check a past show, an upcoming show and any custom templates after updating. Keep the calendar identity options in your database backup. The [calendar migration guide](docs/calendar-identity-migration.md) explains how large archives initialize and how existing subscriptions keep their event IDs.
 
@@ -58,7 +60,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 ### Choose the timezone for a show
 
-**In development for 2.9.0.** Existing shows keep following the timezone under **Settings → General**, including a manually selected offset. You can leave every venue and show on site time.
+Existing shows keep following the timezone under **Settings → General**, including a manually selected offset. You can leave every venue and show on site time.
 
 1. In **GigPress → Venues**, set **Default timezone** to a city such as `America/New_York`, UTC or WordPress site time. The same choice is available when you create a venue while adding a show.
 2. Enter the local date and time printed on the ticket. A new show starts with **Use venue default**. You can choose a different **Show timezone** for a single performance.
@@ -69,7 +71,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 **Not specified** keeps the event date-only. Use `00:00:00` for midnight. GigPress reserves `00:00:01` for an unspecified time.
 
-**International tours in 2.9.0 development** — You can also [schedule several dates](#schedule-several-dates-at-once), [edit a selection](#edit-several-shows-at-once), [move a tour](#reschedule-existing-shows) and [transfer show timezones by CSV](#move-shows-with-csv). Check the local and UTC times in admin before publishing.
+**International tours** — You can also [schedule several dates](#schedule-several-dates-at-once), [edit a selection](#edit-several-shows-at-once), [move a tour](#reschedule-existing-shows) and [transfer show timezones by CSV](#move-shows-with-csv). Check the local and UTC times in admin before publishing.
 
 ### Schedule several dates at once
 
@@ -80,7 +82,7 @@ Open **GigPress → Add a show → Multiple dates** to create up to 100 independ
 3. Choose **Review dates** to check every date in order. **Change** adjusts one performance’s venue, local time or timezone. **Use shared details** removes its override. **Edit schedule** changes the shared choices. Check the revised preview, especially if you removed or repeated a date. A local time that occurs twice or disappears during a clock change needs correction.
 4. Choose **Create** with the displayed count within 15 minutes. Each saved show gets its own ID and edit link. Editing one leaves the others alone. **Cancel** leaves all shows unchanged.
 
-In 2.9.0, **Copy the venue default** takes the timezone from each performance’s venue when you save. A named override such as `Europe/London` or **WordPress site time** takes precedence. For a July tour, 20:00 in London is 19:00 UTC and 20:00 in New York is 00:00 UTC the next day. Check both ends of a multi-day performance. If a venue changes after review, check the skipped row and review it again.
+**Copy the venue default** takes the timezone from each performance’s venue when you save. A named override such as `Europe/London` or **WordPress site time** takes precedence. For a July tour, 20:00 in London is 19:00 UTC and 20:00 in New York is 00:00 UTC the next day. Check both ends of a multi-day performance. If a venue changes after review, check the skipped row and review it again.
 
 GigPress skips repeated performances and existing shows with the same artist, venue, date and time, including sold-out and cancelled shows. Shows in Trash do not count. GigPress checks again when you confirm and leaves existing shows untouched.
 
@@ -104,11 +106,11 @@ Use **Review selection** to see exactly which shows you checked. **Clear selecti
 ### Edit several shows at once
 
 1. Check shows on one or more pages and choose **Edit selected shows**. You can also start from **Review selection**.
-2. Choose **Set** for each field to change. You can set the status, an existing active tour, an existing venue, price, ticket URL or ticket phone. In 2.9.0, you can also set the show timezone. **Keep unchanged** preserves each show's own value. Choose **Clear** to remove a tour or ticket detail. Status and venue are required.
+2. Choose **Set** for each field to change. You can set the status, an existing active tour, an existing venue, show timezone, price, ticket URL or ticket phone. **Keep unchanged** preserves each show's own value. Choose **Clear** to remove a tour or ticket detail. Status and venue are required.
 3. Choose **Review changes** and compare the current and proposed values for each show. Choose **Edit choices** to correct them, **Cancel** to return to the selection, or **Confirm changes** within 15 minutes.
 4. Check the result for each show. If the show, its destination or the interpretation of its clock changed, check the conflicting shows again from the list. **Review failed shows** lets you retry only database failures.
 
-In 2.9.0, changing the venue alone keeps the saved timezone. To change it, choose **Set** under **Show timezone**. Choose **Copy each destination venue’s default**, **WordPress site time** or a named timezone. The advertised date and local time stay fixed. Compare the UTC times in **Review changes**. Undo restores the previous timezone as well as any changed venue.
+Changing the venue alone keeps the saved timezone. To change it, choose **Set** under **Show timezone**. Choose **Copy each destination venue’s default**, **WordPress site time** or a named timezone. The advertised date and local time stay fixed. Compare the UTC times in **Review changes**. Undo restores the previous timezone as well as any changed venue.
 
 Open **GigPress → Shows → Bulk edit history** to see your own results for 24 hours, even if a show no longer matches your filters. **Undo changes** restores each verified show's original values once. GigPress skips later edits and unavailable original venues or tours. If a restore fails, **Retry failed Undo** only retries those failures. Trash has its own Undo.
 
@@ -121,7 +123,7 @@ Bulk editing requires InnoDB for the WordPress options and GigPress tables so th
 3. Compare the original and proposed dates. Use **Change dates** to try another interval, **Cancel** to return to your selection, or **Move** with the displayed count to confirm within 15 minutes.
 4. Check the results. GigPress checks again when you confirm. It skips changed shows, missing or repeated local times and slots occupied by the same artist at the same venue, date and time. Cancelled and sold-out shows still occupy their slots.
 
-In 2.9.0 each performance uses its own saved timezone. Check the original and proposed offsets at both ends. A 20:00 show can move across a daylight saving change and still start at 20:00 locally. An unavailable or repeated local time needs correction before moving that show.
+Each performance uses its own saved timezone. Check the original and proposed offsets at both ends. A 20:00 show can move across a daylight saving change and still start at 20:00 locally. An unavailable or repeated local time needs correction before moving that show.
 
 If Friday’s show moves into Saturday’s slot, Saturday’s show must also be able to move. GigPress moves both together or leaves both in place. Other shows can still move.
 
@@ -131,7 +133,7 @@ Open **GigPress → Shows → Rescheduling history** for your private results on
 
 ### What time will visitors see?
 
-**In development for 2.9.0.** The Shows block, shortcode, sidebar and related shows display the advertised clock for a performance with a saved timezone. Visitors in different countries see the same time. For a July show at 20:00, for example, they’ll see **20:00 New York time (UTC−04:00)** in a 24-hour format. If the offset changes during a multi-day show, both offsets appear. A show without a time lists only its dates.
+The Shows block, shortcode, sidebar and related shows display the advertised clock for a performance with a saved timezone. Visitors in different countries see the same time. For a July show at 20:00, for example, they’ll see **20:00 New York time (UTC−04:00)** in a 24-hour format. If the offset changes during a multi-day show, both offsets appear. A show without a time lists only its dates.
 
 For shows with a saved timezone, **Today** and **Upcoming** use midnight in that timezone. A performance stays upcoming through its last local day. Shows that follow WordPress site time keep the existing 11:00 UTC rollover. GigPress sorts shows by advertised date and time, so a change of timezone alone won’t reorder the tour.
 
@@ -206,7 +208,7 @@ Open **GigPress → Settings → Feeds** and find the **Calendar subscription bu
 
 A subscription can pick up rescheduled or cancelled shows. Importing an ICS file once gives you a snapshot.
 
-**In development for 2.9.0.** Keep using your existing subscription URL. Google Calendar links and iCalendar files use the performance’s actual instant. The calendar app can display it in a different timezone. A date-only show on July 19–20 uses July 21 as the exclusive end in the file. RSS uses the local offset for timed shows and keeps a midnight date stamp for shows with no advertised hour.
+Keep using your existing subscription URL. Google Calendar links and iCalendar files use the performance’s actual instant. The calendar app can display it in a different timezone. A date-only show on July 19–20 uses July 21 as the exclusive end in the file. RSS uses the local offset for timed shows and keeps a midnight date stamp for shows with no advertised hour.
 
 On a cancelled show, the bundled listing offers **Download cancellation (iCalendar)** and removes the ticket and Google Calendar links. The event keeps its ID on each subscription. When a published change affects the event, the next refresh carries a new revision. Unchanged refreshes keep the same revision.
 
@@ -246,7 +248,7 @@ Save the file as UTF-8. Each file can contain up to 5,000 shows and must fit wit
 
 **GigPress CSV** — Keep all 23 headers in their original order. This format uses WordPress site time, even at venues with a named default. Choose **Validate and preview CSV**.
 
-**Show timezones in 2.9.0** — Choose **Download CSV with timezones** or the 24-column template. The extra column comes last and is named `Show timezone`. Fill it on every row. Use a timezone from the show editor, such as `Europe/Vienna`, or enter `site` in lowercase. Blank values, abbreviations such as `CET` and numeric offsets such as `+01:00` need correction.
+**Show timezones** — Choose **Download CSV with timezones** or the 24-column template. The extra column comes last and is named `Show timezone`. Fill it on every row. Use a timezone from the show editor, such as `Europe/Vienna`, or enter `site` in lowercase. Blank values, abbreviations such as `CET` and numeric offsets such as `+01:00` need correction.
 
 | Show timezone | What the destination saves |
 | --- | --- |
@@ -259,7 +261,7 @@ The 23-column **Download CSV** option warns how many named choices would be lost
 **Custom CSV** — Choose **Map custom CSV** for a promoter’s schedule with a header row and up to 100 columns.
 
 1. Check the first five records. If the columns look wrong, choose comma, semicolon or tab and select **Apply separator**.
-2. Check the suggested matches. Assign Date, Artist, Venue, City and Country once each. Use the country codes in GigPress, such as `AT` for Austria and `UK` for the United Kingdom. Map optional fields or choose **Ignore**. In 2.9.0, map **Show timezone** to keep named choices. Existing profiles without this field use site time. To associate existing posts, check **Include related-post associations** at upload and map the destination site's post IDs.
+2. Check the suggested matches. Assign Date, Artist, Venue, City and Country once each. Use the country codes in GigPress, such as `AT` for Austria and `UK` for the United Kingdom. Map optional fields or choose **Ignore**. Map **Show timezone** to keep named choices. Existing profiles without this field use site time. To associate existing posts, check **Include related-post associations** at upload and map the destination site's post IDs.
 3. Choose `YYYY-MM-DD`, `DD.MM.YYYY`, `DD/MM/YYYY` or `MM/DD/YYYY` for all dates. Use 24-hour times such as `19:30` or `19:30:15`. Leave Time blank when unknown. Midnight is `00:00`.
 4. Choose **Review mapped shows** and open a row to compare values. For example, `03/04/2026` means 3 April with day first and 4 March with month first. Confirm the interpretation of ambiguous dates or use **Back to mapping** to change it without uploading again.
 

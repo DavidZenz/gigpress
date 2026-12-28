@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.8.0
+Stable tag: 2.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,17 +19,27 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 * Manage artists, venues, tours, and shows from the WordPress admin, then reuse those details for future events.
 * Search across the schedule and review bulk edits or date changes for selected performances.
 * Schedule up to 100 independent performances from a list of dates or a weekly pattern.
+* Set optional venue and show timezones, preview the local clock and publish the correct calendar time.
 * Record show dates and times, multi-day events, venue details, admission and price information, ticket links, and notes.
 * Publish listings with the GigPress Shows block, the `[gigpress_shows]` shortcode, a widget or PHP template functions.
 * Choose artists, tours and venues by name in the Listing Builder and let visitors filter and share a schedule.
 * Link a show to a WordPress post and display its details with the related-show tools.
 * Provide RSS and iCalendar feeds, show-specific Google Calendar and iCalendar links, and Schema.org/Event structured data.
-* Import and export GigPress CSV files using the established 23-column format. Filter exports by artist, tour, and date; matching shows are left unchanged during import.
+* Transfer show timezones in the 24-column CSV or keep using the original 23-column format. Filter exports by artist, tour and date. Matching shows stay unchanged during import.
 * Customize show displays with theme templates and CSS without editing plugin files.
 
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.9.0 =
+
+* Set a default timezone for a venue or choose one for an individual show. Existing shows keep using WordPress site time until you change them. Changing a venue default leaves saved performances alone.
+* Preview the local time, UTC and your site’s time before saving. GigPress flags skipped or repeated times at either end of a performance when the clocks change.
+* Schedule a tour across timezones, review bulk changes and move dates while keeping the advertised local times. Undo restores the previous timezone and protects later edits.
+* Use the new 24-column CSV to transfer show timezones. The original 23-column format and saved mappings still work. GigPress warns before an export would lose named timezones.
+* Show the advertised local time and UTC offset in bundled listings. Calendar links, downloads, RSS and structured data use the offset for the performance date. Existing calendar subscriptions keep their URLs and event IDs.
+* Back up your site, then update from 2.8.0 under Plugins or Network Admin → Plugins. No conversion of existing schedules is required.
 
 = 2.8.0 =
 
@@ -139,6 +149,12 @@ If the ZIP, checksum, plugin identity or requirements cannot be verified, the up
 
 GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
 
+= Do I need to change existing shows after updating? =
+
+No. Existing shows follow the timezone under Settings → General, including a manual offset. Set an optional default in GigPress → Venues. When adding a show, enter the date and time printed on the ticket, choose the timezone and select Preview time. When editing or copying a show, choose Use venue default to apply a new default.
+
+A show with a named timezone stays upcoming through its last day in that timezone. Site-time shows keep the existing 11:00 UTC rollover. Calendar apps can display the same performance in the subscriber’s timezone. See the [timezone guide](https://github.com/DavidZenz/gigpress#choose-the-timezone-for-a-show).
+
 = How do I manage several shows at once? =
 
 In GigPress → Shows, apply filters and check the performances you want across pages. Choose Review selection, then Edit selected shows or Reschedule selected shows. To add new performances, use GigPress → Add a show → Multiple dates. You can adjust one date without changing the others.
@@ -169,9 +185,9 @@ Visitors can narrow your selection, choose Apply filters and share the resulting
 
 = Can I import shows from another GigPress site? =
 
-Yes. Export the shows as CSV and import the file on the destination site. Keep the 23 column headers in their original order. You can also download a blank template. Each file can contain up to 5,000 shows and must fit within both the 2 MB limit and your site's upload limit.
+Yes. Export the shows as CSV and import the file on the destination site. Use Download CSV with timezones to keep named choices. Its 24th column, Show timezone, takes a name such as Europe/Vienna or the lowercase value site for the destination site's own time. The original 23-column format uses site time. Keep the headers of the chosen template in order. Each file can contain up to 5,000 shows and must fit within both the 2 MB limit and your site's upload limit.
 
-For a different layout, choose **Map custom CSV**. Check the separator, match the columns and choose a date format. Save the mapping as a private profile to reuse it on this site.
+For a different layout, choose **Map custom CSV**. Check the separator, match the columns and choose a date format. Map Show timezone to keep named choices. Existing mappings without this field use site time. Save the mapping as a private profile to reuse it on this site.
 
 On either import path, select the Ready rows you want. Download the problem report to review conflicts and correct the source file. GigPress checks for duplicates and conflicts again at confirmation and leaves matching shows unchanged. Correct skipped rows in the source CSV and preview them again. Reviews expire after 15 minutes. On Multisite, each site keeps its own pending review for each user.
 

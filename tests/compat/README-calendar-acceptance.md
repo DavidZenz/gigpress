@@ -25,11 +25,11 @@ export GIGPRESS_TOUR_PYTHON="$work/venv/bin/python"
 export GIGPRESS_TOUR_REPORTS="$work/observations"
 export GIGPRESS_CALENDAR_PYTHON="$GIGPRESS_TOUR_PYTHON"
 export GIGPRESS_CALENDAR_DIR="$work/reference"
-python3 -B tools/release/candidate.py --rehearse 2.9.0 --jobs 2 --output "$work/candidate"
+python3 -B tools/release/candidate.py --rehearse 2.9.1 --jobs 2 --output "$work/candidate"
 python3 -B tests/compat/calendar/verify.py "$work/candidate/compatibility.json" "$work/observations" --save "$work/clients.json"
 ```
 
-Use a version higher than the published baseline. For a cached run add `--cache DIRECTORY` to the candidate command as described in the release guide. The last two environment variables enable the [earlier four-feed check](PUBLIC-BROWSER.md#tour-calendar-subscription-acceptance) in both visitor jobs. Verify the 16 separate `checks.json` files, one per WordPress version, script mode and route. Each must contain four stages with two refreshes and twelve shows.
+For a rehearsal, use a version higher than both the checkout and the published baseline. To test a committed release candidate newer than the baseline, omit `--rehearse 2.9.1`. For a cached run add `--cache DIRECTORY` to the candidate command as described in the release guide. The last two environment variables enable the [earlier four-feed check](PUBLIC-BROWSER.md#tour-calendar-subscription-acceptance) in both visitor jobs. Verify the 16 separate `checks.json` files, one per WordPress version, script mode and route. Each must contain four stages with two refreshes and twelve shows.
 
 For a focused diagnosis, run `bash tests/compat/updates/run.sh 7.1.5 8.3 tour` or `bash tests/compat/updates/run.sh 7.0.9 8.6 both`. The first stops before the separate import. The second includes both upgrades and reimport. To reuse an existing rehearsal, set `GIGPRESS_CANDIDATE_DIR` to its absolute output path and `GIGPRESS_TARGET` to its version. Otherwise the standalone fixture builds a temporary candidate. Use a fresh private observations directory for every run. Existing results cannot be overwritten.
 
