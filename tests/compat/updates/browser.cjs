@@ -70,6 +70,8 @@ async function run(browser) {
     await Promise.all([page.waitForNavigation(), page.click('.update-from-upload-overwrite')]);
     await preserved(previous);
 
+    const candidate = { wordpress: state.wordpress, php: state.php, source: previous, target,
+        sha256: digest(`gigpress-${target}.zip`), manifest_sha256: digest(`gigpress-${target}.manifest.json`) };
     if (process.argv[2] === 'tour') {
         const upgrade = async () => {
             site('cold');
@@ -80,10 +82,9 @@ async function run(browser) {
         };
         const visitor = await browser.newPage({ javaScriptEnabled: false });
         await visitor.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
-        const tour = await require('./journey.cjs').journey({ page, visitor, base, site, upgrade, previous, target, file });
+        const tour = await require('./journey.cjs').journey({ page, visitor, base, site, upgrade, candidate, file });
         execFileSync('docker', ['compose', 'exec', '-T', 'wordpress', 'test', '!', '-s', '/tmp/gigpress-browser-errors.log']);
-        console.log(JSON.stringify({ ...tour, wordpress: state.wordpress, php: state.php,
-            sha256: digest(`gigpress-${target}.zip`), manifest_sha256: digest(`gigpress-${target}.manifest.json`) }));
+        console.log(JSON.stringify(tour));
         return;
     }
     const preferences = JSON.parse(site('save-preferences'));
@@ -162,9 +163,7 @@ async function run(browser) {
     await reuse(target);
     await require('../timezones.cjs').upgradedVenue(page, base);
     const tour = process.argv[3] === 'both' && !network ? await require('./transfer.cjs').receive({
-        page, visitor, base, site, file, candidate: { wordpress: state.wordpress, php: state.php,
-            source: previous, target, sha256: digest(`gigpress-${target}.zip`),
-            manifest_sha256: digest(`gigpress-${target}.manifest.json`) }
+        page, visitor, base, site, file, candidate
     }) : undefined;
     await visitor.close();
     await page.goto(admin + 'plugins.php');

@@ -73,7 +73,7 @@ async function listings(visitor, base, pages, ids, rows) {
     }
 }
 
-function observer({ visitor, base, site }, fixture, ids) {
+function observer({ visitor, base, site }, fixture, ids, clients) {
     const urls = routes(base, fixture.artist);
     const history = [];
     let original, previous;
@@ -122,6 +122,10 @@ function observer({ visitor, base, site }, fixture, ids) {
         const counts = { zoned: 9, edit: 1, editUndo: 1, move: 3, moveUndo: 3, cancel: 1, cancelUndo: 1 };
         assert.equal(changes, counts[stage] || 0);
         history.push({ stage, changes, cancelled: ref.filter(row => row.status === 'cancelled').length });
+        if (clients) await clients.observe(stage, ref.map((row, i) => ({
+            room: row.room, start: row.start, end: row.end, status: row.status,
+            sequence: feeds.filtered.get(original[i].all_uid).sequence
+        })));
         previous = feeds;
         console.error('Verified tour step ' + stage);
     }
@@ -180,26 +184,34 @@ async function revisions(page, admin, ids, observe) {
 }
 
 async function journey(input) {
-    const { page, base, site, upgrade, previous, target } = input;
+    const { page, base, site, upgrade, candidate, visitor } = input;
+    const { source: previous, target } = candidate;
     const admin = base + '/wp-admin/admin.php?page=';
     const fixture = JSON.parse(site('journey-prepare'));
     assert.equal(fixture.version, previous);
     const ids = await schedule(page, admin, fixture);
-    const { observe, history } = observer(input, fixture, ids);
-    await observe('baseline');
-    await upgrade();
-    assert.equal(site('journey-verify'), target);
-    await observe('upgrade');
-    await applyDefaults(page, admin, fixture);
-    await observe('defaults');
-    // Naming Kathmandu changes a stored setting while keeping its +05:45 instant.
-    await change(page, admin, ids, 'show_timezone', 'venue', 10);
-    await observe('zoned');
-    const transfer = await require('./transfer.cjs').send(page, admin, input.file);
-    await observe('transfer');
-    await revisions(page, admin, ids, observe);
-    assert.deepEqual(history.map(entry => entry.stage), stages);
-    return { source: previous, target, year, shows: ids.length, history, transfer };
+    const clients = require('../calendar/clients.cjs').open({ visitor, url: routes(base, fixture.artist).filtered });
+    try {
+        const { observe, history } = observer(input, fixture, ids, clients);
+        await observe('baseline');
+        await upgrade();
+        assert.equal(site('journey-verify'), target);
+        await observe('upgrade');
+        await applyDefaults(page, admin, fixture);
+        await observe('defaults');
+        // Naming Kathmandu changes a stored setting while keeping its +05:45 instant.
+        await change(page, admin, ids, 'show_timezone', 'venue', 10);
+        await observe('zoned');
+        const transfer = await require('./transfer.cjs').send(page, admin, input.file);
+        await observe('transfer');
+        await revisions(page, admin, ids, observe);
+        assert.deepEqual(history.map(entry => entry.stage), stages);
+        const result = { ...candidate, year, shows: ids.length, history, transfer };
+        clients?.save(result);
+        return result;
+    } finally {
+        await clients?.close();
+    }
 }
 
 module.exports = { journey };
