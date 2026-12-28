@@ -109,12 +109,12 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 
 **Canonical refs**: `tests/compat/tour-calendars.cjs`, `tests/compat/tour-client.py`, `tests/compat/updates/browser.cjs`, `tools/release/baseline.json`, `tools/release/candidate.py`, `tools/release/matrix.py`, `docs/releasing.md`, `.github/workflows/release.yml`
 **UI hint**: no
-**Plans**: 5 plans
+**Plans**: 4/5 plans executed
 
-- [ ] 28-01 — Check all four calendar routes through the installed upgrade
-- [ ] 28-02 — Exercise one international tour from entry through Undo
-- [ ] 28-03 — Observe subscriptions from Los Angeles and Auckland
-- [ ] 28-04 — Require complete evidence and document reproduction
+- [x] 28-01 — Check all four calendar routes through the installed upgrade
+- [x] 28-02 — Exercise one international tour from entry through Undo
+- [x] 28-03 — Observe subscriptions from Los Angeles and Auckland
+- [x] 28-04 — Require complete evidence and document reproduction
 - [ ] 28-05 — Qualify the final rehearsal and preserve the audit record
 
 ## Progress
@@ -124,4 +124,4 @@ An organizer enters the time printed on the ticket. GigPress keeps that time thr
 | 25. Timezone Foundations | 4/4 | Complete | 2026-12-27 |
 | 26. International Tour Management | 5/5 | Complete | 2026-12-27 |
 | 27. Public Listings and Calendar Accuracy | 5/5 | Complete | 2026-12-27 |
-| 28. Calendar Interoperability and Release Qualification | 0/5 | In progress | — |
+| 28. Calendar Interoperability and Release Qualification | 4/5 | In progress | — |

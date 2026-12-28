@@ -5,17 +5,17 @@ milestone_name: International Touring and Timezone Support
 current_phase: 28
 current_phase_name: Calendar Interoperability and Release Qualification
 status: executing
-stopped_at: Phase 28 context gathered
-last_updated: "2026-12-28T08:10:36.533Z"
+stopped_at: Phase 28 qualification in progress
+last_updated: "2026-12-28T08:44:51Z"
 last_activity: 2026-12-28
-last_activity_desc: Phase 28 execution started
-state_head: e1faf256fed70fc5c8020ebe9602823e8915c836
+last_activity_desc: The installed tour and reader checks passed on both WordPress lines. Full rehearsal running.
+state_head: 4d45d8bfcdecdb1d233a11bdff4eb2580266df48
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 19
-  completed_plans: 14
-  percent: 74
+  completed_plans: 18
+  percent: 95
 ---
 
 # Project State
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 28 (Calendar Interoperability and Release Qualification) — EXECUTING
 Total Phases: 4
-Plan: 1 of 5
-Progress: [███████░░░] 74%
+Plan: 5 of 5
+Progress: [█████████░] 95%
 Status: Executing Phase 28
-Last activity: 2026-12-28 — Phase 28 execution started
+Last activity: 2026-12-28 — Installed upgrades and client checks passed. Both builds of the full rehearsal matched.
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ The [local rehearsal](phases/27-public-listings-and-calendar-accuracy/27-ZIP-ACC
 
 ## Session Continuity
 
-Last Date: 2026-12-28T08:00:51.187Z
-Stopped At: Phase 28 context gathered
-Resume File: .planning/phases/28-calendar-interoperability-and-release-qualification/28-CONTEXT.md
+Last Date: 2026-12-28T08:44:51Z
+Stopped At: Phase 28 qualification in progress
+Resume File: .planning/phases/28-calendar-interoperability-and-release-qualification/28-05-PLAN.md
 
-Start with [plan 01](phases/28-calendar-interoperability-and-release-qualification/28-01-PLAN.md) and the [approved decisions](phases/28-calendar-interoperability-and-release-qualification/28-CONTEXT.md). Phase 28 follows the same tour through its whole lifecycle and compares two subscriber timezones in two calendar clients. Repeat upgrades and package checks on the final source. Keep the existing [release and approval process](../docs/releasing.md).
+[Plans 01–04](ROADMAP.md#phase-28-calendar-interoperability-and-release-qualification) passed their focused checks. The [full qualification](phases/28-calendar-interoperability-and-release-qualification/28-05-PLAN.md) is running from `2095b8e`. Recheck all three preceding phase records against the result before closing Phase 28. Keep the existing [release and approval process](../docs/releasing.md).
