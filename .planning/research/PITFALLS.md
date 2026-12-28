@@ -1,0 +1,30 @@
+# Pitfalls Research
+
+GigPress 2.10.0 · Show Drafts and Scheduled Announcements · December 28, 2026
+
+## Failure cases that should drive acceptance
+
+| Phase | Failure | How to expose it | Required behavior |
+| --- | --- | --- | --- |
+| 29 | Saving a draft also publishes its linked article | Exercise the default automatic post setting with a contributor and a publisher. Include a post dated today and one dated for the performance. | A private save cannot create a public or independently scheduled announcement. A pre-existing article keeps its own state. |
+| 29 | A role loses access between opening and submitting a form | Change the management setting or the user's capabilities before save, restore, bulk edit, import or retry. | Reauthorize the action before creating any records. Retain safe form values. Follow the [WordPress capability model](https://developer.wordpress.org/reference/functions/current_user_can/). |
+| 29 | Only the listing template hides private shows | Put a draft first under a limit of one. Give it a new month, artist, tour and venue. Probe the block, sidebar, JSON-LD, related post, visitor choices, RSS and calendars. | The original public show remains first. Nobody can infer a private date from the title, menu, count, filename, link or an empty response. |
+| 29 | A schema default hides an archive or publishes unfinished work | Upgrade populated sites with active, sold-out, cancelled and trashed rows. Interrupt and resume migration. Reopen a prior Undo. | Preserve visibility, status and identity. Recognize historical rows explicitly. Block a partial or unsupported schema safely. |
+| 30 | A valid editor session makes a cached page show drafts | Open a private preview, then make an ordinary request as the same editor, a different account and a visitor. Inspect the [cache headers](https://developer.wordpress.org/reference/functions/wp_get_nocache_headers/). | Only the authorized preview exposes the selected private records. The public page and public block remain identical for everyone. |
+| 30 | A selection changes after review | Change one row, switch site or account, replay a confirmation, or retry a partial failure. | Apply only authorized and still eligible rows. Report the actual result and prevent duplicate changes. A [nonce](https://developer.wordpress.org/apis/security/nonces/) cannot by itself enforce one-time execution. |
+| 30 | An export or copy silently publishes a private date | Mix a published, draft and scheduled row. Copy one, then round-trip legacy and timezone CSV files with a saved mapping. | Copy privately and keep the original unchanged. Prevent a publication state being lost in transfer. Explain exclusions before download. |
+| 31 | The tour trickles out one callback at a time | Turn off WP-Cron, bypass background work and request different routes just before and exactly at the deadline. | The whole reviewed set is eligible at one instant on the origin. [WP-Cron depends on requests](https://developer.wordpress.org/plugins/cron/). |
+| 31 | A clock change or stale timer reveals dates early | Use missing and repeated wall times, change the site zone and postpone twice. Run stale and repeated callbacks if any exist. | Reject ambiguous input or resolve it explicitly. Honor only the latest committed instruction. Preserve performance clocks and prior public dates. |
+| 31 | Cancelling an announcement sends cancellation notices | Cancel before the deadline, then cross the old deadline. Separately cancel an already public performance. | The first set stays private. The public performance retains its identity with the [calendar cancellation status](https://www.rfc-editor.org/rfc/rfc5545#section-3.8.1.11). |
+| 32 | An old ETag returns 304 after release | Replay the original tag using GET and HEAD before and after the threshold, then repeat with the new tag. | An unchanged representation can return 304. A changed one returns 200 with a fresh validator. HEAD has no body. Check [conditional requests](https://www.rfc-editor.org/rfc/rfc9110#section-13.1.2) and the [feed implementation](../../lib/feed-response.php). |
+| 32 | Calendar software duplicates a moved show | Record each route's UID and revision, publish a private show, reschedule it, cancel it and refresh an existing subscription. | Follow the [UID](https://www.rfc-editor.org/rfc/rfc5545#section-3.8.4.7) and [sequence](https://www.rfc-editor.org/rfc/rfc5545#section-3.8.7.4) rules of the existing route. Keep already public controls unchanged. |
+
+## Less visible cases
+
+- **Eligibility and labels.** [Filtered calendar names](../../lib/calendar-selection.php) can exist for an empty selection. Test a valid public artist without dates, an entity introduced solely for a draft and a public artist with private tour dates. Do not equate every empty subscription with a missing entity.
+- **Pagination.** In [all-dates selection](../../output/ical.php), exercise both sides of the 100-row page boundary, equal sort keys, a small history cap and a future date. A request that straddles the announcement must use a consistent cutoff from start to finish.
+- **Identity.** Upgrading or editing a draft must leave existing public UIDs and revisions alone. Compare route by route. The site-wide legacy and stable feeds have different identity rules.
+- **Recovery.** Reject a stale review, show what changed and let the organizer review the current records. Distinguish an unavailable database from a successful empty calendar. Rehearse a version mismatch and recovery with a matching database backup before recommending rollback.
+- **Caching outside the plugin.** A pre-rendered page, remote subscriber or CDN can retain an earlier response. Verify what GigPress serves on a fresh request and on revalidation. Document refresh and purge requirements. Never promise delivery at a particular second to every device or recall of an earlier public copy.
+
+The [release guide](../../docs/releasing.md) remains authoritative for packaging. Successful checks against 2.9.0 are baseline evidence. Phase 32 must verify the actual candidate independently.
