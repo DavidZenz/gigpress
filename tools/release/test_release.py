@@ -160,6 +160,16 @@ def passing_report(commit, checksum, manifest_checksum):
                                      reviewFingerprintsPreserved=True, retry=True, unavailable=True, inactive=True,
                                      subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
+                for site in row['sites']:
+                    site['subscriptionRoutes'] = dict(upcoming=26, all=26, stable=26, filtered=26, distinct=78, reads=24)
+                stages = [('baseline', 0), ('upgrade', 0), ('defaults', 0), ('zoned', 9), ('transfer', 0),
+                          ('edit', 1), ('editUndo', 1), ('move', 3), ('moveUndo', 3), ('cancel', 1), ('cancelUndo', 1)]
+                row['sites'][0]['tour'] = dict(
+                    source=pin['version'], target=target, wordpress=wp, php=php, year=2027, shows=12,
+                    sha256=checksum, manifest_sha256=manifest_checksum,
+                    history=[dict(stage=s, changes=n, cancelled=int(s == 'cancel')) for s, n in stages],
+                    transfer=dict(columns=24, existing=12, imported=12, reexported=True,
+                                  sha256='6cc6de4c4c4ab05b12dcace9c2f0995fd45c3c84468ce2c3ff8d1429b46f656e'))
         rows.append(row)
     return dict(commit=commit, version=target, builds=2, sha256=checksum, status='PASS', purpose='release',
                 baseline=pin, manifest_sha256=manifest_checksum,
@@ -440,6 +450,76 @@ class ReleaseTest(unittest.TestCase):
                         with self.subTest(wp=site['wordpress'], mode=site['mode'], field=key, value=value), \
                                 self.assertRaisesRegex(ValueError, 'missing ZIP upgrade evidence'):
                             matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_each_calendar_subscription_before_and_after_upgrade(self):
+        for row in self.report['results']:
+            for index, site in enumerate(row.get('sites', [])):
+                routes = site['subscriptionRoutes']
+                variants = [None, [], {}, dict(routes, extra=0)]
+                for key in routes:
+                    variants.append({k: v for k, v in routes.items() if k != key})
+                    variants.extend(dict(routes, **{key: v}) for v in (0, str(routes[key]), float(routes[key])))
+                for value in variants:
+                    data = deepcopy(self.report)
+                    changed = next(item for item in data['results'] if item['name'] == row['name'])['sites'][index]
+                    if value is None:
+                        del changed['subscriptionRoutes']
+                    else:
+                        changed['subscriptionRoutes'] = value
+                    with self.subTest(job=row['name'], site=site['mode'], routes=value), self.assertRaises(ValueError):
+                        matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_complete_tour_on_both_wordpress_lines(self):
+        for row in (item for item in self.report['results'] if 'sites' in item):
+            tour = row['sites'][0]['tour']
+            history, transfer = tour['history'], tour['transfer']
+            bad = [None, {}, [], dict(tour, extra='unknown'), dict(tour, history=history[:-1]),
+                   dict(tour, history=history[::-1]), dict(tour, history=history + history[:1]),
+                   dict(tour, history=[history[0]] + history[:-1]), dict(tour, history=None)]
+            bad.extend({k: v for k, v in tour.items() if k != key} for key in tour)
+            for key, value in (('year', 2028), ('year', 2027.0), ('year', -1), ('year', 99999), ('shows', 12.0),
+                               ('source', '2.4.5'), ('target', '2.4.5'), ('wordpress', '7.0.0'), ('php', '8.0.0'),
+                               ('sha256', '0' * 64), ('manifest_sha256', '0' * 64)):
+                bad.append(dict(tour, **{key: value}))
+            for key, value in (('columns', 23), ('imported', 11), ('existing', 12.0), ('reexported', 1),
+                               ('sha256', 'abc'), ('sha256', 'a' * 64), ('url', 'unexpected')):
+                bad.append(dict(tour, transfer=dict(transfer, **{key: value})))
+            for i, stage in enumerate(history):
+                for record in (None, {}, dict(stage, changes=bool(stage['changes'])), dict(stage, cancelled=0.0),
+                               dict(stage, changes=stage['changes'] + 1), dict(stage, unexpected=True)):
+                    bad.append(dict(tour, history=history[:i] + [record] + history[i + 1:]))
+            for i, value in enumerate(bad):
+                data = deepcopy(self.report)
+                changed = next(item for item in data['results'] if item['name'] == row['name'])['sites'][0]
+                if value is None:
+                    del changed['tour']
+                else:
+                    changed['tour'] = value
+                with self.subTest(job=row['name'], mutation=i), self.assertRaises(ValueError):
+                    matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_calendar_transfer_must_match_across_wordpress_lines(self):
+        data = deepcopy(self.report)
+        tours = [row['sites'][0]['tour'] for row in data['results'] if 'sites' in row]
+        self.assertEqual(len(tours), 2)
+        # The next matching transition year has its own CSV contents.
+        for tour in tours:
+            tour['year'] = 2032
+            tour['transfer']['sha256'] = 'b' * 64
+        matrix.validate(data, self.commit, self.checksum, self.manifest)
+        tours[1]['transfer']['sha256'] = 'c' * 64
+        with self.assertRaisesRegex(ValueError, 'different tours or CSV files'):
+            matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_rejects_an_extra_or_misplaced_tour(self):
+        for duplicate in (True, False):
+            data = deepcopy(self.report)
+            single, network = next(item for item in data['results'] if 'sites' in item)['sites']
+            network['tour'] = single['tour']
+            if not duplicate:
+                del single['tour']
+            with self.subTest(duplicate=duplicate), self.assertRaises(ValueError):
+                matrix.validate(data, self.commit, self.checksum, self.manifest)
 
     def test_requires_timezone_spreadsheet_evidence(self):
         for key in ('timezones', 'sites', 'fields', 'formulas', 'imported', 'rejected', 'conflicts',

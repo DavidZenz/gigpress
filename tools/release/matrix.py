@@ -1,6 +1,7 @@
 """One inventory for both execution and review of a GigPress release."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date
 import json
 import os
 from pathlib import Path
@@ -563,6 +564,39 @@ def execute(args, env, pins, commit, log):
     return {}
 
 
+TOUR_HISTORY = (
+    ('baseline', 0), ('upgrade', 0), ('defaults', 0), ('zoned', 9), ('transfer', 0), ('edit', 1),
+    ('editUndo', 1), ('move', 3), ('moveUndo', 3), ('cancel', 1), ('cancelUndo', 1),
+)
+TOUR_CSV_2027 = '6cc6de4c4c4ab05b12dcace9c2f0995fd45c3c84468ce2c3ff8d1429b46f656e'
+
+
+def validate_calendar_upgrade(sites, source, target, wp, php, checksum, manifest_checksum):
+    counts = dict(upcoming=26, all=26, stable=26, filtered=26, distinct=78, reads=24)
+    require(isinstance(sites, list) and all(isinstance(s, dict) for s in sites)
+            and [s.get('mode') for s in sites] == ['single', 'network'], 'missing site')
+    for site in sites:
+        routes = site.get('subscriptionRoutes')
+        require(routes == counts and all(type(value) is int for value in routes.values()),
+                'missing calendar route comparisons')
+    tour = sites[0].get('tour')
+    require(isinstance(tour, dict) and 'tour' not in sites[1], 'expected one installed tour on the single site')
+    year, transfer = tour.get('year'), tour.get('transfer')
+    # The fixture advances to the next matching spring and autumn transition weekends.
+    require(type(year) is int and 2027 <= year <= 9999 and date(year, 3, 14).weekday() == 6, 'invalid tour year')
+    require(isinstance(transfer, dict) and isinstance(transfer.get('sha256'), str)
+            and re.fullmatch('[a-f0-9]{64}', transfer['sha256']), 'invalid tour transfer')
+    if year == 2027:
+        require(transfer['sha256'] == TOUR_CSV_2027, 'unexpected tour CSV')
+    expected = dict(source=source, target=target, wordpress=wp, php=php, year=year, shows=12,
+                    sha256=checksum, manifest_sha256=manifest_checksum,
+                    history=[dict(stage=s, changes=n, cancelled=int(s == 'cancel')) for s, n in TOUR_HISTORY],
+                    transfer=dict(columns=24, existing=12, imported=12, reexported=True, sha256=transfer['sha256']))
+    # Comparing dictionaries alone treats True, 1 and 1.0 as interchangeable.
+    require(json.dumps(tour, sort_keys=True) == json.dumps(expected, sort_keys=True), 'incomplete installed tour')
+    return year, transfer['sha256']
+
+
 def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
     expected = inventory()
     pin = release.baseline()
@@ -582,6 +616,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
     require(set(pins) == {'menu', 'db', '8.2', *PHP} and
             all(re.fullmatch('sha256:[a-f0-9]{64}', pin['image']) for pin in pins.values()),
             'missing runtime pins')
+    tours = set()
     for row in rows:
         require(row['status'] == 'PASS' and row['commit'] == commit, 'failed or stale ' + row['name'])
         kind, *params = expected[row['name']]
@@ -636,13 +671,15 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
             if kind == 'cell':
                 require(row['wordpress'] == wp and row['php'] == php, 'wrong runtime')
             else:
-                require([s['mode'] for s in row['sites']] == ['single', 'network'], 'missing site')
+                tours.add(validate_calendar_upgrade(row.get('sites'), pin['version'], target, wp, php,
+                                                    checksum, manifest_checksum))
                 for site in row['sites']:
                     require(site['status'] == 'PASS' and site['wordpress'] == wp and site['php'] == php
                             and site['sha256'] == checksum and site['preserved'] is True
                             and site['baseline'] == pin and site['manifest_sha256'] == manifest_checksum
                             and site['manual'] == f"{release.LEGACY['version']} -> {pin['version']}"
-                            and site['native'] == f"{pin['version']} -> {target}" and site['calendarIDs'] == 52
+                            and site['native'] == f"{pin['version']} -> {target}"
+                            and type(site.get('calendarIDs')) is int and site['calendarIDs'] == 52
                             and all(site.get(key) is True for key in (
                                 'csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
                                 'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
@@ -650,6 +687,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                             and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
                             and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')
+    require(len(tours) == 1, 'WordPress lines exercised different tours or CSV files')
 
 
 def failure_detail(log, error):
