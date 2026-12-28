@@ -21,6 +21,70 @@ function khal(python, url, zone) {
     };
 }
 
+function thunderbird(image, visitor, url, zone) {
+    // The guest can only reach loopback. A GET from the guest triggers a GET to the single, fixed fixture URL.
+    const name = 'gigpress-tour-' + require('node:crypto').randomUUID();
+    let child, lines, stopped;
+    const send = request => child.stdin.write(JSON.stringify(request) + '\n');
+    async function read() {
+        let timer;
+        try {
+            const timeout = new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('Thunderbird timed out in ' + zone)), 60000);
+            });
+            for (;;) {
+                const { done, value } = await Promise.race([lines.next(), timeout]);
+                if (done) throw new Error('Thunderbird exited early in ' + zone);
+                if (value.startsWith('TOUR ')) return JSON.parse(value.slice(5));
+            }
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    return {
+        async refresh(stage, rows) {
+            if (!child) {
+                assert.equal(stage, 'baseline');
+                child = require('node:child_process').spawn('docker', [
+                    'run', '--pull=never', '--name', name, '--rm', '-i', '--init', '--network', 'none', '--cap-drop=ALL',
+                    '--shm-size=256m', '--mount', 'type=bind,src=' + __dirname + ',dst=/work,readonly',
+                    image, 'dbus-run-session', '--', 'xvfb-run', '-a', '-s', '-screen 0 1600x1050x24',
+                    'python3', '-B', '-u', '/work/thunderbird.py'
+                ], { stdio: ['pipe', 'pipe', 'inherit'] });
+                stopped = new Promise(resolve => {
+                    child.once('error', () => resolve(1));
+                    child.once('close', resolve);
+                });
+                child.stdin.on('error', () => {}); // An early exit is reported by read() or close().
+                lines = require('node:readline').createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+                send({ url, zone });
+                assert.deepEqual(await read(), { ready: true });
+            }
+            send({ rows });
+            for (let i = 0; i < 2; i++) {
+                assert.deepEqual(await read(), { get: true });
+                const response = await visitor.request.get(url, { maxRedirects: 0 });
+                assert.equal(response.status(), 200);
+                assert.equal(response.url(), url);
+                assert.match(response.headers()['content-type'], /^text\/calendar/);
+                send({ body: await response.text() });
+            }
+            return read();
+        },
+        async close() {
+            if (!child) return;
+            child.stdin.end();
+            const timer = setTimeout(() => execFile('docker', ['rm', '-f', name], () => {}), 15000);
+            try {
+                assert.equal(await stopped, 0, 'Thunderbird did not exit cleanly');
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+    };
+}
+
 function recorder(client, zone, session) {
     const proof = { client, zone, history: [] };
     let previous;
@@ -52,13 +116,17 @@ async function all(tasks) {
 }
 
 function open({ visitor, url }) {
-    const { GIGPRESS_TOUR_PYTHON: python, GIGPRESS_TOUR_REPORTS: output } = process.env;
-    if (!python && !output) return null;
+    const { GIGPRESS_TOUR_PYTHON: python, GIGPRESS_TOUR_REPORTS: output, GIGPRESS_TOUR_IMAGE: image } = process.env;
+    if (!python && !output && !image) return null;
     assert.ok(python && output && path.isAbsolute(python) && path.isAbsolute(output), 'Set the calendar reader and report paths');
+    assert.match(image, /^sha256:[a-f0-9]{64}$/, 'Use the ID of the locally built calendar image');
     assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/\?feed=gigpress-ical-filtered&artist=[1-9]\d*$/);
     const dir = fs.lstatSync(output);
     assert.ok(dir.isDirectory() && dir.uid === process.getuid() && !(dir.mode & 0o077), 'Use a private report directory');
-    const readers = zones.map(zone => recorder('khal', zone, khal(python, url, zone)));
+    const readers = zones.flatMap(zone => [
+        recorder('khal', zone, khal(python, url, zone)),
+        recorder('Thunderbird', zone, thunderbird(image, visitor, url, zone))
+    ]);
     return {
         observe: (stage, rows) => all(readers.map(reader => reader.check(stage, rows))),
         save(candidate) {
@@ -68,7 +136,7 @@ function open({ visitor, url }) {
                     assert.equal(step.differences.length, i === 0 ? 12 : candidate.history[i].changes);
                 }
             }
-            const data = { candidate, readers: readers.map(reader => reader.proof) };
+            const data = { candidate, image, readers: readers.map(reader => reader.proof) };
             assert.match(candidate.wordpress, /^7\.\d+\.\d+$/);
             fs.writeFileSync(path.join(output, 'clients-' + candidate.wordpress + '.json'),
                 JSON.stringify(data, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
