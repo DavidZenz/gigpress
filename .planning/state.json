@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 28",
-    "label": "Execute Phase 28 — Calendar Interoperability and Release Qualification",
-    "reason": "Follow the pinned installation, international tour and client tests with a clean rehearsal."
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 28 of 4 · 74% · executing"
   },
-  "updated_at": "2026-12-28T08:08:42.373Z"
+  "updated_at": "2026-12-28T08:10:36.561Z"
 }
