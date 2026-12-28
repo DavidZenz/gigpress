@@ -12,6 +12,8 @@
 
 The implementation spans 117 commits from `4c8aa8d` through `b680234` on December 27–28. Outside planning, 107 files changed with 4,956 insertions and 444 deletions. The audit found no gaps or overrides. The published baseline at closeout was 2.8.0.
 
+[GigPress 2.9.0](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) shipped on December 28, 2026 at `e43f603`. The [approved release run](https://github.com/DavidZenz/gigpress/actions/runs/52286577011) passed all 129 jobs. Both public downloads matched the reviewed ZIP and manifest.
+
 [Audit](milestones/v2.9.0-MILESTONE-AUDIT.md) · [Roadmap](milestones/v2.9.0-ROADMAP.md) · [Requirements](milestones/v2.9.0-REQUIREMENTS.md) · [Phase reports](milestones/v2.9.0-phases/) · [Research](milestones/v2.9.0-research/SUMMARY.md) · [Results](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json)
 
 ---

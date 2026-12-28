@@ -1,33 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.9.0 — International Touring and Timezone Support",
-  "phases": [
-    {
-      "number": "25",
-      "name": "Timezone Foundations",
-      "status": "complete"
-    },
-    {
-      "number": "26",
-      "name": "International Tour Management",
-      "status": "complete"
-    },
-    {
-      "number": "27",
-      "name": "Public Listings and Calendar Accuracy",
-      "status": "complete"
-    },
-    {
-      "number": "28",
-      "name": "Calendar Interoperability and Release Qualification",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v2.10.0",
+  "phases": [],
   "next": {
-    "command": "/gsd:new-milestone",
-    "label": "Define the next milestone",
-    "reason": "v2.9.0 verified and archived. No active phases."
+    "command": "/gsd:discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-28T11:20:07Z"
+  "updated_at": "2026-12-28T12:32:39.997Z"
 }

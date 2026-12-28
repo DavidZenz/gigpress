@@ -10,6 +10,20 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
+[GigPress 2.9.0](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) shipped on December 28, 2026 at `e43f603`. The [approved release run](https://github.com/DavidZenz/gigpress/actions/runs/52286577011) passed all 129 jobs. Both public downloads matched the reviewed ZIP and manifest. An organizer can save a draft of a related WordPress post. The show itself has no draft control. A saved performance can already appear in listings, RSS and calendars.
+
+## Current Milestone: v2.10.0 Show Drafts and Scheduled Announcements
+
+Let organizers prepare shows privately, review a tour and announce it at a chosen instant. A performance in New York and one in Vienna can appear together while keeping different local start times.
+
+- Phase 29 separates show visibility from performance status, defines who may publish and preserves existing sites.
+- Phase 30 adds draft filters, private previews, copying, reviewed bulk publication and CSV imports as drafts.
+- Phase 31 schedules a shared announcement across timezones and lets an organizer postpone or cancel a pending announcement.
+- Phase 32 tests public visibility, cache behavior, upgrades from 2.9.0 and the complete installation package.
+
+<details>
+<summary>Previous milestones</summary>
+
 The [v2.9.0 milestone](milestones/v2.9.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.9.0-MILESTONE-AUDIT.md) confirmed 22 requirements across 19 plans and 38 tasks. Organizers can give venues a default timezone, save a performance in a different zone or continue using WordPress site time. Existing schedules retain their original behavior. The same choice follows a show through tour edits, Undo, CSV, public listings and calendar updates.
 
 The [installed rehearsal](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-ZIP-ACCEPTANCE.md) passed 129 jobs and four upgrades from 2.8.0. [khal and Thunderbird](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) agreed on 176 refreshes across two subscriber timezones. The [release workflow](../docs/releasing.md) validates a fresh build of the versioned commit for separate approval.
@@ -17,7 +31,6 @@ The [installed rehearsal](milestones/v2.9.0-phases/28-calendar-interoperability-
 [GigPress 2.8.0](https://github.com/DavidZenz/gigpress/releases/tag/2.8.0) was the published baseline at closeout. Its [release run](https://github.com/DavidZenz/gigpress/actions/runs/52011791284) passed all 129 jobs at `0046ae9`. Both public downloads matched the reviewed artifacts.
 
 <details>
-<summary>Previous milestones</summary>
 
 [v2.8.0 Show Management and Tour Scheduling](milestones/v2.8.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.8.0-MILESTONE-AUDIT.md) passed all 22 requirements across Phases 21–24 with no waivers. Administrators can search for shows, select specific performances across pages, review and undo bulk changes, schedule independent dates and move shows without replacing calendar events.
 
@@ -88,7 +101,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-No active requirements. Define the next milestone before planning Phase 29.
+- [ ] Prepare shows privately and publish intentionally without changing existing schedules or calendar identities.
+- [ ] Review, copy and import drafts, then publish selected performances together.
+- [ ] Schedule and change announcements independently of performance times.
+- [ ] Verify public outputs, caches, upgrade safety and the release package on both supported WordPress lines.
 
 ### Out of Scope
 
@@ -201,4 +217,4 @@ No active requirements. Define the next milestone before planning Phase 29.
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-28 at v2.9.0 milestone closeout.*
+*Last updated on 2026-12-28 at the start of v2.10.0.*
