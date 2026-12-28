@@ -81,6 +81,8 @@ async function run(browser) {
     assert.deepEqual(Object.keys(preferences.pages), ['block', 'shortcode']);
     const visitor = await browser.newPage({ javaScriptEnabled: false });
     await visitor.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
+    const checkRoutes = require('./subscriptions.cjs').subscriptions(visitor, base, site);
+    let subscriptionRoutes;
     const reuse = async version => {
         assert.deepEqual(JSON.parse(site('reuse-preferences')), { ...preferences, version });
         for (const [type, url] of Object.entries(preferences.pages)) {
@@ -95,6 +97,7 @@ async function run(browser) {
             assert.deepEqual(ids, preferences.ids, 'Published ' + type + ' must use the original theme override for all shows');
         }
         await preserved(version);
+        subscriptionRoutes = await checkRoutes();
     };
     await reuse(previous);
 
@@ -149,7 +152,7 @@ async function run(browser) {
     site('inactive');
     execFileSync('docker', ['compose','exec','-T','wordpress','test','!','-s','/tmp/gigpress-browser-errors.log']);
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
-        chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true,
+        chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true, subscriptionRoutes,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
         timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
