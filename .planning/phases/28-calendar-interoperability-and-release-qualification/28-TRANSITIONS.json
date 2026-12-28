@@ -1,0 +1,177 @@
+{
+  "commit": "2095b8e3c867ed2a54b7d909d0e47235fbd9ecdb",
+  "version": "2.9.0",
+  "sha256": "86bcbfb693b0a2ce07f173e30692715a237f315cff2a111dd18604177db93513",
+  "manifest_sha256": "5fd91e8829250437bc3b2a67ebba55b7eb0c9c671a91395d8f6351782ab8a19f",
+  "phases": {
+    "25": "../25-timezone-foundations/25-TRANSITIONS.md#reproduce",
+    "26": "../26-international-tour-management/26-TRANSITIONS.md#reproduce",
+    "27": "../27-public-listings-and-calendar-accuracy/27-TRANSITIONS.md#reproduce"
+  },
+  "results": [
+    {
+      "25": {
+        "transitions": 28832,
+        "probes": 144160,
+        "gaps": 43293,
+        "overlaps": 43203,
+        "valid": 57664,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "26": {
+        "invalidEnds": 86496,
+        "spans": 28832,
+        "dateOnly": 28832,
+        "transitions": 28832,
+        "probes": 144160,
+        "gaps": 43293,
+        "overlaps": 43203,
+        "valid": 57664,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "27": {
+        "day_probes": 105768,
+        "cutoffs": 7306,
+        "clocks": 52884,
+        "changes": 2604,
+        "date_only": 52884,
+        "status": "PASS"
+      },
+      "php": "8.3.38",
+      "tzdb": "2026.1",
+      "image": "sha256:02ef7e6591ddaf2d34d17412c4b2119a49097a125739e59ff4cac4c7866e47e8",
+      "zones": 419
+    },
+    {
+      "25": {
+        "transitions": 28304,
+        "probes": 141520,
+        "gaps": 42504,
+        "overlaps": 42408,
+        "valid": 56608,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "26": {
+        "invalidEnds": 84912,
+        "spans": 28304,
+        "dateOnly": 28304,
+        "transitions": 28304,
+        "probes": 141520,
+        "gaps": 42504,
+        "overlaps": 42408,
+        "valid": 56608,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "27": {
+        "day_probes": 105518,
+        "cutoffs": 7306,
+        "clocks": 52759,
+        "changes": 2479,
+        "date_only": 52759,
+        "status": "PASS"
+      },
+      "php": "8.4.29",
+      "tzdb": "2026.6",
+      "image": "sha256:0e2cddfaa14243973d6954a01d82f73e6c493cb350b4458a1a9230694118b311",
+      "zones": 419
+    },
+    {
+      "25": {
+        "transitions": 28304,
+        "probes": 141520,
+        "gaps": 42504,
+        "overlaps": 42408,
+        "valid": 56608,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "26": {
+        "invalidEnds": 84912,
+        "spans": 28304,
+        "dateOnly": 28304,
+        "transitions": 28304,
+        "probes": 141520,
+        "gaps": 42504,
+        "overlaps": 42408,
+        "valid": 56608,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "27": {
+        "day_probes": 105518,
+        "cutoffs": 7306,
+        "clocks": 52759,
+        "changes": 2479,
+        "date_only": 52759,
+        "status": "PASS"
+      },
+      "php": "8.5.14",
+      "tzdb": "2026.6",
+      "image": "sha256:3c32072a5633d6bb7ecaa3ed81f55c340c591523ea72622e53a1c8ab9b4f0f07",
+      "zones": 419
+    },
+    {
+      "25": {
+        "transitions": 28304,
+        "probes": 141520,
+        "gaps": 42504,
+        "overlaps": 42408,
+        "valid": 56608,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "26": {
+        "invalidEnds": 84912,
+        "spans": 28304,
+        "dateOnly": 28304,
+        "transitions": 28304,
+        "probes": 141520,
+        "gaps": 42504,
+        "overlaps": 42408,
+        "valid": 56608,
+        "halfHour": 220,
+        "dateLine": 5,
+        "untimed": 0,
+        "failures": [],
+        "status": "PASS"
+      },
+      "27": {
+        "day_probes": 105518,
+        "cutoffs": 7306,
+        "clocks": 52759,
+        "changes": 2479,
+        "date_only": 52759,
+        "status": "PASS"
+      },
+      "php": "8.6.1",
+      "tzdb": "2026.6",
+      "image": "sha256:d6ac14e0717dcd030bb7438c294c630fe8d8e0b9257cea5d6d762a9a75ff5410",
+      "zones": 419
+    }
+  ]
+}
