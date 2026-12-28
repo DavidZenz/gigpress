@@ -1,0 +1,2740 @@
+[
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "php": "8.6.1",
+      "source": "2.8.0",
+      "target": "2.9.0",
+      "sha256": "86bcbfb693b0a2ce07f173e30692715a237f315cff2a111dd18604177db93513",
+      "manifest_sha256": "5fd91e8829250437bc3b2a67ebba55b7eb0c9c671a91395d8f6351782ab8a19f",
+      "year": 2027,
+      "shows": 12,
+      "history": [
+        {
+          "stage": "baseline",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "upgrade",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "defaults",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "zoned",
+          "changes": 9,
+          "cancelled": 0
+        },
+        {
+          "stage": "transfer",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "edit",
+          "changes": 1,
+          "cancelled": 0
+        },
+        {
+          "stage": "editUndo",
+          "changes": 1,
+          "cancelled": 0
+        },
+        {
+          "stage": "move",
+          "changes": 3,
+          "cancelled": 0
+        },
+        {
+          "stage": "moveUndo",
+          "changes": 3,
+          "cancelled": 0
+        },
+        {
+          "stage": "cancel",
+          "changes": 1,
+          "cancelled": 1
+        },
+        {
+          "stage": "cancelUndo",
+          "changes": 1,
+          "cancelled": 0
+        }
+      ],
+      "transfer": {
+        "columns": 24,
+        "existing": 12,
+        "sha256": "6cc6de4c4c4ab05b12dcace9c2f0995fd45c3c84468ce2c3ff8d1429b46f656e"
+      }
+    },
+    "image": "sha256:8ab3ca0d6d60b3b3c130e1a5d5e7763dc84c80afb69c9b89acae6eefda40d5df",
+    "readers": [
+      {
+        "client": "khal",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-13",
+                "2027-03-14",
+                "06:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-27",
+                "2027-03-28",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-15",
+                "2027-07-16",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-15",
+                "2027-07-16",
+                "11:15",
+                "11:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "2027-07-21",
+                "2027-07-22",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-22",
+                "2027-07-23",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "2027-07-23",
+                "2027-07-24",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-30",
+                "2027-10-31",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-06",
+                "2027-11-07",
+                "07:15",
+                "06:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-13",
+                "2027-03-14",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-27",
+                "2027-03-28",
+                "11:45",
+                "10:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-15",
+                "2027-07-16",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-15",
+                "2027-07-16",
+                "21:00",
+                "21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-22",
+                "2027-07-23",
+                "13:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-30",
+                "2027-10-31",
+                "12:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-06",
+                "2027-11-07",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-15",
+                "2027-03-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-17",
+                "2027-07-18",
+                "21:00",
+                "21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-21",
+                "2027-07-22",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-13",
+                "2027-03-14",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-15",
+                "2027-07-16",
+                "21:00",
+                "21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Saturday, March 13, 2027 at 06:15",
+                "Sunday, March 14, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Saturday, March 27, 2027 at 07:00",
+                "Sunday, March 28, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Thursday, July 15, 2027 at 07:15",
+                "Friday, July 16, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 07:15",
+                "Friday, July 16, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 07:15",
+                "Friday, July 16, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Thursday, July 15, 2027 at 11:15",
+                "Friday, July 16, 2027 at 11:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "Wednesday, July 21, 2027 at 07:15",
+                "Thursday, July 22, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Thursday, July 22, 2027 at 07:15",
+                "Friday, July 23, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "Friday, July 23, 2027 at 07:15",
+                "Saturday, July 24, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Saturday, October 30, 2027 at 07:15",
+                "Sunday, October 31, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Saturday, November 6, 2027 at 07:15",
+                "Sunday, November 7, 2027 at 06:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Saturday, March 13, 2027 at 17:00",
+                "Sunday, March 14, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Saturday, March 27, 2027 at 11:45",
+                "Sunday, March 28, 2027 at 10:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Thursday, July 15, 2027 at 11:00",
+                "Friday, July 16, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 12:00",
+                "Friday, July 16, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Thursday, July 15, 2027 at 21:00",
+                "Friday, July 16, 2027 at 21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Thursday, July 22, 2027 at 13:00",
+                "Friday, July 23, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Saturday, October 30, 2027 at 12:00",
+                "Sunday, October 31, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Saturday, November 6, 2027 at 17:00",
+                "Sunday, November 7, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 12:00",
+                "Friday, July 16, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Monday, March 15, 2027 at 17:00",
+                "Tuesday, March 16, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Saturday, July 17, 2027 at 21:00",
+                "Sunday, July 18, 2027 at 21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Wednesday, July 21, 2027 All Day",
+                "Thursday, July 22, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Saturday, March 13, 2027 at 17:00",
+                "Sunday, March 14, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Thursday, July 15, 2027 at 21:00",
+                "Friday, July 16, 2027 at 21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      },
+      {
+        "client": "khal",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-14",
+                "2027-03-15",
+                "03:15",
+                "03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-28",
+                "2027-03-29",
+                "03:00",
+                "03:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-16",
+                "2027-07-17",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-16",
+                "2027-07-17",
+                "06:15",
+                "06:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "2027-07-22",
+                "2027-07-23",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-23",
+                "2027-07-24",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "2027-07-24",
+                "2027-07-25",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-31",
+                "2027-11-01",
+                "03:15",
+                "03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-07",
+                "2027-11-08",
+                "03:15",
+                "03:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-14",
+                "2027-03-15",
+                "14:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-28",
+                "2027-03-29",
+                "07:45",
+                "06:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-16",
+                "2027-07-17",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-16",
+                "2027-07-17",
+                "16:00",
+                "16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-23",
+                "2027-07-24",
+                "08:00",
+                "08:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-31",
+                "2027-11-01",
+                "08:00",
+                "09:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-07",
+                "2027-11-08",
+                "13:00",
+                "14:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-16",
+                "2027-03-17",
+                "13:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-18",
+                "2027-07-19",
+                "16:00",
+                "16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-21",
+                "2027-07-22",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-14",
+                "2027-03-15",
+                "14:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-16",
+                "2027-07-17",
+                "16:00",
+                "16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Sunday, March 14, 2027 at 03:15",
+                "Monday, March 15, 2027 at 03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Sunday, March 28, 2027 at 03:00",
+                "Monday, March 29, 2027 at 03:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Friday, July 16, 2027 at 02:15",
+                "Saturday, July 17, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 02:15",
+                "Saturday, July 17, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 02:15",
+                "Saturday, July 17, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Friday, July 16, 2027 at 06:15",
+                "Saturday, July 17, 2027 at 06:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "Thursday, July 22, 2027 at 02:15",
+                "Friday, July 23, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Friday, July 23, 2027 at 02:15",
+                "Saturday, July 24, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "Saturday, July 24, 2027 at 02:15",
+                "Sunday, July 25, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Sunday, October 31, 2027 at 03:15",
+                "Monday, November 1, 2027 at 03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Sunday, November 7, 2027 at 03:15",
+                "Monday, November 8, 2027 at 03:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Sunday, March 14, 2027 at 14:00",
+                "Monday, March 15, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Sunday, March 28, 2027 at 07:45",
+                "Monday, March 29, 2027 at 06:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Friday, July 16, 2027 at 06:00",
+                "Saturday, July 17, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 07:00",
+                "Saturday, July 17, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Friday, July 16, 2027 at 16:00",
+                "Saturday, July 17, 2027 at 16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Friday, July 23, 2027 at 08:00",
+                "Saturday, July 24, 2027 at 08:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Sunday, October 31, 2027 at 08:00",
+                "Monday, November 1, 2027 at 09:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Sunday, November 7, 2027 at 13:00",
+                "Monday, November 8, 2027 at 14:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 07:00",
+                "Saturday, July 17, 2027 at 07:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Tuesday, March 16, 2027 at 13:00",
+                "Wednesday, March 17, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Sunday, July 18, 2027 at 16:00",
+                "Monday, July 19, 2027 at 16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Wednesday, July 21, 2027 All Day",
+                "Thursday, July 22, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Sunday, March 14, 2027 at 14:00",
+                "Monday, March 15, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Friday, July 16, 2027 at 16:00",
+                "Saturday, July 17, 2027 at 16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "php": "8.3.38",
+      "source": "2.8.0",
+      "target": "2.9.0",
+      "sha256": "86bcbfb693b0a2ce07f173e30692715a237f315cff2a111dd18604177db93513",
+      "manifest_sha256": "5fd91e8829250437bc3b2a67ebba55b7eb0c9c671a91395d8f6351782ab8a19f",
+      "year": 2027,
+      "shows": 12,
+      "history": [
+        {
+          "stage": "baseline",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "upgrade",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "defaults",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "zoned",
+          "changes": 9,
+          "cancelled": 0
+        },
+        {
+          "stage": "transfer",
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "edit",
+          "changes": 1,
+          "cancelled": 0
+        },
+        {
+          "stage": "editUndo",
+          "changes": 1,
+          "cancelled": 0
+        },
+        {
+          "stage": "move",
+          "changes": 3,
+          "cancelled": 0
+        },
+        {
+          "stage": "moveUndo",
+          "changes": 3,
+          "cancelled": 0
+        },
+        {
+          "stage": "cancel",
+          "changes": 1,
+          "cancelled": 1
+        },
+        {
+          "stage": "cancelUndo",
+          "changes": 1,
+          "cancelled": 0
+        }
+      ],
+      "transfer": {
+        "columns": 24,
+        "existing": 12,
+        "sha256": "6cc6de4c4c4ab05b12dcace9c2f0995fd45c3c84468ce2c3ff8d1429b46f656e"
+      }
+    },
+    "image": "sha256:8ab3ca0d6d60b3b3c130e1a5d5e7763dc84c80afb69c9b89acae6eefda40d5df",
+    "readers": [
+      {
+        "client": "khal",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-13",
+                "2027-03-14",
+                "06:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-27",
+                "2027-03-28",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-15",
+                "2027-07-16",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-15",
+                "2027-07-16",
+                "11:15",
+                "11:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "2027-07-21",
+                "2027-07-22",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-22",
+                "2027-07-23",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "2027-07-23",
+                "2027-07-24",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-30",
+                "2027-10-31",
+                "07:15",
+                "07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-06",
+                "2027-11-07",
+                "07:15",
+                "06:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-13",
+                "2027-03-14",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-27",
+                "2027-03-28",
+                "11:45",
+                "10:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-15",
+                "2027-07-16",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-15",
+                "2027-07-16",
+                "21:00",
+                "21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-22",
+                "2027-07-23",
+                "13:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-30",
+                "2027-10-31",
+                "12:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-06",
+                "2027-11-07",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-15",
+                "2027-07-16",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-15",
+                "2027-03-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-17",
+                "2027-07-18",
+                "21:00",
+                "21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-21",
+                "2027-07-22",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-13",
+                "2027-03-14",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-15",
+                "2027-07-16",
+                "21:00",
+                "21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-15",
+                "2027-07-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Saturday, March 13, 2027 at 06:15",
+                "Sunday, March 14, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Saturday, March 27, 2027 at 07:00",
+                "Sunday, March 28, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Thursday, July 15, 2027 at 07:15",
+                "Friday, July 16, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 07:15",
+                "Friday, July 16, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 07:15",
+                "Friday, July 16, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Thursday, July 15, 2027 at 11:15",
+                "Friday, July 16, 2027 at 11:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "Wednesday, July 21, 2027 at 07:15",
+                "Thursday, July 22, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Thursday, July 22, 2027 at 07:15",
+                "Friday, July 23, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "Friday, July 23, 2027 at 07:15",
+                "Saturday, July 24, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Saturday, October 30, 2027 at 07:15",
+                "Sunday, October 31, 2027 at 07:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Saturday, November 6, 2027 at 07:15",
+                "Sunday, November 7, 2027 at 06:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Saturday, March 13, 2027 at 17:00",
+                "Sunday, March 14, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Saturday, March 27, 2027 at 11:45",
+                "Sunday, March 28, 2027 at 10:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Thursday, July 15, 2027 at 11:00",
+                "Friday, July 16, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 12:00",
+                "Friday, July 16, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Thursday, July 15, 2027 at 21:00",
+                "Friday, July 16, 2027 at 21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Thursday, July 22, 2027 at 13:00",
+                "Friday, July 23, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Saturday, October 30, 2027 at 12:00",
+                "Sunday, October 31, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Saturday, November 6, 2027 at 17:00",
+                "Sunday, November 7, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Thursday, July 15, 2027 at 12:00",
+                "Friday, July 16, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Monday, March 15, 2027 at 17:00",
+                "Tuesday, March 16, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Saturday, July 17, 2027 at 21:00",
+                "Sunday, July 18, 2027 at 21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Wednesday, July 21, 2027 All Day",
+                "Thursday, July 22, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Saturday, March 13, 2027 at 17:00",
+                "Sunday, March 14, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Thursday, July 15, 2027 at 21:00",
+                "Friday, July 16, 2027 at 21:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Thursday, July 15, 2027 at 17:00",
+                "Friday, July 16, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      },
+      {
+        "client": "khal",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-14",
+                "2027-03-15",
+                "03:15",
+                "03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-28",
+                "2027-03-29",
+                "03:00",
+                "03:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-16",
+                "2027-07-17",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-16",
+                "2027-07-17",
+                "06:15",
+                "06:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "2027-07-22",
+                "2027-07-23",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-23",
+                "2027-07-24",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "2027-07-24",
+                "2027-07-25",
+                "02:15",
+                "02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-31",
+                "2027-11-01",
+                "03:15",
+                "03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-07",
+                "2027-11-08",
+                "03:15",
+                "03:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-14",
+                "2027-03-15",
+                "14:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "2027-03-28",
+                "2027-03-29",
+                "07:45",
+                "06:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "2027-07-16",
+                "2027-07-17",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-16",
+                "2027-07-17",
+                "16:00",
+                "16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "2027-07-23",
+                "2027-07-24",
+                "08:00",
+                "08:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "2027-10-31",
+                "2027-11-01",
+                "08:00",
+                "09:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "2027-11-07",
+                "2027-11-08",
+                "13:00",
+                "14:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "2027-07-16",
+                "2027-07-17",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-16",
+                "2027-03-17",
+                "13:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-18",
+                "2027-07-19",
+                "16:00",
+                "16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-21",
+                "2027-07-22",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "2027-03-14",
+                "2027-03-15",
+                "14:00",
+                "13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "2027-07-16",
+                "2027-07-17",
+                "16:00",
+                "16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "2027-07-19",
+                "2027-07-20",
+                "",
+                "",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "2027-07-16",
+                "2027-07-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Sunday, March 14, 2027 at 03:15",
+                "Monday, March 15, 2027 at 03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Sunday, March 28, 2027 at 03:00",
+                "Monday, March 29, 2027 at 03:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Friday, July 16, 2027 at 02:15",
+                "Saturday, July 17, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 02:15",
+                "Saturday, July 17, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 02:15",
+                "Saturday, July 17, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Friday, July 16, 2027 at 06:15",
+                "Saturday, July 17, 2027 at 06:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 08",
+                "Thursday, July 22, 2027 at 02:15",
+                "Friday, July 23, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Friday, July 23, 2027 at 02:15",
+                "Saturday, July 24, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 10",
+                "Saturday, July 24, 2027 at 02:15",
+                "Sunday, July 25, 2027 at 02:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Sunday, October 31, 2027 at 03:15",
+                "Monday, November 1, 2027 at 03:15",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Sunday, November 7, 2027 at 03:15",
+                "Monday, November 8, 2027 at 03:15",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "upgrade",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "defaults",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "zoned",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Sunday, March 14, 2027 at 14:00",
+                "Monday, March 15, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 02",
+                "Sunday, March 28, 2027 at 07:45",
+                "Monday, March 29, 2027 at 06:45",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 03",
+                "Friday, July 16, 2027 at 06:00",
+                "Saturday, July 17, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 07:00",
+                "Saturday, July 17, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Friday, July 16, 2027 at 16:00",
+                "Saturday, July 17, 2027 at 16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 09",
+                "Friday, July 23, 2027 at 08:00",
+                "Saturday, July 24, 2027 at 08:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 11",
+                "Sunday, October 31, 2027 at 08:00",
+                "Monday, November 1, 2027 at 09:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 12",
+                "Sunday, November 7, 2027 at 13:00",
+                "Monday, November 8, 2027 at 14:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "transfer",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edit",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "editUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 04",
+                "Friday, July 16, 2027 at 07:00",
+                "Saturday, July 17, 2027 at 07:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Tuesday, March 16, 2027 at 13:00",
+                "Wednesday, March 17, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Sunday, July 18, 2027 at 16:00",
+                "Monday, July 19, 2027 at 16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Wednesday, July 21, 2027 All Day",
+                "Thursday, July 22, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "moveUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 01",
+                "Sunday, March 14, 2027 at 14:00",
+                "Monday, March 15, 2027 at 13:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 06",
+                "Friday, July 16, 2027 at 16:00",
+                "Saturday, July 17, 2027 at 16:00",
+                "CONFIRMED"
+              ],
+              [
+                "Meridian Trio at Room 07",
+                "Monday, July 19, 2027 All Day",
+                "Tuesday, July 20, 2027 All Day",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CANCELLED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancelUndo",
+            "refreshes": 2,
+            "shows": 12,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Meridian Trio at Room 05",
+                "Friday, July 16, 2027 at 12:00",
+                "Saturday, July 17, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      }
+    ]
+  }
+]
