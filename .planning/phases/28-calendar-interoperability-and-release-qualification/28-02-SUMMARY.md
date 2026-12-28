@@ -25,6 +25,6 @@ An independent Python zoneinfo comparison checked all 132 reference records, inc
 
 ## Deviations from plan
 
-None.
+The shell runner delegates to the Playwright browser driver, which handles authentication, invokes the tour and imports the CSV on the second site. The initial artifact check assumed a direct call from the shell to the tour module. The plan now checks all three links in that actual call chain.
 
 ## Self-Check: PASSED
