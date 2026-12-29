@@ -30,9 +30,10 @@ async function account(browser, user, scripts) {
     return page;
 }
 
+const widths = process.env.GIGPRESS_PUBLICATION_LAYOUT === '1'
+    ? [320, 375, 414, 480, 481, 520, 600, 782, 783, 842, 960, 1024, 1041, 1280, 1440] : [320, 1280];
+
 async function layout(page, name, scripts) {
-    const widths = process.env.GIGPRESS_PUBLICATION_LAYOUT === '1'
-        ? [320, 375, 414, 480, 481, 520, 600, 782, 783, 842, 960, 1024, 1041, 1280, 1440] : [320, 1280];
     const scan = scripts && process.env.GIGPRESS_PUBLICATION_AXE === '1';
     if (scan) await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
     for (const width of widths) {
@@ -155,12 +156,14 @@ async function privatePreview(page, publisher, visitor, id, marker, scripts) {
     assert.equal(await preview.locator('script, img, form, .gigpress-calendar-actions, .gigpress-artist-subscriptions, .gigpress-table a[href]').count(), 0);
     const request = response.request();
     const replay = {data: request.postData(), headers: {'Content-Type': request.headers()['content-type']}};
-    for (const other of [visitor, publisher]) {
+    const second = await account(page.context().browser(), 'browser-organizer', scripts);
+    for (const other of [visitor, publisher, second]) {
         const denied = await other.request.post(response.url(), replay);
         const html = await denied.text();
         assert.equal(html.includes('class="wrap gigpress gp-draft-preview"'), false);
         if (other === visitor) assert.equal(html.includes(marker), false);
     }
+    await second.close();
     const get = await page.request.get(response.url());
     assert.equal((await get.text()).includes('class="wrap gigpress gp-draft-preview"'), false);
     await draftLayout(page, '.gp-draft-preview', 'private-preview', scripts);
@@ -172,10 +175,11 @@ async function privatePreview(page, publisher, visitor, id, marker, scripts) {
 async function draftLayout(page, selector, name, scripts) {
     const scan = scripts && process.env.GIGPRESS_PUBLICATION_AXE === '1';
     if (scan) await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
-    for (const width of [320, 1280]) {
+    for (const width of widths) {
         await page.setViewportSize({width, height: 980});
         const panel = page.locator(selector);
         assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), name + ' overflow at ' + width);
+        if (width !== 320 && width !== 1280) continue;
         if (scan) {
             const issues = await panel.evaluate(async el => (await window.axe.run(el, {
                 runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -192,6 +196,14 @@ async function publishCopies(organizer, publisher, visitor, original, marker, sc
         await organizer.goto(shows + original);
         assert.equal(await organizer.locator('[value="publish-drafts"]').count(), 0);
         await submit(organizer, organizer.getByRole('link', {name: 'Copy as draft for show #' + original, exact: true}));
+        if (!copies.length) {
+            await layout(organizer, 'copy', scripts);
+            await organizer.fill('#show_date', '');
+            await submit(organizer, organizer.locator('.gp-entry-savebar [value=draft]'));
+            assert.equal(await organizer.inputValue('[name=gp_copy]'), '1');
+            assert.equal(await organizer.locator('[name=show_related], button[value=publish]').count(), 0);
+            await layout(organizer, 'invalid-copy', scripts);
+        }
         assert.equal(await organizer.inputValue('#show_status'), 'cancelled');
         assert.equal(await organizer.inputValue('#show_timezone'), 'America/New_York');
         assert.equal(await organizer.inputValue('#gp_sec'), '18');
@@ -231,6 +243,7 @@ async function publishCopies(organizer, publisher, visitor, original, marker, sc
     assert.equal(await panel.locator('[name="gp_command[undo]"], [name="gp_command[retry]"]').count(), 0);
     await draftLayout(publisher, '.gp-publish', 'publication-results', scripts);
     await submit(publisher, panel.getByRole('link', {name: 'Publication history'}));
+    await draftLayout(publisher, '.gp-bulk', 'release-history', scripts);
     await submit(publisher, publisher.locator('.gp-bulk-row').filter({hasText: marker}).getByRole('button', {name: 'View results'}));
     assert.match(await panel.innerText(), /Published 1 · Skipped 1 · Failed 0/);
     const event = async id => (await read(visitor, 'feed=gigpress-ical&show_id=' + id)).match(/^UID:([^\r\n]+)/m)?.[1];
@@ -257,10 +270,13 @@ async function draftImports(organizer, publisher, visitor, marker, scripts) {
     const review = organizer.locator('#gp-import-review');
     const result = organizer.locator('#gp-import-result');
     const artist = 'Tour' + marker;
-    const venue = 'Hall' + marker;
-    const tour = 'Leg' + marker;
+    const venue = 'Hall' + marker + 'CommunityCentre'.repeat(4);
+    // A long unbroken name must wrap even when no public rows match.
+    const tour = 'Leg' + marker + 'WorldTour'.repeat(7);
     const date = day => '2038-05-' + String(day).padStart(2, '0');
     await organizer.goto(url);
+    await publisher.goto(url);
+    await draftLayout(publisher, '.gp-import-publication', 'publisher-choice', scripts);
     await checkDefaults();
     await draftLayout(organizer, '.gp-import-publication', 'draft-import-choice', scripts);
     const header = (await download('Download 24-column template with timezones')).trimEnd();
@@ -287,6 +303,8 @@ async function draftImports(organizer, publisher, visitor, marker, scripts) {
     await submit(organizer, button('Import selected rows as drafts'));
     assert.match(await result.innerText(), /25 imported/);
     assert.match(await result.innerText(), /saved as drafts/);
+    await result.locator('.gp-csv-result-group summary').first().press('Enter');
+    await draftLayout(organizer, '#gp-import-result', 'draft-csv-result', scripts);
     const report = await download('Download correction CSV');
     assert.match(report, /\r\n28,Invalid,Date,/);
     assert.equal(report.trimEnd().split('\r\n').length, 2);

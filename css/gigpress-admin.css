@@ -257,6 +257,8 @@ p.gp-trash {
 		padding-block: 9px;
 	}
 }
+.gp-import-export #gp-export-summary,
+.gp-import-export .gigpress-csv-results { overflow-wrap: anywhere; }
 .gp-import-export #gp-export-warning:empty { display: none; }
 .gp-import-export #gp-export-loss:has(#gp-export-warning:not(:empty)) {
 	padding: 10px 12px;
