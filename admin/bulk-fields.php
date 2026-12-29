@@ -93,7 +93,7 @@ function gigpress_bulk_snapshot(array $ids, array $patch, bool $lock = false, ar
 /** In a 2.8 review an absent venue timezone meant site time, just like the new empty column. */
 function gigpress_review_venue_snapshot(?array $venue): ?array {
 	if (($venue['venue_timezone'] ?? null) === '') unset($venue['venue_timezone']);
-	return $venue;
+	return gigpress_review_publication_snapshot($venue);
 }
 
 /** Include fields outside the patch, so even a later notes or date edit blocks an overwrite. */
@@ -105,14 +105,15 @@ function gigpress_bulk_fingerprint(array $show, array $data): string {
 		|| ($show['show_tour_id'] && ($tour['tour_status'] ?? '') !== 'active')) return '';
 	// Keep pre-upgrade show reviews and Undo comparable until a named choice is saved.
 	if (($show['show_timezone'] ?? null) === '') unset($show['show_timezone']);
-	return hash('sha256', serialize(array($show, $artist, $venue, $tour)));
+	return hash('sha256', serialize(array(gigpress_review_publication_snapshot($show),
+		gigpress_review_publication_snapshot($artist), $venue, gigpress_review_publication_snapshot($tour))));
 }
 
 function gigpress_bulk_destination(array $patch, array $data): string {
 	$venue = gigpress_review_venue_snapshot($data['venues'][$patch['show_venue_id'] ?? 0] ?? null);
 	$tour = $data['tours'][$patch['show_tour_id'] ?? 0] ?? null;
 	if ((isset($patch['show_venue_id']) && !$venue) || (!empty($patch['show_tour_id']) && ($tour['tour_status'] ?? '') !== 'active')) return '';
-	return hash('sha256', serialize(array($venue, $tour)));
+	return hash('sha256', serialize(array($venue, gigpress_review_publication_snapshot($tour))));
 }
 
 function gigpress_bulk_value(string $field, ?string $value, array $data): string {

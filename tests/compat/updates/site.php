@@ -97,7 +97,17 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 	}
 	// Compare every original value. Accept exactly the verified schema additions and marker transition.
 	$zoned = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.9.0', '>=');
-	$expected = $zoned ? '1.7' : '1.6';
+	$publication = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.10.0', '>=');
+	$expected = $publication ? '1.8' : ($zoned ? '1.7' : '1.6');
+	foreach (array(GIGPRESS_SHOWS => 'show_publication', GIGPRESS_ARTISTS => 'artist_staged',
+		GIGPRESS_VENUES => 'venue_staged', GIGPRESS_TOURS => 'tour_staged') as $table => $column) {
+		foreach ($state[$table] as $i => $row) {
+			if ($publication ? ($row[$column] ?? null) !== ($table === GIGPRESS_SHOWS ? 'published' : '0') : array_key_exists($column, $row)) {
+				throw new RuntimeException('Unexpected publication metadata on an existing row');
+			}
+			unset($state[$table][$i][$column]);
+		}
+	}
 	if (($state['settings']['db_version'] ?? null) !== $expected || GIGPRESS_DB_VERSION !== $expected
 		|| get_option('gigpress_upgrade_state', false) !== false || wp_timezone_string() !== '+05:45') {
 		throw new RuntimeException('Unexpected timezone upgrade state');

@@ -134,7 +134,8 @@ function gigpress_schedule_snapshot(array $shared, array $rows, bool $lock = fal
 	$available = $artist && (!$shared['show_tour_id'] || ($tour['tour_status'] ?? '') === 'active')
 		&& (!$shared['show_related'] || ($post && $post['post_type'] === 'post' && current_user_can('edit_post', (int) $post['ID'])
 			&& in_array($post['post_status'], array('publish', 'future', 'pending', 'draft', 'private'), true)));
-	$signature = $available ? hash('sha256', serialize(array($artist, $tour, $post))) : '';
+	$signature = $available ? hash('sha256', serialize(array(gigpress_review_publication_snapshot($artist),
+		gigpress_review_publication_snapshot($tour), $post))) : '';
 	$names = array('artist' => $artist['artist_name'] ?? '', 'tour' => $tour['tour_name'] ?? '', 'post' => $post['post_title'] ?? '');
 
 	$matches = $tuples = array();
