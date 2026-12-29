@@ -36,7 +36,9 @@ async function run(browser, session) {
             lines.push([artist, '2037-01-03', time, 'Capacity Hall', 'Graz', 'AT'].join(','));
         }
         assert.ok(await page.getByRole('radio', { name: 'Import as drafts' }).isChecked());
-        await page.getByRole('radio', { name: 'Publish immediately' }).check();
+        const publish = page.getByRole('radio', { name: 'Publish immediately' });
+        await publish.press('Space');
+        assert.ok(await publish.isChecked());
         await page.locator('#gp-import-file').setInputFiles({
             name: 'large.csv', mimeType: 'text/csv', buffer: Buffer.from(lines.join('\n'))
         });
