@@ -9,6 +9,17 @@ function gigpress_shows_load() {
 	if (array_key_exists('trash_single_id', $post)) $post['gp_action'] = 'trash';
 	$gigpress_show_submission = (isset($post['gp_bulk']) || isset($post['gp_move'])) ? gigpress_bulk_submit($post)
 		: gigpress_list_submit(gigpress_list_state(wp_unslash($_GET)), $post);
+	if (!is_wp_error($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'draft-preview') {
+		if (headers_sent()) {
+			$gigpress_show_submission = new WP_Error('headers', __('A private preview could not be opened. Reload Shows and try again.', 'gigpress'));
+			return;
+		}
+		nocache_headers();
+		header('Cache-Control: private, no-store, no-cache, must-revalidate, max-age=0');
+		header('X-Robots-Tag: noindex, nofollow, noarchive');
+		header('Referrer-Policy: no-referrer');
+		wp_enqueue_style('gigpress-css', plugins_url('css/gigpress.css', dirname(__DIR__) . '/gigpress.php'));
+	}
 	if (!is_wp_error($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'navigate') {
 		wp_safe_redirect(gigpress_list_url($gigpress_show_submission['state']), 303);
 		exit;
