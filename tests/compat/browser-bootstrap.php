@@ -557,9 +557,12 @@ if ($mode === 'seed') {
     $venue = (int) $wpdb->insert_id;
     $wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'Browser Tour', 'tour_status' => 'active')); $tour = (int) $wpdb->insert_id;
     $ids = array();
+    // The upgrade suite also uses this seed with the unmodified 2.4.5 package.
+    $visible = version_compare(GIGPRESS_DB_VERSION, '1.8', '>=') ? array('show_publication' => 'published') : array();
     for ($i = 0; $i < 26; $i++) {
-        $wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '00:00:01',
+        $wpdb->insert(GIGPRESS_SHOWS, $visible + array('show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '00:00:01',
             'show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_tour_id' => $tour, 'show_status' => 'active', 'show_notes' => 'Synthetic browser show ' . $i));
+        if (!$wpdb->insert_id) throw new RuntimeException('Cannot create an original show.');
         $ids[] = (int) $wpdb->insert_id;
     }
     update_option('gigpress_browser_fixture', array('artist' => $artist, 'venue' => $venue, 'tour' => $tour, 'ids' => $ids));
@@ -586,6 +589,12 @@ if ($mode === 'seed') {
         }
     }
     if (getenv('COMPAT_BROWSER_CASE') === 'visitor') {
+        // Keep the existing stricter management setting. Grant only that extra capability.
+        $organizer = wp_insert_user(array('user_login' => 'browser-organizer', 'user_pass' => getenv('COMPAT_BROWSER_PASSWORD'), 'role' => 'contributor'));
+        if (is_wp_error($organizer)) throw new RuntimeException('Could not create the draft organizer.');
+        $account = new WP_User($organizer);
+        $account->add_cap($settings['user_level']);
+        if (!$account->has_cap($settings['user_level']) || $account->has_cap('publish_posts')) throw new RuntimeException('Invalid organizer access.');
         // Keep the 26 upcoming shows for the two published artists. The remaining records
         // distinguish calendar history, an excluded artist and a deleted show.
         update_option('timezone_string', 'Europe/Vienna');

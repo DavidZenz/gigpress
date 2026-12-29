@@ -271,7 +271,82 @@ PUBLIC_TIMEZONE_CHECKS = {
 # Independently encoded canonical export for the 24-field fixture, ordered newest first.
 ZONE_CSV_SHA256 = '3aff676d4da52d8e2cd01d9c11d5268af149b95c8b11a05aaac3abf823d3d05b'
 
+PUBLICATION_CHECKS = {
+    'administration-workflows': {
+        'entry-create': (
+            'publication_multiple_confirm_blocked', 'publication_multiple_public',
+            'publication_multiple_retry_blocked',
+        ),
+        'entry-controls': (
+            'publication_primary_action', 'publication_default_private', 'publication_missing_ticket',
+            'publication_rejects_fields', 'publication_no_access', 'publication_contributor_actions',
+            'publication_cannot_force_live', 'publication_private_created', 'publication_private_article',
+            'publication_private_labels', 'publication_refuses_escalation', 'publication_no_private_title',
+            'publication_edit_draft', 'publication_rejects_stale_review', 'publication_rechecks_management',
+            'publication_rechecks_publish', 'publication_invalid_save', 'publication_same_id',
+            'publication_rejects_repeated_release', 'publication_live_actions', 'publication_no_downgrade',
+            'publication_cancel_keeps_live', 'publication_cannot_edit_live', 'publication_explicit_post_show',
+            'publication_rejects_duplicate_show', 'publication_explicit_post_now',
+            'publication_rejects_duplicate_now', 'publication_custom_manager', 'publication_custom_publisher',
+        ),
+        'settings-save': (
+            'private_entry_keeps_published_defaults',
+        ),
+        'list-bulk': (
+            'publication_bulk_retry_denied', 'publication_edit_confirm_rechecks_access',
+            'publication_edit_preserves_publication', 'publication_edit_undo_rechecks_access',
+            'publication_edit_authorized_restore', 'publication_edit_draft_only',
+            'publication_edit_draft_was_published', 'publication_edit_stale_for_publisher',
+            'publication_move_confirm_rechecks_access', 'publication_move_preserves_publication',
+            'publication_move_undo_rechecks_access', 'publication_move_authorized_restore',
+            'publication_move_draft_only', 'publication_move_draft_was_published',
+            'publication_move_stale_for_publisher',
+        ),
+    },
+    'hardening': {
+        'public-inputs': (
+            'publication_empty_label', 'publication_linked_draft', 'publication_limit_and_menu',
+            'publication_hidden_related', 'publication_empty_upcoming', 'publication_names_artist',
+            'publication_private_artist', 'publication_names_tour', 'publication_private_tour',
+            'publication_names_venue', 'publication_private_venue', 'publication_sidebar_0',
+            'publication_sidebar_1', 'publication_calendar_direct', 'publication_feed_limit',
+            'publication_history_cap', 'publication_calendar_total', 'publication_appears_once',
+            'publication_visible_listing', 'publication_visible_related', 'publication_released_label',
+            'publication_unchanged_control',
+        ),
+        'permissions-dates': (
+            'publication_standalone_artist', 'publication_private_edit_artist',
+            'publication_standalone_venue', 'publication_private_edit_venue', 'publication_standalone_tour',
+            'publication_private_edit_tour', 'publication_protects_public_directory',
+            'publication_trash_draft', 'publication_restore_draft', 'publication_trash_public_review',
+            'publication_shared_artist', 'publication_shared_venue', 'publication_shared_tour',
+            'publication_forbidden_tour_trash', 'publication_forbidden_reorder', 'publication_forbidden_move',
+            'publication_protected_list', 'publication_refuses_mixed_trash',
+            'publication_trash_rechecks_access', 'publication_undo_rechecks_access',
+            'publication_undo_restores_public_cancelled', 'publication_preupgrade_public_undo',
+            'publication_undo_rejects_changed_visibility',
+        ),
+        'import-preview': (
+            'publication_import_rechecks_access', 'publication_direct_import_blocked',
+            'publication_import_public',
+        ),
+    },
+    'csv-workflows': {
+        'export-filters': (
+            'publication_export_excludes_drafts',
+        ),
+        'conversion-confirm': (
+            'publication_conversion_rechecks_authority',
+        ),
+        'conversion-retry': (
+            'publication_conversion_rechecks_authority', 'publication_conversion_private',
+            'publication_conversion_retry_blocked',
+        ),
+    },
+}
+
 ADMIN_CHECKS = {
+    'publication': PUBLICATION_CHECKS,
     'bulk_editing': BULK_CHECKS,
     'multiple_date_scheduling': SCHEDULE_CHECKS,
     'rescheduling': RESCHEDULING_CHECKS,
@@ -532,6 +607,10 @@ def execute(args, env, pins, commit, log):
                 require(result == 'PASS: public show clocks, statuses and keyboard calendar downloads '
                         'in four views with and without scripts', 'installed public timezone browser checks')
                 evidence['public_timezones_browser'] = True
+                result = run('node', 'tests/compat/publication.cjs', session)
+                require(result == 'PASS: shared drafts, public visibility, independent posts, cancellation '
+                        'and Undo with and without scripts', 'installed publication browser checks')
+                evidence['publication_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -683,7 +762,8 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                             and all(site.get(key) is True for key in (
                                 'csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
                                 'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
-                                'timezoneUpgradePreserved', 'venueTimezoneWorkflow', 'reviewFingerprintsPreserved'))
+                                'timezoneUpgradePreserved', 'venueTimezoneWorkflow', 'reviewFingerprintsPreserved',
+                                'publicationWorkflow'))
                             and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
                             and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')

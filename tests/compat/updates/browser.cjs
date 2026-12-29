@@ -49,6 +49,64 @@ async function update(page) {
     ]);
     return response.json();
 }
+// Run after the original snapshots, subscriptions and tour transfer have all been verified.
+async function publication(page, visitor, preferences) {
+    const editor = base + '/wp-admin/admin.php?page=gigpress/gigpress.php';
+    const action = value => page.locator('.gp-entry-savebar [name=gp_publication][value=' + value + ']');
+    const save = async value => {
+        await Promise.all([page.waitForNavigation(), action(value).press('Enter')]);
+    };
+    const listings = async () => {
+        const ids = {};
+        for (const [type, url] of Object.entries(preferences.pages)) {
+            assert.equal((await visitor.goto(url)).status(), 200);
+            ids[type] = await visitor.locator('tr.gigpress-row[data-upgrade-theme=retained]')
+                .evaluateAll(rows => rows.map(row => Number(row.dataset.showId)));
+            assert.ok(preferences.ids.every(id => ids[type].includes(id)), 'Original shows remain public on ' + type);
+        }
+        return ids;
+    };
+    const before = await listings();
+    await page.goto(editor + '&gpaction=edit&show_id=' + preferences.ids[0]);
+    assert.equal(await action('update').count(), 1);
+    assert.equal(await action('draft').count(), 0);
+    const artist = await page.inputValue('#show_artist_id');
+    const venue = await page.inputValue('#show_venue_id');
+    await page.goto(editor);
+    assert.equal(await page.locator('#show_form button[type=submit]').first().getAttribute('value'), 'draft');
+    await page.fill('#show_date', '2036-09-11');
+    await page.selectOption('#show_artist_id', artist);
+    await page.selectOption('#show_venue_id', venue);
+    await page.selectOption('#gp_hh', '19');
+    await page.selectOption('#gp_min', '30');
+    await page.fill('#gp_sec', '18');
+    await page.selectOption('#show_timezone', 'Europe/Vienna');
+    await Promise.all([page.waitForNavigation(), page.locator('[name=gp_preview_time]').press('Enter')]);
+    assert.ok(await page.inputValue('[name=gp_time_confirm]'));
+    await save('draft');
+    assert.match(await page.locator('#message').innerText(), /Draft saved/);
+    const edit = new URL(await page.getByRole('link', {name: 'Edit saved show'}).getAttribute('href'), base);
+    const id = Number(edit.searchParams.get('show_id'));
+    assert.ok(id > 0 && !preferences.ids.includes(id));
+    await page.goto(edit.href);
+    await page.selectOption('#show_status', 'soldout');
+    await save('draft');
+    assert.match(await page.locator('#message').innerText(), /Draft saved/);
+    assert.deepEqual(await listings(), before);
+    await save('publish');
+    assert.match(await page.locator('#message').innerText(), /Show published/);
+    assert.equal(Number(await page.inputValue('#show_id')), id);
+    assert.equal(await page.inputValue('#show_status'), 'soldout');
+    assert.equal(await page.inputValue('#show_date'), '2036-09-11');
+    assert.equal(await page.inputValue('#show_timezone'), 'Europe/Vienna');
+    assert.equal(await page.inputValue('#gp_hh'), '19');
+    assert.equal(await page.inputValue('#gp_min'), '30');
+    assert.equal(await page.inputValue('#gp_sec'), '18');
+    for (const [type, rows] of Object.entries(await listings())) {
+        assert.equal(rows.filter(n => n === id).length, 1, 'Expected one published ' + type + ' row');
+        assert.deepEqual(rows.filter(n => n !== id), before[type]);
+    }
+}
 async function run(browser) {
     if (network) site('network');
     site('prepare');
@@ -167,6 +225,7 @@ async function run(browser) {
     const tour = process.argv[3] === 'both' && !network ? await require('./transfer.cjs').receive({
         page, visitor, base, site, file, candidate
     }) : undefined;
+    await publication(page, visitor, preferences);
     await visitor.close();
     await page.goto(admin + 'plugins.php');
     assert.equal(await page.locator(row).count(), 0);
@@ -176,7 +235,7 @@ async function run(browser) {
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true, subscriptionRoutes, tour,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
-        timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
+        publicationWorkflow: true, timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),
             manifest_sha256: digest(`gigpress-${previous}.manifest.json`) },
