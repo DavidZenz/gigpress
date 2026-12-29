@@ -10,13 +10,15 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-[GigPress 2.9.0](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) shipped on December 28, 2026 at `e43f603`. The [approved release run](https://github.com/DavidZenz/gigpress/actions/runs/52286577011) passed all 129 jobs. Both public downloads matched the reviewed ZIP and manifest. An organizer can save a draft of a related WordPress post. The show itself has no draft control. A saved performance can already appear in listings, RSS and calendars.
+[GigPress 2.9.0](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) shipped on December 28, 2026 at `e43f603`. The [approved release run](https://github.com/DavidZenz/gigpress/actions/runs/52286577011) passed all 129 jobs. Both public downloads matched the reviewed ZIP and manifest. In that release a show can go live while its linked WordPress post is still a draft.
+
+The [Phase 29 implementation](phases/29-publication-controls/29-VERIFICATION.md) adds a separate publication state in development. Organizers can save a private show, and publishers can make it public without changing the related post. The [local rehearsal](phases/29-publication-controls/29-ZIP-ACCEPTANCE.md) passed 129 jobs and four upgrades from 2.9.0.
 
 ## Current Milestone: v2.10.0 Show Drafts and Scheduled Announcements
 
 Let organizers prepare shows privately, review a tour and announce it at a chosen instant. A performance in New York and one in Vienna can appear together while keeping different local start times.
 
-- Phase 29 separates show visibility from performance status, defines who may publish and preserves existing sites.
+- [Phase 29 is complete](phases/29-publication-controls/29-HANDOFF.md). Shows have private drafts, explicit publication and independent performance status. Existing schedules retain their visibility.
 - Phase 30 adds draft filters, private previews, copying, reviewed bulk publication and CSV imports as drafts.
 - Phase 31 schedules a shared announcement across timezones and lets an organizer postpone or cancel a pending announcement.
 - Phase 32 tests public visibility, cache behavior, upgrades from 2.9.0 and the complete installation package.
@@ -96,10 +98,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **DATE-06, BULK-06, MOVE-03, BULK-07, CSV-13 and CSV-14** — Review mixed-zone performances, retain local dates and clocks through changes, restore only verified originals and transfer optional timezones alongside the classic CSV. [Phase 26 passed all five criteria](milestones/v2.9.0-phases/26-international-tour-management/26-VERIFICATION.md).
 - ✓ **PUB-08, PUB-09, FEED-10, FEED-11, FEED-12 and PUB-10** — Show advertised local times, select each performance through its final day and publish consistent event dates, instants and cancellations on existing URLs. [Phase 27 passed all five criteria](milestones/v2.9.0-phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md).
 - ✓ **TOUR-01, ICAL-02, UPD-09 and REL-13** — Follow twelve performances through an installed upgrade and transfer, verify the displayed event changes in two subscribed clients and retain the complete rehearsal evidence. [Phase 28 passed all four criteria](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md).
+- ✓ **DRAFT-01 through DRAFT-05, PUB-11 and UPD-10** — Save shared drafts, publish individual shows, enforce capabilities, preserve article independence and Undo, exclude private shows from public output and keep existing records intact. [Phase 29 passed all five criteria](phases/29-publication-controls/29-VERIFICATION.md).
 
 ### Active
 
-- [ ] Prepare shows privately and publish intentionally without changing existing schedules or calendar identities.
 - [ ] Review, copy and import drafts, then publish selected performances together.
 - [ ] Schedule and change announcements independently of performance times.
 - [ ] Verify public outputs, caches, upgrade safety and the release package on both supported WordPress lines.
@@ -209,10 +211,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Preserve existing subscription URLs and IDs. Revise the published event when its contents change. | Subscribers need changes, cancellations and Undo under the same identity. | Phase 27 verified four subscription routes and kept revisions stable through equivalent edits. |
 | Compare subscribed events in Los Angeles and Auckland using khal and Thunderbird. | A venue's local time must survive different display timezones, update and Undo. | [The client observations](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-CLIENTS.md) matched 176 refreshes across two WordPress lines with zero duplicate events. |
 | Keep milestone qualification separate from publishing. | The rehearsal uses temporary version metadata and the live workflow requires an approved build. | [The exact manifest](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-MANIFEST.json) and [all 129 results](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-RESULTS.json) identify the tested package. |
+| Make Save draft the first action and use a separate Publish now button. | A keyboard submission or partial entry should stay private. Existing sites need their current calendars. | Phase 29 verified explicit release, stale form rejection and the upgrade to schema 1.8. |
+| Share drafts at the configured GigPress access level. Require permission to publish posts for public writes as well. | Sites may set a stricter role. Imports, shared data and recovery can affect many public dates at once. | [Permission checks](phases/29-publication-controls/29-SECURITY.md) covered direct saves, alternate writers, changed roles, retries and Undo. |
+| Preserve publication through edits and performance status changes. Remove a public show through Trash. | Calendar subscribers need a cancellation under the original identity. | Phase 29 verified a sold-out date, cancellation, Trash and restoration through the same calendar routes. |
+| Create a draft article for a private show. Leave existing posts independent. | Publishing a date should never silently publish another person's article. | [Installed checks](phases/29-publication-controls/29-UI-REVIEW.md) confirmed the article stayed private when the show went live. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-28 at the start of v2.10.0.*
+*Last updated on 2026-12-29 after completing Phase 29.*

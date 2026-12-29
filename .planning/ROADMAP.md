@@ -19,7 +19,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 ## Phases
 
-- [ ] **Phase 29: Publication Controls** - Organizers can save a show privately and publish it intentionally while existing schedules keep their visibility.
+- [x] **Phase 29: Publication Controls** - Organizers can save a show privately and publish it intentionally while existing schedules keep their visibility. (completed 2026-12-29)
 - [ ] **Phase 30: Draft Management and Previews** - Organizers can find, preview, copy and import private shows, then publish the dates they reviewed.
 - [ ] **Phase 31: Scheduled Announcements** - A publisher can schedule one announcement for selected dates in different timezones and change it while it is pending.
 - [ ] **Phase 32: Publication Integrity and Release Qualification** - Maintainers can prove that a private tour becomes public only when intended and that existing sites can upgrade safely.
@@ -40,14 +40,16 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `admin/db.php`, `admin/new.php`, `admin/handlers.php`, `admin/settings.php`, `lib/listing-selection.php`, `output/gigpress_shows.php`, `output/gigpress_sidebar.php`, `output/gigpress_related.php`, `output/feed.php`, `output/ical.php`, `tests/compat/administration-entry.php`, `tests/compat/public-feeds.php`
 **UI hint**: yes
-**Plans**: 6/6 plans executed in dependency order
+**Plans**: 6/6 plans complete
 
-- [x] 29-01-PLAN.md — Protect upgraded records and default new rows to private
-- [x] 29-02-PLAN.md — Enforce one public selection rule before counting and limiting
-- [x] 29-03-PLAN.md — Save drafts and publish individual shows deliberately
-- [x] 29-04-PLAN.md — Guard shared changes, Trash and restoration
-- [x] 29-05-PLAN.md — Apply publication policy across existing alternate writers
-- [x] 29-06-PLAN.md — Prove the installed workflows and document the change
+- [x] 29-01 — Protect upgraded records and default new rows to private
+- [x] 29-02 — Enforce one public selection rule before counting and limiting
+- [x] 29-03 — Save drafts and publish individual shows deliberately
+- [x] 29-04 — Guard shared changes, Trash and restoration
+- [x] 29-05 — Apply publication policy across existing alternate writers
+- [x] 29-06 — Prove the installed workflows and document the change
+
+[Phase 29 verification](phases/29-publication-controls/29-VERIFICATION.md) · [Installed results](phases/29-publication-controls/29-ZIP-ACCEPTANCE.md) · [Phase 30 handoff](phases/29-publication-controls/29-HANDOFF.md)
 
 ### Phase 30: Draft Management and Previews
 
@@ -100,7 +102,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 29. Publication Controls | 6/6 | In Progress|  |
+| 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
 | 30. Draft Management and Previews | 0/TBD | Not started | — |
 | 31. Scheduled Announcements | 0/TBD | Not started | — |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |

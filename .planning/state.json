@@ -6,7 +6,7 @@
     {
       "number": "29",
       "name": "Publication Controls",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "30",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 29 of 4 · 0% · executing"
+    "command": "/gsd:discuss-phase 30",
+    "label": "Discuss Phase 30 — Draft Management and Previews",
+    "reason": "The seven Phase 29 requirements passed. Choose how draft filtering, previews, copying, imports and reviewed publication should work."
   },
-  "updated_at": "2026-12-29T14:11:58.427Z"
+  "updated_at": "2026-12-29T16:36:04Z"
 }

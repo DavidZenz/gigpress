@@ -2,19 +2,19 @@
 
 Defined 2026-12-28 · Show Drafts and Scheduled Announcements
 
-Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.9.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0). Editor choices remain open for discussion in their respective phases.
+Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.9.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0). The [Phase 29 decisions](phases/29-publication-controls/29-CONTEXT.md) are implemented. The remaining workflows are open for discussion in their respective phases.
 
 ## v2.10.0 Requirements
 
 ### Publication Controls
 
-- [ ] **DRAFT-01**: An organizer can save, reopen and edit a private show while retaining its active, sold-out or cancelled performance status and local time.
-- [ ] **DRAFT-02**: An authorized publisher can make an individual draft public with a clear action and see which state was actually saved.
-- [ ] **DRAFT-03**: A site owner can rely on GigPress to enforce the configured access level and the agreed publication permissions on every path that changes public show information, including direct submissions, retries and Undo.
-- [ ] **DRAFT-04**: An organizer can save a draft without publishing or scheduling its linked article or changing the status of an existing WordPress post.
-- [ ] **DRAFT-05**: An organizer can trash and restore a show without accidentally publishing a draft, losing its performance status or replacing the original show ID.
-- [ ] **PUB-11**: Visitors can see only eligible public performances in listings, blocks, sidebars, related posts, filters, structured data, RSS and calendars, including requests by show ID. A private show cannot change the visible choices or consume a display slot.
-- [ ] **UPD-10**: A site owner can install, upgrade or resume a stopped migration without altering the visibility, IDs, relationships, clocks or calendar identities of existing shows.
+- [x] **DRAFT-01**: An organizer can save, reopen and edit a private show while retaining its active, sold-out or cancelled performance status and local time.
+- [x] **DRAFT-02**: An authorized publisher can make an individual draft public with a clear action and see which state was actually saved.
+- [x] **DRAFT-03**: A site owner can rely on GigPress to enforce the configured access level and the agreed publication permissions on every path that changes public show information, including direct submissions, retries and Undo.
+- [x] **DRAFT-04**: An organizer can save a draft without publishing or scheduling its linked article or changing the status of an existing WordPress post.
+- [x] **DRAFT-05**: An organizer can trash and restore a show without accidentally publishing a draft, losing its performance status or replacing the original show ID.
+- [x] **PUB-11**: Visitors can see only eligible public performances in listings, blocks, sidebars, related posts, filters, structured data, RSS and calendars, including requests by show ID. A private show cannot change the visible choices or consume a display slot.
+- [x] **UPD-10**: A site owner can install, upgrade or resume a stopped migration without altering the visibility, IDs, relationships, clocks or calendar identities of existing shows.
 
 ### Draft Management and Previews
 
@@ -59,13 +59,13 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| DRAFT-01 | Phase 29 | Pending |
-| DRAFT-02 | Phase 29 | Pending |
-| DRAFT-03 | Phase 29 | Pending |
-| DRAFT-04 | Phase 29 | Pending |
-| DRAFT-05 | Phase 29 | Pending |
-| PUB-11 | Phase 29 | Pending |
-| UPD-10 | Phase 29 | Pending |
+| DRAFT-01 | Phase 29 | Complete |
+| DRAFT-02 | Phase 29 | Complete |
+| DRAFT-03 | Phase 29 | Complete |
+| DRAFT-04 | Phase 29 | Complete |
+| DRAFT-05 | Phase 29 | Complete |
+| PUB-11 | Phase 29 | Complete |
+| UPD-10 | Phase 29 | Complete |
 | FIND-05 | Phase 30 | Pending |
 | DRAFT-06 | Phase 30 | Pending |
 | DRAFT-07 | Phase 30 | Pending |
@@ -83,4 +83,4 @@ Site owners can manage show information and reliably publish it on their WordPre
 | UPD-11 | Phase 32 | Pending |
 | REL-14 | Phase 32 | Pending |
 
-23 requirements mapped once each across four phases. None unmapped.
+23 requirements mapped once each across four phases. [Seven verified in Phase 29](phases/29-publication-controls/29-VERIFICATION.md) and 16 pending. None unmapped.
