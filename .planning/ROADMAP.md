@@ -65,7 +65,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `admin/show-list.php`, `admin/show-selection.php`, `admin/bulk-store.php`, `admin/bulk-apply.php`, `admin/csv-preview.php`, `admin/csv-export.php`, `lib/listing-preview.php`, `lib/shows-block.php`, `tests/compat/bulk-editing.cjs`, `tests/compat/selection-csv.cjs`
 **UI hint**: yes
-**Plans**: 5/6 plans executed
+**Plans**: 6/6 plans executed
 **Wave 1**
 - [x] 30-01 — Find drafts and copy a show privately
 
@@ -82,7 +82,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 - [x] 30-05 — Preserve public CSV exports and explain draft exclusions
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 30-06 — Verify installed workflows and document the new controls
+- [x] 30-06 — Verify installed workflows and document the new controls
 
 ### Phase 31: Scheduled Announcements
 
@@ -120,6 +120,6 @@ Prepare a tour privately, review the dates and announce them together without ch
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
-| 30. Draft Management and Previews | 5/6 | In Progress|  |
+| 30. Draft Management and Previews | 6/6 | In Progress|  |
 | 31. Scheduled Announcements | 0/TBD | Not started | — |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
