@@ -1,8 +1,8 @@
 ---
 phase: 30
 slug: draft-management-and-previews
-status: planned
-nyquist_compliant: false
+status: complete
+nyquist_compliant: true
 wave_0_complete: true
 ---
 
@@ -22,3 +22,18 @@ Use the existing disposable WordPress cells and Chromium runners. Run focused se
 ## Edge coverage
 
 The generic probe detected CSV replay and concurrency. Check a stale token after changing selection, overlapping imports and a changed database before download. Four domain-specific inputs needed explicit coverage. Check expired membership, a different login or site, a tampered copy and a stale publication snapshot. Never infer success from a missing result or expose a real credential in evidence.
+
+## Verification results
+
+All six plans passed. The [installed results](30-ZIP-ACCEPTANCE.md) record the source revision, exact packages and all 129 jobs. The [interface review](30-UI-REVIEW.md) covers the scripted and native forms. The [security review](30-SECURITY.md) records permission, ownership and replay checks.
+
+| Plan | Regression checks and outcomes |
+| --- | --- |
+| [30-01](30-01-SUMMARY.md) | Filters and copies failed the new checks before implementation. The list and entry tests then passed, including validation and a fresh identity. |
+| [30-02](30-02-SUMMARY.md) | Only the selected, eligible drafts appeared in a private response. A second login for the same account, a publisher, a visitor, a different site and an ordinary GET could not replay it. |
+| [30-03](30-03-SUMMARY.md) | All 28 named publication checks passed. The concurrent edit stayed private. The transaction, individual write failure, failed-only retry and expiry tests passed. |
+| [30-04](30-04-SUMMARY.md) | Draft default, explicit public import, mapping, pagination, profile reuse and authority changes passed. The oldest pending review imported once as a draft. |
+| [30-05](30-05-SUMMARY.md) | Protected counts and both public exports passed. The filtered 50,000-show exercise used a single count query. The two spreadsheet formats round-tripped without changed bytes. |
+| [30-06](30-06-SUMMARY.md) | All 45 release tests and the full rehearsal passed after the fixture, contention, narrow-layout and keyboard corrections. The four installed upgrades kept the original subscriptions. |
+
+The compatibility validator requires 56 named draft management checks in addition to the prior publication checks. The [raw evidence](30-RESULTS.json) records the verified counts. No requirement was deferred or waived.
