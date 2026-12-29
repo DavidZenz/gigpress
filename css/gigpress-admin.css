@@ -13,6 +13,9 @@
 .gigpress #gp-time-preview { white-space: pre-line; line-height: 1.6; margin-top: .5em; overflow-wrap: anywhere; }
 .gigpress .gp-timezone + .description { overflow-wrap: anywhere; margin-bottom: .5em; }
 #show_form [id] { scroll-margin-top: 9em; }
+.gigpress-entry .gp-entry-visibility { max-width: 48em; line-height: 1.6; }
+.gigpress-entry .gp-entry-visibility strong { margin-inline-end: .5em; }
+.gigpress-entry #show_form .submit { display: flex; flex-wrap: wrap; align-items: center; gap: .75em; }
 .gigpress-entry .gp-entry-savebar {
 	position: sticky;
 	top: 32px;
@@ -33,6 +36,9 @@
 .gigpress-entry .gp-entry-details { margin: 1em 0; }
 .gigpress-entry .gp-entry-details > summary { font-size: 1.1em; font-weight: 600; cursor: pointer; }
 .gigpress .gp-table input[type="text"], .gigpress .gp-table textarea { max-width: 100%; }
+@media screen and (max-width: 480px) {
+	.gigpress-entry .gp-entry-savebar { position: static; }
+}
 @media screen and (max-width: 782px) {
 	.gigpress-entry .gp-entry-savebar { top: 46px; }
 	#show_form [id] { scroll-margin-top: 11em; }

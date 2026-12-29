@@ -48,15 +48,28 @@ function gigpress_entry_date($key, $value, $state, $errors) {
 
 /** Optional live preview. The ordinary Preview time submission works without scripts. */
 function gigpress_preview_time(): void {
-	if (!current_user_can(get_option('gigpress_settings')['user_level'])) wp_send_json_error(null, 403);
+	if (!gigpress_can_manage_shows()) wp_send_json_error(null, 403);
 	check_ajax_referer('gigpress-action', '_wpnonce');
 	require_once __DIR__ . '/handlers.php';
 	wp_send_json_success(gigpress_entry_preview(gigpress_show_raw_state()));
 }
 
+function gigpress_entry_buttons(bool $live, bool $canPublish): void {
+	if ($live) {
+		echo '<button type="submit" class="button button-primary" name="gp_publication" value="update">' . esc_html__('Update public show', 'gigpress') . '</button>';
+		return;
+	}
+	echo '<button type="submit" class="button button-primary" name="gp_publication" value="draft">' . esc_html__('Save draft', 'gigpress') . '</button>';
+	if ($canPublish) echo '<button type="submit" class="button" name="gp_publication" value="publish">' . esc_html__('Publish now', 'gigpress') . '</button>';
+}
+
 function gigpress_add() {
 	global $wpdb, $gp_countries;
 	require_once __DIR__ . '/handlers.php';
+	if (!gigpress_can_manage_shows()) {
+		echo '<div class="notice notice-error"><p>' . esc_html__('You do not have permission to manage shows.', 'gigpress') . '</p></div>';
+		return array('status' => 'blocked');
+	}
 	if (isset($_GET['gp_schedule']) || isset($_POST['gp_dates'])) {
 		require_once __DIR__ . '/schedule.php';
 		return gigpress_schedule_screen();
@@ -116,10 +129,11 @@ function gigpress_add() {
 			}
 		}
 		if ($outcome['status'] !== 'saved') gigpress_show_outcome_notice($outcome);
+		if (!empty($outcome['reopen'])) return $outcome;
 	} elseif (isset($_GET['gpaction']) && is_scalar($_GET['gpaction']) && in_array($_GET['gpaction'], array('edit', 'copy'), true)) {
 		$requested = is_scalar($_GET['show_id'] ?? null) ? (string) $_GET['show_id'] : '';
 		$row = preg_match('/\A[1-9][0-9]*\z/', $requested) ? $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $requested), ARRAY_A) : null;
-		if ($row) {
+		if ($row && $row['show_status'] !== 'deleted') {
 			$state = array_merge($defaults, $row);
 			$state['show_end_date'] = $row['show_expire'];
 			$time = explode(':', $row['show_time']);
@@ -130,6 +144,19 @@ function gigpress_add() {
 		} else {
 			gigpress_show_outcome_notice(array('status' => 'failed', 'field_errors' => array(), 'system_errors' => array(__('This show could not be loaded. Return to the show list and open it again.', 'gigpress'))));
 		}
+	}
+	// Use the stored version displayed in this form, never the submitted publication state.
+	$existing = $mode === 'update' ? ($saved ?? $row ?? gigpress_entry_existing(array('gpaction' => $mode, 'show_id' => (string) $id))) : null;
+	if ($mode === 'update' && (!$existing || $existing['show_status'] === 'deleted' || !gigpress_can_change_show($existing))) {
+		if ($outcome === null) gigpress_show_outcome_notice(array('status' => 'blocked', 'field_errors' => array(), 'system_errors' => array(gigpress_publication_denied())));
+		return $outcome;
+	}
+	$live = ($existing['show_publication'] ?? '') === 'published';
+	$canPublish = gigpress_can_publish_shows();
+	$ticket = gigpress_entry_ticket($existing, $outcome['raw_state']['gp_entry_ticket'] ?? '');
+	if ($ticket === '') {
+		echo '<div class="notice notice-error"><p>' . esc_html__('Could not prepare the show form. Reload the page and try again.', 'gigpress') . '</p></div>';
+		return $outcome;
 	}
 	$artists = array('' => __('Select an artist', 'gigpress'), 'new' => __('Add a new artist', 'gigpress'));
 	foreach (fetch_gigpress_artists() ?: array() as $artist) $artists[$artist->artist_id] = $artist->artist_name;
@@ -146,6 +173,7 @@ function gigpress_add() {
 	if (ctype_digit((string) $state['show_related']) && (int) $state['show_related'] > 0 && !isset($posts[$state['show_related']])) {
 		$post = get_post((int) $state['show_related']);
 		if ($post && current_user_can('edit_post', $post->ID)) $posts[$post->ID] = $post->post_title;
+		elseif ($post && (int) ($existing['show_related'] ?? 0) === $post->ID) $posts[$post->ID] = __('Keep linked post', 'gigpress');
 	}
 	?>
 	<div class="wrap gigpress gigpress-entry">
@@ -162,12 +190,19 @@ function gigpress_add() {
 	<?php if (($gpo['welcome'] ?? '') === 'yes') { ?><div class="notice notice-info"><p><?php echo esc_html__('Welcome to GigPress! Display shows by adding [gigpress_shows] to a page or post.', 'gigpress'); ?> <a href="https://github.com/DavidZenz/gigpress#readme"><?php esc_html_e('Documentation', 'gigpress'); ?></a> <a href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=gigpress/gigpress.php&gpaction=killwelcome'), 'gigpress-dismiss-welcome', '_gpwelcome_nonce')); ?>"><?php esc_html_e("Don't show this again", 'gigpress'); ?></a></p></div><?php } ?>
 	<form id="show_form" tabindex="-1" method="post" novalidate action="<?php echo esc_url($form_url); ?>">
 	<?php wp_nonce_field('gigpress-action'); ?>
+	<input type="hidden" name="gp_entry_ticket" value="<?php echo esc_attr($ticket); ?>" />
 	<input type="hidden" id="gpaction" name="gpaction" value="<?php echo esc_attr($mode); ?>" />
 	<?php if ($mode === 'update') { ?><input type="hidden" id="show_id" name="show_id" value="<?php echo esc_attr($id); ?>" /><?php } ?>
 	<?php foreach (($outcome['created_ids'] ?? array()) as $kind => $createdId) { ?><input type="hidden" name="<?php echo esc_attr('created_' . $kind . '_id'); ?>" value="<?php echo esc_attr($createdId); ?>" /><?php } ?>
 	<?php gigpress_entry_field_error('gpaction', $errors); gigpress_entry_field_error('show_id', $errors); ?>
+	<p class="gp-entry-visibility">
+		<strong><?php echo esc_html($live ? __('Published', 'gigpress') : ($existing ? __('Draft', 'gigpress') : __('New show', 'gigpress'))); ?></strong>
+		<?php echo esc_html($live ? __('Changes appear publicly as soon as you save.', 'gigpress')
+			: __('Visitors cannot see drafts. Anyone with GigPress access can work on them.', 'gigpress')); ?>
+		<?php if (!$canPublish) esc_html_e('Ask someone who can publish posts and manage shows to publish this date.', 'gigpress'); ?>
+	</p>
 	<div class="gp-entry-savebar">
-		<button type="submit" class="button button-primary"><?php echo esc_html($mode === 'update' ? __('Update show', 'gigpress') : __('Add show', 'gigpress')); ?></button>
+		<?php gigpress_entry_buttons($live, $canPublish); ?>
 		<span class="description"><?php esc_html_e('Required: date, artist and venue.', 'gigpress'); ?></span>
 		<?php if ($mode === 'update') { ?><a href="<?php echo esc_url(admin_url('admin.php?page=gigpress-shows')); ?>"><?php esc_html_e('Cancel', 'gigpress'); ?></a><?php } ?>
 	</div>
@@ -229,9 +264,10 @@ function gigpress_add() {
 			gigpress_entry_field_error($key, $errors);
 			if ($key === 'show_related_title') {
 				echo '<p class="description">' . esc_html__('Available placeholders: %date%, %long_date%, %artist%, %city%, %venue%.', 'gigpress') . '</p>';
+				if ($canPublishPost && !$live) echo '<p class="description">' . esc_html__('Save draft keeps a new post in draft, regardless of the date below. Publishing this show later leaves the linked post unchanged.', 'gigpress') . '</p>';
 				if (!$canPublishPost) echo '<p class="description">' . esc_html__('New related posts will be saved as drafts because your account cannot publish posts.', 'gigpress') . '</p>';
-				echo '<fieldset id="show_related_date" tabindex="-1"'; gigpress_entry_error_attributes('show_related_date', $errors); echo '><legend>' . esc_html($canPublishPost ? __('Publish related post', 'gigpress') : __('Related draft date', 'gigpress')) . '</legend>';
-				foreach (array('now' => $canPublishPost ? __('Publish now', 'gigpress') : __('Use current date', 'gigpress'), 'show' => $canPublishPost ? __('Publish on show date', 'gigpress') : __('Use show date', 'gigpress')) as $choice => $text) {
+				echo '<fieldset id="show_related_date" tabindex="-1"'; gigpress_entry_error_attributes('show_related_date', $errors); echo '><legend>' . esc_html($canPublishPost ? __('New post timing for a public show', 'gigpress') : __('Related draft date', 'gigpress')) . '</legend>';
+				foreach (array('now' => $canPublishPost ? __('Publish post now', 'gigpress') : __('Use current date', 'gigpress'), 'show' => $canPublishPost ? __('Publish post on show date', 'gigpress') : __('Use show date', 'gigpress')) as $choice => $text) {
 					echo '<label for="show_related_date_' . esc_attr($choice) . '"><input type="radio" id="show_related_date_' . esc_attr($choice) . '" name="show_related_date" value="' . esc_attr($choice) . '"' . checked($state['show_related_date'], $choice, false);
 					gigpress_entry_error_attributes('show_related_date', $errors);
 					echo ' /> ' . esc_html($text) . '</label> ';
@@ -265,7 +301,7 @@ function gigpress_add() {
 	}
 	?>
 	</tbody></table></details>
-	<p class="submit"><input type="submit" class="button button-primary" value="<?php echo esc_attr($mode === 'update' ? __('Update show', 'gigpress') : __('Add show', 'gigpress')); ?>" /> <?php if ($mode === 'update') { ?><a href="<?php echo esc_url(admin_url('admin.php?page=gigpress-shows')); ?>"><?php esc_html_e('Cancel', 'gigpress'); ?></a><?php } ?></p>
+	<p class="submit"><?php gigpress_entry_buttons($live, $canPublish); ?> <?php if ($mode === 'update') { ?><a href="<?php echo esc_url(admin_url('admin.php?page=gigpress-shows')); ?>"><?php esc_html_e('Cancel', 'gigpress'); ?></a><?php } ?></p>
 	</form></div>
 	<?php
 	return $outcome;

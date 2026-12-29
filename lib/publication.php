@@ -18,6 +18,14 @@ function gigpress_can_change_show(array $row): bool {
 	};
 }
 
+function gigpress_publication_label(string $value): string {
+	return match ($value) {
+		'published' => __('Published', 'gigpress'),
+		'draft' => __('Draft', 'gigpress'),
+		default => __('Unavailable', 'gigpress'),
+	};
+}
+
 function gigpress_publication_denied(): string {
 	return __('You need GigPress access and permission to publish posts to change public shows.', 'gigpress');
 }

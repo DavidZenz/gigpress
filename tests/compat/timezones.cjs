@@ -95,7 +95,7 @@ async function workflow(browser, session, scripts) {
     });
     const preview = page.locator('#gp-time-preview');
     const zone = page.getByLabel('Show timezone', { exact: true });
-    const save = page.locator('#show_form .gp-entry-savebar button');
+    const save = page.locator('#show_form .gp-entry-savebar button[value="draft"]');
     const manual = page.getByRole('button', { name: 'Preview time', exact: true });
     const notes = 'Preserve this draft & its clock';
     const title = (scripts ? 'A1 Hudson Hall ' : 'A1 Brooklyn Hall ') + Date.now();

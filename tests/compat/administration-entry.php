@@ -65,6 +65,8 @@ function gigpress_administration_entry_case($case) {
         if ($checks['invalid_date_editable']) $checks = array_merge($checks, gigpress_administration_entry_recovery_checks($request, $bad, $hostile));
     } elseif ($case === 'entry-controls') {
         $checks = gigpress_administration_entry_control_checks($request);
+        require_once __DIR__ . '/publication-entry.php';
+        $checks += gigpress_publication_entry_checks($request);
     }
     if ($case === 'entry-create') {
         require_once __DIR__ . '/administration-timezones.php';

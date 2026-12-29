@@ -180,11 +180,13 @@ function gigpress_admin_shows() {
 				<tbody>
 				<?php foreach ((array) $data['rows'] as $show) :
 					$showdata = gigpress_prepare($show, 'admin');
+					$editable = gigpress_can_change_show((array) $show);
+					if ($show->show_related && !current_user_can('edit_post', $show->show_related)) $showdata['related_edit'] = '';
 					foreach (array('date', 'end_date', 'artist', 'venue', 'city', 'state', 'country', 'tour', 'time', 'price', 'admittance', 'ticket_link', 'external_link', 'ticket_phone', 'notes', 'related_edit') as $key) $showdata[$key] = wp_kses_post($showdata[$key]);
 				?>
 					<tr class="<?php echo esc_attr('gp-show-row gigpress-' . $showdata['status']); ?>" role="row">
-						<th scope="row" class="check-column"><input id="gp-select-show-<?php echo esc_attr($show->show_id); ?>" type="checkbox" name="show_id[]" value="<?php echo esc_attr($show->show_id); ?>" <?php checked(isset($selected[$show->show_id])); ?> /><label class="screen-reader-text" for="gp-select-show-<?php echo esc_attr($show->show_id); ?>"><?php echo esc_html(sprintf(__('Select show #%d', 'gigpress'), $show->show_id)); ?></label></th>
-						<td role="cell"><?php gigpress_list_mobile_label(__('Date', 'gigpress')); ?><span class="gigpress-date"><span class="gp-show-number">#<?php echo (int) $show->show_id; ?></span> <?php echo $showdata['date']; if ($showdata['end_date']) echo ' - ' . $showdata['end_date']; ?><?php if (in_array($show->show_status, array('cancelled', 'soldout'), true)) echo ' <span class="gp-show-status">' . esc_html($show->show_status === 'cancelled' ? __('Cancelled', 'gigpress') : __('Sold Out', 'gigpress')) . '</span>'; ?></span></td>
+						<th scope="row" class="check-column"><?php if ($editable) : ?><input id="gp-select-show-<?php echo esc_attr($show->show_id); ?>" type="checkbox" name="show_id[]" value="<?php echo esc_attr($show->show_id); ?>" <?php checked(isset($selected[$show->show_id])); ?> /><label class="screen-reader-text" for="gp-select-show-<?php echo esc_attr($show->show_id); ?>"><?php echo esc_html(sprintf(__('Select show #%d', 'gigpress'), $show->show_id)); ?></label><?php endif; ?></th>
+						<td role="cell"><?php gigpress_list_mobile_label(__('Date', 'gigpress')); ?><span class="gigpress-date"><span class="gp-show-number">#<?php echo (int) $show->show_id; ?></span> <?php echo $showdata['date']; if ($showdata['end_date']) echo ' - ' . $showdata['end_date']; ?> <span class="gp-show-status"><?php echo esc_html(gigpress_publication_label($show->show_publication)); ?></span><?php if (in_array($show->show_status, array('cancelled', 'soldout'), true)) echo ' <span class="gp-show-status">' . esc_html($show->show_status === 'cancelled' ? __('Cancelled', 'gigpress') : __('Sold Out', 'gigpress')) . '</span>'; ?></span></td>
 						<td role="cell"><?php gigpress_list_mobile_label(__('Artist', 'gigpress')); echo $showdata['artist']; ?></td><td role="cell"><?php gigpress_list_mobile_label(__('Venue', 'gigpress')); echo $showdata['venue']; ?></td>
 						<td role="cell"><?php gigpress_list_mobile_label(__('City', 'gigpress')); echo $showdata['city']; if (!empty($showdata['state'])) echo ', ' . $showdata['state']; ?></td>
 						<td role="cell"><?php gigpress_list_mobile_label(__('Country', 'gigpress')); echo $showdata['country']; ?></td><td role="cell"><?php gigpress_list_mobile_label(__('Tour', 'gigpress')); echo $showdata['tour']; ?></td>
@@ -192,14 +194,17 @@ function gigpress_admin_shows() {
 							<?php gigpress_list_mobile_label(__('Actions', 'gigpress')); ?>
 							<span class="gp-row-controls">
 								<?php foreach (array('edit' => __('Edit', 'gigpress'), 'copy' => __('Copy', 'gigpress')) as $action => $label) :
+									if ($action === 'edit' && !$editable) continue;
 									$url = gigpress_list_url($state, array('page' => 'gigpress/gigpress.php', 'gp_return' => '1',
 										'gpaction' => $action, 'show_id' => $show->show_id));
 									?>
 									<a aria-label="<?php echo esc_attr(sprintf(__('%1$s show #%2$d', 'gigpress'), $label, $show->show_id)); ?>"
 										href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
 								<?php endforeach; ?>
+								<?php if ($editable) : ?>
 								<button type="submit" class="button-link" name="trash_single_id" value="<?php echo esc_attr($show->show_id); ?>"
 									aria-label="<?php echo esc_attr(sprintf(__('Trash show #%d', 'gigpress'), $show->show_id)); ?>"><?php esc_html_e('Trash', 'gigpress'); ?></button>
+								<?php else : ?><span><?php esc_html_e('Only publishers can change a public show.', 'gigpress'); ?></span><?php endif; ?>
 							</span>
 						</td>
 					</tr>
