@@ -46,7 +46,7 @@ function gigpress_settings() {
             'ical_all_past_limit' => array('number', __('Past shows to include', 'gigpress'), __('Leave blank or enter 0 to include all past shows. Ongoing and future shows are always included.', 'gigpress')),
         )),
         'permissions' => array(__('Permissions', 'gigpress'), array(
-            'user_level' => array('select', __('User level required to use GigPress', 'gigpress'), __('Choose who may manage shows. Saving these settings still requires a WordPress administrator.', 'gigpress'), array('activate_plugins' => __('Administrator', 'gigpress'), 'edit_published_posts' => __('Editor', 'gigpress'), 'publish_posts' => __('Author', 'gigpress'), 'edit_posts' => __('Contributor', 'gigpress'))),
+            'user_level' => array('select', __('User level required to use GigPress', 'gigpress'), __('Anyone with GigPress access can work on shared drafts. Public changes also require the WordPress permission to publish posts. Only administrators can save these settings.', 'gigpress'), array('activate_plugins' => __('Administrator', 'gigpress'), 'edit_published_posts' => __('Editor', 'gigpress'), 'publish_posts' => __('Author', 'gigpress'), 'edit_posts' => __('Contributor', 'gigpress'))),
         )),
         'advanced' => array(__('Advanced', 'gigpress'), array(
 			'uninstall_remove_data' => array('checkbox', __('Delete GigPress data when uninstalling', 'gigpress'), __('Off by default: retain shows, artists, venues, tours and settings for reinstallation. Enable only to permanently remove those GigPress records when deleting the plugin. WordPress posts and unrelated content are retained. Back up first.', 'gigpress')),

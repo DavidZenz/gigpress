@@ -50,17 +50,27 @@ rtk proxy node tests/compat/show-management.cjs /private/tmp/gigpress-browser-XX
 rtk proxy node tests/compat/bulk-editing.cjs /private/tmp/gigpress-browser-XXXXXX/session.json /private/tmp/show-screenshots
 ```
 
-The test uses the keyboard with JavaScript off and on. It checks exact search results, dates, status, name groups, 320-pixel layout, cross-page review, return links, filter warnings and cancellation. The administrator cancels both Trash previews. The bulk test edits a cancelled and a sold-out show together. It checks validation, correction, cancellation, a long ticket URL, keyboard access, private history after a filter hides both rows and exact restoration of the original statuses. A second tab changes one price during review and verifies that the first tab skips that show. Set `GIGPRESS_BULK_AXE=1` with `axe-core` available for an additional automated accessibility check. The visitor test then completes a mixed-status Trash and Undo. Run the three remaining checks in this order on the same disposable site.
+The test uses the keyboard with JavaScript off and on. It checks exact search results, dates, status, name groups, 320-pixel layout, cross-page review, return links, filter warnings and cancellation. The administrator cancels both Trash previews. The bulk test edits a cancelled and a sold-out show together. It checks validation, correction, cancellation, a long ticket URL, keyboard access, private history after a filter hides both rows and exact restoration of the original statuses. A second tab changes one price during review and verifies that the first tab skips that show. Set `GIGPRESS_BULK_AXE=1` with `axe-core` available for an additional automated accessibility check. The visitor test then completes a mixed-status Trash and Undo. Run the remaining checks in this order on the same disposable site.
 
 ```
 rtk proxy node tests/compat/visitor-filters.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 rtk proxy node tests/compat/multiple-date-scheduling.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 rtk proxy node tests/compat/rescheduling.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
+rtk proxy node tests/compat/timezones.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
+rtk proxy node tests/compat/international-tours.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
+rtk proxy node tests/compat/public-timezones.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
+rtk proxy node tests/compat/publication.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 ```
+
+### Shared draft and publication acceptance
+
+The publication check can also run alone on a fresh `--case visitor` fixture. A contributor with the site's required management capability prepares a sold-out date and a related article. The administrator publishes the same show and later cancels, removes and restores it. A signed-out visitor checks the shortcode, block, JSON-LD, RSS, individual download and calendar subscriptions throughout the test. The article must remain private. A stale copy of the draft cannot change the published show.
+
+Run with JavaScript enabled and disabled using the single command above. It checks keyboard submissions and form layout at 320 and 1280 pixels. Set `GIGPRESS_PUBLICATION_CAPTURE` to a private, existing directory to inspect screenshots. The separate ZIP upgrade suite repeats draft, edit and publish on single-site and network installations, including original themed listings, a named timezone and second-accurate time.
 
 ### Multiple dates acceptance
 
-Scheduling creates the twelve shows used by rescheduling. The matrix requires all five browser tests on each installed ZIP. Stop the fixture after testing, including on failure. Start a fresh fixture before repeating the test.
+Scheduling creates the twelve shows used by rescheduling. The matrix requires all nine visitor tests on both supported WordPress lines. Stop the fixture after testing, including on failure. Start a fresh fixture before repeating the test.
 
 With JavaScript off and on, review a repeated date, change one time and cancel. Check the keyboard jump to the actions on a 100-date preview. Then schedule Fridays from 5 March through 28 May in the next matching year (2027 initially), excluding 2 April, with a two-day length. Make the fourth performance untimed at a different venue. Verify twelve separate IDs, reopen the result from history, edit one price and check the next show. A second tab adds a match between review and confirmation.
 

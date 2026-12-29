@@ -10,7 +10,7 @@ Under **Assets**, choose `gigpress-<version>.zip` for WordPress. The matching `.
 
 **New in 2.9.0** · [Choose a show timezone](#choose-the-timezone-for-a-show) · [Check public show times](#what-time-will-visitors-see) · [Transfer timezones by CSV](#move-shows-with-csv) · [Share calendars](#share-a-calendar-or-rss-feed)
 
-**Manage a tour** · [Find and select shows](#find-and-select-shows-in-the-admin-screen) · [Edit several shows](#edit-several-shows-at-once) · [Schedule multiple dates](#schedule-several-dates-at-once) · [Reschedule shows](#reschedule-existing-shows)
+**Manage a tour** · [Draft and publish a show](#save-a-draft-and-publish-a-show) · [Find and select shows](#find-and-select-shows-in-the-admin-screen) · [Edit several shows](#edit-several-shows-at-once) · [Schedule multiple dates](#schedule-several-dates-at-once) · [Reschedule shows](#reschedule-existing-shows)
 
 ## About this fork
 
@@ -41,7 +41,7 @@ Before installation, GigPress checks the release, manifest, ZIP size and SHA-256
 
 Open **GigPress → Add a show**. Select or create an artist and venue, choose a future date and save. You can also add a tour, ticket link, price, admission details, notes or a related WordPress post.
 
-If you move shows to Trash by mistake, choose **Undo** in the confirmation notice. Each show returns with its original status, including sold out or cancelled. Undo links from before 2.7.1 lack that history. If you used one before updating, check the affected shows in **GigPress → Shows**.
+If you move shows to Trash by mistake, choose **Undo** in the confirmation notice. Each show returns with its original visibility and status, including sold out or cancelled. Undo links from before 2.7.1 lack that history. If you used one before updating, check the affected shows in **GigPress → Shows**.
 
 Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the page. The listing updates when you edit a show.
 
@@ -57,6 +57,24 @@ Add a **Shortcode** block to a page, enter `[gigpress_shows]` and preview the pa
 | Either of two artists on tour 3 at either venue | `[gigpress_ical_all artist="12,15" tour="3" venue="7,9"]` |
 
 Replace `12` with the artist’s ID. You can also filter listings by `tour` or `venue` ID. For a sidebar, add the GigPress widget to a widget area.
+
+### Save a draft and publish a show
+
+**In development for 2.10.0.** The current 2.9.0 release makes a new show public when you save it. After the upgrade, existing public shows stay public and shows in Trash stay there.
+
+1. In **GigPress → Add a show**, enter the date, artist and venue. Choose **Save draft** to work privately with your team. A saved show draft stays available until someone changes it or moves it to Trash.
+2. Open **GigPress → Shows** and look for **Draft**. Anyone with GigPress access can edit it. Visitors cannot see it in listings, search choices, related shows, event metadata, feeds or calendar downloads.
+3. When the details are ready, choose **Publish now**. You can also publish directly from the new show form. Public edits use **Update public show** and take effect immediately.
+
+A show and its related WordPress post have separate publication settings. If you request a new post while saving a draft, the post also stays in draft, even if you selected the show date. Publish it separately in **Posts**. Publishing a show leaves any linked post unchanged.
+
+**Sold out** and **Cancelled** describe the performance. Both stay public once published. Use **Cancelled** to notify calendar subscribers. Use **Trash** to remove a show from public listings and feeds. A published show cannot return to draft.
+
+#### Who can publish?
+
+Check **GigPress → Settings → Permissions** after upgrading. The configured access level controls who can work on drafts. Public changes also require the WordPress `publish_posts` capability. With the default settings, contributors can prepare drafts and authors, editors and administrators can publish. A stricter setting still applies to those roles.
+
+The same permissions apply to changes that affect public shows, including edits to shared artists, venues and tours, Trash, Undo and retries. For a selection containing public shows, ask a publisher to make the change or select only drafts. Multiple-date scheduling and confirmed CSV imports create public shows and require a publisher. Both CSV export formats omit drafts.
 
 ### Choose the timezone for a show
 
@@ -114,7 +132,7 @@ Changing the venue alone keeps the saved timezone. To change it, choose **Set** 
 
 Open **GigPress → Shows → Bulk edit history** to see your own results for 24 hours, even if a show no longer matches your filters. **Undo changes** restores each verified show's original values once. GigPress skips later edits and unavailable original venues or tours. If a restore fails, **Retry failed Undo** only retries those failures. Trash has its own Undo.
 
-Bulk editing requires InnoDB for the WordPress options and GigPress tables so that show changes and recovery data can be saved together. Drafts and reviews expire after 15 minutes. WordPress schedules removal of expired records, and access ends at expiry even if scheduled work runs late.
+Bulk editing requires InnoDB for the WordPress options and GigPress tables so that show changes and recovery data can be saved together. Unconfirmed bulk edit choices and reviews expire after 15 minutes. WordPress schedules removal of expired records, and access ends at expiry even if scheduled work runs late.
 
 ### Reschedule existing shows
 
