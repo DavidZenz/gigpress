@@ -295,6 +295,13 @@ function gigpress_show_save_operation($mode) {
 	}
 	$show = $prepared['fields'];
 	$show['show_publication'] = $publication;
+	// Creating an article invokes WordPress callbacks. The original access check may now be stale.
+	if (!gigpress_can_change_show($show)) {
+		$outcome['status'] = 'blocked';
+		$outcome['reopen'] = true;
+		$outcome['system_errors'][] = __('Your access changed. The show was not saved. Check your permissions before reopening the form.', 'gigpress');
+		return $outcome;
+	}
 	$write = $mode === 'add' ? $wpdb->insert(GIGPRESS_SHOWS, $show)
 		: $wpdb->update(GIGPRESS_SHOWS, $show, array('show_id' => $id, 'show_publication' => $existing['show_publication']), null, array('%d', '%s'));
 	if ($mode === 'add') $id = $write === false ? 0 : (int) $wpdb->insert_id;
@@ -309,8 +316,11 @@ function gigpress_show_save_operation($mode) {
 	$outcome['status'] = 'saved';
 	$outcome['show_id'] = $id;
 	$outcome['publication'] = $saved['show_publication'];
+	$outcome['public_update'] = ($existing['show_publication'] ?? '') === 'published';
 	// Never change an existing article, even when releasing the draft it belongs to.
+	$postType = get_post_type_object('post');
 	if ($publication === 'published' && ($raw['show_related'] ?? '') === 'new' && gigpress_can_publish_shows()
+		&& $postType && current_user_can($postType->cap->publish_posts)
 		&& current_user_can('edit_post', $show['show_related']) && get_post_status($show['show_related']) === 'draft') {
 		$onShowDate = ($raw['show_related_date'] ?? $gpo['related_date']) === 'show';
 		$dates = gigpress_related_post_dates($clock, $onShowDate);
@@ -318,7 +328,8 @@ function gigpress_show_save_operation($mode) {
 		wp_update_post(wp_slash($dates + array('ID' => $show['show_related'], 'edit_date' => $onShowDate, 'post_status' => 'publish')), true);
 	}
 	$outcome['related_post_draft'] = ($raw['show_related'] ?? '') === 'new' && !empty($show['show_related']) && get_post_status($show['show_related']) === 'draft';
-	if ($mode === 'add' && $publication === 'published') {
+	if ($mode === 'add' && $publication === 'published' && gigpress_can_publish_shows()) {
+		$gpo = get_option('gigpress_settings');
 		foreach (array('date','time','ages','artist_id','venue_id','tour_id') as $key) {
 			$setting = array('artist_id' => 'artist', 'venue_id' => 'venue', 'tour_id' => 'tour')[$key] ?? $key;
 			$gpo['default_' . $setting] = $show['show_' . $key];
@@ -347,7 +358,10 @@ function gigpress_show_outcome_notice($outcome) {
 	if ($outcome['status'] === 'saved') {
 		echo '<div id="message" class="notice notice-success" role="status" tabindex="-1"><p>' . esc_html($outcome['mode'] === 'add'
 			? __('Your show was successfully added. Add another show below.', 'gigpress') : __('Your show was successfully updated.', 'gigpress')) . ' ';
-		echo esc_html($outcome['publication'] === 'published' ? __('Show published.', 'gigpress') : __('Draft saved. Only GigPress managers can see this show.', 'gigpress')) . ' ';
+		$visibility = $outcome['publication'] === 'published'
+			? (!empty($outcome['public_update']) ? __('Changes are public.', 'gigpress') : __('Show published.', 'gigpress'))
+			: __('Draft saved. Only GigPress managers can see this show.', 'gigpress');
+		echo esc_html($visibility) . ' ';
 		echo '<a href="' . esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gpaction=edit&show_id=' . $outcome['show_id'])) . '">' . esc_html__('Edit saved show', 'gigpress') . '</a> | ';
 		echo '<a href="' . esc_url(admin_url('admin.php?page=gigpress-shows')) . '">' . esc_html__('View list', 'gigpress') . '</a></p></div>';
 		if (!empty($outcome['related_post_draft'])) echo '<div class="notice notice-info"><p>' . esc_html__('The related post was saved as a draft. An authorized publisher can review and publish it in Posts.', 'gigpress') . '</p></div>';

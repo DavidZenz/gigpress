@@ -1,5 +1,4 @@
 <?php
-/** The review claim, show changes and final report commit together. Caller holds the site lock. */
 /** Under the data lock, reject a mixed selection before consuming its review or Undo. */
 function gigpress_bulk_allowed(array $ids, string $channel = 'edit'): bool {
 	if (gigpress_can_publish_shows()) return true;
@@ -13,6 +12,7 @@ function gigpress_bulk_allowed(array $ids, string $channel = 'edit'): bool {
 	return true;
 }
 
+/** The review claim, show changes and final report commit together. Caller holds the site lock. */
 function gigpress_bulk_transaction(array $record, callable $operation, ?callable $prepare = null): array|WP_Error {
 	global $wpdb;
 	$channel = $record['channel'] ?? 'edit';

@@ -80,6 +80,10 @@ function gigpress_publication_entry_checks(array $base): array {
 		$checks['publication_rechecks_publish'] = $blocked($release);
 		$user->remove_cap('publish_posts');
 		$checks['publication_invalid_save'] = $blocked(array('show_date' => '2030-02-31') + $release);
+		// A colleague changed the venue on the shared draft while this form was open.
+		$wpdb->update(GIGPRESS_VENUES, array('venue_city' => 'Vienna'), array('venue_id' => $row['show_venue_id']));
+		$checks['publication_changed_directory'] = $blocked($release);
+		$release['gp_entry_ticket'] = $ticket($open($id));
 		$live = gigpress_administration_entry_request($release);
 		$row = $read($id);
 		$checks['publication_same_id'] = ($live['outcome']['status'] ?? '') === 'saved' && $live['outcome']['show_id'] === $id
@@ -88,6 +92,11 @@ function gigpress_publication_entry_checks(array $base): array {
 		$checks['publication_rejects_repeated_release'] = $blocked($release);
 		$form = $open($id);
 		$checks['publication_live_actions'] = substr_count($form, '>Update public show</button>') === 2 && !str_contains($form, '>Save draft</button>');
+		// The separate Preview time button submits no publication action, including on a live show.
+		$before = gigpress_administration_entry_snapshot();
+		$preview = gigpress_administration_entry_request(array('gp_preview_time' => '1', 'gp_entry_ticket' => $ticket($form)) + $edit, true);
+		$checks['publication_preview_live'] = ($preview['outcome']['status'] ?? '') === 'preview'
+			&& $ticket($preview['html']) === $ticket($form) && $before === gigpress_administration_entry_snapshot();
 		$update = array('gp_entry_ticket' => $ticket($form), 'gp_publication' => 'update', 'show_status' => 'cancelled') + $edit;
 		$checks['publication_no_downgrade'] = $blocked(array('gp_publication' => 'draft') + $update) && $blocked($edit);
 		$result = gigpress_administration_entry_request($update)['outcome'];
@@ -95,7 +104,33 @@ function gigpress_publication_entry_checks(array $base): array {
 			&& $read($id)['show_publication'] === 'published' && get_post_status($story) === 'draft';
 		wp_set_current_user($contributor);
 		$checks['publication_cannot_edit_live'] = $blocked($update) && !str_contains($open($id), 'id="show_form"');
+		// A contributor can delete their own article, but cannot rewrite a published show.
+		$other = gigpress_administration_entry_request(array('show_related' => $story) + $base)['outcome'];
+		wp_delete_post($story, true);
+		$checks['publication_post_cleanup_draft_only'] = !get_post($story) && (int) $read($other['show_id'])['show_related'] === 0
+			&& (int) $read($id)['show_related'] === $story;
 		wp_set_current_user($admin);
+		// A failed final insert must leave the newly prepared article private and reusable.
+		$attempt = array('gp_entry_ticket' => $ticket($open()), 'show_related' => 'new', 'show_related_date' => 'show') + $publish + $base;
+		$before = gigpress_administration_entry_snapshot();
+		$failInsert = static fn($sql) => str_starts_with($sql, 'INSERT INTO `' . GIGPRESS_SHOWS . '`')
+			? 'SELECT * FROM gigpress_intentionally_missing_failure_table' : $sql;
+		$suppressed = $wpdb->suppress_errors(true);
+		add_filter('query', $failInsert);
+		try { $failed = gigpress_administration_entry_request($attempt, true); }
+		finally {
+			remove_filter('query', $failInsert);
+			$wpdb->suppress_errors($suppressed);
+		}
+		$article = $failed['outcome']['created_ids']['post'] ?? 0;
+		$after = gigpress_administration_entry_snapshot();
+		$checks['publication_failed_write_private'] = $failed['outcome']['status'] === 'failed' && $article
+			&& get_post_status($article) === 'draft' && !wp_next_scheduled('publish_future_post', array($article))
+			&& $after['shows'] === $before['shows'] && $after['settings'] === $before['settings'] && $blocked($attempt);
+		$retry = array('gp_entry_ticket' => $ticket($failed['html'])) + $failed['outcome']['raw_state'];
+		$again = gigpress_administration_entry_request($retry)['outcome'];
+		$checks['publication_retry_keeps_article'] = $again['status'] === 'saved' && $again['publication'] === 'published'
+			&& (int) $read($again['show_id'])['show_related'] === $article && $after['posts'] === gigpress_administration_entry_snapshot()['posts'];
 		foreach (array('show' => 'future', 'now' => 'publish') as $timing => $expected) {
 			$direct = array('gp_entry_ticket' => $ticket($open()), 'show_related_date' => $timing, 'show_related' => 'new') + $publish + $base;
 			$added = gigpress_administration_entry_request($direct)['outcome'];
@@ -105,6 +140,28 @@ function gigpress_publication_entry_checks(array $base): array {
 					&& wp_next_scheduled('publish_future_post', array((int) $row['show_related']))));
 			$checks['publication_rejects_duplicate_' . $timing] = $blocked($direct);
 		}
+		$article = (int) $row['show_related'];
+		gigpress_remove_related($article);
+		$checks['publication_keeps_existing_post'] = (int) $read($row['show_id'])['show_related'] === $article;
+		wp_delete_post($article, true);
+		$checks['publication_post_cleanup_public'] = (int) $read($row['show_id'])['show_related'] === 0;
+		// WordPress callbacks may change permissions while preparing an attached article.
+		wp_set_current_user($author);
+		$direct = array('gp_entry_ticket' => $ticket($open()), 'show_related' => 'new') + $publish + $base;
+		$change = static function () use ($gpo) {
+			update_option('gigpress_settings', array('user_level' => 'manage_options') + $gpo);
+		};
+		$before = gigpress_administration_entry_snapshot();
+		add_action('wp_after_insert_post', $change);
+		try {
+			$late = gigpress_administration_entry_request($direct)['outcome'];
+		} finally {
+			remove_action('wp_after_insert_post', $change);
+			update_option('gigpress_settings', $gpo);
+		}
+		$checks['publication_rechecks_after_article'] = $late['status'] === 'blocked'
+			&& get_post_status($late['created_ids']['post'] ?? 0) === 'draft'
+			&& gigpress_administration_entry_snapshot()['shows'] === $before['shows'];
 		$user = new WP_User($subscriber);
 		$user->add_cap('organize_shows');
 		update_option('gigpress_settings', array('user_level' => 'organize_shows') + $gpo);

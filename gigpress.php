@@ -501,11 +501,15 @@ function gigpress_check_excerpt($excerpt) {
 
 
 function gigpress_remove_related($postID) {
-	// Remove the post relation if it's deleted in WP
+	// An editor may delete their own article without permission to change a public show.
 	global $wpdb;
-	$cleanup = $wpdb->update(GIGPRESS_SHOWS, array('show_related' => 0), array('show_related' => $postID), array('%d', '%d'));
+	if ($postID > 0 && GIGPRESS_SHOWS === $wpdb->prefix . 'gigpress_shows' && gigpress_can_manage_shows()) {
+		$eligible = gigpress_can_publish_shows() ? "IN ('draft','published')" : "= 'draft'";
+		$wpdb->query($wpdb->prepare('UPDATE ' . GIGPRESS_SHOWS . ' SET show_related = 0'
+			. " WHERE show_related = %d AND CAST(show_publication AS BINARY) $eligible"
+			. " AND NOT EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE ID = %d)", $postID, $postID));
+	}
 	return $postID;
-	
 }
 
 
@@ -885,7 +889,7 @@ foreach (array('admin_email', 'timezone_string', 'gmt_offset', 'home', 'siteurl'
 add_action('init','gigpress_intl');
 add_action('admin_init', 'register_gigpress_settings'); 
 add_action('admin_menu', 'gigpress_admin_menu');
-add_action('delete_post', 'gigpress_remove_related');
+add_action('deleted_post', 'gigpress_remove_related');
 add_action('admin_enqueue_scripts', 'gigpress_enqueue_admin_assets');
 if(!empty($gpo['category_exclude'])) {
 	add_action('pre_get_posts','gigpress_exclude_shows');
