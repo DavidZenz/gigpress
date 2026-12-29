@@ -268,9 +268,21 @@ function gigpress_csv_verified_insert($table, array $values, array $formats, $id
 	return array('ok' => true, 'id' => $id);
 }
 
-function gigpress_csv_persist_record(array $prepared, bool $preview = false) {
+/** The import mode is a review decision. It never comes from a column or a saved mapping. */
+function gigpress_csv_can_import($publication): bool {
+	return is_string($publication) && gigpress_can_change_show(array('show_publication' => $publication));
+}
+
+function gigpress_csv_mode_error(): array {
+	return gigpress_csv_import_result(array(), array(
+		'reason' => __('The import choice changed or is unavailable for your account. No shows were imported.', 'gigpress'),
+		'next_step' => __('Upload the file again to review it as drafts. Only publishers can choose immediate publication.', 'gigpress'),
+	));
+}
+
+function gigpress_csv_persist_record(array $prepared, bool $preview = false, string $publication = 'draft') {
 	if ($preview) return gigpress_csv_write_record($prepared, true);
-	return gigpress_with_data_lock(function () use ($prepared) { return gigpress_csv_write_record($prepared); }, function () use ($prepared) {
+	return gigpress_with_data_lock(function () use ($prepared, $publication) { return gigpress_csv_write_record($prepared, false, $publication); }, function () use ($prepared) {
 		return gigpress_csv_detail('failed', $prepared['row'] ?? 0, $prepared['identity'] ?? '', '', __('Another GigPress data change is in progress.', 'gigpress'), __('Retry this import; completed records will be checked and reused.', 'gigpress'));
 	});
 }
@@ -292,12 +304,14 @@ function gigpress_csv_clock_changed(array $prepared): array {
 		__('Check the local time and preview the row again.', 'gigpress'));
 }
 
-function gigpress_csv_write_record(array $prepared, bool $preview = false) {
+function gigpress_csv_write_record(array $prepared, bool $preview = false, string $publication = 'draft') {
 	global $wpdb;
 	if (($prepared['group'] ?? '') !== 'prepared' || !isset($prepared['values'])) return gigpress_csv_detail('failed', $prepared['row'] ?? 0, $prepared['identity'] ?? '', '', __('The row could not be prepared.', 'gigpress'), __('Correct the row and retry the import.', 'gigpress'));
 	$v = $prepared['values']; $row = (int) $prepared['row']; $identity = (string) ($prepared['identity'] ?? gigpress_csv_identity($v));
 	if (!$preview) {
-		if (!gigpress_can_publish_shows()) return gigpress_csv_detail('failed', $row, $identity, '', gigpress_publication_denied(), __('Ask a publisher to review the import.', 'gigpress'));
+		$denied = static fn() => gigpress_csv_detail('failed', $row, $identity, '',
+			__('You no longer have permission for this import.', 'gigpress'), __('Check your access and review the file again.', 'gigpress'));
+		if (!gigpress_csv_can_import($publication)) return $denied();
 		$clock = gigpress_tour_clock($prepared['date'], $prepared['end_date'], $prepared['time'], $prepared['timezone']);
 		if (!$clock['signature'] || $clock['signature'] !== $prepared['clock_signature']) return gigpress_csv_clock_changed($prepared);
 	}
@@ -339,31 +353,35 @@ function gigpress_csv_write_record(array $prepared, bool $preview = false) {
 	if ($preview) return gigpress_csv_detail('ready', $row, $identity, '', __('Ready to import. Missing related records will be created.', 'gigpress'), __('Confirm the reviewed rows to import them.', 'gigpress'));
 	if (!$artistId) {
 		$alpha = preg_replace('/^the /i', '', strtolower($v['Artist']));
-		$created = gigpress_csv_verified_insert(GIGPRESS_ARTISTS, array('artist_name' => $v['Artist'], 'artist_alpha' => $alpha, 'artist_url' => $v['Artist URL']), array('%s', '%s', '%s'), 'artist_id', array('artist_name' => $v['Artist'], 'artist_alpha' => $alpha, 'artist_url' => $v['Artist URL']), __('Artist could not be saved.', 'gigpress'), $row, $identity);
+		// If a later insert fails, even a public import must not expose unbooked names.
+		$artist = array('artist_name' => $v['Artist'], 'artist_alpha' => $alpha, 'artist_url' => $v['Artist URL'], 'artist_staged' => 1);
+		$created = gigpress_csv_verified_insert(GIGPRESS_ARTISTS, $artist, array('%s', '%s', '%s', '%d'), 'artist_id', $artist, __('Artist could not be saved.', 'gigpress'), $row, $identity);
 		if (!$created['ok']) return $created['detail']; $artistId = $created['id'];
 	}
 	if ($v['Tour'] !== '' && !$tourId) {
-		$created = gigpress_csv_verified_insert(GIGPRESS_TOURS, array('tour_name' => $v['Tour'], 'tour_status' => 'active'), array('%s', '%s'), 'tour_id', array('tour_name' => $v['Tour'], 'tour_status' => 'active'), __('Tour could not be saved.', 'gigpress'), $row, $identity);
+		$tour = array('tour_name' => $v['Tour'], 'tour_status' => 'active', 'tour_staged' => 1);
+		$created = gigpress_csv_verified_insert(GIGPRESS_TOURS, $tour, array('%s', '%s', '%d'), 'tour_id', $tour, __('Tour could not be saved.', 'gigpress'), $row, $identity);
 		if (!$created['ok']) return $created['detail']; $tourId = $created['id'];
 	}
 	if (!$venueId) {
 		$venue = array('venue_name' => $v['Venue'], 'venue_address' => $v['Address'], 'venue_city' => $v['City'], 'venue_state' => $v['State'], 'venue_postal_code' => $v['Postal code'], 'venue_country' => $v['Country'], 'venue_phone' => $v['Venue phone'], 'venue_url' => $v['Venue URL']);
-		$expectedVenue = $venue;
-		$created = gigpress_csv_verified_insert(GIGPRESS_VENUES, $venue, array_fill(0, count($venue), '%s'), 'venue_id', $expectedVenue, __('Venue could not be saved.', 'gigpress'), $row, $identity);
+		$venue['venue_staged'] = 1;
+		$created = gigpress_csv_verified_insert(GIGPRESS_VENUES, $venue, array_fill(0, count($venue), '%s'), 'venue_id', $venue, __('Venue could not be saved.', 'gigpress'), $row, $identity);
 		if (!$created['ok']) return $created['detail']; $venueId = $created['id'];
 	}
 	$show = array('show_timezone' => $prepared['timezone'], 'show_date' => $prepared['date'], 'show_time' => $prepared['time'], 'show_multi' => $prepared['multi'], 'show_expire' => $prepared['end_date'],
 		'show_artist_id' => $artistId, 'show_venue_id' => $venueId, 'show_tour_id' => $tourId, 'show_ages' => $v['Admittance'], 'show_price' => $v['Price'],
 		'show_tix_url' => $v['Ticket URL'], 'show_tix_phone' => $v['Ticket phone'], 'show_external_url' => $v['External URL'], 'show_notes' => $v['Notes'],
-		'show_publication' => 'published', 'show_status' => $prepared['status'], 'show_related' => (string) $prepared['related']);
+		'show_publication' => $publication, 'show_status' => $prepared['status'], 'show_related' => (string) $prepared['related']);
 	$formats = array(); foreach ($show as $field => $value) $formats[] = in_array($field, array('show_multi', 'show_artist_id', 'show_venue_id', 'show_tour_id', 'show_related'), true) ? '%d' : '%s';
+	if (!gigpress_csv_can_import($publication)) return $denied();
 	$created = gigpress_csv_verified_insert(GIGPRESS_SHOWS, $show, $formats, 'show_id', $show, __('Show could not be saved.', 'gigpress'), $row, $identity);
 	if (!$created['ok']) return $created['detail'];
 	return array_merge(gigpress_csv_detail('imported', $row, $identity, '', __('Show imported and verified.', 'gigpress'), __('Review the imported show in GigPress.', 'gigpress')),
 		array('show_id' => $created['id'], 'artist_id' => $artistId, 'venue_id' => $venueId, 'tour_id' => $tourId));
 }
 
-function gigpress_csv_import_records(array $records, bool $include_related = false) {
+function gigpress_csv_import_records(array $records, bool $include_related = false, string $publication = 'draft') {
 	$validated = array();
 	foreach ($records as $index => $record) {
 		$number = $index + 2;
@@ -371,8 +389,8 @@ function gigpress_csv_import_records(array $records, bool $include_related = fal
 		$validated[] = gigpress_csv_validate_record((array) $record, $number, $include_related);
 	}
 	$outcomes = array();
-	foreach ($validated as $record) $outcomes[] = ($record['group'] ?? '') === 'prepared' ? gigpress_csv_persist_record($record) : $record;
-	return gigpress_csv_import_result($outcomes);
+	foreach ($validated as $record) $outcomes[] = ($record['group'] ?? '') === 'prepared' ? gigpress_csv_persist_record($record, false, $publication) : $record;
+	return array('publication' => $publication) + gigpress_csv_import_result($outcomes);
 }
 
 function gigpress_csv_import_result(array $records, ?array $file_error = null) {
@@ -413,10 +431,7 @@ function gigpress_csv_import_request() {
 	}
 	$nonce = isset($_POST['_wpnonce']) && is_scalar($_POST['_wpnonce']) ? (string) wp_unslash($_POST['_wpnonce']) : '';
 	if (!$nonce || !wp_verify_nonce($nonce, 'gigpress-action')) { echo '<div class="error"><p>' . esc_html(__('The import request expired. Reload the page and try again.', 'gigpress')) . '</p></div>'; return false; }
-	if ($_POST['gpaction'] === 'import' && !gigpress_can_publish_shows()) {
-		echo '<div class="notice notice-error"><p>' . esc_html(gigpress_publication_denied()) . '</p></div>';
-		return false;
-	}
+	$publication = $_POST['import_publication'] ?? 'draft';
 	if (!gigpress_require_database_ready()) return false;
 	$file = $_FILES['gp_import'] ?? array();
 	$preview = wp_unslash($_POST['gpaction']) === 'import-preview';
@@ -425,17 +440,19 @@ function gigpress_csv_import_request() {
 	$result = null; $cleanupFailed = false;
 	try {
 		if (!$upload['valid']) $result = gigpress_csv_import_result(array(), array('reason' => $upload['reason'], 'next_step' => $upload['next_step'], 'name' => isset($file['name']) && is_scalar($file['name']) ? (string) $file['name'] : ''));
+		// Legacy direct uploads have no confirmation screen and may only create drafts.
+		elseif (!gigpress_csv_can_import($publication) || (!$preview && $publication !== 'draft')) $result = gigpress_csv_mode_error();
 		elseif ($preview && ($_POST['custom_csv'] ?? '') === '1') {
 			$source = gigpress_csv_read_upload($upload['path']);
 			$result = isset($source['error'])
 				? gigpress_csv_import_result(array(), array('reason' => $source['error'], 'next_step' => $source['next_step']))
-				: gigpress_csv_start_mapping($source['text'], ($_POST['include_related'] ?? '') === 'y');
+				: gigpress_csv_start_mapping($source['text'], ($_POST['include_related'] ?? '') === 'y', $publication);
 		} else {
 			$parsed = gigpress_csv_parse_upload($upload['path']);
 			if (!empty($parsed['error'])) $result = gigpress_csv_import_result(array(), array('reason' => $parsed['error'], 'next_step' => $parsed['next_step'] ?? '', 'name' => $upload['name']));
 			else {
 				$includeRelated = isset($_POST['include_related']) && is_scalar($_POST['include_related']) && wp_unslash((string) $_POST['include_related']) === 'y';
-				$result = $preview ? gigpress_csv_create_preview($parsed['records'], $includeRelated) : gigpress_csv_import_records($parsed['records'], $includeRelated);
+				$result = $preview ? gigpress_csv_create_preview($parsed['records'], $includeRelated, $publication) : gigpress_csv_import_records($parsed['records'], $includeRelated);
 			}
 		}
 	} finally {

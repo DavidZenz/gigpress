@@ -85,7 +85,8 @@ function gigpress_csv_preview_rows(array $records, bool $include_related): array
 	return array($items, $accepted);
 }
 
-function gigpress_csv_create_preview(array $records, bool $include_related): array {
+function gigpress_csv_create_preview(array $records, bool $include_related, string $publication = 'draft'): array {
+	if (!gigpress_csv_can_import($publication)) return gigpress_csv_mode_error();
 	$user = get_current_user_id();
 	if (count($records) > GIGPRESS_CSV_MAX_ROWS) {
 		gigpress_csv_discard_preview($user);
@@ -96,7 +97,7 @@ function gigpress_csv_create_preview(array $records, bool $include_related): arr
 	$issues = array();
 	foreach ($items as $item) if ($item['group'] !== 'ready') $issues[$item['row']] = $item;
 	return gigpress_csv_save_review(array('expires' => time() + 15 * MINUTE_IN_SECONDS, 'user' => $user,
-		'blog' => get_current_blog_id(), 'timezone' => wp_timezone_string(), 'include_related' => $include_related,
+		'blog' => get_current_blog_id(), 'timezone' => wp_timezone_string(), 'publication' => $publication, 'include_related' => $include_related,
 		'accepted' => $accepted, 'issues' => $issues, 'page' => 1, 'omitted' => array()));
 }
 
@@ -108,9 +109,6 @@ function gigpress_csv_confirm_preview(): array {
 	$nonce = is_string($_POST['_wpnonce'] ?? null) ? wp_unslash($_POST['_wpnonce']) : '';
 	$token = is_string($_POST['review_token'] ?? null) ? wp_unslash($_POST['review_token']) : '';
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !in_array($_POST['gpaction'] ?? '', GIGPRESS_CSV_REVIEW_ACTIONS, true) || !gigpress_csv_user_can_manage() || !wp_verify_nonce($nonce, 'gigpress-csv-confirm') || !preg_match('/\A[a-zA-Z0-9]{48}\z/', $token)) return $failure();
-	if ($_POST['gpaction'] === 'import-confirm' && !gigpress_can_publish_shows()) {
-		return gigpress_csv_import_result(array(), array('reason' => gigpress_publication_denied(), 'next_step' => __('Ask a publisher to review the import.', 'gigpress')));
-	}
 	$user = get_current_user_id(); $key = gigpress_csv_preview_key();
 	$review = get_user_meta($user, $key, true);
 	if ($review === '') {
@@ -118,9 +116,15 @@ function gigpress_csv_confirm_preview(): array {
 		$review = get_user_meta($user, $key, true);
 	}
 	if (!gigpress_csv_preview_is_owned($review, $user) || !hash_equals($review['token_hash'] ?? '', hash('sha256', $token))) return $failure();
+	// Reviews created before the choice was available may only import privately.
+	$publication = $review['publication'] ?? 'draft';
+	if ($_POST['gpaction'] !== 'import-cancel' && (!gigpress_csv_can_import($publication)
+		|| (array_key_exists('import_publication', $_POST) && $_POST['import_publication'] !== $publication))) {
+		return gigpress_csv_mode_error();
+	}
 	$site_changed = ($review['timezone'] ?? '') !== wp_timezone_string();
 	// Older reviews lack per-row clock facts and must still expire on a site timezone change.
-	if (($review['expires'] ?? 0) < time() || ($site_changed && !isset($review['accepted'][0]['clock_signature']))) { delete_user_meta($user, $key, wp_slash($review)); return $failure(); }
+	if (($review['expires'] ?? 0) <= time() || ($site_changed && !isset($review['accepted'][0]['clock_signature']))) { delete_user_meta($user, $key, wp_slash($review)); return $failure(); }
 	if (!gigpress_require_database_ready()) return $failure();
 	$action = $_POST['gpaction'];
 	$stored = $review;
@@ -156,9 +160,9 @@ function gigpress_csv_confirm_preview(): array {
 			$outcomes[] = gigpress_csv_clock_changed($prepared);
 			continue;
 		}
-		$outcomes[] = $prepared['group'] === 'prepared' ? gigpress_csv_persist_record($prepared) : $prepared;
+		$outcomes[] = $prepared['group'] === 'prepared' ? gigpress_csv_persist_record($prepared, false, $publication) : $prepared;
 	}
-	return gigpress_csv_finish_review($review, $outcomes);
+	return array('publication' => $publication) + gigpress_csv_finish_review($review, $outcomes);
 }
 
 function gigpress_csv_render_preview(array $result): string {

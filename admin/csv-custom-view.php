@@ -48,6 +48,7 @@ function gigpress_csv_render_custom(array $result): void {
 		<p class="description"><?php esc_html_e('No shows have been changed. This session expires 15 minutes after upload.', 'gigpress'); ?>
 			<?php echo esc_html($result['include_related'] ? __('Related posts are enabled.', 'gigpress') : __('Related posts are excluded.', 'gigpress')); ?></p>
 		<?php
+		if ($mapping) gigpress_csv_review_intent($result);
 		$errors = $result['errors'];
 		if ($table['error']) $errors[] = trim($table['error'] . ' ' . ($table['next_step'] ?? ''));
 		if ($errors) {

@@ -45,7 +45,7 @@ function gigpress_check_csv_zones(array $base): array {
         $sameSlot = array_replace($ny, array('Show timezone' => 'UTC'));
         $old = array_replace($legacy, array('Date' => '2027-07-18', 'End date' => ''));
         $snapshot = gigpress_csv_import_snapshot();
-        $preview = gigpress_csv_create_preview(array($ny, $another, $untimed, $ny, $sameSlot, $gap, $fold, $good, $old), false);
+        $preview = gigpress_csv_create_preview(array($ny, $another, $untimed, $ny, $sameSlot, $gap, $fold, $good, $old), false, 'published');
         $html = gigpress_csv_render_preview($preview);
         $checks['csv_zone_preview'] = array_column($preview['items'], 'group') === array('ready','ready','ready','duplicate','conflict','rejected','rejected','ready','ready')
             && $snapshot === gigpress_csv_import_snapshot() && str_contains($html, 'WordPress site time (Europe/Vienna)')
@@ -65,12 +65,12 @@ function gigpress_check_csv_zones(array $base): array {
         $checks['csv_zone_conflict_existing'] = array_column($retry['items'], 'group') === array('duplicate','conflict','conflict','duplicate')
             && $retry['token'] === '' && str_contains(gigpress_csv_render_preview($retry), 'Saved show');
         $later = array_replace($another, array('Date' => '2027-07-20'));
-        $preview = gigpress_csv_create_preview(array($later, $good), false);
+        $preview = gigpress_csv_create_preview(array($later, $good), false, 'published');
         update_option('timezone_string', 'Europe/London');
         $result = $confirm($preview, array('2','3'));
         $checks['csv_zone_site_changed'] = ($result['counts']['conflict'] ?? 0) === 1 && $result['counts']['imported'] === 1 && count($read()) === 5;
         $preview = gigpress_csv_create_preview(array($later), false);
-        $concurrent = gigpress_csv_import_records(array(array_replace($later, array('Show timezone' => 'Europe/London'))));
+        $concurrent = gigpress_csv_import_records(array(array_replace($later, array('Show timezone' => 'Europe/London'))), false, 'published');
         $result = $confirm($preview, array('2'));
         $checks['csv_zone_late_conflict'] = $concurrent['counts']['imported'] === 1 && $result['counts']['conflict'] === 1 && count($read()) === 6;
         $checks += gigpress_check_csv_mapped_zone($read);
@@ -88,7 +88,7 @@ function gigpress_check_csv_mapped_zone(callable $read): array {
     $text = "Show date;Artist;Venue;City;Country;Show time;Show timezone\n"
         . "22.07.2027;Zone CSV Band;Zone CSV Hall;Vienna;AT;22:00;Asia/Kathmandu\n"
         . "23.07.2027;Zone CSV Band;Zone CSV Hall;Vienna;AT;22:00;No/Zone\n";
-    $map = gigpress_csv_start_mapping($text, false);
+    $map = gigpress_csv_start_mapping($text, false, 'published');
     $request = static function ($page, $action, $extra) {
         $_POST = array('gpaction' => $action, 'review_token' => $page['token'], '_wpnonce' => wp_create_nonce('gigpress-csv-confirm')) + $extra;
         return gigpress_csv_confirm_preview();

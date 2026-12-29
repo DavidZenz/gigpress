@@ -19,7 +19,7 @@ function gigpress_csv_export_case($case) {
 			$soon = $fixture['base']; $soon['Date'] = date('Y-m-d', strtotime(GIGPRESS_NOW . ' + 2 days')); $soon['Artist'] = 'Export Artist A'; $soon['Tour'] = 'Export Tour A';
 			$later = $fixture['base']; $later['Date'] = date('Y-m-d', strtotime(GIGPRESS_NOW . ' + 3 days')); $later['Artist'] = 'Export Artist B'; $later['Tour'] = 'Export Tour B';
 			$created = array();
-			foreach (array($past, $soon, $later) as $index => $row) $created[] = gigpress_csv_persist_record(gigpress_csv_validate_record($row, $index + 2, false));
+			foreach (array($past, $soon, $later) as $index => $row) $created[] = gigpress_csv_persist_record(gigpress_csv_validate_record($row, $index + 2, false), false, 'published');
 			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), array('show_id' => (int) $created[2]['show_id']));
 			$private = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $created[1]['show_id']), ARRAY_A);
 			unset($private['show_id'], $private['show_publication']);

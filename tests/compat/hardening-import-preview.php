@@ -19,10 +19,10 @@ function gigpress_hardening_import_preview() {
 		$before = $snapshot(); $_SERVER['REQUEST_METHOD'] = 'POST';
 		$invalid = array_replace($base, array('Date' => '2032-02-31'));
 		$conflict = array_replace($base, array('Date' => '2032-05-07', 'Address' => 'Different address'));
-		$review = gigpress_csv_create_preview(array($base, $base, $invalid, $conflict), false);
+		$review = gigpress_csv_create_preview(array($base, $base, $invalid, $conflict), false, 'published');
 		$checks['mixed_review_is_read_only_and_classifies_each_row'] = $snapshot() === $before && array_column($review['items'], 'group') === array('ready', 'duplicate', 'rejected', 'conflict') && $review['accepted_count'] === 1;
 		$html = gigpress_csv_render_preview($review);
-		$checks['review_escapes_identity_and_explains_skipped_rows'] = strpos($html, '<script>unsafe</script>') === false && strpos($html, '&lt;script&gt;') !== false && strpos($html, 'Row 4') !== false && strpos($html, 'Import selected rows') !== false;
+		$checks['review_escapes_identity_and_explains_skipped_rows'] = strpos($html, '<script>unsafe</script>') === false && strpos($html, '&lt;script&gt;') !== false && strpos($html, 'Row 4') !== false && strpos($html, 'Import and publish selected rows') !== false;
 		$confirm($review, 'import-confirm', 'bad');
 		$checks['invalid_confirmation_nonce_writes_nothing_and_retains_review'] = $snapshot() === $before && is_array(get_user_meta($user, $key, true));
 		$_SERVER['REQUEST_METHOD'] = 'GET'; $confirm($review);
@@ -39,7 +39,7 @@ function gigpress_hardening_import_preview() {
 		$denied = gigpress_test_without_publish(static fn() => $confirm($review));
 		$checks['publication_import_rechecks_access'] = !empty($denied['file_error']) && $snapshot() === $before && get_user_meta($user, $key, true) === $pending;
 		$prepared = gigpress_csv_validate_record($base, 2, false);
-		$denied = gigpress_test_without_publish(static fn() => gigpress_csv_persist_record($prepared));
+		$denied = gigpress_test_without_publish(static fn() => gigpress_csv_persist_record($prepared, false, 'published'));
 		$checks['publication_direct_import_blocked'] = $denied['group'] === 'failed' && $snapshot() === $before;
 		$result = $confirm($review); $after = $snapshot();
 		$checks['publication_import_public'] = $wpdb->get_var('SELECT show_publication FROM ' . GIGPRESS_SHOWS . ' ORDER BY show_id DESC LIMIT 1') === 'published';
@@ -112,6 +112,8 @@ function gigpress_hardening_import_preview() {
 		$row = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id));
 		$checks['mapped_date_midnight_text_and_related_post'] = $post > 0 && $row && (int) $row->show_related === $post
 			&& $row->show_date === '2036-05-04' && $row->show_time === '00:00:00' && $row->show_notes === 'literal \\ value';
+		$checks['csv_mapped_draft_intent'] = $row && $row->show_publication === 'draft'
+			&& array_column(array($start, $mapped, $back, $done), 'publication') === array_fill(0, 4, 'draft');
 		$checks['mapped_confirmation_consumes_source'] = get_user_meta($user, $key, true) === '';
 		$start = gigpress_csv_start_mapping($source, false);
 		$expired = array_replace(get_user_meta($user, $key, true), array('expires' => time() - 1));
@@ -119,7 +121,7 @@ function gigpress_hardening_import_preview() {
 		$late = $submitMapping($start, 'import-map', $options);
 		$checks['mapping_expiry_discards_source'] = !empty($late['file_error']) && get_user_meta($user, $key, true) === '';
 		$beforeProfiles = $snapshot();
-		$start = gigpress_csv_start_mapping($source, false);
+		$start = gigpress_csv_start_mapping($source, false, 'published');
 		$saved = $submitMapping($start, 'profile-save', $options + array('profile_name' => 'Promoter'));
 		$profileId = $saved['custom']['profile'];
 		$profiles = gigpress_csv_profiles();
@@ -131,6 +133,8 @@ function gigpress_hardening_import_preview() {
 		wp_set_current_user($user);
 		$second = gigpress_csv_start_mapping(str_replace('Graz', 'Vienna', $source), false);
 		$applied = $submitMapping($second, 'profile-apply', array('profile_id' => $profileId));
+		$checks['csv_profile_no_elevation'] = ($saved['publication'] ?? '') === 'published' && ($applied['publication'] ?? '') === 'draft'
+			&& !isset($profiles[$profileId]['publication']);
 		$checks['profile_reused_with_new_show'] = $applied['custom']['map'] === $options['mapping']
 			&& $applied['custom']['format'] === 'DD/MM/YYYY' && empty($applied['custom']['changed']);
 		$submitMapping($applied, 'import-cancel');
@@ -184,6 +188,9 @@ function gigpress_hardening_import_preview() {
 			&& $diagnostics[30][2] === 'Address' && $diagnostics[31][2] === 'Date'
 			&& !str_contains(serialize($diagnostics), 'Other address') && !str_contains(serialize($diagnostics), 'Select Band');
 		$chosen = $submitMapping($previous, 'import-confirm', $one);
+		$checks['csv_paged_draft_intent'] = array_column(array($pick, $next, $previous, $chosen), 'publication') === array_fill(0, 4, 'draft')
+			&& $chosen['counts']['imported'] === 2 && (int) $wpdb->get_var("SELECT COUNT(*) FROM " . GIGPRESS_SHOWS
+				. " WHERE show_date BETWEEN '2039-03-01' AND '2039-03-27' AND show_publication = 'draft'") === 2;
 		$reportToken = $chosen['report_token'];
 		$checks['post_import_report_replaces_consumed_token'] = !gigpress_csv_report_for_user($previous['token'])
 			&& gigpress_csv_report_for_user($reportToken) === $diagnostics;
@@ -210,11 +217,38 @@ function gigpress_hardening_import_preview() {
 			&& str_contains(gigpress_csv_render_preview($exists), 'view_show_id=');
 		$old = gigpress_csv_create_preview(array($series[2]), false);
 		$oldData = get_user_meta($user, $key, true);
-		unset($oldData['omitted'], $oldData['issues'], $oldData['page']);
+		unset($oldData['publication'], $oldData['omitted'], $oldData['issues'], $oldData['page']);
 		update_user_meta($user, $key, wp_slash($oldData));
 		$_POST = array('gpaction' => 'import-confirm', 'review_token' => $old['token'], '_wpnonce' => wp_create_nonce('gigpress-csv-confirm'));
 		$legacyResult = gigpress_csv_confirm_preview();
-		$checks['legacy_pending_review_confirms_without_new_fields'] = $legacyResult['counts']['imported'] === 1;
+		$checks['legacy_pending_review_confirms_without_new_fields'] = $legacyResult['counts']['imported'] === 1
+			&& ($legacyResult['publication'] ?? '') === 'draft';
+		$private = array('Artist' => 'Draft CSV group', 'Tour' => 'Unannounced leg', 'Venue' => 'Private CSV hall',
+			'Date' => '2037-01-03', 'Time' => '09:30:27', 'Show timezone' => 'Asia/Kathmandu') + $fixture['base'];
+		$preview = gigpress_csv_create_preview(array($private), false);
+		$pending = get_user_meta($user, $key, true);
+		$before = $snapshot();
+		$checks['csv_private_default'] = ($pending['publication'] ?? '') === 'draft' && ($preview['publication'] ?? '') === 'draft'
+			&& str_contains(gigpress_csv_render_preview($preview), 'Import selected rows as drafts');
+		$_POST = array('gpaction' => 'import-confirm', 'review_token' => $preview['token'], '_wpnonce' => wp_create_nonce('gigpress-csv-confirm'),
+			'selection_page' => '1', 'selection_end' => '1', 'selected' => array('2'), 'import_publication' => 'published');
+		$refused = gigpress_csv_confirm_preview();
+		$checks['csv_private_mode_locked'] = !empty($refused['file_error']) && $snapshot() === $before && get_user_meta($user, $key, true) === $pending;
+		$done = gigpress_test_without_publish(static fn() => $confirm($preview));
+		$record = $done['records']['imported'][0] ?? array();
+		$stored = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $record['show_id'] ?? 0), ARRAY_A);
+		$checks['csv_private_manager'] = ($done['publication'] ?? '') === 'draft' && ($stored['show_publication'] ?? '') === 'draft'
+			&& $stored['show_time'] === '09:30:27' && $stored['show_timezone'] === 'Asia/Kathmandu';
+		$checks['csv_private_names_staged'] = $record && !gigpress_selection_names(array('artist' => array($record['artist_id'])))
+			&& !gigpress_selection_names(array('venue' => array($record['venue_id']))) && !gigpress_selection_names(array('tour' => array($record['tour_id'])));
+		$after = $snapshot();
+		$again = $confirm($preview);
+		$duplicate = gigpress_csv_create_preview(array($private), false, 'published');
+		$checks['csv_private_replay'] = !empty($again['file_error']) && ($duplicate['items'][0]['group'] ?? '') === 'duplicate' && $snapshot() === $after;
+		$checks['csv_private_no_elevation'] = gigpress_test_without_publish(static function () use ($private) {
+			$denied = gigpress_csv_create_preview(array($private), false, 'published');
+			return !empty($denied['file_error']);
+		});
 		$template = gigpress_csv_export_encode(array());
 		$checks['template_available_without_matching_shows'] = str_getcsv(trim($template), ',', '"', '') === gigpress_csv_columns() && substr_count($template, "\r\n") === 1;
 	} finally {

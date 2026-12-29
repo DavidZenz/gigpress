@@ -171,6 +171,12 @@ function gigpress_csv_import_case($case) {
 		$afterRetry = gigpress_csv_import_snapshot();
 		$repeat = gigpress_csv_persist_record($latePrepared);
 		$afterRepeat = gigpress_csv_import_snapshot();
+		$checks['csv_retry_stays_private'] = ($afterRetry['shows'][0]['show_publication'] ?? '') === 'draft'
+			&& (int) ($afterFailure['artists'][0]['artist_staged'] ?? 0) === 1
+			&& (int) ($afterFailure['venues'][0]['venue_staged'] ?? 0) === 1
+			&& (int) ($afterFailure['tours'][0]['tour_staged'] ?? 0) === 1
+			&& gigpress_csv_persist_record($latePrepared, false, 'published')['group'] === 'duplicate'
+			&& gigpress_csv_import_snapshot() === $afterRetry;
 		$checks['late_write_failure_was_attempted_and_reported'] = $attempted && ($failed['group'] ?? '') === 'failed'
 			&& !empty($failed['identity']) && !empty($failed['reason']) && !empty($failed['next_step']);
 		$checks['late_retry_reuses_entities_and_duplicate_is_unchanged'] = count($afterFailure['artists']) === 1

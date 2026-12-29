@@ -20,6 +20,11 @@ function gigpress_csv_render_import_result(array $result): string {
 	$html = '<section id="gp-import-result" tabindex="-1" class="gigpress-csv-results" aria-labelledby="gp-csv-result-heading"><h4 id="gp-csv-result-heading">' . esc_html__('Import results', 'gigpress') . '</h4><p class="gp-csv-result-counts">';
 	$summary = array(); foreach ($counts as $group => $count) $summary[] = $count . ' ' . $labels[$group];
 	$html .= esc_html(implode(' · ', $summary)) . '</p>';
+	if ($counts['imported']) {
+		$html .= '<p class="gp-import-intent" role="status">' . esc_html(($result['publication'] ?? 'draft') === 'published'
+			? __('Imported shows are public. Existing shows were left unchanged.', 'gigpress')
+			: __('Imported shows were saved as drafts. Find them in Shows by choosing Drafts under Publication.', 'gigpress')) . '</p>';
+	}
 	if (!empty($result['review_skipped']) || !empty($result['unselected'])) {
 		$html .= '<p>' . esc_html(sprintf(_n('%1$d skipped during review · %2$d ready row left unselected',
 			'%1$d skipped during review · %2$d ready rows left unselected', $result['unselected'], 'gigpress'),
@@ -88,10 +93,10 @@ function gigpress_import_export() {
 		<h2><?php esc_html_e('Import/Export', 'gigpress'); ?></h2>
 		<section class="gp-csv-section gp-import-panel" aria-labelledby="gp-csv-import-heading">
 			<h3 id="gp-csv-import-heading"><?php esc_html_e('Import', 'gigpress'); ?></h3>
-			<p><?php echo esc_html(gigpress_can_publish_shows() ? __('A confirmed import creates public shows.', 'gigpress')
-				: __('You can preview a file. Ask a publisher to review and import it as public shows.', 'gigpress')); ?></p>
 			<?php if (isset($importResult['custom'])) :
 				gigpress_csv_render_custom($importResult);
+			elseif (!empty($importResult['preview'])) :
+				echo gigpress_csv_render_preview($importResult);
 			else : ?>
 			<p><?php esc_html_e('Upload a UTF-8 CSV file. Use 23 columns for WordPress site time, 24 to include Show timezone, or map a custom file.', 'gigpress'); ?></p>
 			<form action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
@@ -105,6 +110,14 @@ function gigpress_import_export() {
 				<input type="hidden" name="gpaction" value="import-preview" />
 				<label for="gp-import-file"><?php esc_html_e('CSV file', 'gigpress'); ?></label>
 				<input id="gp-import-file" type="file" name="gp_import" accept=".csv,text/csv" />
+				<fieldset class="gp-import-publication">
+					<legend><?php esc_html_e('Publication after import', 'gigpress'); ?></legend>
+					<label><input type="radio" name="import_publication" value="draft" autocomplete="off" checked /> <?php esc_html_e('Import as drafts', 'gigpress'); ?></label>
+					<?php if (gigpress_can_publish_shows()) : ?>
+						<label><input type="radio" name="import_publication" value="published" autocomplete="off" /> <?php esc_html_e('Publish immediately', 'gigpress'); ?></label>
+					<?php endif; ?>
+					<p class="description"><?php esc_html_e('Drafts stay private until a publisher releases them in Shows. Each upload starts with drafts, even when you reuse a saved mapping.', 'gigpress'); ?></p>
+				</fieldset>
 				<p><label><input type="checkbox" name="include_related" value="y" /> <?php esc_html_e('Include related-post associations', 'gigpress'); ?></label></p>
 				<p class="description"><?php esc_html_e('Related post IDs must identify exact posts on this destination site.', 'gigpress'); ?></p>
 				<p class="description"><?php esc_html_e('Preview up to 2 MB and 5,000 rows. Review the results before importing.', 'gigpress'); ?></p>
@@ -115,8 +128,7 @@ function gigpress_import_export() {
 				<p class="description"><?php esc_html_e('For custom files, check the separator and match columns before previewing. Commas, semicolons and tabs are supported.', 'gigpress'); ?></p>
 			</form>
 			<?php
-			if (!empty($importResult['preview'])) echo gigpress_csv_render_preview($importResult);
-			elseif (is_array($importResult)) echo gigpress_csv_render_import_result($importResult);
+			if (is_array($importResult)) echo gigpress_csv_render_import_result($importResult);
 			else echo $handlerOutput;
 			endif;
 			?>

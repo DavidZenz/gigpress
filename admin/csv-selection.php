@@ -8,7 +8,7 @@ function gigpress_csv_review_issues(array $review): array {
 }
 
 function gigpress_csv_review_screen(array $review, string $token, array $errors = array()): array {
-	$result = array('token' => $token, 'errors' => $errors, 'page' => $review['page'] ?? 1,
+	$result = array('publication' => $review['publication'] ?? 'draft', 'token' => $token, 'errors' => $errors, 'page' => $review['page'] ?? 1,
 		'include_related' => $review['include_related'], 'accepted_count' => count($review['accepted']),
 		'omitted' => $review['omitted'] ?? array());
 	$first = 2 + ($result['page'] - 1) * GIGPRESS_CSV_REVIEW_PAGE_SIZE;
@@ -104,7 +104,16 @@ function gigpress_csv_choice(array $result, int $row): void {
 	<?php
 }
 
+function gigpress_csv_review_intent(array $result): void {
+	$public = ($result['publication'] ?? 'draft') === 'published';
+	echo '<p class="gp-import-intent"><strong>' . esc_html($public ? __('Publish immediately', 'gigpress') : __('Import as drafts', 'gigpress'))
+		. '</strong> — ' . esc_html($public ? __('Selected shows will be public on confirmation.', 'gigpress')
+			: __('Selected shows will stay private until a publisher releases them.', 'gigpress')) . '</p>';
+	echo '<p class="description">' . esc_html__('To change this choice, cancel and upload the file again.', 'gigpress') . '</p>';
+}
+
 function gigpress_csv_selection_start(array $result): void {
+	gigpress_csv_review_intent($result);
 	$ready = $result['accepted_count'];
 	$selected = $ready - count($result['omitted']);
 	$hasIssues = isset($result['custom']) ? !empty($result['custom']['issues']) : count($result['items']) > $ready;
@@ -145,9 +154,11 @@ function gigpress_csv_selection_end(array $result, int $total): void {
 		<?php endif; ?>
 		<input type="hidden" name="selection_end" value="1" />
 		<div class="gp-csv-actions">
-			<?php if ($ready && gigpress_can_publish_shows()) : ?>
-				<p><?php esc_html_e('Imported shows become public immediately.', 'gigpress'); ?></p>
-				<button class="button button-primary" name="gpaction" value="import-confirm"><?php esc_html_e('Import selected rows', 'gigpress'); ?></button>
+			<?php if ($ready && gigpress_csv_can_import($result['publication'] ?? 'draft')) : ?>
+				<button class="button button-primary" name="gpaction" value="import-confirm"><?php
+					echo esc_html(($result['publication'] ?? 'draft') === 'published'
+						? __('Import and publish selected rows', 'gigpress') : __('Import selected rows as drafts', 'gigpress'));
+				?></button>
 			<?php elseif ($ready) : ?>
 				<p><?php echo esc_html(gigpress_publication_denied()); ?></p>
 			<?php endif; ?>

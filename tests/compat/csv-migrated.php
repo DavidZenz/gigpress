@@ -81,7 +81,7 @@ function gigpress_csv_migrated_case($case) {
 		$literalInput['Notes'] = '=HYPERLINK("https://example.test","Zażółć 東京")';
 		$literalInput['Ticket phone'] = '+00012';
 		$literalPrepared = gigpress_csv_prepare_record($literalInput, 3, false);
-		$literalPersisted = gigpress_csv_persist_record($literalPrepared);
+		$literalPersisted = gigpress_csv_persist_record($literalPrepared, false, 'published');
 		$_POST = array('_wpnonce' => wp_create_nonce('gigpress-action'), 'scope' => '-1', 'artist_id' => '-1', 'tour_id' => '-1'); $_REQUEST = $_POST;
 		ob_start(); gigpress_export(); $literalCsv = ob_get_clean();
 		$literalParser = new parseCSV(); $literalParser->parse($literalCsv);

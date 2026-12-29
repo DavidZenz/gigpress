@@ -1,6 +1,7 @@
 <?php
 /* Custom mapping uses the same private per-site review, lifetime and cleanup as native CSV. */
 function gigpress_csv_save_review(array $review, ?array $previous = null): array {
+	if (!gigpress_csv_can_import($review['publication'] ?? 'draft')) return gigpress_csv_mode_error();
 	$token = wp_generate_password(48, false, false);
 	$review['token_hash'] = hash('sha256', $token);
 	$saved = gigpress_with_data_lock(function () use ($previous, $review) {
@@ -24,14 +25,14 @@ function gigpress_csv_mapping_state(string $text, string $separator): array {
 		'map' => $table['error'] ? array() : gigpress_csv_suggest_mapping($table['headers']));
 }
 
-function gigpress_csv_start_mapping(string $text, bool $related): array {
+function gigpress_csv_start_mapping(string $text, bool $related, string $publication = 'draft'): array {
 	if (strlen($text) > GIGPRESS_CSV_MAX_BYTES || str_contains($text, "\0") || preg_match('//u', $text) !== 1) {
 		return gigpress_csv_import_result(array(), array('reason' => __('Choose a UTF-8 CSV file of up to 2 MB.', 'gigpress')));
 	}
 	$custom = gigpress_csv_mapping_state($text, gigpress_csv_detect_separator($text));
 	return gigpress_csv_save_review(array('user' => get_current_user_id(), 'blog' => get_current_blog_id(),
 		'expires' => time() + 15 * MINUTE_IN_SECONDS, 'timezone' => wp_timezone_string(),
-		'include_related' => $related, 'accepted' => array(), 'custom' => $custom));
+		'publication' => $publication, 'include_related' => $related, 'accepted' => array(), 'custom' => $custom));
 }
 
 /* Called only after checking the review owner, capability, nonce, token, site and expiry. */

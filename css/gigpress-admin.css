@@ -956,3 +956,8 @@ legend {
 	.gp-dates-details { display: block; }
 	.gp-dates-details dd { margin: 0 0 8px; }
 }
+
+.gp-import-publication { margin: 16px 0; min-width: 0; }
+.gp-import-publication legend { font-weight: 600; }
+.gp-import-publication label { display: inline-block; padding-block: 8px; margin-inline-end: 16px; }
+.gp-import-intent { padding: 12px; border-inline-start: 4px solid var(--wp-admin-theme-color, #2271b1); background: #f0f6fc; }
