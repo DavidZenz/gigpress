@@ -27,6 +27,7 @@ function gigpress_bulk_start(array $state, array $ids, string $channel = 'edit')
 	global $wpdb;
 	$previous = $wpdb->suppress_errors(true);
 	try {
+		if (!gigpress_bulk_allowed($ids, $channel)) return new WP_Error('publication', gigpress_publication_denied());
 		return gigpress_bulk_open(gigpress_bulk_record('draft', compact('state', 'ids', 'channel')));
 	} catch (Throwable $error) {
 		return new WP_Error('storage', __('Your selection could not be opened. Check the selected shows and try again.', 'gigpress'));
@@ -56,6 +57,7 @@ function gigpress_bulk_failures(array $report): array {
 function gigpress_bulk_retry(array $report): array|WP_Error {
 	$ids = gigpress_bulk_failures($report);
 	if (!$ids) return gigpress_bulk_invalid();
+	if (!gigpress_bulk_allowed($ids)) return new WP_Error('publication', gigpress_publication_denied());
 	$patch = $report['patch'];
 	$data = gigpress_bulk_snapshot($ids, $patch);
 	$destination = gigpress_bulk_destination($patch, $data);
@@ -82,6 +84,9 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 	if ($command === 'cancel' && in_array($stage, array('draft', 'review'), true)) {
 		gigpress_bulk_consume($record);
 		return array('kind' => 'navigate', 'state' => gigpress_bulk_return_state($record['state']));
+	}
+	if (in_array($command, array('review', 'correct'), true) && !gigpress_bulk_allowed($record['ids'])) {
+		return new WP_Error('publication', gigpress_publication_denied());
 	}
 	if (($record['channel'] ?? '') === 'move') return gigpress_move_dispatch($command, $record, $post);
 	if ($stage === 'draft' && $command === 'review') return gigpress_bulk_review($record, $post);

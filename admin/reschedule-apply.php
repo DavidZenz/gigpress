@@ -6,7 +6,7 @@ function gigpress_move_prime(array $ids): void {
 			. ' JOIN ' . GIGPRESS_ARTISTS . ' a ON s.show_artist_id = a.artist_id'
 			. ' JOIN ' . GIGPRESS_VENUES . ' v ON s.show_venue_id = v.venue_id'
 			. ' LEFT JOIN ' . GIGPRESS_TOURS . ' t ON s.show_tour_id = t.tour_id'
-			. " WHERE s.show_status != 'deleted' AND s.show_id IN (" . implode(',', $chunk) . ') ORDER BY s.show_id';
+			. ' WHERE ' . gigpress_public_show_sql() . ' AND s.show_id IN (' . implode(',', $chunk) . ') ORDER BY s.show_id';
 		$shows = array_map(static fn($show) => (object) $show, gigpress_permanent_rows($sql));
 		try { gigpress_calendar_prime_events($shows); }
 		finally { gigpress_calendar_release_events($shows); }
@@ -16,6 +16,9 @@ function gigpress_move_prime(array $ids): void {
 /** Save a connected group as one unit. Compare every column before releasing its savepoint. */
 function gigpress_move_write_group(array $shows, array $dates): bool {
 	global $wpdb;
+	foreach ($shows as $show) {
+		if (!gigpress_can_change_show($show)) throw new RuntimeException('publication_denied');
+	}
 	$expected = $shows;
 	$sql = 'UPDATE ' . GIGPRESS_SHOWS . ' SET `show_date` = %s, `show_expire` = %s'
 		. ' WHERE `show_id` = %d AND IS_USED_LOCK(%s) = CONNECTION_ID()';

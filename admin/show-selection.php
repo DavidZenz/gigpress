@@ -88,8 +88,13 @@ function gigpress_list_submit(array $state, array $post) {
 
 		$shown = array_map('intval', array_column($page['rows'], 'show_id'));
 		$checked = gigpress_trash_selection($post);
+		$editable = array();
+		foreach ($page['rows'] as $row) {
+			if (gigpress_can_change_show((array) $row)) $editable[] = (int) $row->show_id;
+		}
 		if ($checked === false || array_diff($checked, $shown)) return $invalid;
-		if ($command === 'select-page') $checked = $shown;
+		if (array_diff($checked, $editable)) return new WP_Error('publication', gigpress_publication_denied());
+		if ($command === 'select-page') $checked = $editable;
 		if ($command === 'clear-page') $checked = array();
 		$ids = array_merge(array_diff($page['selected'], $shown), $checked);
 		sort($ids, SORT_NUMERIC);

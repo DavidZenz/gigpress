@@ -412,6 +412,9 @@ function gigpress_bulk_confirm_checks() {
         gigpress_bulk_prefix() . $report['record']['token'])) === 'no';
     wp_cache_delete(gigpress_bulk_prefix() . $report['record']['token'], 'options');
     $checks['bulk_report_reopens_after_cache_eviction'] = gigpress_bulk_read($report['record']['token']) === $report['record'];
+    require_once __DIR__ . '/publication-permissions.php';
+    $checks['publication_bulk_retry_denied'] = is_wp_error(gigpress_test_without_publish(static fn() => gigpress_bulk_test_send($report, 'retry')))
+        && gigpress_bulk_test_snapshot() === $expected;
     $retry = gigpress_bulk_test_send($report, 'retry');
     $checks['bulk_retry_only_failed'] = str_contains($html, 'Review failed shows') && $retry['record']['ids'] === array($failed)
         && $retry['record']['patch'] === $patch && !str_contains(gigpress_bulk_test_html($retry), 'Edit choices')

@@ -1,8 +1,22 @@
 <?php
 /** The review claim, show changes and final report commit together. Caller holds the site lock. */
+/** Under the data lock, reject a mixed selection before consuming its review or Undo. */
+function gigpress_bulk_allowed(array $ids, string $channel = 'edit'): bool {
+	if (gigpress_can_publish_shows()) return true;
+	if ($channel === 'dates' || !$ids || !gigpress_can_manage_shows()) return false;
+	foreach (array_chunk(array_map('intval', $ids), 100) as $chunk) {
+		$sql = 'SELECT show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_id IN (' . implode(',', $chunk) . ')';
+		foreach (gigpress_permanent_rows($sql) as $show) {
+			if (!gigpress_can_change_show($show)) return false;
+		}
+	}
+	return true;
+}
+
 function gigpress_bulk_transaction(array $record, callable $operation, ?callable $prepare = null): array|WP_Error {
 	global $wpdb;
 	$channel = $record['channel'] ?? 'edit';
+	if (!gigpress_bulk_allowed($record['ids'] ?? array(), $channel)) return new WP_Error('publication', gigpress_publication_denied());
 	ob_start();
 	try { $ready = gigpress_require_database_ready(); }
 	finally { ob_end_clean(); }
@@ -33,7 +47,7 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 		$report = $operation($record, $report);
 		$report['complete'] = true;
 		gigpress_bulk_save($report);
-		if (!gigpress_listing_allowed() || (int) $wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', gigpress_uninstall_lock_name())) !== 1) {
+		if (!gigpress_bulk_allowed($record['ids'] ?? array(), $channel) || (int) $wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', gigpress_uninstall_lock_name())) !== 1) {
 			throw new RuntimeException('lost_lock');
 		}
 		gigpress_permanent_query('COMMIT');
@@ -48,6 +62,7 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 /** The row was read FOR UPDATE. Verify the entire result, rolling back just this row on a mismatch. */
 function gigpress_bulk_write(int $id, array $show, array $changes): bool {
 	global $wpdb;
+	if (!gigpress_can_change_show($show)) throw new RuntimeException('publication_denied');
 	if (!$changes || array_diff_key($changes, gigpress_bulk_fields())
 		|| (array_key_exists('show_timezone', $changes) && (!is_string($changes['show_timezone']) || !gigpress_timezone_valid($changes['show_timezone'])))) throw new RuntimeException('invalid_fields');
 	$set = $parameters = array();
