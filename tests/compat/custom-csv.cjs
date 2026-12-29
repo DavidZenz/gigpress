@@ -15,11 +15,14 @@ async function submit(page, selector) {
 }
 async function upload(page, text) {
     assert.ok(await page.getByRole('radio', { name: 'Import as drafts' }).isChecked());
-    await page.getByRole('radio', { name: 'Publish immediately' }).check();
+    const publish = page.getByRole('radio', { name: 'Publish immediately' });
+    await publish.press('Space');
+    assert.ok(await publish.isChecked());
     await page.locator('#gp-import-file').setInputFiles({
         name: 'promoter.csv', mimeType: 'text/csv', buffer: Buffer.from(text)
     });
     await submit(page, 'button[name="custom_csv"]');
+    assert.equal(await page.locator('#gp-import-review .gp-import-intent strong').innerText(), 'Publish immediately');
 }
 async function view(page, name, width) {
     await page.setViewportSize({ width, height: 900 });
