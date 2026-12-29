@@ -8,7 +8,7 @@ function gigpress_list_selection_key(string $token): string {
 /** Paging, sort, display size and searching within a name picker do not change membership. */
 function gigpress_list_criteria(array $state): array {
 	$criteria = array_intersect_key($state, array_flip(array('scope', 'artist_id', 'tour_id', 'venue_id', 'gp_search',
-		'gp_from', 'gp_through', 'gp_status', 'view_show_id', 'gp_invalid')));
+		'gp_from', 'gp_through', 'gp_status', 'gp_visibility', 'view_show_id', 'gp_invalid')));
 	// A direct show link appears as the equivalent exact-number search in the form.
 	if (isset($criteria['view_show_id'])) {
 		$criteria['gp_search'] = '#' . $criteria['view_show_id'];

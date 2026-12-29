@@ -47,6 +47,15 @@ function gigpress_management_filters() {
     $checks['date_and_status'] = $query($allArtists + array('gp_from' => '2032-05-07', 'gp_status' => 'soldout')) === array();
     $checks['direct_show'] = $query(array('view_show_id' => $ids[0], 'gp_search' => 'other', 'gp_status' => 'cancelled', 'gp_from' => '2033-01-01')) === array($ids[0]);
 
+    $change(0, array('show_publication' => 'draft'));
+    $change(2, array('show_publication' => 'draft'));
+    $change(3, array('show_publication' => 'draft'));
+    $visible = $allArtists + array('gp_search' => 'Dock', 'gp_from' => '2032-05-06', 'gp_through' => '2032-05-06');
+    $checks['publication_intersection'] = $query($visible + array('gp_visibility' => 'draft', 'gp_status' => 'soldout')) === array($ids[0])
+        && $query($visible + array('gp_visibility' => 'draft')) === array($ids[2], $ids[0])
+        && $query($visible + array('gp_visibility' => 'published', 'gp_status' => 'soldout,cancelled')) === array($ids[1])
+        && $query($visible + array('gp_visibility' => 'all')) === $query($visible);
+    $checks['publication_invalid_closed'] = !$query(array('gp_visibility' => 'private')) && !$query(array('gp_visibility' => array('draft')));
     $pair = array('artist_id' => array($second['artist_id'], $first));
     $expected = array_merge(array($ids[2], $ids[0]), array_slice($ids, 4));
     $checks['single_checked_artist'] = $query(array('artist_id' => array($first))) === $own;
@@ -74,7 +83,7 @@ function gigpress_management_filters() {
     $fix = gigpress_administration_list_request(array(), $roundTrip, true, 'GET');
     $checks['over_limit_names_correctable'] = gigpress_list_state($roundTrip) === $tooMany && !$fix['outcome']['ids']
         && gigpress_administration_list_document($fix['html'])->query('//input[@name="artist_id[]" and @checked]')->length === 26;
-    $request = array_replace($base, $pair, array('gp_search' => '50%_A & B+#', 'gp_from' => '2032-05-06',
+    $request = array_replace($base, $pair, array('gp_visibility' => 'draft', 'gp_search' => '50%_A & B+#', 'gp_from' => '2032-05-06',
         'gp_status' => array('active', 'cancelled')));
     $state = gigpress_list_state($request);
     parse_str(wp_parse_url(gigpress_list_url($state), PHP_URL_QUERY), $again);
@@ -178,6 +187,16 @@ function gigpress_management_selection() {
     $checks['dialog_cannot_clear_newer_checks'] = is_wp_error(gigpress_list_submit($tab, $confirm))
         && $selection($tab) === array($ids[1], $ids[4]);
     $send($tab, 'clear');
+    $wpdb->query('UPDATE ' . GIGPRESS_SHOWS . " SET show_publication = 'draft' WHERE show_id IN (" . implode(',', array_slice($ids, 0, 12)) . ')');
+    $drafts = gigpress_list_state($start + array('gp_visibility' => 'draft'));
+    $next = $send($drafts, 'page-2', array($ids[1]))['state'];
+    $descending = $send($next, 'apply', array($ids[10]), array_replace($drafts, array('sort' => 'desc')))['state'];
+    $chosen = array($ids[1], $ids[10]);
+    $warning = $send($descending, 'apply', array($ids[10]), $start + array('gp_visibility' => 'published'));
+    $checks['publication_selection_pages'] = $selection($descending) === $chosen && gigpress_list_page($descending)['count'] === 12
+        && ($warning['kind'] ?? '') === 'warning' && $selection($warning['state']) === $chosen
+        && !$selection(array_replace($descending, array('gp_visibility' => 'published')));
+    $send($descending, 'clear');
     $checks += gigpress_management_large_trash($send, $selection);
     return $checks;
 }

@@ -251,7 +251,7 @@ function gigpress_list_filter_problem(array $state): string {
 			return __('Choose up to 25 names per group. Only the first 26 choices in an oversized group are shown. Uncheck names or reset the filters.', 'gigpress');
 		}
 	}
-	return __('Invalid list choices. Check the dates, status and selections or reset the filters.', 'gigpress');
+	return __('Invalid list choices. Check the dates, status, publication and selections or reset the filters.', 'gigpress');
 }
 
 function gigpress_show_filters(array $state): void {
@@ -305,7 +305,10 @@ function gigpress_show_filters(array $state): void {
 	</details>
 	<div class="gp-filter-controls">
 	<?php
-	gigpress_list_select('sort', __('Sort order', 'gigpress'), array('asc' => __('Ascending', 'gigpress'), 'desc' => __('Descending', 'gigpress')), $state['sort']);
+	gigpress_list_select('gp_visibility', __('Publication', 'gigpress'), array(
+				'all' => __('All', 'gigpress'), 'draft' => __('Drafts', 'gigpress'), 'published' => __('Published', 'gigpress'),
+			), $state['gp_visibility'] ?? 'all');
+			gigpress_list_select('sort', __('Sort order', 'gigpress'), array('asc' => __('Ascending', 'gigpress'), 'desc' => __('Descending', 'gigpress')), $state['sort']);
 	gigpress_list_select('limit', __('Shows per page', 'gigpress'), array_combine(GIGPRESS_LIST_SIZES, GIGPRESS_LIST_SIZES), $state['limit']);
 	?>
 		<button class="button button-primary" name="gp_action" value="apply"><?php esc_html_e('Apply filters', 'gigpress'); ?></button>
