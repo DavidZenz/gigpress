@@ -46,6 +46,8 @@ async function transfer(browser, session, input, output, mode = 'classic') {
     }
     const summary = page.locator('#gp-export-summary');
     assert.match(await summary.innerText(), /matching shows: 26\./);
+    assert.ok(await page.getByRole('radio', { name: 'Import as drafts' }).isChecked());
+    await page.getByRole('radio', { name: 'Publish immediately' }).check();
     await page.locator('#gp-import-file').setInputFiles(input);
     await submitForm(page, imports.getByRole('button', { name: 'Validate and preview CSV', exact: true }));
     const rows = await page.locator('#gp-import-review li strong').allTextContents();
@@ -65,7 +67,7 @@ async function transfer(browser, session, input, output, mode = 'classic') {
         await page.getByLabel('Select row 9', { exact: true }).press('Space');
     }
     assert.match(await summary.innerText(), /matching shows: 26\./);
-    await submitForm(page, imports.getByRole('button', { name: 'Import selected rows', exact: true }));
+    await submitForm(page, imports.getByRole('button', { name: 'Import and publish selected rows', exact: true }));
     assert.ok((await page.locator('.gp-csv-result-counts').innerText()).startsWith(count + ' imported'));
     if (mode === 'source') assert.match(await page.locator('#gp-import-result').innerText(), /3 skipped during review · 1 ready row left unselected/);
     assert.ok((await summary.innerText()).includes('matching shows: ' + (26 + count) + '.'));

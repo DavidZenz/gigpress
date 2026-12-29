@@ -193,6 +193,8 @@ async function csv(page, scripts, suffix) {
         artist + ';Transfer;London;UK;2027-07-15;20:00;site',
         artist + ';Transfer;London;UK;2027-07-14;20:00;UTC',
         artist + ';Transfer;London;UK;2027-07-16;20:00;Invalid/City'].join('\n');
+    assert.ok(await page.getByRole('radio', { name: 'Import as drafts' }).isChecked());
+    await page.getByRole('radio', { name: 'Publish immediately' }).check();
     await page.locator('#gp-import-file').setInputFiles({ name: 'tour.csv', mimeType: 'text/csv', buffer: Buffer.from(source) });
     await submit(page, 'Map custom CSV');
     assert.equal(await page.inputValue('#gp-map-6'), 'Show timezone');
@@ -204,7 +206,7 @@ async function csv(page, scripts, suffix) {
     assert.match(text, /Row 4 · Conflict/);
     assert.match(text, /Row 5 · Invalid/);
     await layout(page, '#gp-import-review', scripts, 'mapped');
-    await submit(page, 'Import selected rows');
+    await submit(page, 'Import and publish selected rows');
     assert.match(await page.locator('.gp-csv-result-counts').innerText(), /^2 imported/);
     const warning = page.locator('#gp-export-warning');
     const ack = page.locator('[name=confirm_loss]');

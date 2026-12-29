@@ -137,6 +137,9 @@ function browser_csv() {
     $page = '/wp-admin/admin.php?page=gigpress-import-export';
     $form = browser_http($page);
     $fields = browser_form($form['html'], '//form[.//input[@name="gpaction" and @value="import-preview"]]');
+    $checks['csv_upload_defaults_private'] = ($fields['import_publication'] ?? '') === 'draft'
+        && browser_dom($form['html'])->query('//input[@name="import_publication" and @value="published" and not(@checked)]')->length === 1;
+    $fields['import_publication'] = 'published';
     $checks['rendered_import_nonce'] = $form['status'] === 200 && !empty($fields['_wpnonce']) && ($fields['gpaction'] ?? '') === 'import-preview';
     $xpath = browser_dom($form['html']);
     $sections = $xpath->query('//section[contains(concat(" ",normalize-space(@class)," ")," gp-csv-section ")]');
@@ -245,6 +248,9 @@ function browser_full_workflow() {
     $templateGet = browser_http('/wp-admin/admin-post.php?action=gigpress_csv_template');
     $checks['template_download_rejects_get'] = $templateGet['status'] === 403 && strpos($templateGet['content_type'] ?? '', 'text/csv') === false;
     $fields = browser_form($form['html'], '//form[.//input[@name="gpaction" and @value="import-preview"]]');
+    $checks['csv_upload_defaults_private'] = ($fields['import_publication'] ?? '') === 'draft'
+        && browser_dom($form['html'])->query('//input[@name="import_publication" and @value="published" and not(@checked)]')->length === 1;
+    $fields['import_publication'] = 'published';
     $checks['actual_import_form_and_nonce'] = $form['status'] === 200 && !empty($fields['_wpnonce']) && ($fields['gpaction'] ?? '') === 'import-preview';
     $fixture = WP_PLUGIN_DIR . '/gigpress/tests/compat/fixtures/shows.csv';
     $before = browser_snapshot();
@@ -262,7 +268,7 @@ function browser_full_workflow() {
         && strpos($duplicate['html'], 'Already exists') !== false && strpos($duplicate['html'], 'View existing show') !== false
         && strpos($duplicate['html'], 'A matching show already exists and was left unchanged.') !== false
         && $afterDuplicate === $afterImport;
-    $legacyFields = array_replace($fields, array('gpaction' => 'import'));
+    $legacyFields = array_replace($fields, array('gpaction' => 'import', 'import_publication' => 'draft'));
     $legacy = browser_multipart_upload($page, $legacyFields, 'gp_import', $fixture, 'legacy-repeat.csv');
     $checks['legacy_import_still_processes_an_in_limit_upload_directly'] = $legacy['status'] === 200
         && strpos($legacy['html'], 'Import results') !== false && strpos($legacy['html'], 'A matching show already exists and was left unchanged.') !== false

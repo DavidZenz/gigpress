@@ -239,6 +239,104 @@ async function publishCopies(organizer, publisher, visitor, original, marker, sc
     assert.equal(await event(changed.id), undefined);
 }
 
+// An organizer prepares a tour, corrects a bad row, then hands off two dates from different pages.
+async function draftImports(organizer, publisher, visitor, marker, scripts) {
+    const url = base + '/wp-admin/admin.php?page=gigpress-import-export';
+    const button = name => organizer.getByRole('button', {name, exact: true});
+    const upload = text => organizer.locator('#gp-import-file').setInputFiles({
+        name: 'tour.csv', mimeType: 'text/csv', buffer: Buffer.from(text)
+    });
+    const checkDefaults = async () => {
+        assert.ok(await organizer.getByRole('radio', {name: 'Import as drafts'}).isChecked());
+        assert.equal(await organizer.getByRole('radio', {name: 'Publish immediately'}).count(), 0);
+    };
+    const download = async name => {
+        const [file] = await Promise.all([organizer.waitForEvent('download'), button(name).press('Enter')]);
+        return fs.readFileSync(await file.path(), 'utf8');
+    };
+    const review = organizer.locator('#gp-import-review');
+    const result = organizer.locator('#gp-import-result');
+    const artist = 'Tour' + marker;
+    const venue = 'Hall' + marker;
+    const tour = 'Leg' + marker;
+    const date = day => '2038-05-' + String(day).padStart(2, '0');
+    await organizer.goto(url);
+    await checkDefaults();
+    await draftLayout(organizer, '.gp-import-publication', 'draft-import-choice', scripts);
+    const header = (await download('Download 24-column template with timezones')).trimEnd();
+    const columns = header.replace(/"/g, '').split(',');
+    assert.equal(columns.length, 24);
+    const row = day => ({
+        Artist: artist, Venue: venue, Tour: tour, City: 'Graz', Country: 'AT',
+        Date: date(day), Time: '21:00:23', 'Show timezone': 'Europe/Vienna'
+    });
+    const lines = [header];
+    for (let i = 1; i <= 27; i++) {
+        const values = row(i === 27 ? 32 : i);
+        lines.push(columns.map(column => values[column] || '').join(','));
+    }
+    await upload(lines.join('\r\n'));
+    await submit(organizer, button('Validate and preview CSV'));
+    assert.equal(await review.locator('.gp-csv-total').innerText(), '26');
+    assert.match(await review.locator('.gp-import-intent').innerText(), /Import as drafts/);
+    await organizer.getByLabel('Select row 3', {exact: true}).press('Space');
+    await submit(organizer, review.locator('button[value=import-next]'));
+    assert.equal(await review.locator('.gp-csv-total').innerText(), '25');
+    assert.match(await review.locator('.gp-import-intent').innerText(), /Import as drafts/);
+    await draftLayout(organizer, '#gp-import-review', 'draft-import-review', scripts);
+    await submit(organizer, button('Import selected rows as drafts'));
+    assert.match(await result.innerText(), /25 imported/);
+    assert.match(await result.innerText(), /saved as drafts/);
+    const report = await download('Download correction CSV');
+    assert.match(report, /\r\n28,Invalid,Date,/);
+    assert.equal(report.trimEnd().split('\r\n').length, 2);
+    assert.ok(!report.includes(marker));
+    await checkDefaults();
+    const fields = Object.keys(row(1));
+    await upload([fields.join(','), ...[1, 27].map(day => Object.values(row(day)).join(','))].join('\n'));
+    await submit(organizer, button('Map custom CSV'));
+    assert.match(await review.locator('.gp-import-intent').innerText(), /Import as drafts/);
+    await organizer.selectOption('#gp-date-format', 'YYYY-MM-DD');
+    await submit(organizer, button('Review mapped shows'));
+    assert.match(await review.innerText(), /1 ready · 1 skipped/);
+    assert.match(await review.innerText(), /Already exists/);
+    await submit(organizer, button('Import selected rows as drafts'));
+    assert.match(await result.innerText(), /1 imported/);
+    assert.match(await result.innerText(), /saved as drafts/);
+
+    const list = base + '/wp-admin/admin.php?page=gigpress-shows&scope=all&limit=25&gp_visibility=draft&sort=asc&gp_search=' + artist;
+    await organizer.goto(list);
+    const rows = organizer.locator('input[name="show_id[]"]');
+    assert.equal(await rows.count(), 25);
+    const ids = [await rows.first().inputValue()];
+    await rows.first().press('Space');
+    await submit(organizer, organizer.locator('button[value=page-2]').first());
+    assert.equal(await rows.count(), 1);
+    ids.push(await rows.first().inputValue());
+    await rows.first().press('Space');
+    await submit(organizer, button('Preview selected drafts'));
+    const preview = organizer.locator('.gp-draft-preview');
+    assert.deepEqual(await preview.locator('tr.gigpress-row').evaluateAll(items => items.map(el => el.dataset.showId)), ids);
+    assert.ok((await preview.innerText()).includes(artist));
+    for (const id of ids) assert.doesNotMatch(await read(visitor, 'feed=gigpress-ical&show_id=' + id), /BEGIN:VEVENT/);
+    for (const type of ['shortcode', 'block']) {
+        await visitor.goto(base + '/?pagename=tour-' + type);
+        assert.ok(!(await visitor.content()).includes(artist));
+    }
+    await publisher.goto(list);
+    await publisher.locator('#gp-select-show-' + ids[0]).press('Space');
+    await submit(publisher, publisher.locator('button[value=page-2]').first());
+    await publisher.locator('#gp-select-show-' + ids[1]).press('Space');
+    await submit(publisher, publisher.getByRole('button', {name: 'Publish selected drafts'}));
+    const panel = publisher.locator('.gp-publish');
+    const summary = await panel.innerText();
+    for (const expected of [date(1), date(27), artist, venue, '21:00:23', 'Europe/Vienna']) assert.ok(summary.includes(expected), expected);
+    await submit(publisher, panel.getByRole('button', {name: 'Publish 2 drafts now'}));
+    for (const id of ids) assert.match(await read(visitor, 'feed=gigpress-ical&show_id=' + id), /BEGIN:VEVENT/);
+    await publisher.goto(list);
+    assert.equal(await publisher.locator('.gp-show-row').count(), 24);
+}
+
 async function lifecycle(browser, scripts) {
     const organizer = await account(browser, 'browser-organizer', scripts);
     const publisher = await account(browser, session.admin_user, scripts);
@@ -364,6 +462,7 @@ async function lifecycle(browser, scripts) {
         assert.equal(await publisher.inputValue('#show_status'), 'cancelled');
         assert.equal(await publisher.inputValue('#show_related'), post);
         await publishCopies(organizer, publisher, visitor, id, marker, scripts);
+        await draftImports(organizer, publisher, visitor, marker, scripts);
         assert.deepEqual(errors, []);
     } finally {
         await Promise.all([organizer.close(), publisher.close(), visitor.close()]);

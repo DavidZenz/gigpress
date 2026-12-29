@@ -14,6 +14,8 @@ async function submit(page, selector) {
     await Promise.all([page.waitForNavigation({ waitUntil: 'domcontentloaded' }), button.press('Enter')]);
 }
 async function upload(page, text) {
+    assert.ok(await page.getByRole('radio', { name: 'Import as drafts' }).isChecked());
+    await page.getByRole('radio', { name: 'Publish immediately' }).check();
     await page.locator('#gp-import-file').setInputFiles({
         name: 'promoter.csv', mimeType: 'text/csv', buffer: Buffer.from(text)
     });

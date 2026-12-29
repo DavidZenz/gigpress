@@ -28,6 +28,8 @@ async function download(page, admin, path) {
 
 async function review(page, admin, path, status) {
     await page.goto(admin + 'gigpress-import-export');
+    assert.ok(await page.getByRole('radio', { name: 'Import as drafts' }).isChecked());
+    await page.getByRole('radio', { name: 'Publish immediately' }).check();
     await page.locator('#gp-import-file').setInputFiles(path);
     await Promise.all([page.waitForNavigation(), task(page, 'Validate and preview CSV')]);
     const rows = await page.locator('#gp-import-review li strong').allTextContents();
@@ -52,7 +54,7 @@ async function receive({ page, visitor, base, site, file, candidate }) {
     const controls = digest(site('identities'));
     assert.deepEqual(JSON.parse(site('transfer-rows')), []);
     await review(page, admin, path, 'Ready');
-    await Promise.all([page.waitForNavigation(), task(page, 'Import selected rows')]);
+    await Promise.all([page.waitForNavigation(), task(page, 'Import and publish selected rows')]);
     assert.match(await page.locator('.gp-csv-result-counts').innerText(), /^12 imported/);
     const rows = JSON.parse(site('transfer-rows'));
     assert.equal(rows.length, 12);
