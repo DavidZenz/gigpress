@@ -1,6 +1,6 @@
 ---
 phase: 29-publication-controls
-verified: "2026-12-29T16:35:41Z"
+verified: "2026-12-29T21:54:33Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -32,17 +32,28 @@ covered_files:
   - .planning/phases/29-publication-controls/29-UI-SPEC.md
   - .planning/phases/29-publication-controls/29-VALIDATION.md
   - .planning/phases/29-publication-controls/29-ZIP-ACCEPTANCE.md
+  - .planning/phases/30-draft-management-and-previews/30-RESULTS.json
+  - .planning/phases/30-draft-management-and-previews/30-REVIEW.md
+  - .planning/phases/30-draft-management-and-previews/30-SECURITY.md
+  - .planning/phases/30-draft-management-and-previews/30-UI-REVIEW.md
+  - .planning/phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md
   - README.md
   - admin/artists.php
   - admin/bulk-apply.php
   - admin/bulk-edit.php
   - admin/bulk-fields.php
+  - admin/bulk-publish.php
+  - admin/bulk-screen.php
+  - admin/bulk-store.php
   - admin/calendar-builder.php
+  - admin/csv-custom-view.php
+  - admin/csv-custom.php
   - admin/csv-export.php
   - admin/csv-preview.php
   - admin/csv-selection.php
   - admin/csv.php
   - admin/db.php
+  - admin/draft-preview.php
   - admin/entry-publication.php
   - admin/handlers.php
   - admin/import-export.php
@@ -50,12 +61,14 @@ covered_files:
   - admin/new.php
   - admin/permanent-delete.php
   - admin/publication.php
+  - admin/publish-screen.php
   - admin/reschedule-apply.php
   - admin/schedule-dates.php
   - admin/schedule-save.php
   - admin/schedule-screen.php
   - admin/schedule.php
   - admin/settings.php
+  - admin/show-list.php
   - admin/show-selection.php
   - admin/shows.php
   - admin/timezones.php
@@ -79,6 +92,8 @@ covered_files:
   - output/gigpress_shows.php
   - output/gigpress_sidebar.php
   - output/ical.php
+  - output/listing-group.php
+  - scripts/gigpress-admin.js
   - tests/compat/ADMIN-BROWSER.md
   - tests/compat/administration-calendar.php
   - tests/compat/administration-entry.php
@@ -89,6 +104,11 @@ covered_files:
   - tests/compat/bulk-editing.php
   - tests/compat/csv-conversion.php
   - tests/compat/csv-export.php
+  - tests/compat/csv-import.php
+  - tests/compat/csv-migrated.php
+  - tests/compat/csv-timezones.php
+  - tests/compat/custom-csv.cjs
+  - tests/compat/draft-publication.php
   - tests/compat/fixtures/public-clocks.php
   - tests/compat/fixtures/upgrade-preservation/1.0.php
   - tests/compat/fixtures/upgrade-preservation/1.1.php
@@ -106,6 +126,7 @@ covered_files:
   - tests/compat/hardening-public.php
   - tests/compat/hardening-uninstall.php
   - tests/compat/hardening.php
+  - tests/compat/international-tours.cjs
   - tests/compat/multiple-date-scheduling.cjs
   - tests/compat/multiple-date-scheduling.php
   - tests/compat/probe.php
@@ -122,8 +143,11 @@ covered_files:
   - tests/compat/publication-output.php
   - tests/compat/publication-permissions.php
   - tests/compat/publication.cjs
+  - tests/compat/release-csv.cjs
   - tests/compat/run.sh
+  - tests/compat/selection-csv.cjs
   - tests/compat/show-management.cjs
+  - tests/compat/show-management.php
   - tests/compat/timezones.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/compose.yaml
@@ -148,7 +172,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:827ee7f3b63cbf55663d071b061948d62e25c241526bdfbad9f7ae1df1ce1c5c"
+covered_digest: "v2:sha256:21ede21ce4e0909085d194c07cc4aa2cdc8aead2ed8fb92e483bc162a0489637"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -176,8 +200,16 @@ All five [roadmap criteria](../../ROADMAP.md#phase-29-publication-controls) pass
 - All 129 [compatibility jobs](29-RESULTS.json) and 45 release-tool tests passed. The [package report](29-ZIP-ACCEPTANCE.md) records two identical builds, four upgraded sites, both installed browser runs and both spreadsheet formats.
 - [Code review](29-REVIEW.md) and [the six security controls](29-SECURITY.md) have no open findings. The [interface review](29-UI-REVIEW.md) scored 23/24. The editor passed keyboard and layout checks with and without scripts. Automated accessibility checks cover the tested Chromium configuration. Screen readers, other browser engines and translations were outside the review.
 
+## Regression review after Phase 30
+
+The [new installed results](../30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md) at `3cc3537` cover all five criteria after changes to 31 files in the prior verification. The original [Phase 29 report](29-RESULTS.json) remains intact. The [Phase 30 report](../30-draft-management-and-previews/30-RESULTS.json) records 129 passing jobs. All 113 named Phase 29 checks ran again, with 1,381 successful executions in administration, hardening and CSV suites. All 45 release tests passed.
+
+- The two installed Chromium runs repeated the single-show workflow, private edits, explicit publication, article independence, public output and calendar identity checks with and without scripts. Both also checked private copies, selections, previews and reviewed publication.
+- The permission and public response cases still excluded private records from visitor output and prevented unauthorized public changes. New CSV reviews default to private, while explicitly public uploads still require publication rights. Filtering the export never includes private data.
+- The four upgraded sites preserved the original records and 52 calendar identifiers each. The [migration suite](../../../tests/compat/upgrade-preservation-migrations.php) also verified contention at database versions 1.6 and 1.7, a stale cached marker, safe interruption and a clean retry. The schema version stays 1.8.
+
 ## Scope of the result
 
 WordPress 7.0 core produced the two previously observed deprecations under PHP 8.6.1. No GigPress diagnostic failed. The [published release](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) remains 2.9.0. The private 2.10.0 rehearsal produced no approval bundle.
 
-The [handoff](29-HANDOFF.md) records the current behavior of copy, import, editing and subscriptions. Phase 30 adds explicit private review and import workflows. Scheduled publication and milestone qualification remain in Phases 31 and 32.
+The [original handoff](29-HANDOFF.md) records the Phase 29 behavior. The [Phase 30 handoff](../30-draft-management-and-previews/30-HANDOFF.md) covers private copies, previews, reviewed publication and private imports. Scheduling and release qualification remain in Phases 31 and 32.
