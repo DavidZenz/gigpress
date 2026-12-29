@@ -351,7 +351,46 @@ PUBLICATION_CHECKS = {
     },
 }
 
+DRAFT_MANAGEMENT_CHECKS = {
+    'administration-workflows': {
+        'entry-controls': (
+            'copy_private_form', 'copy_intent_bound', 'copy_correction_keeps_intent',
+            'copy_detached_once', 'copy_manager_can_prepare',
+        ),
+        'list-navigation': (
+            'publication_intersection', 'publication_invalid_closed', 'publication_selection_pages',
+            'draft_preview_exact', 'draft_preview_isolated', 'draft_preview_denies_other',
+            'draft_preview_denies_visitor', 'draft_preview_post_only', 'draft_preview_empty',
+        ),
+        'list-bulk': (
+            'publish_manager_denied', 'publish_selection_page', 'publish_exact_pages',
+            'publish_excludes_ineligible', 'publish_access_rechecked', 'publish_closed_payload',
+            'publish_review_owner', 'publish_atomic_report', 'publish_report_saved',
+            'publish_only_reviewed', 'publish_consumed_once', 'publish_retry_access',
+            'publish_retry_fixed', 'publish_retry_once', 'publish_review_details',
+            'publish_private_history', 'publish_report_details', 'publish_no_eligible',
+            'publish_cancel', 'publish_date_change', 'publish_shared_change',
+            'publish_site_zone_change', 'publish_changed_failure', 'publish_expired_review',
+            'publish_cleanup_review', 'publish_expired_report', 'publish_cleanup_report',
+            'publish_erasure',
+        ),
+    },
+    'hardening': {
+        'import-preview': (
+            'csv_mapped_draft_intent', 'csv_profile_no_elevation', 'csv_paged_draft_intent',
+            'legacy_pending_review_confirms_without_new_fields', 'csv_private_default',
+            'csv_private_mode_locked', 'csv_private_manager', 'csv_private_names_staged',
+            'csv_private_replay', 'csv_private_no_elevation',
+        ),
+    },
+    'csv-workflows': {
+        'import-retry': ('csv_retry_stays_private',),
+        'export-filters': ('csv_excluded_drafts', 'csv_excluded_drafts_filtered', 'csv_excluded_drafts_ajax'),
+    },
+}
+
 ADMIN_CHECKS = {
+    'draft_management': DRAFT_MANAGEMENT_CHECKS,
     'publication': PUBLICATION_CHECKS,
     'bulk_editing': BULK_CHECKS,
     'multiple_date_scheduling': SCHEDULE_CHECKS,
@@ -614,9 +653,12 @@ def execute(args, env, pins, commit, log):
                         'in four views with and without scripts', 'installed public timezone browser checks')
                 evidence['public_timezones_browser'] = True
                 result = run('node', 'tests/compat/publication.cjs', session)
-                require(result == 'PASS: shared drafts, public visibility, independent posts, cancellation '
-                        'and Undo with and without scripts', 'installed publication browser checks')
+                require(result.splitlines() == [
+                    'PASS: shared drafts, public visibility, independent posts, cancellation and Undo with and without scripts',
+                    'PASS: private copies, preview, publication, CSV correction and filtered exports with and without scripts',
+                ], 'installed publication and draft management browser checks')
                 evidence['publication_browser'] = True
+                evidence['draft_management_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -769,7 +811,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                                 'csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
                                 'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
                                 'timezoneUpgradePreserved', 'venueTimezoneWorkflow', 'reviewFingerprintsPreserved',
-                                'publicationWorkflow'))
+                                'publicationWorkflow', 'draftManagement', 'legacyReviewPrivate'))
                             and site['retry'] is True and site['unavailable'] is True and site['inactive'] is True
                             and site['subscriber'] == 'no update action',
                             'missing ZIP upgrade evidence')

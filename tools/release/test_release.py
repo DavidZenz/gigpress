@@ -124,6 +124,7 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['international_tours_browser'] = True
                 row['public_timezones_browser'] = True
                 row['publication_browser'] = True
+                row['draft_management_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -158,7 +159,8 @@ def passing_report(commit, checksum, manifest_checksum):
                                      csvProfileReused=True, calendarPresetReused=True, listingPresetReused=True,
                                      showPreferencesPreserved=True, publishedListingsPreserved=True,
                                      themeOverridePreserved=True, timezoneUpgradePreserved=True, venueTimezoneWorkflow=True,
-                                     publicationWorkflow=True, reviewFingerprintsPreserved=True, retry=True, unavailable=True, inactive=True,
+                                     publicationWorkflow=True, draftManagement=True, legacyReviewPrivate=True,
+                                     reviewFingerprintsPreserved=True, retry=True, unavailable=True, inactive=True,
                                      subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
                 for site in row['sites']:
@@ -313,7 +315,8 @@ class ReleaseTest(unittest.TestCase):
 
     def test_admin_workflows_require_each_named_check(self):
         self.assertEqual(set(matrix.ADMIN_CHECKS), {'bulk_editing', 'multiple_date_scheduling', 'rescheduling',
-                                                    'timezones', 'international_tours', 'public_timezones', 'publication'})
+                                                    'timezones', 'international_tours', 'public_timezones', 'publication',
+                                                    'draft_management'})
         for workflow, scenarios in matrix.ADMIN_CHECKS.items():
             error = 'missing ' + workflow.replace('_', ' ') + ' checks'
             for scenario, required in scenarios.items():
@@ -441,7 +444,7 @@ class ReleaseTest(unittest.TestCase):
                 for key in ('csvProfileReused', 'calendarPresetReused', 'listingPresetReused',
                             'showPreferencesPreserved', 'publishedListingsPreserved', 'themeOverridePreserved',
                             'timezoneUpgradePreserved', 'venueTimezoneWorkflow', 'reviewFingerprintsPreserved',
-                            'publicationWorkflow'):
+                            'publicationWorkflow', 'draftManagement', 'legacyReviewPrivate'):
                     for value in (None, False, 'true', 1):
                         data = deepcopy(self.report)
                         changed = next(item for item in data['results'] if item['name'] == row['name'])['sites'][index]

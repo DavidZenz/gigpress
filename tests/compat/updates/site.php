@@ -58,8 +58,38 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 		}
 	}
 	$fixture = require '/compat/fixtures/csv/import-records.php';
-	gigpress_csv_create_preview(array($fixture['base']), false);
+	$legacy = gigpress_csv_create_preview(array($fixture['base']), false);
+	if (empty($legacy['token']) || !set_transient('gp_compat_original_review', $legacy['token'], 15 * MINUTE_IN_SECONDS)) {
+		throw new RuntimeException('Cannot retain the legacy review in the disposable site');
+	}
 	update_site_option('auto_update_plugins', is_multisite() ? array('other/other.php', $plugin) : array('other/other.php'));
+} elseif ($task === 'legacy-review') {
+	// Use the original review from the 2.4.5 installation, after both upgrades.
+	$token = get_transient('gp_compat_original_review');
+	delete_transient('gp_compat_original_review');
+	$review = get_user_meta($admin->ID, gigpress_csv_preview_key(), true);
+	if (!$token || !$review || isset($review['publication'])) throw new RuntimeException('Missing original CSV review');
+	$_SERVER['REQUEST_METHOD'] = 'POST';
+	$_POST = array('gpaction' => 'import-confirm', 'review_token' => $token, '_wpnonce' => wp_create_nonce('gigpress-csv-confirm'),
+		'import_publication' => 'published');
+	if (empty(gigpress_csv_confirm_preview()['file_error'])) throw new RuntimeException('Old review changed visibility');
+	unset($_POST['import_publication']);
+	$result = gigpress_csv_confirm_preview();
+	$id = (int) ($result['records']['imported'][0]['show_id'] ?? 0);
+	if (!$id || ($result['publication'] ?? '') !== 'draft'
+		|| $wpdb->get_var($wpdb->prepare('SELECT show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $id)) !== 'draft'
+		|| empty(gigpress_csv_confirm_preview()['file_error'])) {
+		throw new RuntimeException('Legacy import did not produce a single private draft');
+	}
+	require_once WP_PLUGIN_DIR . '/gigpress/admin/handlers.php';
+	$site_id = get_current_blog_id();
+	$preview = gigpress_draft_preview(array(), array($id));
+	if (is_wp_error($preview) || !gigpress_draft_preview_allowed($preview) || count($preview['rows']) !== 1) {
+		throw new RuntimeException('Private preview not available to the owner');
+	}
+	$preview['session'] = wp_create_nonce('gigpress-draft-preview-' . ($site_id + 1));
+	if (gigpress_draft_preview_allowed($preview)) throw new RuntimeException('Preview credential accepted from another site');
+	echo wp_json_encode(array('id' => $id));
 } elseif (in_array($task, array('save-preferences', 'reuse-preferences'), true)) {
 	require __DIR__ . '/preferences.php';
 } elseif ($task === 'identities') {

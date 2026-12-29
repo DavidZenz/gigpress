@@ -500,4 +500,5 @@ async function lifecycle(browser, scripts) {
         for (const scripts of [true, false]) await lifecycle(browser, scripts);
     } finally { await browser.close(); }
     console.log('PASS: shared drafts, public visibility, independent posts, cancellation and Undo with and without scripts');
+    console.log('PASS: private copies, preview, publication, CSV correction and filtered exports with and without scripts');
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -106,6 +106,41 @@ async function publication(page, visitor, preferences) {
         assert.equal(rows.filter(n => n === id).length, 1, 'Expected one published ' + type + ' row');
         assert.deepEqual(rows.filter(n => n !== id), before[type]);
     }
+
+    const list = base + '/wp-admin/admin.php?page=gigpress-shows&scope=all&view_show_id=';
+    const follow = async control => Promise.all([page.waitForNavigation(), control.press('Enter')]);
+    await page.goto(list + id);
+    await follow(page.getByRole('link', {name: 'Copy as draft for show #' + id, exact: true}));
+    assert.equal(await page.inputValue('#show_timezone'), 'Europe/Vienna');
+    assert.equal(await page.inputValue('#gp_sec'), '18');
+    assert.equal(await action('publish').count(), 0);
+    await page.fill('#show_date', '2036-09-12');
+    await follow(page.locator('[name=gp_preview_time]'));
+    await save('draft');
+    const copy = new URL(await page.getByRole('link', {name: 'Edit saved show'}).getAttribute('href'), base);
+    const copyId = Number(copy.searchParams.get('show_id'));
+    assert.ok(copyId > 0 && copyId !== id && !preferences.ids.includes(copyId));
+    const select = async () => {
+        await page.goto(list + copyId + '&gp_visibility=draft');
+        assert.equal(await page.locator('.gp-show-publication').innerText(), 'Draft');
+        await page.locator('#gp-select-show-' + copyId).press('Space');
+    };
+    const published = await listings();
+    await select();
+    await follow(page.getByRole('button', {name: 'Preview selected drafts'}));
+    assert.deepEqual(await page.locator('.gp-draft-preview tr.gigpress-row')
+        .evaluateAll(rows => rows.map(row => Number(row.dataset.showId))), [copyId]);
+    assert.deepEqual(await listings(), published);
+    await select();
+    await follow(page.getByRole('button', {name: 'Publish selected drafts'}));
+    const review = await page.locator('.gp-publish').innerText();
+    assert.ok(review.includes('2036-09-12 19:30:18') && review.includes('Europe/Vienna'));
+    await follow(page.getByRole('button', {name: 'Publish 1 draft now'}));
+    assert.ok((await page.locator('.gp-publish').innerText()).includes('Published 1 · Skipped 0 · Failed 0'));
+    for (const [type, rows] of Object.entries(await listings())) {
+        assert.equal(rows.filter(n => n === copyId).length, 1);
+        assert.deepEqual(rows.filter(n => n !== copyId), published[type]);
+    }
 }
 async function run(browser) {
     if (network) site('network');
@@ -221,6 +256,11 @@ async function run(browser) {
     const result = await update(page);
     assert.equal(result.success, true, result.data?.errorMessage);
     await reuse(target);
+    const legacyDraft = JSON.parse(site('legacy-review'));
+    assert.ok(legacyDraft.id > 0 && !preferences.ids.includes(legacyDraft.id));
+    const legacyFeed = await visitor.request.get(base + '/?feed=gigpress-ical&show_id=' + legacyDraft.id);
+    assert.equal(legacyFeed.status(), 200);
+    assert.doesNotMatch(await legacyFeed.text(), /BEGIN:VEVENT/);
     await require('../timezones.cjs').upgradedVenue(page, base);
     const tour = process.argv[3] === 'both' && !network ? await require('./transfer.cjs').receive({
         page, visitor, base, site, file, candidate
@@ -235,7 +275,8 @@ async function run(browser) {
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true, subscriptionRoutes, tour,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
-        publicationWorkflow: true, timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
+        publicationWorkflow: true, draftManagement: true, legacyReviewPrivate: true,
+        timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),
             manifest_sha256: digest(`gigpress-${previous}.manifest.json`) },
