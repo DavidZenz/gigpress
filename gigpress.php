@@ -41,7 +41,7 @@ define('GIGPRESS_TOURS', $wpdb->prefix . 'gigpress_tours');
 define('GIGPRESS_ARTISTS', $wpdb->prefix . 'gigpress_artists');
 define('GIGPRESS_VENUES', $wpdb->prefix . 'gigpress_venues');
 define('GIGPRESS_VERSION', '2.9.0');
-define('GIGPRESS_DB_VERSION', '1.7');
+define('GIGPRESS_DB_VERSION', '1.8');
 define('GIGPRESS_RSS', get_bloginfo('url') . '/?feed=gigpress');
 define('GIGPRESS_ICAL', get_bloginfo('url') . '/?feed=gigpress-ical');
 define('GIGPRESS_WEBCAL', str_replace('http://', 'webcal://', GIGPRESS_ICAL));
@@ -55,6 +55,7 @@ if (plugin_basename(__FILE__) === 'gigpress/gigpress.php') {
     GigPress\Updates\register();
 }
 
+require_once __DIR__ . '/lib/publication.php';
 require_once __DIR__ . '/lib/event-time.php';
 require_once __DIR__ . '/lib/calendar-state.php';
 require_once __DIR__ . '/admin/csv-preview.php';

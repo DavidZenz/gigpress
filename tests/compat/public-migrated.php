@@ -175,7 +175,7 @@ function gigpress_public_migrated_case($case) {
 		$snapshotUnchanged = $beforeReads === $afterReads;
 
 		$readinessOk = $seeded && ($ready['status'] ?? '') === 'ready'
-			&& ($afterMigration['settings']['db_version'] ?? null) === '1.7';
+			&& ($afterMigration['settings']['db_version'] ?? null) === '1.8';
 		$destinationOk = $mainOk && $legacyOk && $widgetOk;
 		$feedsOk = $rssOk && $icalOk && $httpOk;
 		$allReady = $allReady && $readinessOk;
