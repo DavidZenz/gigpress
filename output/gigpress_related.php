@@ -24,7 +24,7 @@ function gigpress_show_related($args = array(), $content = '') {
 		$date_condition = gigpress_public_scope_sql($scope);
 		[, , $show_order] = gigpress_listing_order($scope, $sort, 'alphabetical');
 		$shows = $wpdb->get_results(
-			$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_related = %d AND " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY " . $show_order, $post->ID)
+			$wpdb->prepare("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE show_related = %d AND " . $date_condition . " AND " . gigpress_public_show_sql() . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id ORDER BY " . $show_order, $post->ID)
 		);
 	
 		if($shows != FALSE) {

@@ -72,7 +72,7 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	$show_menu = gigpress_public_choice($show_menu, array('monthly', 'yearly'), false);
 	$some_results = false;
 
-	$total_artists = $wpdb->get_var("SELECT count(*) from " . GIGPRESS_ARTISTS);
+	$total_artists = $wpdb->get_var('SELECT COUNT(*)' . gigpress_public_artists_sql());
 	
 	$source = gigpress_listing_source($listing_filters, $scope);
 	$date_key = $instance === null ? 'gigpress_date' : 'gigpress_date_' . $instance;

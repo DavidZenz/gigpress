@@ -31,3 +31,22 @@ function gigpress_review_publication_snapshot(?array $row): ?array {
 	}
 	return $row;
 }
+
+/** Every public reader, including filtered subqueries, must select before it limits. */
+function gigpress_public_show_sql(string $alias = 's'): string {
+	if (!in_array($alias, array('s', 'past_s', 'booking'), true)) throw new InvalidArgumentException('Invalid show alias.');
+	return "$alias.show_status != 'deleted' AND CAST($alias.show_publication AS BINARY) = 'published'";
+}
+
+/** Retain public names with empty calendars. A private entry's new labels become
+ * discoverable only through a public booking, independent of the current visitor.
+ */
+function gigpress_public_entity_sql(string $kind): string {
+	if (!in_array($kind, array('artist', 'venue', 'tour'), true)) throw new InvalidArgumentException('Invalid entity.');
+	return "(directory.{$kind}_staged = 0 OR EXISTS (SELECT 1 FROM " . GIGPRESS_SHOWS
+		. " AS booking WHERE booking.show_{$kind}_id = directory.{$kind}_id AND " . gigpress_public_show_sql('booking') . '))';
+}
+
+function gigpress_public_artists_sql(): string {
+	return ' FROM ' . GIGPRESS_ARTISTS . ' AS directory WHERE ' . gigpress_public_entity_sql('artist');
+}

@@ -109,7 +109,7 @@ class Gigpress_widget extends WP_Widget
 			<select style="width:100%;" id="<?php echo $this->get_field_id('artist'); ?>" name="<?php echo $this->get_field_name('artist'); ?>">
 		  		<option value="">--</option>
 		  	<?php
-		  	$artists = fetch_gigpress_artists();
+			$artists = fetch_gigpress_artists(true);
 			if($artists != FALSE) :
 			foreach($artists as $this_artist) : ?>
 				<option value="<?php echo $this_artist->artist_id; ?>"<?php if($artist == $this_artist->artist_id) echo(' selected="selected"'); ?>><?php echo gigpress_db_out($this_artist->artist_name); ?></option>
@@ -124,7 +124,7 @@ class Gigpress_widget extends WP_Widget
 			<select style="width:100%;" id="<?php echo $this->get_field_id('tour'); ?>" name="<?php echo $this->get_field_name('tour'); ?>">
 		  		<option value="">--</option>
 		  	<?php
-		  	$tours = fetch_gigpress_tours();
+			$tours = fetch_gigpress_tours(true);
 			if($tours != FALSE) :
 			foreach($tours as $this_tour) : ?>
 				<option value="<?php echo $this_tour->tour_id; ?>"<?php if($tour == $this_tour->tour_id) echo(' selected="selected"'); ?>><?php echo gigpress_db_out($this_tour->tour_name); ?></option>
@@ -139,7 +139,7 @@ class Gigpress_widget extends WP_Widget
 			<select style="width:100%;" id="<?php echo $this->get_field_id('venue'); ?>" name="<?php echo $this->get_field_name('venue'); ?>">
 		  		<option value="">--</option>
 		  	<?php
-		  	$venues = fetch_gigpress_venues();
+			$venues = fetch_gigpress_venues(true);
 			if($venues != FALSE) :
 			foreach($venues as $this_venue) : ?>
 				<option value="<?php echo $this_venue->venue_id; ?>"<?php if($venue == $this_venue->venue_id) echo(' selected="selected"'); ?>><?php echo gigpress_db_out($this_venue->venue_name).' ('.gigpress_db_out($this_venue->venue_city); if(!empty($this_venue->venue_state)) echo ', '.gigpress_db_out($this_venue->venue_state); echo ')'; ?></option>
@@ -208,7 +208,7 @@ function gigpress_sidebar($filter = null) {
 	// Variables we need for conditionals
 	
 	// Check total number of artists
-	$total_artists = $wpdb->get_var("SELECT count(*) from " . GIGPRESS_ARTISTS);
+	$total_artists = $wpdb->get_var('SELECT COUNT(*)' . gigpress_public_artists_sql());
 	
 	$date_condition = gigpress_public_scope_sql($filter['scope']);
 
@@ -248,11 +248,11 @@ function gigpress_sidebar($filter = null) {
 	
 	if($group_artists && !$tour && !$artist && !$venue && $total_artists > 1) { 
 		
-		$artists = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " ORDER BY " . $artist_order . "artist_alpha ASC");
+		$artists = $wpdb->get_results('SELECT *' . gigpress_public_artists_sql() . " ORDER BY " . $artist_order . "artist_alpha ASC");
 		
 		foreach($artists as $artist_group) {
 		
-			$shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = " . $artist_group->artist_id . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY " . $show_order . " LIMIT " . $limit);
+			$shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND " . gigpress_public_show_sql() . " AND s.show_artist_id = " . $artist_group->artist_id . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY " . $show_order . " LIMIT " . $limit);
 			
 			if($shows) {
 				// For each artist group
@@ -326,7 +326,7 @@ function gigpress_sidebar($filter = null) {
 
 		// Not grouping by artists
 
-		$shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND show_status != 'deleted' AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY " . $show_order . " LIMIT " . $limit);
+		$shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND " . gigpress_public_show_sql() . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY " . $show_order . " LIMIT " . $limit);
 			
 		if($shows) {
 			

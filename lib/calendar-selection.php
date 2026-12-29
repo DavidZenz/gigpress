@@ -82,7 +82,7 @@ function gigpress_selection_names(array $filters): ?array {
 		if (!isset($filters[$key])) continue;
 		$ids = $filters[$key];
 		$slots = gigpress_ical_placeholders($ids);
-		$sql = "SELECT {$key}_name AS name FROM $table WHERE {$key}_id IN ($slots)";
+		$sql = "SELECT {$key}_name AS name FROM $table AS directory WHERE {$key}_id IN ($slots) AND " . gigpress_public_entity_sql($key);
 		if ($key === 'tour') $sql .= " AND tour_status = 'active'";
 		$rows = gigpress_feed_rows($wpdb->prepare($sql . " ORDER BY {$key}_id", $ids));
 		if (count($rows) !== count($ids)) return null;

@@ -89,7 +89,7 @@ function gigpress_listing_source(array $filters, string $scope): string {
 		. ' JOIN ' . GIGPRESS_ARTISTS . ' AS a ON a.artist_id = s.show_artist_id'
 		. ' JOIN ' . GIGPRESS_VENUES . ' AS v ON v.venue_id = s.show_venue_id'
 		. ' LEFT JOIN ' . GIGPRESS_TOURS . ' AS t ON t.tour_id = s.show_tour_id'
-		. " WHERE s.show_status != 'deleted' AND ";
+		. ' WHERE ' . gigpress_public_show_sql() . ' AND ';
 	$params = array();
 	$sql .= gigpress_public_scope_sql($scope) . gigpress_ical_filter_sql('s', $filters, $params);
 	return $params ? $wpdb->prepare($sql, $params) : $sql;

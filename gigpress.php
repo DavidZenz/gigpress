@@ -288,6 +288,11 @@ function gigpress_prepare($show, $scope = 'public') {
 	global $wpdb, $gp_countries, $gpo;
 	
 	$showdata = array();
+	// The article can stay in draft after its show is published. Never link to an editor-only URL.
+	if ($scope !== 'admin' && !empty($show->show_related) && !is_post_publicly_viewable((int) $show->show_related)) {
+		$show = clone $show;
+		$show->show_related = 0;
+	}
 	
 	$showdata['address_plain'] = (!empty($show->venue_address)) ? wptexturize($show->venue_address) : '';
 	$map_query_parts = array();
@@ -836,33 +841,24 @@ function gigpress_save_settings()
 }
 */
 
-function fetch_gigpress_artists() {
+/** Widget and public selection controls must not expose names used only in private work. */
+function fetch_gigpress_artists(bool $public_only = false) {
 	global $wpdb;
-	$artists = $wpdb->get_results("
-		SELECT * FROM ". GIGPRESS_ARTISTS ." 
-		ORDER BY artist_order ASC,artist_alpha ASC");
-	return ($artists !== FALSE) ? $artists : FALSE;
+	$source = $public_only ? gigpress_public_artists_sql() : ' FROM ' . GIGPRESS_ARTISTS;
+	return $wpdb->get_results('SELECT *' . $source . ' ORDER BY artist_order ASC,artist_alpha ASC');
 }
 
-
-function fetch_gigpress_tours() {
+function fetch_gigpress_tours(bool $public_only = false) {
 	global $wpdb;
-	$tours = $wpdb->get_results("
-		SELECT * FROM ". GIGPRESS_TOURS ." 
-		WHERE tour_status = 'active' 
-		ORDER BY tour_name ASC");
-	return ($tours !== FALSE) ? $tours : FALSE;
+	$filter = $public_only ? ' AND ' . gigpress_public_entity_sql('tour') : '';
+	return $wpdb->get_results('SELECT * FROM ' . GIGPRESS_TOURS . " AS directory WHERE tour_status = 'active'" . $filter . ' ORDER BY tour_name ASC');
 }
 
-
-function fetch_gigpress_venues() {
+function fetch_gigpress_venues(bool $public_only = false) {
 	global $wpdb;
-	$venues = $wpdb->get_results("
-		SELECT * FROM ". GIGPRESS_VENUES ." 
-		ORDER BY venue_name ASC, venue_city ASC");
-	return ($venues !== FALSE) ? $venues : FALSE;
+	$filter = $public_only ? ' WHERE ' . gigpress_public_entity_sql('venue') : '';
+	return $wpdb->get_results('SELECT * FROM ' . GIGPRESS_VENUES . ' AS directory' . $filter . ' ORDER BY venue_name ASC, venue_city ASC');
 }
-
 
 register_activation_hook(__FILE__,'gigpress_install');
 register_uninstall_hook(__FILE__, 'gigpress_uninstall');

@@ -72,7 +72,7 @@ function gigpress_shows_names(WP_REST_Request $request): array|WP_Error {
 	$id = $group . '_id';
 	$name = $group . '_name';
 	$city = $group === 'venue' ? ', venue_city' : '';
-	$sql = "SELECT $id AS id, $name AS name$city FROM {$tables[$group]} WHERE ";
+	$sql = "SELECT $id AS id, $name AS name$city FROM {$tables[$group]} AS directory WHERE " . gigpress_public_entity_sql($group) . ' AND ';
 	if ($group === 'tour') $sql .= "tour_status = 'active' AND ";
 	$like = '%' . $wpdb->esc_like(trim($search)) . '%';
 	$match = $group === 'venue' ? "($name LIKE %s OR venue_city LIKE %s)" : "$name LIKE %s";
