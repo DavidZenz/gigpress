@@ -40,10 +40,10 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `admin/db.php`, `admin/new.php`, `admin/handlers.php`, `admin/settings.php`, `lib/listing-selection.php`, `output/gigpress_shows.php`, `output/gigpress_sidebar.php`, `output/gigpress_related.php`, `output/feed.php`, `output/ical.php`, `tests/compat/administration-entry.php`, `tests/compat/public-feeds.php`
 **UI hint**: yes
-**Plans**: 1/6 plans executed in dependency order
+**Plans**: 2/6 plans executed in dependency order
 
 - [x] 29-01-PLAN.md — Protect upgraded records and default new rows to private
-- [ ] 29-02-PLAN.md — Enforce one public selection rule before counting and limiting
+- [x] 29-02-PLAN.md — Enforce one public selection rule before counting and limiting
 - [ ] 29-03-PLAN.md — Save drafts and publish individual shows deliberately
 - [ ] 29-04-PLAN.md — Guard shared changes, Trash and restoration
 - [ ] 29-05-PLAN.md — Apply publication policy across existing alternate writers
@@ -100,7 +100,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 29. Publication Controls | 1/6 | In Progress|  |
+| 29. Publication Controls | 2/6 | In Progress|  |
 | 30. Draft Management and Previews | 0/TBD | Not started | — |
 | 31. Scheduled Announcements | 0/TBD | Not started | — |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
