@@ -51,11 +51,11 @@ $gp(document).ready(function()
 				var select = document.getElementById(id);
 				return select && select.selectedIndex >= 0 ? select.options[select.selectedIndex].text : '';
 			};
-			var updateExportSummary = function(count) {
+			var updateExportSummary = function(count, excluded) {
 				var values = [selectedLabel('gp-export-artist'), selectedLabel('gp-export-tour'), selectedLabel('gp-export-scope'), String(count)];
 				exportSummary.textContent = String(exportPreview.template || '').replace(/%([1-4])\$[sd]/g, function(match, index) {
 					return values[parseInt(index, 10) - 1];
-				});
+				}) + (excluded ? ' ' + excluded : '');
 			};
 			var syncExportDownload = function() {
 				exportFields.forEach(function(name) {
@@ -94,8 +94,9 @@ $gp(document).ready(function()
 					}
 				}).done(function(response) {
 					if (revision !== previewRevision) return;
-					if (response && response.success && response.data && Number.isInteger(Number(response.data.count)) && Number(response.data.count) >= 0) {
-						updateExportSummary(Number(response.data.count));
+					if (response && response.success && response.data && Number.isInteger(response.data.count) && response.data.count >= 0
+						&& Number.isInteger(response.data.drafts) && response.data.drafts >= 0 && typeof response.data.excluded === 'string') {
+						updateExportSummary(response.data.count, response.data.excluded);
 						updateLossWarning(response.data);
 					} else {
 						updateExportSummary(exportPreview.error || '');

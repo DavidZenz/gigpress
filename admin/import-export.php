@@ -80,8 +80,9 @@ function gigpress_import_export() {
 
 	$state = gigpress_csv_export_state($_GET);
 	$selection = gigpress_csv_export_selection($state, false);
-	$artists = fetch_gigpress_artists(true);
-	$tours = fetch_gigpress_tours(true);
+	// Managers can filter for a draft-only tour and see why its export is empty.
+	$artists = fetch_gigpress_artists(false);
+	$tours = fetch_gigpress_tours(false);
 	$artistLabel = __('All artists', 'gigpress');
 	$tourLabel = __('All tours', 'gigpress');
 	foreach ((array) $artists as $artist) if ((int) $artist->artist_id === $state['artist_id']) $artistLabel = $artist->artist_name;
@@ -147,9 +148,9 @@ function gigpress_import_export() {
 		<section class="gp-csv-section gp-export-panel" aria-labelledby="gp-csv-export-heading">
 			<h3 id="gp-csv-export-heading"><?php esc_html_e('Export', 'gigpress'); ?></h3>
 			<p><?php esc_html_e('Download matching public shows for transfer to another GigPress installation. Drafts are excluded.', 'gigpress'); ?></p>
-			<p><?php esc_html_e('The matching show count updates when you change a filter.', 'gigpress'); ?></p>
+			<p><?php esc_html_e('Use the filters to see how many public shows match and how many drafts are excluded.', 'gigpress'); ?></p>
 			<p class="gp-csv-spreadsheet-note"><?php esc_html_e('Spreadsheet apps may interpret some CSV values when a file is opened directly. For exact values, import selected columns as text.', 'gigpress'); ?></p>
-			<?php if (isset($_GET['export_notice']) && $_GET['export_notice'] === 'no_matches') : ?><div class="notice notice-info" role="status"><p><?php esc_html_e('No shows match these export filters', 'gigpress'); ?>.</p></div><?php endif; ?>
+			<?php if (isset($_GET['export_notice']) && $_GET['export_notice'] === 'no_matches') : ?><div class="notice notice-info" role="status"><p><?php esc_html_e('No public shows match these export filters', 'gigpress'); ?>.</p></div><?php endif; ?>
 			<?php if (isset($_GET['export_notice']) && $_GET['export_notice'] === 'error') : ?><div class="notice notice-error" role="status"><p><?php esc_html_e('The export selection could not be read. Reload the page and try again.', 'gigpress'); ?></p></div><?php endif; ?>
 			<form class="gp-csv-export-filters" action="<?php echo esc_url(admin_url('admin.php')); ?>" method="get">
 				<input type="hidden" name="page" value="gigpress-import-export" />
@@ -163,7 +164,10 @@ function gigpress_import_export() {
 				<?php foreach ($scopeLabels as $value => $label) echo '<option value="' . esc_attr($value) . '" ' . selected($state['scope'], $value, false) . '>' . esc_html($label) . '</option>'; ?></select></p>
 				<button type="submit" class="button button-secondary gp-csv-export-apply"><?php esc_html_e('Apply filters', 'gigpress'); ?></button>
 			</form>
-			<p id="gp-export-summary" class="description" role="status" aria-live="polite"><?php echo esc_html(sprintf(__('Artist: %1$s; Tour: %2$s; Date scope: %3$s; matching shows: %4$d.', 'gigpress'), $artistLabel, $tourLabel, $scopeLabels[$state['scope']], (int) $selection['count'])); ?></p>
+			<p id="gp-export-summary" class="description" role="status" aria-live="polite"><?php
+				echo esc_html($selection['error'] ?: sprintf(__('Artist: %1$s; Tour: %2$s; Date scope: %3$s; matching shows: %4$d.', 'gigpress'), $artistLabel, $tourLabel, $scopeLabels[$state['scope']], (int) $selection['count'])
+					. ' ' . gigpress_csv_export_exclusions($selection['drafts']));
+			?></p>
 			<form class="gp-csv-download" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
 				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>
 				<input type="hidden" name="action" value="gigpress_export" />

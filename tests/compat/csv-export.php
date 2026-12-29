@@ -24,6 +24,7 @@ function gigpress_csv_export_case($case) {
 			$private = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $created[1]['show_id']), ARRAY_A);
 			unset($private['show_id'], $private['show_publication']);
 			$private['show_notes'] = 'Private CSV sentinel';
+			$private['show_timezone'] = 'Europe/Vienna';
 			$insert = $wpdb->insert(GIGPRESS_SHOWS, $private);
 			$all = gigpress_csv_export_selection($default);
 			$checks['publication_export_excludes_drafts'] = $insert === 1 && gigpress_csv_export_selection($default, false)['count'] === 2
@@ -35,6 +36,15 @@ function gigpress_csv_export_case($case) {
 			$filtered = gigpress_csv_export_selection(gigpress_csv_export_state(array('artist_id' => (string) $artistId, 'tour_id' => (string) $tourId, 'scope' => 'upcoming')));
 			$emptyState = gigpress_csv_export_state(array('artist_id' => '999999', 'tour_id' => (string) $tourId, 'scope' => 'upcoming'));
 			$empty = gigpress_csv_export_selection($emptyState);
+			$wpdb->insert(GIGPRESS_SHOWS, array_replace($private, array('show_status' => 'deleted')));
+			$summary = gigpress_csv_export_selection($default, false);
+			$checks['csv_excluded_drafts'] = ($summary['drafts'] ?? null) === 1 && $summary['count'] === 2
+				&& $summary['rows'] === array() && $summary['zoned'] === 0 && gigpress_csv_export_warning($summary) === ''
+				&& ($all['zoned'] ?? -1) === 0 && count($all['rows']) === 2;
+			$checks['csv_excluded_drafts_filtered'] = (gigpress_csv_export_selection($filtered['state'], false)['drafts'] ?? null) === 1
+				&& (gigpress_csv_export_selection($pastOnly['state'], false)['drafts'] ?? null) === 0
+				&& (gigpress_csv_export_selection($emptyState, false)['drafts'] ?? null) === 0
+				&& (gigpress_csv_export_selection(array('tour_id' => $created[2]['tour_id']), false)['drafts'] ?? null) === 0;
 			$checks['scope_count_and_rows_share_predicate'] = $all['count'] === count($all['rows']) && $all['count'] === 2
 				&& $upcoming['count'] === count($upcoming['rows']) && $upcoming['count'] === 1
 				&& $pastOnly['count'] === count($pastOnly['rows']) && $pastOnly['count'] === 1
@@ -76,6 +86,10 @@ function gigpress_csv_export_case($case) {
 			ob_start(); try { gigpress_export_preview(); } catch (Throwable $error) {} $managerPreviewOutput = ob_get_clean();
 			$managerPreviewJson = json_decode($managerPreviewOutput, true);
 			$managerPreviewStatus = $ajaxStatusCode;
+			$checks['csv_excluded_drafts_ajax'] = ($managerPreviewJson['data']['drafts'] ?? null) === 1
+				&& ($managerPreviewJson['data']['count'] ?? 0) === 2 && ($managerPreviewJson['data']['warning'] ?? null) === ''
+				&& str_contains($managerPreviewJson['data']['excluded'] ?? '', '1 matching draft')
+				&& !str_contains($managerPreviewOutput, 'Private CSV sentinel');
 			$editorId = wp_insert_user(array('user_login' => 'csv-export-editor-' . wp_generate_password(12, false, false), 'user_pass' => wp_generate_password(24), 'role' => 'editor'));
 			$editorId = is_wp_error($editorId) ? 0 : (int) $editorId;
 			unset($gpo['user_level']);
@@ -162,9 +176,9 @@ function gigpress_csv_export_case($case) {
 			&& strpos($page, '<th scope="col">Column</th>') !== false && strpos($page, '<th scope="col">Format</th>') !== false && strpos($page, '<th scope="col">Example</th>') !== false
 			&& strpos($page, 'YYYY-MM-DD') !== false && strpos($page, '00:00:00') !== false && strpos($page, 'soldout') !== false
 			&& strpos($page, '+43 1 555 0100') !== false && strpos($page, 'CSV quoting preserves commas') !== false;
-		$checks['empty_selection_notice_and_artist_retained'] = strpos($page, 'No shows match these export filters') !== false
+		$checks['empty_selection_notice_and_artist_retained'] = strpos($page, 'No public shows match these export filters') !== false
 			&& preg_match('/<option value="' . $emptyArtist . '"[^>]*selected/', $page) === 1
-			&& strpos($page, 'Date scope: Past dates; matching shows: 0.') !== false;
+			&& strpos($page, 'Date scope: Past dates; matching shows: 0. This export omits 0 matching drafts.') !== false;
 		$checks['tour_and_scope_retained_with_reset_action'] = preg_match('/<option value="' . $emptyTour . '"[^>]*selected/', $page) === 1
 			&& preg_match('/<option value="past"[^>]*selected/', $page) === 1 && strpos($page, 'reset_filters=1') !== false;
 		$checks['filter_preview_is_reactive_with_no_js_fallback'] = preg_match('/<form class="gp-csv-export-filters"[^>]*method="get"/', $page) === 1
