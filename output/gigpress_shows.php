@@ -72,7 +72,7 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	$show_menu = gigpress_public_choice($show_menu, array('monthly', 'yearly'), false);
 	$some_results = false;
 
-	$total_artists = $wpdb->get_var('SELECT COUNT(*)' . gigpress_public_artists_sql());
+	$artist_count_sql = 'SELECT COUNT(*)' . gigpress_public_artists_sql();
 	
 	$source = gigpress_listing_source($listing_filters, $scope);
 	$date_key = $instance === null ? 'gigpress_date' : 'gigpress_date_' . $instance;
@@ -98,6 +98,10 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 		$no_results_message = esc_html__('No shows match these filters. Change an option or reset the filters.', 'gigpress');
 	}
 	$rows_sql = 'SELECT *' . $source . $further_where;
+	$grouped = gigpress_listing_grouped($group_artists, $listing_filters);
+	// Fetch public directory size with the rows. A private artist must not add
+	// a heading or column. Menu templates need the count before the first row.
+	$total_artists = ($visitor || $show_menu || $limit) ? $wpdb->get_var($artist_count_sql) : null;
 	
 	ob_start();
 	if ($visitor) {
@@ -128,19 +132,22 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 		&& realpath($gigpress_list_body_template) === realpath($gigpress_bundled_templates . 'shows-list.php')
 		&& realpath($gigpress_list_end_template) === realpath($gigpress_bundled_templates . 'shows-list-end.php');
 	
-	$grouped = $total_artists > 1 && gigpress_listing_grouped($group_artists, $listing_filters);
 	$grouped_shows = array();
-	if (!$grouped) {
-		$artists = array(null);
-		$shows = $wpdb->get_results($rows_sql . ' ORDER BY ' . $show_order . $limit);
-	} elseif ($limit) {
+	if ($grouped && $limit && $total_artists > 1) {
 		// Query only artists with matching rows. The display limit applies separately to each.
 		$artists = $wpdb->get_results('SELECT DISTINCT a.*' . $source . $further_where . ' ORDER BY ' . $artist_sort);
 	} else {
-		$artists = array();
-		foreach ($wpdb->get_results($rows_sql . " ORDER BY $artist_sort, $show_order") as $row) {
-			$artists[$row->artist_id] ??= $row;
-			$grouped_shows[$row->artist_id][] = $row;
+		$order = $grouped ? "$artist_sort, $show_order" : $show_order;
+		$sql = $total_artists === null ? "SELECT *, ($artist_count_sql) AS gp_artist_count" . $source . $further_where : $rows_sql;
+		$shows = $wpdb->get_results($sql . ' ORDER BY ' . $order . $limit);
+		$total_artists ??= $shows[0]->gp_artist_count ?? $wpdb->get_var($artist_count_sql);
+		$grouped = $grouped && $total_artists > 1;
+		$artists = $grouped ? array() : array(null);
+		if ($grouped) {
+			foreach ($shows as $row) {
+				$artists[$row->artist_id] ??= $row;
+				$grouped_shows[$row->artist_id][] = $row;
+			}
 		}
 	}
 
