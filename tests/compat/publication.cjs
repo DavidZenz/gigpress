@@ -304,6 +304,22 @@ async function draftImports(organizer, publisher, visitor, marker, scripts) {
     assert.match(await result.innerText(), /1 imported/);
     assert.match(await result.innerText(), /saved as drafts/);
 
+    const exportCounts = async (count, drafts) => {
+        await organizer.goto(url);
+        await organizer.selectOption('#gp-export-artist', {label: artist});
+        await organizer.selectOption('#gp-export-tour', {label: tour});
+        if (!scripts) await submit(organizer, button('Apply filters'));
+        const expected = 'matching shows: ' + count + '. This export omits ' + drafts + ' matching drafts.';
+        const summary = organizer.locator('#gp-export-summary');
+        await summary.filter({hasText: expected}).waitFor();
+        const text = await summary.innerText();
+        assert.ok(text.includes(artist) && text.includes(tour));
+        if (!count) {
+            assert.equal(await organizer.locator('#gp-export-warning').innerText(), '');
+            await draftLayout(organizer, '.gp-export-panel', 'draft-export', scripts);
+        }
+    };
+    await exportCounts(0, 26);
     const list = base + '/wp-admin/admin.php?page=gigpress-shows&scope=all&limit=25&gp_visibility=draft&sort=asc&gp_search=' + artist;
     await organizer.goto(list);
     const rows = organizer.locator('input[name="show_id[]"]');
@@ -335,6 +351,15 @@ async function draftImports(organizer, publisher, visitor, marker, scripts) {
     for (const id of ids) assert.match(await read(visitor, 'feed=gigpress-ical&show_id=' + id), /BEGIN:VEVENT/);
     await publisher.goto(list);
     assert.equal(await publisher.locator('.gp-show-row').count(), 24);
+    await exportCounts(2, 24);
+    assert.match(await organizer.locator('#gp-export-warning').innerText(), /from 2 shows/);
+    const csv = await download('Download CSV with timezones');
+    assert.equal(csv.trimEnd().split('\r\n').length, 3);
+    assert.ok(csv.includes(date(1)) && csv.includes(date(27)));
+    assert.equal(csv.match(/"Europe\/Vienna"/g).length, 2);
+    await organizer.locator('[name=confirm_loss]').press('Space');
+    const classic = await download('Download CSV');
+    assert.equal(classic, csv.replace(/,"(?:Show timezone|Europe\/Vienna)"\r\n/g, '\r\n'));
 }
 
 async function lifecycle(browser, scripts) {
