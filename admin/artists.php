@@ -1,6 +1,13 @@
 <?php
 
 function gigpress_artists() {
+	if (!gigpress_can_manage_shows()) return;
+	$publisher = gigpress_can_publish_shows();
+	$private = $publisher ? array() : gigpress_private_entity_ids('artist');
+	if (!$publisher && ($_GET['gpaction'] ?? '') === 'edit' && !isset($private[gigpress_list_positive_id($_REQUEST['artist_id'] ?? null)])) {
+		gigpress_directory_notice();
+		return;
+	}
 	require_once __DIR__ . '/handlers.php';
 
 	global $wpdb;
@@ -39,6 +46,7 @@ function gigpress_artists() {
 
 
 	<h2><?php _e("Artists", "gigpress"); ?></h2>
+	<?php if (!$publisher) gigpress_directory_notice(); ?>
 	<?php if (($_GET['order_result'] ?? '') === 'updated' || ($_GET['order_result'] ?? '') === 'error') {
 		$updatedOrder = $_GET['order_result'] === 'updated';
 		echo '<div class="notice ' . ($updatedOrder ? 'notice-success' : 'notice-error') . '" role="status" data-artist-focus="' . esc_attr(gigpress_list_positive_id($_GET['artist_focus'] ?? null) ?: 0) . '" data-order-direction="' . esc_attr(($_GET['order_direction'] ?? '') === 'down' ? 'down' : 'up') . '"><p>' . esc_html($updatedOrder ? __('Artist order updated.', 'gigpress') : __('Artist order could not be updated. Reload and retry.', 'gigpress')) . '</p></div>';
@@ -143,7 +151,7 @@ function gigpress_artists() {
 				<th class="gp-centre" scope="col"><?php _e("Actions", "gigpress"); ?></th>
 			</tr>
 		</thead>
-		<tbody class="gigpress-artist-sort">
+		<tbody<?php if ($publisher) echo ' class="gigpress-artist-sort"'; ?>>
 	<?php
 
 		if($artists) {
@@ -163,11 +171,12 @@ function gigpress_artists() {
 				// Print out our rows.
 				?>
 				<tr<?php echo $style; ?> id="artist_<?php echo $artist->artist_id; ?>" tabindex="-1" data-artist-name="<?php echo esc_attr($artist->artist_name); ?>">
-					<td class="gp-tiny"><img src="<?php echo plugins_url('gigpress/images/sort.png'); ?>" alt="" class="gp-sort-handle" /></td>
+					<td class="gp-tiny"><?php if ($publisher) : ?><img src="<?php echo plugins_url('gigpress/images/sort.png'); ?>" alt="" class="gp-sort-handle" /><?php endif; ?></td>
 					<td class="gp-tiny"><?php echo $artist->artist_id; ?></td>
 					<td><?php if(!empty($artist->artist_url)) echo '<a href="'.esc_url($artist->artist_url).'">'; echo esc_html(wptexturize($artist->artist_name)); if(!empty($artist->artist_url)) echo '</a>';?></td>
 					<td class="gp-centre"><?php echo $count; ?></td>
 					<td class="gp-centre">
+						<?php if ($publisher) : ?>
 						<form class="gp-artist-move" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
 							<input type="hidden" name="action" value="gigpress_move_artist" />
 							<input type="hidden" name="artist_id" value="<?php echo esc_attr($artist->artist_id); ?>" />
@@ -175,8 +184,11 @@ function gigpress_artists() {
 							<button type="submit" class="button button-small" name="direction" value="up" <?php disabled($i, 1); ?> aria-label="<?php echo esc_attr(sprintf(__('Move %s up', 'gigpress'), $artist->artist_name)); ?>"><?php esc_html_e('Up', 'gigpress'); ?></button>
 							<button type="submit" class="button button-small" name="direction" value="down" <?php disabled($i, count($artists)); ?> aria-label="<?php echo esc_attr(sprintf(__('Move %s down', 'gigpress'), $artist->artist_name)); ?>"><?php esc_html_e('Down', 'gigpress'); ?></button>
 						</form>
+						<?php endif; ?>
+						<?php if ($publisher || isset($private[(int) $artist->artist_id])) : ?>
 						<a href="<?php echo admin_url('admin.php?page=gigpress-artists&amp;gpaction=edit&amp;artist_id='.$artist->artist_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a>
-						<?php if ($can_delete) gigpress_permanent_preview_button('artist', (int) $artist->artist_id); ?>
+						<?php endif; ?>
+						<?php if ($publisher && $can_delete) gigpress_permanent_preview_button('artist', (int) $artist->artist_id); ?>
 					</td>
 				</tr>
 				<?php }
@@ -205,6 +217,7 @@ function gigpress_artists() {
 <?php endif; ?>
 	
 	<div id="artist-sort-update" role="status" aria-live="polite" aria-atomic="true"></div>
+	<?php if ($publisher) : ?>
 	<h3><?php esc_html_e("Convert tours to artists", "gigpress"); ?></h3>
 	<p><?php esc_html_e("Review every selected tour and its active and trashed show references before confirming. Successfully converted tours are removed after all relationships are verified.", "gigpress"); ?></p>
 	<?php $conversionTours = $wpdb->get_results("SELECT tour_id, tour_name FROM " . GIGPRESS_TOURS . " WHERE tour_status = 'active' ORDER BY tour_name ASC"); ?>
@@ -220,6 +233,7 @@ function gigpress_artists() {
 		<p><button class="button" type="submit"><?php esc_html_e("Preview conversion", "gigpress"); ?></button></p>
 	</form>
 	<?php else : ?><p><?php esc_html_e("There are no active tours to convert.", "gigpress"); ?></p><?php endif; ?>
+	<?php endif; ?>
 	
 	</div>
 <?php }

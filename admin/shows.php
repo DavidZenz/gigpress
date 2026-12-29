@@ -236,7 +236,7 @@ function gigpress_admin_shows() {
 				?>
 			</div><?php echo $pagination['output']; ?></div>
 		</form>
-		<?php if ($trashShows || $trashTours) gigpress_permanent_preview_button('trash', 0, $state); ?>
+		<?php if (($trashShows || $trashTours) && gigpress_can_publish_shows()) gigpress_permanent_preview_button('trash', 0, $state); ?>
 	</div>
 	<?php
 	return array('status' => 'list', 'state' => $state, 'pagination' => $pagination, 'ids' => array_map(function ($show) { return (int) $show->show_id; }, (array) $data['rows']), 'action_outcome' => $outcome);

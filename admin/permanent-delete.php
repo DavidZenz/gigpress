@@ -190,9 +190,7 @@ function gigpress_permanent_delete(string $kind): array {
 	$state = $kind === 'trash' ? gigpress_list_state($post) : array('gp-page' => gigpress_list_positive_id($post['gp-page'] ?? null) ?: 1);
 	$deny = function (string $message) use ($kind, $state) { return gigpress_permanent_notice($kind, $state, $message); };
 	if (!$config || ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($post['gpaction'] ?? '') !== 'permanent-delete' || ($post['delete_kind'] ?? '') !== $kind || !in_array($post['delete_stage'] ?? '', array('preview', 'confirm', 'cancel'), true)) return $deny(__('Use the list’s permanent-deletion review form. GET requests and direct deletion links cannot delete records.', 'gigpress'));
-	$settings = get_option('gigpress_settings', array());
-	$cap = is_array($settings) && is_string($settings['user_level'] ?? null) ? $settings['user_level'] : 'manage_options';
-	if (!$cap || !current_user_can($cap)) return $deny(__('Your account cannot permanently delete GigPress records.', 'gigpress'));
+	if (!gigpress_can_publish_shows()) return $deny(__('Your account cannot permanently delete GigPress records.', 'gigpress'));
 	$stage = $post['delete_stage']; $token = $post['delete_token'] ?? '';
 	if (!is_string($token) || ($stage !== 'preview' && !preg_match('/\A[a-f0-9]{40}\z/D', $token))) return $deny(__('This review is invalid, expired or already used. Review the records again.', 'gigpress'));
 	$nonce = $stage === 'cancel' ? ($post['delete_cancel_nonce'] ?? '') : ($post['_wpnonce'] ?? '');
@@ -203,6 +201,7 @@ function gigpress_permanent_delete(string $kind): array {
 	if ($stage !== 'cancel' && !gigpress_require_database_ready()) return $deny(__('Deletion is paused until GigPress data and calendar identities are ready.', 'gigpress'));
 	return gigpress_with_data_lock(function () use ($kind, $target, $stage, $post, $state, $token, $deny) {
 		global $wpdb;
+		if (!gigpress_can_publish_shows()) return $deny(gigpress_publication_denied());
 		$previous = $wpdb->suppress_errors(true); $transaction = false; $intent = null; $delete_attempted = false;
 		try {
 			$key = gigpress_permanent_key($kind);

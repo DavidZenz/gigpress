@@ -2,6 +2,7 @@
 require_once __DIR__ . '/tour-conversion.php';
 require_once __DIR__ . '/timezones.php';
 require_once __DIR__ . '/entry-publication.php';
+require_once __DIR__ . '/publication.php';
 require_once __DIR__ . '/permanent-delete.php';
 
 function gigpress_require_database_ready() {
@@ -619,9 +620,7 @@ function gigpress_add_venue_operation() {
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
-	if (!current_user_can(get_option('gigpress_settings')['user_level'])) {
-		wp_die(esc_html__('You do not have permission to change venues.', 'gigpress'));
-	}
+	if (!gigpress_shared_write_allowed('venue', true)) return false;
 	if (!gigpress_require_database_ready()) return false;
 	$errors = gigpress_error_checking('venue');
 	
@@ -637,11 +636,14 @@ function gigpress_add_venue_operation() {
 	
 		// Looks like we're all here, so let's add to the DB
 		$venue = gigpress_prepare_venue_fields();
+		$venue['venue_staged'] = gigpress_can_publish_shows() ? 0 : 1;
 		$format = array_fill(0, count($venue), '%s');
 		$addvenue = $wpdb->insert(GIGPRESS_VENUES, $venue, $format);
 		
-		$gpo['default_country'] = $venue['venue_country'];
-		update_option('gigpress_settings', $gpo);
+		if ($addvenue && !$venue['venue_staged']) {
+			$gpo['default_country'] = $venue['venue_country'];
+			update_option('gigpress_settings', $gpo);
+		}
 		
 		// Was the query successful?
 		if($addvenue != FALSE) { ?>
@@ -669,9 +671,7 @@ function gigpress_update_venue_operation() {
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
-	if (!current_user_can(get_option('gigpress_settings')['user_level'])) {
-		wp_die(esc_html__('You do not have permission to change venues.', 'gigpress'));
-	}
+	if (!gigpress_shared_write_allowed('venue')) return false;
 	if (!gigpress_require_database_ready()) return false;
 	$errors = gigpress_error_checking('venue');
 	
@@ -716,12 +716,17 @@ function gigpress_delete_venue() {
 
 
 function gigpress_add_tour() {
+	return gigpress_with_data_lock('gigpress_add_tour_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_add_tour_operation() {
 
 	global $wpdb;	
 	
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
+	if (!gigpress_shared_write_allowed('tour', true)) return false;
 	if (!gigpress_require_database_ready()) return false;
 	
 	$errors = gigpress_error_checking('tour');
@@ -738,7 +743,7 @@ function gigpress_add_tour() {
 	
 		// Looks like we're all here, so let's add to the DB
 		
-		$tour = array('tour_name' => gigpress_db_in($_POST['tour_name']));
+		$tour = array('tour_name' => gigpress_db_in($_POST['tour_name']), 'tour_staged' => gigpress_can_publish_shows() ? 0 : 1);
 		$addtour = $wpdb->insert(GIGPRESS_TOURS, $tour, array('%s','%d'));
 		
 		// Was the query successful?
@@ -757,12 +762,17 @@ function gigpress_add_tour() {
 
 
 function gigpress_update_tour() {
+	return gigpress_with_data_lock('gigpress_update_tour_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_update_tour_operation() {
 
 	global $wpdb;
 	
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
+	if (!gigpress_shared_write_allowed('tour')) return false;
 	if (!gigpress_require_database_ready()) return false;
 			
 	$errors = gigpress_error_checking('tour');
@@ -811,6 +821,7 @@ function gigpress_trash_tour_operation() {
 	
 	// Check the nonce
 	check_admin_referer('gigpress-action');
+	if (!gigpress_shared_write_allowed()) return false;
 	if (!gigpress_require_database_ready()) return false;
 	$show_ids = array_map('absint', (array) $wpdb->get_col($wpdb->prepare('SELECT show_id FROM ' . GIGPRESS_SHOWS . ' WHERE show_tour_id = %d', $tour_id)));
 	$restore_map = get_option('gigpress_tour_restore_map', array());
@@ -859,12 +870,17 @@ function gigpress_trash_tour_operation() {
 
 
 function gigpress_add_artist() {
+	return gigpress_with_data_lock('gigpress_add_artist_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_add_artist_operation() {
 
 	global $wpdb;	
 	
 	$wpdb->show_errors();
 
 	check_admin_referer('gigpress-action');
+	if (!gigpress_shared_write_allowed('artist', true)) return false;
 	if (!gigpress_require_database_ready()) return false;
 	
 	$errors = gigpress_error_checking('artist');
@@ -885,7 +901,8 @@ function gigpress_add_artist() {
 			'artist_alpha' => gigpress_db_in($alpha),
 			'artist_url' => gigpress_db_in($_POST['artist_url'], FALSE)
 		);
-		$format = array('%s', '%s', '%s');
+		$artist['artist_staged'] = gigpress_can_publish_shows() ? 0 : 1;
+		$format = array('%s', '%s', '%s', '%d');
 		$addartist = $wpdb->insert(GIGPRESS_ARTISTS, $artist, $format);
 		
 		// Was the query successful?
@@ -904,12 +921,17 @@ function gigpress_add_artist() {
 
 
 function gigpress_update_artist() {
+	return gigpress_with_data_lock('gigpress_update_artist_operation', 'gigpress_data_busy_notice');
+}
+
+function gigpress_update_artist_operation() {
 
 	global $wpdb;
 	
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
+	if (!gigpress_shared_write_allowed('artist')) return false;
 	if (!gigpress_require_database_ready()) return false;
 			
 	$errors = gigpress_error_checking('artist');
@@ -972,6 +994,7 @@ function gigpress_undo_operation($type) {
 	$wpdb->show_errors();
 	
 	check_admin_referer('gigpress-action');
+	if ($type === 'tour' && !gigpress_shared_write_allowed()) return false;
 	if (!gigpress_require_database_ready()) return false;
 	
 	if ($type === 'show') {

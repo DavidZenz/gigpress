@@ -750,10 +750,17 @@ function add_upload_ext($mimes='') {
 }
 
 function gigpress_reorder_artist_rows() {
+	return gigpress_with_data_lock('gigpress_reorder_artist_operation', 'gigpress_artist_order_busy');
+}
+
+function gigpress_artist_order_busy() {
+	return new WP_Error('artist_order_busy', __('Another GigPress change is in progress. Try again.', 'gigpress'));
+}
+
+function gigpress_reorder_artist_operation() {
 	global $wpdb;
 	$settings = get_option('gigpress_settings', array());
-	$capability = is_array($settings) && is_string($settings['user_level'] ?? null) ? $settings['user_level'] : 'manage_options';
-	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !current_user_can($capability)) return new WP_Error('artist_order_forbidden', __('You cannot change artist order.', 'gigpress'));
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !gigpress_can_publish_shows()) return new WP_Error('artist_order_forbidden', __('You cannot change artist order.', 'gigpress'));
 	$nonce = $_POST['_ajax_nonce'] ?? '';
 	if (!is_string($nonce) || !wp_verify_nonce($nonce, 'gigpress-reorder-artists')) return new WP_Error('artist_order_nonce', __('The security check failed. Reload and retry.', 'gigpress'));
 	$ready = function_exists('gigpress_db_bootstrap') ? gigpress_db_bootstrap() : array();
@@ -788,6 +795,11 @@ function gigpress_reorder_artists() {
 
 /** Keyboard/no-script moves derive the full order on the server, then use the same guarded writer. */
 function gigpress_move_artist_rows() {
+	return gigpress_with_data_lock('gigpress_move_artist_operation', 'gigpress_artist_order_busy');
+}
+
+function gigpress_move_artist_operation() {
+	if (!gigpress_can_publish_shows()) return new WP_Error('artist_order_forbidden', gigpress_publication_denied());
 	$id = $_POST['artist_id'] ?? null; $direction = $_POST['direction'] ?? null;
 	if (!is_string($id) || !preg_match('/\A[1-9][0-9]{0,17}\z/D', $id) || !in_array($direction, array('up', 'down'), true)) return new WP_Error('artist_move_invalid', __('Choose an artist and an available direction.', 'gigpress'));
 	$ids = array_map(function ($artist) { return (int) $artist->artist_id; }, (array) fetch_gigpress_artists());
@@ -795,7 +807,7 @@ function gigpress_move_artist_rows() {
 	if ($index === false || !isset($ids[$next])) return new WP_Error('artist_move_boundary', __('This artist cannot move further in that direction.', 'gigpress'));
 	list($ids[$index], $ids[$next]) = array($ids[$next], $ids[$index]);
 	$previousPost = $_POST;
-	try { $_POST['artist'] = array_map('strval', $ids); return gigpress_reorder_artist_rows(); }
+	try { $_POST['artist'] = array_map('strval', $ids); return gigpress_reorder_artist_operation(); }
 	finally { $_POST = $previousPost; }
 }
 

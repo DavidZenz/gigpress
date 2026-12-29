@@ -1,6 +1,14 @@
 <?php
 
 function gigpress_tours() {
+	require_once __DIR__ . '/handlers.php';
+	if (!gigpress_can_manage_shows()) return;
+	$publisher = gigpress_can_publish_shows();
+	$private = $publisher ? array() : gigpress_private_entity_ids('tour');
+	if (!$publisher && ($_GET['gpaction'] ?? '') === 'edit' && !isset($private[gigpress_list_positive_id($_REQUEST['tour_id'] ?? null)])) {
+		gigpress_directory_notice();
+		return;
+	}
 
 	global $wpdb;
 	
@@ -32,6 +40,7 @@ function gigpress_tours() {
 
 
 	<h2><?php _e("Tours", "gigpress"); ?></h2>
+	<?php if (!$publisher) gigpress_directory_notice(); ?>
 	
 	<p><?php _e("A tour is simply a named collection of shows that you want to group together.", "gigpress"); ?></p>
 	
@@ -133,7 +142,10 @@ function gigpress_tours() {
 					<td><?php echo wptexturize($tour->tour_name); ?></td>
 					<td class="gp-centre"><?php echo $count; ?></td>
 					<td class="gp-centre">
-						<a href="<?php echo admin_url('admin.php?page=gigpress-tours&amp;gpaction=edit&amp;tour_id='.$tour->tour_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a> | <a href="<?php echo wp_nonce_url(admin_url('admin.php?page=gigpress-tours&amp;gpaction=delete&amp;tour_id='.$tour->tour_id . $url_args), 'gigpress-action'); ?>" class="delete"><?php _e("Delete", "gigpress"); ?></a>
+						<?php if ($publisher || isset($private[(int) $tour->tour_id])) : ?>
+						<a href="<?php echo admin_url('admin.php?page=gigpress-tours&amp;gpaction=edit&amp;tour_id='.$tour->tour_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a>
+						<?php endif; ?>
+						<?php if ($publisher) : ?> | <a href="<?php echo wp_nonce_url(admin_url('admin.php?page=gigpress-tours&amp;gpaction=delete&amp;tour_id='.$tour->tour_id . $url_args), 'gigpress-action'); ?>" class="delete"><?php _e("Delete", "gigpress"); ?></a><?php endif; ?>
 					</td>
 				</tr>
 				

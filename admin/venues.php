@@ -1,6 +1,13 @@
 <?php
 
 function gigpress_venues() {
+	if (!gigpress_can_manage_shows()) return;
+	$publisher = gigpress_can_publish_shows();
+	$private = $publisher ? array() : gigpress_private_entity_ids('venue');
+	if (!$publisher && ($_GET['gpaction'] ?? '') === 'edit' && !isset($private[gigpress_list_positive_id($_REQUEST['venue_id'] ?? null)])) {
+		gigpress_directory_notice();
+		return;
+	}
 	require_once __DIR__ . '/handlers.php';
 
 	global $wpdb, $gpo;
@@ -26,7 +33,8 @@ function gigpress_venues() {
 	<div class="wrap gigpress gp-venues">
 
 
-	<h2><?php _e("Venues", "gigpress"); ?></h2>	
+	<h2><?php _e("Venues", "gigpress"); ?></h2>
+	<?php if (!$publisher) gigpress_directory_notice(); ?>
 	
 	<?php
 	
@@ -231,8 +239,10 @@ function gigpress_venues() {
 					<td><?php echo $venuedata['venue_phone']; ?></td>
 					<td class="gp-centre"><?php echo $count; ?></td>
 					<td class="gp-centre">
+						<?php if ($publisher || isset($private[(int) $venue->venue_id])) : ?>
 						<a href="<?php echo admin_url('admin.php?page=gigpress-venues&amp;gpaction=edit&amp;venue_id=' . $venue->venue_id . $url_args); ?>" class="edit"><?php _e("Edit", "gigpress"); ?></a>
-						<?php if ($can_delete) gigpress_permanent_preview_button('venue', (int) $venue->venue_id, array('gp-page' => gigpress_list_positive_id($_GET['gp-page'] ?? null) ?: 1)); ?>
+						<?php endif; ?>
+						<?php if ($publisher && $can_delete) gigpress_permanent_preview_button('venue', (int) $venue->venue_id, array('gp-page' => gigpress_list_positive_id($_GET['gp-page'] ?? null) ?: 1)); ?>
 					</td>
 				</tr>
 				<?php }
