@@ -5,16 +5,16 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 30
 current_phase_name: Draft Management and Previews
 status: executing
-stopped_at: Completed 30-02
-last_updated: "2026-12-29T18:04:20.715Z"
+stopped_at: Completed 30-03
+last_updated: "2026-12-29T18:10:37.308Z"
 last_activity: 2026-12-29
-last_activity_desc: Preview selected drafts in the private listing.
-state_head: 97131df60bccd7adca285890f44a8385120978d3
+last_activity_desc: Review and publish exact draft IDs once.
+state_head: bb35eae0d478024803a547095f62c7bfbfd60051
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 12
-  completed_plans: 8
+  completed_plans: 9
   percent: 25
 ---
 
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 30 (Draft Management and Previews) — EXECUTING
 Total Phases: 4
-Plan: 2 of 6 complete
+Plan: 3 of 6 complete
 Progress: [███░░░░░░░] 25%
 Status: Executing Phase 30
-Last activity: 2026-12-29 — Preview selected drafts in the private listing.
+Last activity: 2026-12-29 — Review and publish exact draft IDs once.
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ The [local rehearsal](phases/29-publication-controls/29-ZIP-ACCEPTANCE.md) passe
 
 ## Session Continuity
 
-Last Date: 2026-12-29T18:04:20.661Z
-Stopped At: Completed 30-02
-Resume File: .planning/phases/30-draft-management-and-previews/30-02-SUMMARY.md
+Last Date: 2026-12-29T18:10:37.250Z
+Stopped At: Completed 30-03
+Resume File: .planning/phases/30-draft-management-and-previews/30-03-SUMMARY.md
 
 Continue from the [latest summary](phases/30-draft-management-and-previews/30-01-SUMMARY.md). Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
