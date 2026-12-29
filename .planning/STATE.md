@@ -5,17 +5,17 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 29
 current_phase_name: Publication Controls
 status: executing
-stopped_at: Completed 29-05
+stopped_at: Completed 29-06
 last_updated: "2026-12-29T14:11:58.390Z"
 last_activity: 2026-12-29
-last_activity_desc: Apply publication policy across existing alternate writers.
+last_activity_desc: Prove the installed workflows and document the change.
 state_head: e3956c75172c509a71acc9eca7ba875961b120df
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 6
-  completed_plans: 5
-  percent: 83
+  completed_plans: 6
+  percent: 100
 ---
 
 # Project State
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 29 (Publication Controls) — EXECUTING
 Total Phases: 4
-Plan: 5 of 6 complete
-Progress: 83%
+Plan: 6 of 6 complete
+Progress: 100%
 Status: Executing Phase 29
-Last activity: 2026-12-29 — Apply publication policy across existing alternate writers.
+Last activity: 2026-12-29 — Prove the installed workflows and document the change.
 
 ## Accumulated Context
 
@@ -46,7 +46,7 @@ The [previous audit](milestones/v2.9.0-MILESTONE-AUDIT.md) left no open gaps. No
 ## Session Continuity
 
 Last Date: 2026-12-29T14:07:52.086Z
-Stopped At: Completed 29-05
-Resume File: .planning/phases/29-publication-controls/29-05-SUMMARY.md
+Stopped At: Completed 29-06
+Resume File: .planning/phases/29-publication-controls/29-06-SUMMARY.md
 
 The organizer approved the [four choices](phases/29-publication-controls/29-BASELINE.md#decisions-after-the-baseline) before planning Phase 29. Cover save defaults, authority, changes after publication and linked posts. Phase 30 handles private review and imports, Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
