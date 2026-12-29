@@ -19,7 +19,7 @@ function gigpress_public_zone_fixture(array $shows, callable $verify): array {
 		$venue = $add(GIGPRESS_VENUES, array('venue_name' => 'Clock Hall', 'venue_city' => 'Brooklyn', 'venue_country' => 'US',
 			'venue_timezone' => 'Asia/Tokyo'));
 		foreach ($shows as $name => $row) {
-			$ids[$name] = $add(GIGPRESS_SHOWS, $row + array('show_artist_id' => $artist, 'show_venue_id' => $venue,
+			$ids[$name] = $add(GIGPRESS_SHOWS, $row + array('show_publication' => 'published', 'show_artist_id' => $artist, 'show_venue_id' => $venue,
 				'show_related' => $postId, 'show_time' => '20:00:00', 'show_expire' => $row['show_date'],
 				'show_status' => 'active', 'show_notes' => 'Show ' . $name, 'show_tix_url' => 'https://tickets.example/' . $name));
 		}

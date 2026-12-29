@@ -13,7 +13,7 @@ function gigpress_calendar_counts(array $filters, bool $all_dates): array {
 		FROM " . GIGPRESS_SHOWS . " AS s
 		INNER JOIN " . GIGPRESS_ARTISTS . " AS a ON a.artist_id = s.show_artist_id
 		INNER JOIN " . GIGPRESS_VENUES . " AS v ON v.venue_id = s.show_venue_id
-		WHERE s.show_status != 'deleted'";
+		WHERE " . gigpress_public_show_sql();
 	$sql .= gigpress_ical_filter_sql('s', $filters, $params);
 	$rows = gigpress_feed_rows($params ? $wpdb->prepare($sql, $params) : $sql);
 	if (!isset($rows[0]->past, $rows[0]->upcoming)) throw new RuntimeException('Calendar counts unavailable.');
@@ -134,9 +134,9 @@ function gigpress_calendar_builder(): void {
 	$scope = ($input['scope'] ?? '') === 'upcoming' ? 'upcoming' : 'all';
 	$reset = add_query_arg(array('page' => 'gigpress-settings', 'gp_calendar' => array('scope' => $scope)), admin_url('admin.php'));
 	$selectors = array(
-		'artist' => array(__('Artist', 'gigpress'), __('All artists', 'gigpress'), __('Search artists', 'gigpress'), fetch_gigpress_artists()),
-		'tour' => array(__('Tour', 'gigpress'), __('All tours', 'gigpress'), __('Search tours', 'gigpress'), fetch_gigpress_tours()),
-		'venue' => array(__('Venue', 'gigpress'), __('All venues', 'gigpress'), __('Search venues', 'gigpress'), fetch_gigpress_venues()),
+		'artist' => array(__('Artist', 'gigpress'), __('All artists', 'gigpress'), __('Search artists', 'gigpress'), fetch_gigpress_artists(true)),
+		'tour' => array(__('Tour', 'gigpress'), __('All tours', 'gigpress'), __('Search tours', 'gigpress'), fetch_gigpress_tours(true)),
+		'venue' => array(__('Venue', 'gigpress'), __('All venues', 'gigpress'), __('Search venues', 'gigpress'), fetch_gigpress_venues(true)),
 	);
 	?>
 	<div id="gp-calendar-builder" role="group" aria-labelledby="gp-calendar-heading" tabindex="-1">

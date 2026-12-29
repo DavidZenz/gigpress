@@ -20,7 +20,7 @@ function gigpress_hardening_permanent_delete() {
 		$wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'Deleted Tour', 'tour_status' => 'deleted')); $tour = (int) $wpdb->insert_id;
 		$ids = array();
 		foreach (array('deleted', 'deleted', 'active') as $status) {
-			$wpdb->insert(GIGPRESS_SHOWS, array('show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_tour_id' => $status === 'deleted' ? $tour : 0, 'show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '19:30:11', 'show_status' => $status, 'show_notes' => 'Permanent deletion fixture', 'show_tour_restore' => 1)); $ids[] = (int) $wpdb->insert_id;
+			$wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_tour_id' => $status === 'deleted' ? $tour : 0, 'show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '19:30:11', 'show_status' => $status, 'show_notes' => 'Permanent deletion fixture', 'show_tour_restore' => 1)); $ids[] = (int) $wpdb->insert_id;
 		}
 		update_option('gigpress_tour_restore_map', array($tour => array($ids[2] => $tour)));
 		return array('artist' => $artist, 'venue' => $venue, 'tour' => $tour, 'shows' => $ids);

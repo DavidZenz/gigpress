@@ -29,9 +29,9 @@ function gigpress_hardening_archive_bench() {
 				$n = $batch * 1000 + $j; $artist = $artists[$n % 100];
 				$date = $n % 20 === 0 ? '2032-05-06' : '2000-05-06';
 				$status = $n % 11 === 0 ? 'deleted' : 'active';
-				$values[] = "({$artist},{$venue},'{$date}','{$date}','19:30:11','{$status}','" . str_repeat('Archive detail ', 12) . "')";
+				$values[] = "({$artist},{$venue},'{$date}','{$date}','19:30:11','{$status}','published','" . str_repeat('Archive detail ', 12) . "')";
 			}
-			$wpdb->query('INSERT INTO ' . GIGPRESS_SHOWS . ' (show_artist_id,show_venue_id,show_date,show_expire,show_time,show_status,show_notes) VALUES ' . implode(',', $values));
+			$wpdb->query('INSERT INTO ' . GIGPRESS_SHOWS . ' (show_artist_id,show_venue_id,show_date,show_expire,show_time,show_status,show_publication,show_notes) VALUES ' . implode(',', $values));
 			$size = ($batch + 1) * 1000;
 			if (!in_array($size, array(1000, 10000, 50000), true)) continue;
 			$measurements[$size]['shows'] = gigpress_benchmark_show_list($size, $artists, $venue, $measure, $checks);

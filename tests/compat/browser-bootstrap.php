@@ -558,7 +558,7 @@ if ($mode === 'seed') {
     $wpdb->insert(GIGPRESS_TOURS, array('tour_name' => 'Browser Tour', 'tour_status' => 'active')); $tour = (int) $wpdb->insert_id;
     $ids = array();
     for ($i = 0; $i < 26; $i++) {
-        $wpdb->insert(GIGPRESS_SHOWS, array('show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '00:00:01',
+        $wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '00:00:01',
             'show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_tour_id' => $tour, 'show_status' => 'active', 'show_notes' => 'Synthetic browser show ' . $i));
         $ids[] = (int) $wpdb->insert_id;
     }
@@ -608,7 +608,7 @@ if ($mode === 'seed') {
         $wpdb->update(GIGPRESS_SHOWS, array('show_tour_id' => $tour + 1), array('show_id' => $ids[23]));
         $wpdb->update(GIGPRESS_SHOWS, array('show_venue_id' => $venue + 1), array('show_id' => $ids[24]));
         foreach (array('2021-01-01', '2022-01-01', '2023-01-01', '2035-01-01', '2036-01-01') as $index => $date) {
-            if (!$wpdb->insert(GIGPRESS_SHOWS, array('show_date' => $date, 'show_expire' => $date, 'show_time' => '00:00:01',
+            if (!$wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_date' => $date, 'show_expire' => $date, 'show_time' => '00:00:01',
                 'show_artist_id' => $index === 3 ? $artist + 1 : $artist, 'show_venue_id' => $venue, 'show_tour_id' => $tour,
                 'show_status' => $index === 4 ? 'deleted' : 'active'))) throw new RuntimeException('Could not seed visitor shows.');
         }

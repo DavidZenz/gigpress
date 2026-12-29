@@ -33,7 +33,7 @@ function gigpress_administration_calendar_checks(): array {
 			[3, 3, 'active', $artist, $hall, $tour],
 			[4, 4, 'active', $artist, $venue, 0],
 		) as [$start, $end, $status, $act, $place, $group]) {
-			$insert(GIGPRESS_SHOWS, 'show_id', array('show_artist_id' => $act, 'show_venue_id' => $place, 'show_tour_id' => $group,
+			$insert(GIGPRESS_SHOWS, 'show_id', array('show_publication' => 'published', 'show_artist_id' => $act, 'show_venue_id' => $place, 'show_tour_id' => $group,
 				'show_date' => $date($start), 'show_time' => '19:30:00', 'show_expire' => $date($end),
 				'show_status' => $status, 'show_multi' => (int) ($start !== $end)));
 		}

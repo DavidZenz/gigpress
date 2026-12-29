@@ -28,7 +28,7 @@ function gigpress_administration_list_seed($count = 3) {
     $tour = (int) $wpdb->insert_id;
     $ids = array();
     for ($i = 0; $i < $count; $i++) {
-        $wpdb->insert(GIGPRESS_SHOWS, array('show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '00:00:01',
+        $wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_date' => '2032-05-06', 'show_expire' => '2032-05-06', 'show_time' => '00:00:01',
             'show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_tour_id' => $tour, 'show_status' => 'active', 'show_notes' => 'Distinct list show ' . $i));
         $ids[] = (int) $wpdb->insert_id;
     }

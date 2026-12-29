@@ -46,7 +46,7 @@ function gigpress_hardening_seed() {
 	$wpdb->insert(GIGPRESS_VENUES, array('venue_name' => 'Hardening Hall', 'venue_city' => 'Vienna', 'venue_country' => 'AT'));
 	$venue = (int) $wpdb->insert_id; $ids = array();
 	foreach (array('2032-09-03', '2032-10-03', '2032-10-04', '2020-01-01') as $date) {
-		$wpdb->insert(GIGPRESS_SHOWS, array('show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_date' => $date,
+		$wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_date' => $date,
 			'show_expire' => $date, 'show_time' => '19:30:00', 'show_status' => 'active', 'show_notes' => 'Hardening fixture'));
 		$ids[] = (int) $wpdb->insert_id;
 	}

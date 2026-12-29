@@ -13,7 +13,7 @@ function gigpress_hardening_performance() {
 		$id = (int) $wpdb->insert_id;
 		for ($show = 1; $show <= 10; $show++) {
 			$date = sprintf('2032-05-%02d', $show);
-			$wpdb->insert(GIGPRESS_SHOWS, array('show_artist_id' => $id, 'show_venue_id' => $venue, 'show_date' => $date, 'show_expire' => $date, 'show_time' => '19:30:00', 'show_status' => 'active'));
+			$wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_artist_id' => $id, 'show_venue_id' => $venue, 'show_date' => $date, 'show_expire' => $date, 'show_time' => '19:30:00', 'show_status' => 'active'));
 		}
 	}
 	$_GET = $_REQUEST = array();

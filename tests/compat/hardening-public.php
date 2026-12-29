@@ -63,5 +63,6 @@ function gigpress_hardening_public() {
 	} finally {
 		remove_filter('query', $capture); $_GET = $oldGet; $_REQUEST = $oldRequest; $gpo = $oldGpo; $post = $oldPost;
 	}
-	return array('checks' => $checks);
+	require_once __DIR__ . '/publication-output.php';
+	return array('checks' => $checks + gigpress_publication_output_checks());
 }

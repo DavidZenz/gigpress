@@ -143,7 +143,7 @@ function gigpress_dates_comparison_checks(array $input, string $otherVenue): arr
     $ids = array();
     foreach (array('active', 'cancelled', 'soldout', 'deleted') as $index => $status) {
         $date = '2034-02-0' . ($index + 1);
-        $wpdb->insert(GIGPRESS_SHOWS, array('show_artist_id' => $input['show_artist_id'], 'show_venue_id' => $input['show_venue_id'],
+        $wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_artist_id' => $input['show_artist_id'], 'show_venue_id' => $input['show_venue_id'],
             'show_date' => $date, 'show_expire' => $date, 'show_time' => '19:30:00', 'show_status' => $status));
         $ids[] = (int) $wpdb->insert_id;
     }
@@ -332,7 +332,7 @@ function gigpress_dates_fault(array $review, callable $filter): array {
 
 function gigpress_dates_show(string $date, array $input): int {
     global $wpdb;
-    $wpdb->insert(GIGPRESS_SHOWS, array('show_date' => $date, 'show_expire' => $date, 'show_time' => '19:30:00',
+    $wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_date' => $date, 'show_expire' => $date, 'show_time' => '19:30:00',
         'show_artist_id' => $input['show_artist_id'], 'show_venue_id' => $input['show_venue_id'], 'show_notes' => 'Other administrator'));
     return (int) $wpdb->insert_id;
 }

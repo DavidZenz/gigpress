@@ -16,7 +16,7 @@ function gigpress_hardening_feeds() {
 	require_once __DIR__ . '/public-feeds.php';
 	foreach (array(GIGPRESS_SHOWS, GIGPRESS_ARTISTS, GIGPRESS_VENUES, GIGPRESS_TOURS) as $table) $wpdb->query('DELETE FROM ' . $table);
 	$fixture = gigpress_hardening_seed();
-	for ($i = 0; $i < 205; $i++) $wpdb->insert(GIGPRESS_SHOWS, array('show_artist_id' => $fixture['artist'], 'show_venue_id' => $fixture['venue'], 'show_date' => '2032-11-05', 'show_expire' => '2032-11-05', 'show_time' => '00:00:01', 'show_notes' => 'Atomic feed ' . $i, 'show_status' => 'active'));
+	for ($i = 0; $i < 205; $i++) $wpdb->insert(GIGPRESS_SHOWS, array('show_publication' => 'published', 'show_artist_id' => $fixture['artist'], 'show_venue_id' => $fixture['venue'], 'show_date' => '2032-11-05', 'show_expire' => '2032-11-05', 'show_time' => '00:00:01', 'show_notes' => 'Atomic feed ' . $i, 'show_status' => 'active'));
 	$settings = get_option('gigpress_settings'); $original = $gpo;
 	$gpo = array_replace($settings, array('ical_all_past_limit' => '', 'rss_limit' => 10000)); update_option('gigpress_settings', $gpo);
 	$directory = WP_CONTENT_DIR . '/mu-plugins'; wp_mkdir_p($directory);
