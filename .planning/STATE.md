@@ -49,4 +49,4 @@ Last Date: 2026-12-28
 Stopped At: Phase 29 discussion opened after milestone research and baseline checks
 Resume File: .planning/phases/29-publication-controls/29-BASELINE.md
 
-Discuss the [four open choices](phases/29-publication-controls/29-BASELINE.md#four-open-decisions) before planning Phase 29. Cover save defaults, authority, changes after publication and linked posts. Phase 30 handles private review and imports, Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
+The organizer approved the [four choices](phases/29-publication-controls/29-BASELINE.md#decisions-after-the-baseline) before planning Phase 29. Cover save defaults, authority, changes after publication and linked posts. Phase 30 handles private review and imports, Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).

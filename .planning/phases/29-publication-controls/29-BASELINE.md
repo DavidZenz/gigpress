@@ -1,6 +1,6 @@
 # Phase 29 · Publication Controls
 
-December 28, 2026 · Discussion open · [Requirements](../../REQUIREMENTS.md#publication-controls) · [Roadmap](../../ROADMAP.md#phase-29-publication-controls) · [Measurements](29-BASELINE.json)
+December 28, 2026 · Decisions approved December 29 · [Requirements](../../REQUIREMENTS.md#publication-controls) · [Roadmap](../../ROADMAP.md#phase-29-publication-controls) · [Measurements](29-BASELINE.json)
 
 ## Starting point
 
@@ -50,9 +50,9 @@ The all-dates calendar contained 28 events including the 26 controls. A separate
 - For the author, use fresh control data with two unique venue markers and the timing choices above. Request both article URLs, the listing and all-dates feed. Query a separate unbooked artist. In the JSON, `now` and `show` refer to the two post timing choices. The sidebar check uses the venue marker because that template has different markup from a listing row.
 - The fixtures invoked the installed save handlers with real WordPress users and nonces. Anonymous requests went over loopback HTTP. They did not exercise the browser form, simulate a future deadline, test an external cache or upgrade to a new plugin. All measured sites, their volumes and their networks were removed after use.
 
-## Four open decisions
+## Decisions after the baseline
 
-These proposals need the organizer's approval before planning. No publication policy has been applied.
+The organizer approved these four recommendations on December 29. See the [phase context](29-CONTEXT.md).
 
 | Question | Recommendation | Reason |
 | --- | --- | --- |
