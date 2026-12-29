@@ -39,7 +39,9 @@ Before installation, GigPress checks the release, manifest, ZIP size and SHA-256
 
 ## Publish your first show
 
-Open **GigPress → Add a show**. Select or create an artist and venue, choose a future date and save. You can also add a tour, ticket link, price, admission details, notes or a related WordPress post.
+Open **GigPress → Add a show**. Select or create an artist and venue and choose a future date. You can also add a tour, ticket link, price, admission details, notes or a related WordPress post.
+
+In 2.9.0, saving makes the show public. If you see **Save draft** and **Publish now**, [check the publication options](#save-a-draft-and-publish-a-show) before sharing the listing.
 
 If you move shows to Trash by mistake, choose **Undo** in the confirmation notice. Each show returns with its original visibility and status, including sold out or cancelled. Undo links from before 2.7.1 lack that history. If you used one before updating, check the affected shows in **GigPress → Shows**.
 
@@ -64,7 +66,9 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 1. In **GigPress → Add a show**, enter the date, artist and venue. Choose **Save draft** to work privately with your team. A saved show draft stays available until someone changes it or moves it to Trash.
 2. Open **GigPress → Shows** and look for **Draft**. Anyone with GigPress access can edit it. Visitors cannot see it in listings, search choices, related shows, event metadata, feeds or calendar downloads.
-3. When the details are ready, choose **Publish now**. You can also publish directly from the new show form. Public edits use **Update public show** and take effect immediately.
+3. When the details are ready, a publisher can open the draft and choose **Publish now**. You can also publish directly from the new show form. Public edits use **Update public show** and take effect immediately.
+
+New artist, venue and tour names added inside a draft stay out of public choices until a published show uses them. Changes to an existing public name can affect several shows and require a publisher.
 
 A show and its related WordPress post have separate publication settings. If you request a new post while saving a draft, the post also stays in draft, even if you selected the show date. Publish it separately in **Posts**. Publishing a show leaves any linked post unchanged.
 

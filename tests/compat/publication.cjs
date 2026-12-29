@@ -31,7 +31,11 @@ async function account(browser, user, scripts) {
 }
 
 async function layout(page, name, scripts) {
-    for (const width of [320, 1280]) {
+    const widths = process.env.GIGPRESS_PUBLICATION_LAYOUT === '1'
+        ? [320, 375, 414, 480, 481, 520, 600, 782, 783, 842, 960, 1024, 1041, 1280, 1440] : [320, 1280];
+    const scan = scripts && process.env.GIGPRESS_PUBLICATION_AXE === '1';
+    if (scan) await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
+    for (const width of widths) {
         await page.setViewportSize({width, height: 980});
         const problem = await page.locator('#show_form').evaluate(form => {
             const size = document.documentElement.clientWidth;
@@ -40,6 +44,22 @@ async function layout(page, name, scripts) {
                 .map(el => el.id || el.name || el.className);
         });
         assert.deepEqual(problem, [], name + ' at ' + width + 'px, ' + JSON.stringify(problem));
+        if (name === 'draft') {
+            const bar = page.locator('.gp-entry-savebar');
+            await bar.locator('button[value=draft]').focus();
+            await page.keyboard.press('Tab');
+            assert.equal(await bar.locator('button[value=publish]:focus').count(), 1);
+        }
+        if (width !== 320 && width !== 1280) continue;
+        if (scan) {
+            const issues = await page.evaluate(async () => {
+                const report = await window.axe.run('.gigpress-entry', {
+                    runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+                });
+                return report.violations.map(item => [item.id, item.nodes.map(node => node.target)]);
+            });
+            assert.deepEqual(issues, [], name + ' accessibility at ' + width + 'px, ' + JSON.stringify(issues));
+        }
         if (capture) {
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.screenshot({path: path.join(capture, name + '-' + width + (scripts ? '-js' : '-native') + '.png')});
@@ -89,6 +109,28 @@ async function feeds(visitor, id, artist, marker, postTitle, visible) {
     return events;
 }
 
+// A private save cannot invalidate a subscriber's last public response.
+async function validators(visitor, previous = {}, expected = 200) {
+    const current = {};
+    for (const feed of ['gigpress', 'gigpress-ical', 'gigpress-ical-all', 'gigpress-ical-stable']) {
+        // Ask for the origin validator. Apache appends a suffix to the compressed RSS tag.
+        const headers = {'Accept-Encoding': 'identity'};
+        if (previous[feed]) headers['If-None-Match'] = previous[feed];
+        const response = await visitor.request.get(base + '/?feed=' + feed, {headers});
+        assert.equal(response.status(), expected, feed + ' conditional response');
+        current[feed] = response.headers().etag;
+        assert.ok(current[feed], feed + ' validator');
+        if (previous[feed]) assert.equal(current[feed] === previous[feed], expected === 304);
+        if (expected === 304) assert.equal((await response.body()).length, 0);
+    }
+    // Also compare the usual compressed response, independently of server-specific validators.
+    const rss = await visitor.request.get(base + '/?feed=gigpress', {headers: {'Accept-Encoding': 'gzip'}});
+    assert.equal(rss.status(), 200);
+    current.rss = await rss.body();
+    if (previous.rss) assert.equal(current.rss.equals(previous.rss), expected === 304, 'RSS content changed');
+    return current;
+}
+
 async function lifecycle(browser, scripts) {
     const organizer = await account(browser, 'browser-organizer', scripts);
     const publisher = await account(browser, session.admin_user, scripts);
@@ -103,6 +145,17 @@ async function lifecycle(browser, scripts) {
     const action = (page, value) => page.locator('.gp-entry-savebar [name="gp_publication"][value="' + value + '"]');
     try {
         for (const type of surfaces) baseline[type] = await listing(visitor, type, marker, postTitle, 0);
+        const original = await validators(visitor);
+        // Use fresh HTTP requests. CLI probes have already loaded the show handlers.
+        for (const kind of ['artist', 'venue', 'tour']) {
+            const directory = base + '/wp-admin/admin.php?page=gigpress-' + kind + 's';
+            assert.equal((await organizer.goto(directory)).status(), 200);
+            assert.equal(await organizer.locator('#' + kind + '_name').count(), 1);
+            assert.match(await organizer.locator('#wpbody-content').innerText(), /You can add and edit private entries/);
+            await organizer.goto(directory + '&gpaction=edit&' + kind + '_id=1');
+            assert.equal(await organizer.locator('#' + kind + '_name').count(), 0, 'Public ' + kind + ' is read only');
+            assert.match(await organizer.locator('#wpbody-content').innerText(), /Only publishers can change public entries/);
+        }
         await organizer.goto(editor);
         assert.equal(await organizer.locator('[name="gp_publication"][value="publish"]').count(), 0);
         assert.equal(await organizer.locator('[name="gp_publication"][value="draft"]').count(), 2);
@@ -149,6 +202,12 @@ async function lifecycle(browser, scripts) {
         assert.equal(await publisher.locator('#show_form button[type=submit]').first().getAttribute('value'), 'draft');
         assert.equal(await publisher.locator('button[value=publish]').count(), 2);
         await layout(publisher, 'draft', scripts);
+        // Enter in an ordinary field must choose the first button even for a publisher.
+        await submit(publisher, publisher.locator('#gp_sec'));
+        assert.match(await publisher.locator('#message').innerText(), /Draft saved/);
+        assert.equal(await publisher.inputValue('#show_id'), id);
+        for (const type of surfaces) assert.deepEqual(await listing(visitor, type, marker, postTitle, 0), baseline[type]);
+        await validators(visitor, original, 304);
         await submit(publisher, action(publisher, 'publish'));
         assert.match(await publisher.locator('#message').innerText(), /Show published/);
         assert.equal(await publisher.inputValue('#show_id'), id);
@@ -162,7 +221,8 @@ async function lifecycle(browser, scripts) {
         await submit(organizer, action(organizer, 'draft'));
         assert.ok(await organizer.locator('#gigpress-errors').isVisible(), 'Expired draft edit is refused');
         await organizer.goto(shows + id);
-        assert.match(await organizer.locator('.gp-show-row').innerText(), /Published/);
+        assert.equal(await organizer.locator('.gp-show-row .gp-show-publication').innerText(), 'Published');
+        assert.equal(await organizer.locator('.gp-show-row .gp-show-status').innerText(), 'Sold Out');
         assert.equal(await organizer.locator('button[name=trash_single_id]').count(), 0);
         for (const type of surfaces) {
             const ids = await listing(visitor, type, marker, postTitle, 1);
@@ -170,9 +230,14 @@ async function lifecycle(browser, scripts) {
             assert.deepEqual(ids.filter(n => n !== id), baseline[type]);
         }
         await read(visitor, 'p=' + post, 404);
+        await validators(visitor, original, 200);
         const released = await feeds(visitor, id, artist, marker, postTitle, true);
+        await submit(publisher, publisher.locator('[name="gp_preview_time"]'));
+        assert.match(await publisher.locator('a[href="#gp-time-preview"]').innerText(), /Time preview ready/);
+        assert.equal(await publisher.inputValue('#show_id'), id);
         await publisher.selectOption('#show_status', 'cancelled');
         await submit(publisher, action(publisher, 'update'));
+        assert.match(await publisher.locator('#message').innerText(), /Changes are public/);
         const cancelled = await feeds(visitor, id, artist, marker, postTitle, true);
         for (const [key, event] of Object.entries(cancelled)) {
             assert.equal(event.uid, released[key].uid, key + ' immutable UID');

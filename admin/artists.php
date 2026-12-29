@@ -2,13 +2,13 @@
 
 function gigpress_artists() {
 	if (!gigpress_can_manage_shows()) return;
+	require_once __DIR__ . '/handlers.php';
 	$publisher = gigpress_can_publish_shows();
 	$private = $publisher ? array() : gigpress_private_entity_ids('artist');
 	if (!$publisher && ($_GET['gpaction'] ?? '') === 'edit' && !isset($private[gigpress_list_positive_id($_REQUEST['artist_id'] ?? null)])) {
 		gigpress_directory_notice();
 		return;
 	}
-	require_once __DIR__ . '/handlers.php';
 
 	global $wpdb;
 	$conversionIntent = null;
@@ -20,12 +20,10 @@ function gigpress_artists() {
 	}
 	
 	if(isset($_POST['gpaction']) && $_POST['gpaction'] == "add") {
-		require_once('handlers.php');
 		$result = gigpress_add_artist();		
 	}
 	
 	if(isset($_POST['gpaction']) && $_POST['gpaction'] == "update") {
-		require_once('handlers.php');
 		$result = gigpress_update_artist();
 	}
 	

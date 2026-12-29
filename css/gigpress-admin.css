@@ -730,6 +730,7 @@ legend {
 .gp-admin-shows .gp-show-number { display: inline-block; margin-inline-end: 6px; font-weight: normal; color: #50575e; }
 .gp-admin-shows .gp-mobile-label { display: none; }
 .gp-admin-shows .gp-shows-list td { overflow-wrap: anywhere; }
+.gp-show-publication,
 .gp-show-status {
 	display: inline-block;
 	border: 1px solid currentColor;

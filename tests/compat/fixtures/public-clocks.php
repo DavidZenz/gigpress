@@ -51,7 +51,8 @@ function gigpress_browser_clock_pages(): array {
     $rows['site'] = array('show_date' => "$year-07-21", 'show_timezone' => '');
     $rows['sold'] = array('show_date' => "$year-07-22", 'show_timezone' => 'Asia/Kathmandu', 'show_status' => 'soldout');
     foreach ($rows as $name => $row) {
-        $ids[$name] = $add(GIGPRESS_SHOWS, $row + array('show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_related' => $related,
+        $ids[$name] = $add(GIGPRESS_SHOWS, $row + array('show_publication' => 'published',
+            'show_artist_id' => $artist, 'show_venue_id' => $venue, 'show_related' => $related,
             'show_time' => '20:00:00', 'show_expire' => $row['show_date'], 'show_status' => 'active', 'show_tix_url' => 'https://tickets.example/' . $name));
     }
     $data = compact('pages', 'ids', 'year');

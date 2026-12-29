@@ -80,6 +80,7 @@ async function filters(page, js) {
     await go(page, 'apply');
     assert.deepEqual(await ids(page), [2, 26]);
     assert.deepEqual(await page.locator('.gp-show-status').allTextContents(), ['Cancelled', 'Sold Out']);
+    assert.deepEqual(await page.locator('.gp-show-publication').allTextContents(), ['Published', 'Published']);
     assert.ok(await page.locator('.gp-show-details .gigpress-soldout').evaluate(label => {
         const luminance = rgb => rgb.match(/\d+/g).slice(0, 3).map(Number)
             .map(n => n / 255).map(n => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4)
