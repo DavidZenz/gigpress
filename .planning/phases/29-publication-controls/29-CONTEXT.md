@@ -9,10 +9,10 @@ Give shows their own publication state, independent of performance status, local
 <decisions>
 ## Implementation Decisions
 
-- **D-01** — Default new shows to **Save draft**. Give publishers a distinct **Publish now** action. Use **Update public show** for live edits. Existing shows keep their original eligibility.
-- **D-02** — Allow the configured GigPress management capability to access the shared workspace. Require both management access and `publish_posts` for public changes, including imports, restoration, retries, Undo and shared edits affecting public shows. Explain the change to contributors and administrators.
-- **D-03** — Retain published visibility through edits, selling out and cancellation. Removal uses Trash. Authorized Undo restores the previous visibility, performance status and identity. A published show cannot return to draft.
-- **D-04** — A new article requested while saving a private show is a WordPress draft. Publishing the show leaves that article and all existing articles untouched. Keep the permitted timing options when explicitly creating a new article alongside a public show.
+- **D-01:** Default new shows to **Save draft**. Give publishers a distinct **Publish now** action. Use **Update public show** for live edits. Existing shows keep their original eligibility.
+- **D-02:** Allow the configured GigPress management capability to access the shared workspace. Require both management access and `publish_posts` for public changes, including imports, restoration, retries, Undo and shared edits affecting public shows. Explain the change to contributors and administrators.
+- **D-03:** Retain published visibility through edits, selling out and cancellation. Removal uses Trash. Authorized Undo restores the previous visibility, performance status and identity. A published show cannot return to draft.
+- **D-04:** A new article requested while saving a private show is a WordPress draft. Publishing the show leaves that article and all existing articles untouched. Keep the permitted timing options when explicitly creating a new article alongside a public show.
 </decisions>
 
 <canonical_refs>

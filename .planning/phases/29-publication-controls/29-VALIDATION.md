@@ -22,3 +22,7 @@ The current Docker and browser runners provide test infrastructure. Use disposab
 ## Feedback loop
 
 Start with WordPress 7.1.5 and PHP 8.3 using the pinned images and archives. Repeat boundary tests on WordPress 7.0.9 and PHP 8.6. Inspect screenshots, actual HTTP responses, database state and release reports. Track failures to resolution and retain only sanitized evidence. Release approval is separate.
+
+## Planning check
+
+All six plans passed structure validation. The decision check found all four approved choices. The milestone-wide comparison left the sixteen requirements assigned to Phases 30–32 for later work. The seven [Phase 29 requirements](../../REQUIREMENTS.md#publication-controls) are covered.

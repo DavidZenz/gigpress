@@ -4,16 +4,16 @@ milestone: v2.10.0
 milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 29
 current_phase_name: Publication Controls
-status: Planning Phase 29
+status: executing
 stopped_at: Phase 29 context gathered
-last_updated: "2026-12-29T14:07:52.104Z"
+last_updated: "2026-12-29T14:11:33.312Z"
 last_activity: 2026-12-29
 last_activity_desc: Approved all four Phase 29 publication decisions.
-state_head: b6cb2e270b0c61746baa1b7f1b5bc6b72f9dc667
+state_head: 76f7c989adf83434edb2355b66bab463d41dd232
 progress:
   total_phases: 4
   completed_phases: 0
-  total_plans: 0
+  total_plans: 6
   completed_plans: 0
   percent: 0
 ---
@@ -30,11 +30,11 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 29 (Publication Controls)
+Phase: 29 (Publication Controls) — READY TO EXECUTE
 Total Phases: 4
 Plan: None yet
 Progress: [░░░░░░░░░░] 0%
-Status: Planning Phase 29
+Status: Ready to execute
 Last activity: 2026-12-29 — Approved the [publication controls](phases/29-publication-controls/29-CONTEXT.md).
 
 ## Accumulated Context
