@@ -2,7 +2,7 @@
 
 Defined 2026-12-28 · Show Drafts and Scheduled Announcements
 
-Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.9.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0). The [Phase 29 decisions](phases/29-publication-controls/29-CONTEXT.md) are implemented. The remaining workflows are open for discussion in their respective phases.
+Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.9.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0). The [Phase 29 decisions](phases/29-publication-controls/29-CONTEXT.md) and [Phase 30 decisions](phases/30-draft-management-and-previews/30-CONTEXT.md) are implemented. Scheduling and release qualification remain open.
 
 ## v2.10.0 Requirements
 
@@ -18,12 +18,12 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Draft Management and Previews
 
-- [ ] **FIND-05**: An organizer can filter shows by publication state independently of performance status, search terms and date filters, and retain the selection across pages.
-- [ ] **DRAFT-06**: An authorized organizer can privately preview the selected shows in their public layout without exposing the preview to visitors, another site or a shared cache.
-- [ ] **DRAFT-07**: An organizer can copy a show to a new draft with the intended performance details and local time, leaving the original show, post, calendar identity and any announcement unchanged.
-- [ ] **BULK-08**: A publisher can review specific draft IDs, confirm publication once and see which rows succeeded, changed or failed. Retrying cannot republish successes or add unreviewed dates.
-- [ ] **CSV-15**: An organizer can import selected rows as drafts through native or mapped CSV review, with the same private intent on correction and retry.
-- [ ] **CSV-16**: An organizer can continue using 23- and 24-column CSV files and saved mappings without a silent transfer of unpublished dates into a public schedule.
+- [x] **FIND-05**: An organizer can filter shows by publication state independently of performance status, search terms and date filters, and retain the selection across pages.
+- [x] **DRAFT-06**: An authorized organizer can privately preview the selected shows in their public layout without exposing the preview to visitors, another site or a shared cache.
+- [x] **DRAFT-07**: An organizer can copy a show to a new draft with the intended performance details and local time, leaving the original show, post, calendar identity and any announcement unchanged.
+- [x] **BULK-08**: A publisher can review specific draft IDs, confirm publication once and see which rows succeeded, changed or failed. Retrying cannot republish successes or add unreviewed dates.
+- [x] **CSV-15**: An organizer can import selected rows as drafts through native or mapped CSV review, with the same private intent on correction and retry.
+- [x] **CSV-16**: An organizer can continue using 23- and 24-column CSV files and saved mappings without a silent transfer of unpublished dates into a public schedule.
 
 ### Scheduled Announcements
 
@@ -66,12 +66,12 @@ Site owners can manage show information and reliably publish it on their WordPre
 | DRAFT-05 | Phase 29 | Complete |
 | PUB-11 | Phase 29 | Complete |
 | UPD-10 | Phase 29 | Complete |
-| FIND-05 | Phase 30 | Pending |
-| DRAFT-06 | Phase 30 | Pending |
-| DRAFT-07 | Phase 30 | Pending |
-| BULK-08 | Phase 30 | Pending |
-| CSV-15 | Phase 30 | Pending |
-| CSV-16 | Phase 30 | Pending |
+| FIND-05 | Phase 30 | Complete |
+| DRAFT-06 | Phase 30 | Complete |
+| DRAFT-07 | Phase 30 | Complete |
+| BULK-08 | Phase 30 | Complete |
+| CSV-15 | Phase 30 | Complete |
+| CSV-16 | Phase 30 | Complete |
 | ANN-01 | Phase 31 | Pending |
 | ANN-02 | Phase 31 | Pending |
 | ANN-03 | Phase 31 | Pending |
@@ -83,4 +83,4 @@ Site owners can manage show information and reliably publish it on their WordPre
 | UPD-11 | Phase 32 | Pending |
 | REL-14 | Phase 32 | Pending |
 
-23 requirements mapped once each across four phases. [Seven verified in Phase 29](phases/29-publication-controls/29-VERIFICATION.md) and 16 pending. None unmapped.
+23 requirements mapped once each across four phases. 13 verified across [Phase 29](phases/29-publication-controls/29-VERIFICATION.md) and [Phase 30](phases/30-draft-management-and-previews/30-VERIFICATION.md), with 10 pending. None unmapped.

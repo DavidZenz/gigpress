@@ -14,12 +14,14 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 The [Phase 29 implementation](phases/29-publication-controls/29-VERIFICATION.md) adds a separate publication state in development. Organizers can save a private show, and publishers can make it public without changing the related post. The [local rehearsal](phases/29-publication-controls/29-ZIP-ACCEPTANCE.md) passed 129 jobs and four upgrades from 2.9.0.
 
+The [Phase 30 implementation](phases/30-draft-management-and-previews/30-VERIFICATION.md) lets an organizer prepare and privately preview a tour across pages. A publisher can release reviewed dates together. Imports start as drafts, and both export formats report how many matching drafts they exclude. The [local rehearsal](phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md) passed 129 jobs and four installed upgrades. The first 13 of the milestone's 23 requirements are verified.
+
 ## Current Milestone: v2.10.0 Show Drafts and Scheduled Announcements
 
 Let organizers prepare shows privately, review a tour and announce it at a chosen instant. A performance in New York and one in Vienna can appear together while keeping different local start times.
 
 - [Phase 29 is complete](phases/29-publication-controls/29-HANDOFF.md). Shows have private drafts, explicit publication and independent performance status. Existing schedules retain their visibility.
-- Phase 30 adds draft filters, private previews, copying, reviewed bulk publication and CSV imports as drafts.
+- [Phase 30 is complete](phases/30-draft-management-and-previews/30-HANDOFF.md). Organizers can filter, copy, import and preview drafts. Publishers can release reviewed dates together.
 - Phase 31 schedules a shared announcement across timezones and lets an organizer postpone or cancel a pending announcement.
 - Phase 32 tests public visibility, cache behavior, upgrades from 2.9.0 and the complete installation package.
 
@@ -99,10 +101,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **PUB-08, PUB-09, FEED-10, FEED-11, FEED-12 and PUB-10** — Show advertised local times, select each performance through its final day and publish consistent event dates, instants and cancellations on existing URLs. [Phase 27 passed all five criteria](milestones/v2.9.0-phases/27-public-listings-and-calendar-accuracy/27-VERIFICATION.md).
 - ✓ **TOUR-01, ICAL-02, UPD-09 and REL-13** — Follow twelve performances through an installed upgrade and transfer, verify the displayed event changes in two subscribed clients and retain the complete rehearsal evidence. [Phase 28 passed all four criteria](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md).
 - ✓ **DRAFT-01 through DRAFT-05, PUB-11 and UPD-10** — Save shared drafts, publish individual shows, enforce capabilities, preserve article independence and Undo, exclude private shows from public output and keep existing records intact. [Phase 29 passed all five criteria](phases/29-publication-controls/29-VERIFICATION.md).
+- ✓ **FIND-05, DRAFT-06, DRAFT-07, BULK-08, CSV-15 and CSV-16** — Filter and copy shows, privately preview selected drafts, publish the reviewed dates once and transfer public schedules without including drafts. [Phase 30 passed all five criteria](phases/30-draft-management-and-previews/30-VERIFICATION.md).
 
 ### Active
 
-- [ ] Review, copy and import drafts, then publish selected performances together.
 - [ ] Schedule and change announcements independently of performance times.
 - [ ] Verify public outputs, caches, upgrade safety and the release package on both supported WordPress lines.
 
@@ -215,10 +217,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Share drafts at the configured GigPress access level. Require permission to publish posts for public writes as well. | Sites may set a stricter role. Imports, shared data and recovery can affect many public dates at once. | [Permission checks](phases/29-publication-controls/29-SECURITY.md) covered direct saves, alternate writers, changed roles, retries and Undo. |
 | Preserve publication through edits and performance status changes. Remove a public show through Trash. | Calendar subscribers need a cancellation under the original identity. | Phase 29 verified a sold-out date, cancellation, Trash and restoration through the same calendar routes. |
 | Create a draft article for a private show. Leave existing posts independent. | Publishing a date should never silently publish another person's article. | [Installed checks](phases/29-publication-controls/29-UI-REVIEW.md) confirmed the article stayed private when the show went live. |
+| Open a copy as a detached draft. Keep publication separate from performance status. | A copied show needs its own post and calendar decisions. | The [entry checks](../tests/compat/publication-entry.php) verify the original, copy and corrected form. |
+| Render the selected drafts for the current site and login only. | Organizers need the real listing structure while dates are private. | [Preview tests](phases/30-draft-management-and-previews/30-SECURITY.md) verified isolation across sessions and sites. |
+| Confirm the reviewed IDs once. Offer a new review for failed writes only. | A concurrent change must never release a different date. | The [publication checks](../tests/compat/draft-publication.php) verified stale rows, rollback and recovery. |
+| Store CSV publication intent on each review. Export public rows only. | Reusing a mapping or correcting a file must never make new dates public implicitly. | [Installed tests](phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md) verified private defaults and both file formats. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-29 after completing Phase 29.*
+*Last updated on 2026-12-29 after completing Phase 30.*

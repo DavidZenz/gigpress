@@ -11,7 +11,7 @@
     {
       "number": "30",
       "name": "Draft Management and Previews",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "31",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress --next",
-    "label": "Advance to the next step",
-    "reason": "Phase 30 of 4 · 25% · executing"
+    "command": "/gsd:discuss-phase 31",
+    "label": "Discuss Phase 31 — Scheduled Announcements",
+    "reason": "The six Phase 30 requirements passed. Choose how to schedule, review, postpone and cancel announcements across timezones."
   },
-  "updated_at": "2026-12-29T17:54:58.018Z"
+  "updated_at": "2026-12-29T21:55:03Z"
 }
