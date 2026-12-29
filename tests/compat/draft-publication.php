@@ -88,5 +88,59 @@ function gigpress_publish_test_checks(): array {
 	$checks['publish_retry_once'] = $retried['record']['rows'][$failed]['status'] === 'published'
 		&& is_wp_error($send($second, 'confirm')) && is_wp_error($send($result, 'retry')) && is_wp_error($send($retried, 'retry'))
 		&& gigpress_trash_row($other)['show_publication'] === 'draft';
+	$html = static function ($page) {
+		ob_start();
+		gigpress_publish_screen($page['record']);
+		return ob_get_clean();
+	};
+	$form = $html($review);
+	$checks['publish_review_details'] = str_contains($form, 'Publish 8 drafts now') && str_contains($form, 'Selected 10')
+		&& str_contains($form, 'List &lt;Band&gt;') && str_contains($form, 'List &lt;Hall&gt;')
+		&& str_contains($form, 'America/New_York') && str_contains($form, '2032-05-06 18:15:12')
+		&& str_contains($form, '2032-05-09') && str_contains($form, 'already published') && !str_contains($form, 'name="show_id');
+	$token = $result['record']['token'];
+	$history = gigpress_bulk_history_records('publish');
+	wp_set_current_user(gigpress_bulk_test_owner());
+	$checks['publish_private_history'] = isset($history[$token]) && !isset(gigpress_bulk_history_records('publish')[$token])
+		&& is_wp_error($send($result, 'view'));
+	wp_set_current_user($owner);
+	$view = $html($send($result, 'view'));
+	$checks['publish_report_details'] = str_contains($view, 'Published 2 · Skipped 7 · Failed 1')
+		&& str_contains($view, 'Publication history') && !str_contains($view, 'Undo') && !str_contains($view, 'Review failed drafts')
+		&& !isset(gigpress_bulk_history()[$token]) && !isset(gigpress_bulk_history(true)[$token]);
+	$checks['publish_no_eligible'] = !str_contains($html($open(array($live))), 'gp_command[confirm]');
+	$cancel = $open(array($other));
+	$checks['publish_cancel'] = $send($cancel, 'cancel')['kind'] === 'navigate' && is_wp_error($send($cancel, 'confirm'));
+	$stale = $open(array($other));
+	$set($other, array('show_date' => '2032-05-05'));
+	$skip = $send($stale, 'confirm');
+	$checks['publish_date_change'] = $skip['record']['rows'][$other]['reason'] === 'stale'
+		&& gigpress_trash_row($other)['show_publication'] === 'draft';
+	$stale = $open(array($other));
+	$wpdb->update(GIGPRESS_VENUES, array('venue_name' => 'Changed venue'), array('venue_id' => $state['venue_id']));
+	$checks['publish_shared_change'] = $send($stale, 'confirm')['record']['rows'][$other]['reason'] === 'stale';
+	$stale = $open(array($other));
+	$setting = get_option('timezone_string');
+	update_option('timezone_string', $setting === 'Europe/Vienna' ? 'America/New_York' : 'Europe/Vienna');
+	try { $checks['publish_site_zone_change'] = $send($stale, 'confirm')['record']['rows'][$other]['reason'] === 'stale'; }
+	finally { update_option('timezone_string', $setting); }
+	$retrySource = $send($open(array($other)), 'confirm', gigpress_bulk_test_fail_show($other));
+	$set($other, array('show_notes' => 'A correction needs an independent review'));
+	$stale = $send($retrySource, 'retry');
+	$checks['publish_changed_failure'] = $stale['record']['rows'][$other]['reason'] === 'stale'
+		&& is_wp_error($send($stale, 'confirm')) && str_contains($html($stale), 'No selected drafts are ready');
+	$before = gigpress_bulk_test_snapshot();
+	foreach (array('review' => $open(array($other)), 'report' => $retrySource) as $stage => $page) {
+		$key = gigpress_bulk_prefix('publish') . $page['record']['token'];
+		$wpdb->update($wpdb->options, array('option_value' => json_encode(array('expires' => time()) + $page['record'])), array('option_name' => $key));
+		$checks['publish_expired_' . $stage] = is_wp_error($send($page, $stage === 'review' ? 'confirm' : 'retry'))
+			&& !isset(gigpress_bulk_history_records('publish')[$page['record']['token']]) && gigpress_bulk_raw($key) !== null;
+		gigpress_bulk_expire($key);
+		$checks['publish_cleanup_' . $stage] = gigpress_bulk_raw($key) === null && $before === gigpress_bulk_test_snapshot();
+	}
+	gigpress_bulk_forget_shows(array($ok));
+	$trimmed = gigpress_bulk_read($token, false, 'publish');
+	$checks['publish_erasure'] = !isset($trimmed['rows'][$ok]) && isset($trimmed['rows'][$last])
+		&& !in_array($ok, $trimmed['ids'], true);
 	return $checks;
 }

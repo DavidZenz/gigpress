@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/publish-screen.php';
+
 /** Publishing is a separate forward-only transition, never an editable bulk field. */
 function gigpress_publish_row(int $id, array $data, ?array $original = null): array {
 	$show = $data['shows'][$id] ?? null;

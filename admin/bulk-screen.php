@@ -163,23 +163,32 @@ function gigpress_bulk_return_state(array $state): array {
 	return $state;
 }
 
-function gigpress_bulk_history_screen(array $state, bool $move = false): void {
+function gigpress_bulk_history_screen(array $state, string $channel = 'edit'): void {
 	global $wpdb;
 	$previous = $wpdb->suppress_errors(true);
-	try { $history = gigpress_bulk_history($move); }
+	try { $history = gigpress_bulk_history_records($channel); }
 	catch (Throwable $error) { $history = null; }
 	finally { $wpdb->suppress_errors($previous); }
+	[$title, $intro, $empty, $field] = match ($channel) {
+		'publish' => array(__('Publication history', 'gigpress'),
+			__('Only you can see your publication results from the last 24 hours. Open a result to review failed drafts.', 'gigpress'),
+			__('You have no recent publication results.', 'gigpress'), 'gp_publish'),
+		'move' => array(__('Rescheduling history', 'gigpress'),
+			__('Only you can see your moves from the last 24 hours. Open a result to review or undo it.', 'gigpress'),
+			__('You have no recent moves.', 'gigpress'), 'gp_move'),
+		default => array(__('Bulk edit history', 'gigpress'),
+			__('Only you can see your bulk edits from the last 24 hours. Open a result to review failures or undo changes.', 'gigpress'),
+			__('You have no recent bulk edits.', 'gigpress'), 'gp_bulk'),
+	};
 	?>
-	<div class="wrap gigpress gp-bulk<?php if ($move) echo ' gp-move'; ?>">
-		<h1><?php echo esc_html($move ? __('Rescheduling history', 'gigpress') : __('Bulk edit history', 'gigpress')); ?></h1>
-		<p><?php echo esc_html($move
-			? __('Only you can see your moves from the last 24 hours. Open a result to review or undo it.', 'gigpress')
-			: __('Only you can see your bulk edits from the last 24 hours. Open a result to review failures or undo changes.', 'gigpress')); ?></p>
+	<div class="wrap gigpress gp-bulk<?php if ($channel === 'move') echo ' gp-move'; ?>">
+		<h1><?php echo esc_html($title); ?></h1>
+		<p><?php echo esc_html($intro); ?></p>
 		<a href="<?php echo esc_url(gigpress_list_url(gigpress_bulk_return_state($state))); ?>"><?php esc_html_e('Back to Shows', 'gigpress'); ?></a>
 		<?php if ($history === null) : ?>
 			<p role="alert"><?php esc_html_e('Your history could not be loaded. Try again.', 'gigpress'); ?></p>
 		<?php elseif (!$history) : ?>
-			<p><?php echo esc_html($move ? __('You have no recent moves.', 'gigpress') : __('You have no recent bulk edits.', 'gigpress')); ?></p>
+			<p><?php echo esc_html($empty); ?></p>
 		<?php endif; ?>
 		<?php foreach ($history ?? array() as $item) : ?>
 			<form class="gp-bulk-row" action="<?php echo esc_url(gigpress_list_url($state)); ?>" method="post">
@@ -188,9 +197,9 @@ function gigpress_bulk_history_screen(array $state, bool $move = false): void {
 					<h2><?php echo esc_html(wp_date('Y-m-d H:i:s T', $item['created'])); ?></h2>
 					<p><?php echo esc_html($item['first']); ?></p>
 					<p><?php echo esc_html($item['fields']); ?></p>
-					<p><?php echo esc_html(gigpress_bulk_summary($item['counts'], $item['undo'], $move)); ?></p>
+					<p><?php echo esc_html($channel === 'publish' ? gigpress_publish_summary($item['counts']) : gigpress_bulk_summary($item['counts'], $item['undo'], $channel === 'move')); ?></p>
 				</div>
-				<input type="hidden" name="<?php echo $move ? 'gp_move' : 'gp_bulk'; ?>" value="<?php echo esc_attr($item['token']); ?>" />
+				<input type="hidden" name="<?php echo esc_attr($field); ?>" value="<?php echo esc_attr($item['token']); ?>" />
 				<?php gigpress_bulk_button($item, 'view', __('View results', 'gigpress'), false, $description); ?>
 				<input type="hidden" name="gp_complete" value="1" />
 			</form>

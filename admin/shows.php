@@ -2,12 +2,12 @@
 
 /** Post navigation keeps unchecked rows meaningful without relying on scripts or putting IDs in URLs. */
 function gigpress_shows_load() {
-	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || (!isset($_POST['gp_list']) && !isset($_POST['gp_bulk']) && !isset($_POST['gp_move']))) return;
+	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || (!isset($_POST['gp_list']) && !isset($_POST['gp_bulk']) && !isset($_POST['gp_move']) && !isset($_POST['gp_publish']))) return;
 	require_once __DIR__ . '/handlers.php';
 	global $gigpress_show_submission;
 	$post = wp_unslash($_POST);
 	if (array_key_exists('trash_single_id', $post)) $post['gp_action'] = 'trash';
-	$gigpress_show_submission = (isset($post['gp_bulk']) || isset($post['gp_move'])) ? gigpress_bulk_submit($post)
+	$gigpress_show_submission = (isset($post['gp_bulk']) || isset($post['gp_move']) || isset($post['gp_publish'])) ? gigpress_bulk_submit($post)
 		: gigpress_list_submit(gigpress_list_state(wp_unslash($_GET)), $post);
 	if (!is_wp_error($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'draft-preview') {
 		if (headers_sent()) {
@@ -89,12 +89,18 @@ function gigpress_admin_shows() {
 	}
 	if (is_array($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'bulk') {
 		if (($gigpress_show_submission['record']['channel'] ?? '') === 'move') gigpress_move_screen($gigpress_show_submission);
+		elseif (($gigpress_show_submission['record']['channel'] ?? '') === 'publish') gigpress_publish_screen($gigpress_show_submission['record']);
 		else gigpress_bulk_screen($gigpress_show_submission);
 		return $gigpress_show_submission;
 	}
-	$move_history = ($_GET['gp_move_history'] ?? '') === '1';
-	if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($move_history || ($_GET['gp_bulk_history'] ?? '') === '1') && gigpress_listing_allowed()) {
-		gigpress_bulk_history_screen(gigpress_list_state(wp_unslash($_GET)), $move_history);
+	$history = match (true) {
+		($_GET['gp_publish_history'] ?? '') === '1' && gigpress_can_publish_shows() => 'publish',
+		($_GET['gp_move_history'] ?? '') === '1' => 'move',
+		($_GET['gp_bulk_history'] ?? '') === '1' => 'edit',
+		default => '',
+	};
+	if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && $history && gigpress_listing_allowed()) {
+		gigpress_bulk_history_screen(gigpress_list_state(wp_unslash($_GET)), $history);
 		return array('status' => 'history');
 	}
 	$state = gigpress_list_state(wp_unslash($_GET), true);
@@ -133,7 +139,11 @@ function gigpress_admin_shows() {
 		<h1><?php echo esc_html($review ? __('Selected shows', 'gigpress') : __('Shows', 'gigpress')); ?></h1>
 		<?php echo $feedback; ?>
 		<p><a href="<?php echo esc_url(gigpress_list_url($state, array('gp_bulk_history' => '1'))); ?>"><?php esc_html_e('Bulk edit history', 'gigpress'); ?></a>
-			· <a href="<?php echo esc_url(gigpress_list_url($state, array('gp_move_history' => '1'))); ?>"><?php esc_html_e('Rescheduling history', 'gigpress'); ?></a></p>
+			· <a href="<?php echo esc_url(gigpress_list_url($state, array('gp_move_history' => '1'))); ?>"><?php esc_html_e('Rescheduling history', 'gigpress'); ?></a>
+			<?php if (gigpress_can_publish_shows()) : ?>
+				· <a href="<?php echo esc_url(gigpress_list_url($state, array('gp_publish_history' => '1'))); ?>"><?php esc_html_e('Publication history', 'gigpress'); ?></a>
+			<?php endif; ?>
+		</p>
 		<?php if (isset($state['view_show_id'])) : ?><div class="notice notice-info inline"><p><?php echo esc_html(sprintf(__('Showing show #%d.', 'gigpress'), $state['view_show_id'])); ?></p></div><?php endif; ?>
 		<?php if (isset($data['problem'])) : ?>
 			<div class="notice notice-warning inline" role="alert"><p><?php
@@ -176,6 +186,9 @@ function gigpress_admin_shows() {
 				<?php endif; ?>
 				<?php if (!$review) : ?><button class="button" name="gp_action" value="review"><?php esc_html_e('Review selection', 'gigpress'); ?></button><?php endif; ?>
 				<button class="button" name="gp_action" value="preview-drafts"><?php esc_html_e('Preview selected drafts', 'gigpress'); ?></button>
+				<?php if (gigpress_can_publish_shows()) : ?>
+					<button class="button" name="gp_action" value="publish-drafts"><?php esc_html_e('Publish selected drafts', 'gigpress'); ?></button>
+				<?php endif; ?>
 				<button class="button" name="gp_action" value="bulk"><?php esc_html_e('Edit selected shows', 'gigpress'); ?></button>
 				<button class="button" name="gp_action" value="move"><?php esc_html_e('Reschedule selected shows', 'gigpress'); ?></button>
 				<button class="button-link" name="gp_action" value="clear"><?php esc_html_e('Clear selection', 'gigpress'); ?></button>

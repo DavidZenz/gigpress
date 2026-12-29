@@ -73,9 +73,13 @@ function gigpress_bulk_expire(string $key): void {
 
 /** Collect small summaries for this owner only. Load one report at a time, newest first. */
 function gigpress_bulk_history(bool $move = false): array {
+	return gigpress_bulk_history_records($move ? 'move' : 'edit');
+}
+
+function gigpress_bulk_history_records(string $channel): array {
 	global $wpdb;
-	if (!gigpress_listing_allowed()) return array();
-	$channel = $move ? 'move' : 'edit';
+	if (!in_array($channel, array('edit', 'move', 'publish'), true) || !gigpress_listing_allowed()
+		|| ($channel === 'publish' && !gigpress_can_publish_shows())) return array();
 	$prefix = gigpress_bulk_prefix($channel);
 	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_id DESC",
 		$wpdb->esc_like($prefix . 'report_') . '%'));
@@ -84,7 +88,9 @@ function gigpress_bulk_history(bool $move = false): array {
 		$token = substr($item['option_name'], strlen($prefix));
 		$record = gigpress_bulk_read($token, false, $channel);
 		if (!$record) continue;
-		if ($move) {
+		if ($channel === 'publish') {
+			$fields = $record['rows'][$record['ids'][0]]['dates'] ?? '';
+		} elseif ($channel === 'move') {
 			$days = abs($record['offset']);
 			$format = $record['offset'] < 0 ? _n('%s day earlier', '%s days earlier', $days, 'gigpress')
 				: _n('%s day later', '%s days later', $days, 'gigpress');

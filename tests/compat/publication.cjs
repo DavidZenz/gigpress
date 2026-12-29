@@ -186,6 +186,59 @@ async function draftLayout(page, selector, name, scripts) {
     }
 }
 
+async function publishCopies(organizer, publisher, visitor, original, marker, scripts) {
+    const copies = [];
+    for (const days of [5, 6]) {
+        await organizer.goto(shows + original);
+        assert.equal(await organizer.locator('[value="publish-drafts"]').count(), 0);
+        await submit(organizer, organizer.getByRole('link', {name: 'Copy as draft for show #' + original, exact: true}));
+        assert.equal(await organizer.inputValue('#show_status'), 'cancelled');
+        assert.equal(await organizer.inputValue('#show_timezone'), 'America/New_York');
+        assert.equal(await organizer.inputValue('#gp_sec'), '18');
+        assert.equal(await organizer.locator('#show_related, #show_id, button[value=publish]').count(), 0);
+        const date = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+        await organizer.fill('#show_date', date);
+        await organizer.selectOption('#show_status', 'active');
+        await submit(organizer, organizer.locator('[name=gp_preview_time]'));
+        await submit(organizer, organizer.locator('.gp-entry-savebar [value=draft]'));
+        const url = new URL(await organizer.getByRole('link', {name: 'Edit saved show'}).getAttribute('href'), base);
+        const id = url.searchParams.get('show_id');
+        assert.notEqual(id, original);
+        await organizer.goto(url.href);
+        assert.equal(await organizer.inputValue('#show_related'), '0');
+        assert.equal(await organizer.inputValue('#show_date'), date);
+        assert.equal(await organizer.inputValue('#gp_sec'), '18');
+        copies.push({date, id});
+    }
+    const [ready, changed] = copies;
+    await publisher.goto(base + '/wp-admin/admin.php?page=gigpress-shows&scope=all&gp_visibility=draft&gp_search=' + marker);
+    assert.equal(await publisher.locator('.gp-show-row').count(), 2);
+    for (const {id} of copies) await publisher.locator('#gp-select-show-' + id).press('Space');
+    await submit(publisher, publisher.getByRole('button', {name: 'Publish selected drafts'}));
+    const panel = publisher.locator('.gp-publish');
+    const review = await panel.innerText();
+    for (const {id, date} of copies) {
+        assert.ok(review.includes('#' + id) && review.includes(date + ' 19:30:18') && review.includes('America/New_York'));
+        assert.equal((await read(visitor, 'feed=gigpress-ical&show_id=' + id)).includes('BEGIN:VEVENT'), false);
+    }
+    await draftLayout(publisher, '.gp-publish', 'review-publication', scripts);
+    await organizer.selectOption('#show_status', 'soldout');
+    await submit(organizer, organizer.locator('.gp-entry-savebar [value=draft]'));
+    assert.match(await organizer.locator('#message').innerText(), /Draft saved/);
+    await submit(publisher, panel.getByRole('button', {name: 'Publish 2 drafts now'}));
+    assert.match(await panel.innerText(), /Published 1 · Skipped 1 · Failed 0/);
+    assert.match(await panel.locator('.gp-bulk-row').filter({hasText: '#' + changed.id}).innerText(), /Skipped.*changed/);
+    assert.equal(await panel.locator('[name="gp_command[undo]"], [name="gp_command[retry]"]').count(), 0);
+    await draftLayout(publisher, '.gp-publish', 'publication-results', scripts);
+    await submit(publisher, panel.getByRole('link', {name: 'Publication history'}));
+    await submit(publisher, publisher.locator('.gp-bulk-row').filter({hasText: marker}).getByRole('button', {name: 'View results'}));
+    assert.match(await panel.innerText(), /Published 1 · Skipped 1 · Failed 0/);
+    const event = async id => (await read(visitor, 'feed=gigpress-ical&show_id=' + id)).match(/^UID:([^\r\n]+)/m)?.[1];
+    const copyUID = await event(ready.id);
+    assert.ok(copyUID && copyUID !== await event(original));
+    assert.equal(await event(changed.id), undefined);
+}
+
 async function lifecycle(browser, scripts) {
     const organizer = await account(browser, 'browser-organizer', scripts);
     const publisher = await account(browser, session.admin_user, scripts);
@@ -310,6 +363,7 @@ async function lifecycle(browser, scripts) {
         await publisher.goto(edit.href);
         assert.equal(await publisher.inputValue('#show_status'), 'cancelled');
         assert.equal(await publisher.inputValue('#show_related'), post);
+        await publishCopies(organizer, publisher, visitor, id, marker, scripts);
         assert.deepEqual(errors, []);
     } finally {
         await Promise.all([organizer.close(), publisher.close(), visitor.close()]);
