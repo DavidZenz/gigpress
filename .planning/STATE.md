@@ -5,17 +5,17 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 29
 current_phase_name: Publication Controls
 status: executing
-stopped_at: Phase 29 context gathered
-last_updated: "2026-12-29T14:11:33.312Z"
+stopped_at: Completed 29-01
+last_updated: "2026-12-29T14:11:58.390Z"
 last_activity: 2026-12-29
-last_activity_desc: Approved all four Phase 29 publication decisions.
-state_head: 76f7c989adf83434edb2355b66bab463d41dd232
+last_activity_desc: Protect upgraded records and default new rows to private.
+state_head: e3956c75172c509a71acc9eca7ba875961b120df
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 6
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 17
 ---
 
 # Project State
@@ -30,12 +30,12 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 29 (Publication Controls) — READY TO EXECUTE
+Phase: 29 (Publication Controls) — EXECUTING
 Total Phases: 4
-Plan: None yet
-Progress: [░░░░░░░░░░] 0%
-Status: Ready to execute
-Last activity: 2026-12-29 — Approved the [publication controls](phases/29-publication-controls/29-CONTEXT.md).
+Plan: 1 of 6 complete
+Progress: 17%
+Status: Executing Phase 29
+Last activity: 2026-12-29 — Protect upgraded records and default new rows to private.
 
 ## Accumulated Context
 
@@ -46,7 +46,7 @@ The [previous audit](milestones/v2.9.0-MILESTONE-AUDIT.md) left no open gaps. No
 ## Session Continuity
 
 Last Date: 2026-12-29T14:07:52.086Z
-Stopped At: Phase 29 context gathered
-Resume File: .planning/phases/29-publication-controls/29-CONTEXT.md
+Stopped At: Completed 29-01
+Resume File: .planning/phases/29-publication-controls/29-01-SUMMARY.md
 
 The organizer approved the [four choices](phases/29-publication-controls/29-BASELINE.md#decisions-after-the-baseline) before planning Phase 29. Cover save defaults, authority, changes after publication and linked posts. Phase 30 handles private review and imports, Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
