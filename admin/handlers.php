@@ -449,9 +449,9 @@ function gigpress_trash_row($id) {
 }
 
 // Keep one non-autoloaded record per trashed show. A later trash gets a different review token.
-function gigpress_save_show_undo(int $id, string $status, string $token): bool {
+function gigpress_save_show_undo(int $id, string $status, string $publication, string $token): bool {
 	$key = gigpress_show_undo_key($id);
-	$undo = array('owner' => get_current_user_id(), 'token' => $token, 'status' => $status);
+	$undo = array('owner' => get_current_user_id(), 'token' => $token, 'status' => $status, 'publication' => $publication);
 	return update_option($key, $undo, false) && get_option($key) === $undo;
 }
 
@@ -460,7 +460,9 @@ function gigpress_trash_identity($id, $row) {
 	if (!$row) return sprintf(__('Show #%d (no longer available)', 'gigpress'), $id);
 	$artist = $wpdb->get_var($wpdb->prepare('SELECT artist_name FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d', $row['show_artist_id']));
 	$venue = $wpdb->get_var($wpdb->prepare('SELECT venue_name FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d', $row['show_venue_id']));
-	return sprintf(__('Show #%1$d — %2$s — %3$s — %4$s', 'gigpress'), $id, $row['show_date'], $artist, $venue);
+	$performance = gigpress_list_statuses()[$row['show_status']] ?? __('Unavailable', 'gigpress');
+	return sprintf(__('Show #%1$d — %2$s — %3$s — %4$s — %5$s — %6$s', 'gigpress'), $id, $row['show_date'], $artist, $venue,
+		gigpress_publication_label($row['show_publication']), $performance);
 }
 
 function gigpress_trash_blocked($state, $message) {
@@ -503,7 +505,7 @@ function gigpress_trash_show_operation(?array $selection = null) {
 	$stage = $post['trash_stage'] ?? null;
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || ($post['gpaction'] ?? null) !== 'delete'
 		|| !in_array($stage, array('preview', 'confirm', 'cancel'), true)) return gigpress_trash_blocked($state, __('Open the show list and review your selection before confirming trash.', 'gigpress'));
-	if (!current_user_can($gpo['user_level'] ?? 'activate_plugins')) return gigpress_trash_blocked($state, __('Your account cannot change shows. Ask a site administrator for access.', 'gigpress'));
+	if (!gigpress_can_manage_shows()) return gigpress_trash_blocked($state, __('Your account cannot change shows. Ask a site administrator for access.', 'gigpress'));
 	$token = $post['trash_token'] ?? '';
 	if (!is_string($token) || ($stage !== 'preview' && !preg_match('/\A[A-Za-z0-9]{40}\z/', $token))) return gigpress_trash_blocked($state, __('This confirmation is invalid or expired. Review the shows again.', 'gigpress'));
 	$nonce = $stage === 'cancel' ? ($post['trash_cancel_nonce'] ?? ($post['_wpnonce'] ?? '')) : ($post['_wpnonce'] ?? '');
@@ -521,6 +523,7 @@ function gigpress_trash_show_operation(?array $selection = null) {
 		$intent = array('owner' => get_current_user_id(), 'expires' => time() + 900, 'ids' => $ids, 'state' => $state, 'rows' => array(), 'identities' => array());
 		foreach ($ids as $id) {
 			$intent['rows'][$id] = gigpress_trash_row($id);
+			if ($intent['rows'][$id] && !gigpress_can_change_show($intent['rows'][$id])) return gigpress_trash_blocked($state, gigpress_publication_denied());
 			$intent['identities'][$id] = gigpress_trash_identity($id, $intent['rows'][$id]);
 		}
 		$token = wp_generate_password(40, false, false);
@@ -549,8 +552,9 @@ function gigpress_trash_show_operation(?array $selection = null) {
 			if (!$row) { $result = 'missing'; $reason = __('This show no longer exists. Return to the list to reselect.', 'gigpress'); }
 			elseif ($row['show_status'] === 'deleted') { $result = 'already_trashed'; $reason = __('This show is already in trash; it was not changed.', 'gigpress'); }
 			elseif (!in_array($row['show_status'], array('active', 'soldout', 'cancelled'), true)) { $result = 'stale'; $reason = __('This show cannot be moved to trash in its current status. Open it and review the details.', 'gigpress'); }
-			elseif ($row !== $intent['rows'][$id]) { $result = 'stale'; $reason = __('This show changed since review. Open it and review the current details before retrying.', 'gigpress'); }
-			elseif (!gigpress_save_show_undo($id, $row['show_status'], $token)) { $result = 'failed'; $reason = __('The original show status could not be saved. The show was left unchanged.', 'gigpress'); }
+			elseif (!gigpress_can_change_show($row)) { $result = 'forbidden'; $reason = gigpress_publication_denied(); }
+			elseif (gigpress_review_publication_snapshot($row) !== gigpress_review_publication_snapshot($intent['rows'][$id])) { $result = 'stale'; $reason = __('This show changed since review. Open it and review the current details before retrying.', 'gigpress'); }
+			elseif (!gigpress_save_show_undo($id, $row['show_status'], $row['show_publication'], $token)) { $result = 'failed'; $reason = __('The original show status could not be saved. The show was left unchanged.', 'gigpress'); }
 			else {
 				$write = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), $row, array('%s'));
 				if ($write !== 1) delete_option(gigpress_show_undo_key($id));
@@ -573,7 +577,7 @@ function gigpress_trash_show_operation(?array $selection = null) {
 		}
 		foreach ($results as &$item) {
 			$available = gigpress_trash_row($item['show_id']);
-			$editable = $available && $available['show_status'] !== 'deleted';
+			$editable = $available && $available['show_status'] !== 'deleted' && gigpress_can_change_show($available);
 			$item['url'] = gigpress_list_url($state, $editable ? array('page' => 'gigpress/gigpress.php', 'gp_return' => '1', 'gpaction' => 'edit', 'show_id' => $item['show_id']) : array());
 			$item['link_text'] = $editable ? __('Edit show and review details', 'gigpress') : __('View list and reselect shows', 'gigpress');
 		}
@@ -1000,21 +1004,24 @@ function gigpress_undo_operation($type) {
 	if ($type === 'show') {
 		global $gpo;
 		$state = gigpress_list_state(wp_unslash($_GET));
-		if (!current_user_can($gpo['user_level'] ?? 'activate_plugins')) return gigpress_trash_blocked($state, __('Your account cannot restore shows. Ask a site administrator for access.', 'gigpress'));
+		if (!gigpress_can_manage_shows()) return gigpress_trash_blocked($state, __('Your account cannot restore shows. Ask a site administrator for access.', 'gigpress'));
 		$value = $_REQUEST['show_id'] ?? '';
 		$ids = is_string($value) ? gigpress_trash_selection(array('show_id' => explode(',', $value))) : false;
 		if (!$ids) return gigpress_trash_blocked($state, __('The restore selection is invalid. Return to the list and retry.', 'gigpress'));
 		$token = $_REQUEST['undo_token'] ?? '';
 		if (!is_string($token) || !preg_match('/\A[A-Za-z0-9]{40}\z/', $token)) return gigpress_trash_blocked($state, __('This Undo link cannot verify the original show status. No shows were restored.', 'gigpress'));
-		$restored = 0; $skipped = 0;
+		$restored = 0; $skipped = 0; $forbidden = false;
 		foreach ($ids as $id) {
 			$row = gigpress_trash_row($id);
 			if (!$row || $row['show_status'] !== 'deleted') { $skipped++; continue; }
+			if (!gigpress_can_change_show($row)) { $forbidden = true; $skipped++; continue; }
 			$key = gigpress_show_undo_key($id);
 			$undo = get_option($key);
-			if (!is_array($undo) || ($undo['owner'] ?? null) !== get_current_user_id() || ($undo['token'] ?? null) !== $token
+			// Pre-upgrade Undo records were always for published shows.
+			if (!is_array($undo) || ($undo['publication'] ?? 'published') !== $row['show_publication']
+				|| ($undo['owner'] ?? null) !== get_current_user_id() || ($undo['token'] ?? null) !== $token
 				|| !in_array($undo['status'] ?? null, array('active', 'soldout', 'cancelled'), true)) { $skipped++; continue; }
-			$write = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => $undo['status']), array('show_id' => $id, 'show_status' => 'deleted'), array('%s'), array('%d', '%s'));
+			$write = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => $undo['status']), $row, array('%s'));
 			$expected = $row; $expected['show_status'] = $undo['status'];
 			if ($write === 1 && gigpress_trash_row($id) === $expected) {
 				delete_option($key);
@@ -1024,6 +1031,7 @@ function gigpress_undo_operation($type) {
 		}
 		gigpress_list_query($state);
 		$summary = sprintf(_n('%s show restored.', '%s shows restored.', $restored, 'gigpress'), number_format_i18n($restored));
+		if ($forbidden) $summary .= ' ' . gigpress_publication_denied();
 		if ($skipped) {
 			$summary .= ' ' . sprintf(_n('%s show was skipped. It was already restored, missing or unavailable.',
 				'%s shows were skipped. They were already restored, missing or unavailable.', $skipped, 'gigpress'), number_format_i18n($skipped));

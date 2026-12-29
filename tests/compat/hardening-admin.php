@@ -53,5 +53,7 @@ function gigpress_hardening_admin() {
 	} finally {
 		wp_set_current_user($admin); update_option('gigpress_settings', $settings); $gpo = $original;
 	}
+	require_once __DIR__ . '/publication-changes.php';
+	$checks += gigpress_publication_change_checks($base);
 	return array('checks' => $checks);
 }

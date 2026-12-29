@@ -228,6 +228,12 @@ function gigpress_upgrade_preservation_run_show_lifecycle() {
 		&& (int) $copy['show_tour_id'] === (int) $source['show_tour_id']
 		&& (int) $copy['show_related'] === (int) $source['show_related'];
 
+	$ok = $ok && $source['show_publication'] === 'published' && $untouchedTrash['show_publication'] === 'published'
+		&& $edited['show_publication'] === 'draft' && $copy['show_publication'] === 'draft';
+	$release = array('gp_publication' => 'publish', 'gp_entry_ticket' => gigpress_entry_ticket($edited)) + $editRequest;
+	gigpress_upgrade_preservation_request('gigpress_update_show', $release, array(), $released);
+	$published = gigpress_upgrade_preservation_show_row($createdId);
+	$ok = $ok && $released['status'] === 'saved' && $published === array_replace($edited, array('show_publication' => 'published'));
 	$trashHtml = gigpress_upgrade_preservation_request('gigpress_delete_show', array('show_id' => array($createdId, $copyId)));
 	$trashedCreated = gigpress_upgrade_preservation_show_row($createdId);
 	$trashedCopy = gigpress_upgrade_preservation_show_row($copyId);
@@ -242,7 +248,8 @@ function gigpress_upgrade_preservation_run_show_lifecycle() {
 	gigpress_upgrade_preservation_request(function () { gigpress_undo('show'); }, $undo);
 	$restoredCreated = gigpress_upgrade_preservation_show_row($createdId);
 	$restoredCopy = gigpress_upgrade_preservation_show_row($copyId);
-	$ok = $ok && $restoredCreated['show_status'] === 'active' && $restoredCopy['show_status'] === 'active'
+	$ok = $ok && $restoredCreated === $published && $restoredCopy === $copy
+		&& $restoredCreated['show_status'] === 'active' && $restoredCopy['show_status'] === 'active'
 		&& (int) $restoredCreated['show_id'] === $createdId && (int) $restoredCopy['show_id'] === $copyId;
 
 	$beforeBlocked = $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS . ' ORDER BY show_id', ARRAY_A);
