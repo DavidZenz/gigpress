@@ -21,7 +21,7 @@ function gigpress_csv_export_state(array $request): array {
 function gigpress_csv_export_predicate(array $state): array {
 	global $wpdb;
 	$state = gigpress_csv_export_state($state);
-	$where = array("s.show_status <> 'deleted'", 's.show_artist_id = a.artist_id', 's.show_venue_id = v.venue_id');
+	$where = array(gigpress_public_show_sql(), 's.show_artist_id = a.artist_id', 's.show_venue_id = v.venue_id');
 	$params = array();
 	if ($state['scope'] === 'upcoming') { $where[] = 's.show_expire >= %s'; $params[] = GIGPRESS_NOW; }
 	if ($state['scope'] === 'past') { $where[] = 's.show_expire < %s'; $params[] = GIGPRESS_NOW; }
@@ -84,10 +84,7 @@ function gigpress_csv_export_authorized(): bool {
 }
 
 function gigpress_csv_user_can_manage(): bool {
-	global $gpo;
-	$capability = $gpo['user_level'] ?? 'edit_posts';
-	if (!is_string($capability) || $capability === '') $capability = 'edit_posts';
-	return current_user_can($capability);
+	return gigpress_can_manage_shows();
 }
 
 /** Bind a lossy download to the user, site, filters and counts displayed in the warning. */

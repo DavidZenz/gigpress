@@ -175,7 +175,7 @@ async function workflow(browser, js) {
     assert.equal(await page.locator('#gp_hh').inputValue(), 'na');
     assert.equal(await page.locator('#show_venue_id').inputValue(), '2');
     await page.locator('#show_price').fill('€42');
-    await go(page, 'Update show');
+    await go(page, 'Update public show');
     assert.match(await page.locator('#message').innerText(), /successfully updated/);
     assert.equal(await page.locator('#show_price').inputValue(), '€42');
     await page.goto(links[4]);

@@ -145,8 +145,11 @@ function gigpress_csv_selection_end(array $result, int $total): void {
 		<?php endif; ?>
 		<input type="hidden" name="selection_end" value="1" />
 		<div class="gp-csv-actions">
-			<?php if ($ready) : ?>
+			<?php if ($ready && gigpress_can_publish_shows()) : ?>
+				<p><?php esc_html_e('Imported shows become public immediately.', 'gigpress'); ?></p>
 				<button class="button button-primary" name="gpaction" value="import-confirm"><?php esc_html_e('Import selected rows', 'gigpress'); ?></button>
+			<?php elseif ($ready) : ?>
+				<p><?php echo esc_html(gigpress_publication_denied()); ?></p>
 			<?php endif; ?>
 			<?php if ($custom) : ?><button class="button" name="gpaction" value="import-back" formnovalidate><?php esc_html_e('Back to mapping', 'gigpress'); ?></button><?php endif; ?>
 			<button class="button" name="gpaction" value="import-cancel" formnovalidate><?php esc_html_e('Cancel review', 'gigpress'); ?></button>

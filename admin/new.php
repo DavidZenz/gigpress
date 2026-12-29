@@ -178,7 +178,7 @@ function gigpress_add() {
 	?>
 	<div class="wrap gigpress gigpress-entry">
 	<h1 id="gigpress-entry-heading"><?php echo esc_html($mode === 'update' ? __('Edit this show', 'gigpress') : __('Add a show', 'gigpress')); ?></h1>
-	<?php if ($mode === 'add' && !isset($_GET['gpaction'])) : ?>
+	<?php if ($mode === 'add' && $canPublish && !isset($_GET['gpaction'])) : ?>
 		<p class="gp-schedule-links">
 			<a href="<?php echo esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gp_schedule=dates')); ?>"><?php esc_html_e('Multiple dates', 'gigpress'); ?></a>
 			<a href="<?php echo esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gp_schedule=history')); ?>"><?php esc_html_e('Schedule history', 'gigpress'); ?></a>

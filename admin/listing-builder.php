@@ -4,8 +4,7 @@ require_once __DIR__ . '/../lib/listing-preview.php';
 require_once __DIR__ . '/listing-presets.php';
 
 function gigpress_listing_allowed(): bool {
-	$cap = get_option('gigpress_settings')['user_level'] ?? '';
-	return is_string($cap) && $cap !== '' && current_user_can($cap);
+	return gigpress_can_manage_shows();
 }
 
 /** Counts and copy are derived from the same validated snapshot for both submission modes. */

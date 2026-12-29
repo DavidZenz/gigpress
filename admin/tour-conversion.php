@@ -1,23 +1,30 @@
 <?php
 /* Recoverable, administrator-confirmed conversion of active tours into artists. */
 
+/** Pre-upgrade reviews described published shows. Preserve that exact representation. */
+function gigpress_tour_reference(array $row): array {
+	$ref = array('artist_id' => (int) $row['show_artist_id'], 'tour_id' => (int) $row['show_tour_id']);
+	if ($row['show_publication'] !== 'published') $ref['publication'] = $row['show_publication'];
+	return $ref;
+}
+
 function gigpress_tour_conversion_preview(array $tour_ids) {
 	global $wpdb;
 	$ids = array_values(array_unique(array_filter(array_map('absint', $tour_ids))));
 	if (!$ids) return array('status' => 'invalid', 'tours' => array(), 'fingerprint' => '');
 	$preview = array();
 	foreach ($ids as $tour_id) {
-		$tour = $wpdb->get_row($wpdb->prepare('SELECT tour_id, tour_name, tour_status FROM ' . GIGPRESS_TOURS . ' WHERE tour_id = %d', $tour_id), ARRAY_A);
+		$tour = $wpdb->get_row($wpdb->prepare('SELECT tour_id, tour_name, tour_status, tour_staged FROM ' . GIGPRESS_TOURS . ' WHERE tour_id = %d', $tour_id), ARRAY_A);
 		if (!$tour || $tour['tour_status'] !== 'active') continue;
-		$shows = $wpdb->get_results($wpdb->prepare('SELECT show_id, show_artist_id, show_tour_id, show_status FROM ' . GIGPRESS_SHOWS . ' WHERE show_tour_id = %d ORDER BY show_id', $tour_id), ARRAY_A);
+		$shows = $wpdb->get_results($wpdb->prepare('SELECT show_id, show_artist_id, show_tour_id, show_status, show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_tour_id = %d ORDER BY show_id', $tour_id), ARRAY_A);
 		$active = 0; $trashed = 0; $snapshot = array();
 		foreach ((array) $shows as $show) {
 			if ($show['show_status'] === 'deleted') $trashed++;
 			else $active++;
-			$snapshot[] = array('show_id' => (int) $show['show_id'], 'original' => array('artist_id' => (int) $show['show_artist_id'], 'tour_id' => (int) $show['show_tour_id']));
+			$snapshot[] = array('show_id' => (int) $show['show_id'], 'original' => gigpress_tour_reference($show));
 		}
 		$preview[] = array('tour_id' => (int) $tour_id, 'name' => (string) $tour['tour_name'], 'active_count' => $active,
-			'trashed_count' => $trashed, 'shows' => $snapshot);
+			'trashed_count' => $trashed, 'shows' => $snapshot) + ($tour['tour_staged'] ? array('staged' => true) : array());
 	}
 	$payload = array('owner' => get_current_user_id(), 'tours' => $preview);
 	return array('status' => count($preview) === count($ids) ? 'ready' : 'invalid', 'owner' => get_current_user_id(),
@@ -55,7 +62,8 @@ function gigpress_tour_conversion_cancel($token, $owner_id) {
 	return get_transient(gigpress_tour_conversion_intent_key($token)) === false;
 }
 
-function gigpress_tour_conversion_resolve_target($name, $create = true, $known_artist_id = 0) {
+function gigpress_tour_conversion_resolve_target($name, $create = true, $known_artist_id = 0, bool $staged = false) {
+	if ($create && !gigpress_can_publish_shows()) return array('status' => 'failed', 'reason' => 'not_authorized');
 	global $wpdb;
 	if (!is_string($name)) return array('status' => 'invalid');
 	$wpdb->last_error = '';
@@ -71,7 +79,7 @@ function gigpress_tour_conversion_resolve_target($name, $create = true, $known_a
 	$current_tour = (int) ($GLOBALS['gigpress_tour_conversion_current_tour'] ?? 0);
 	if (gigpress_tour_conversion_fault('insert-before', $current_tour)) return array('status' => 'failed', 'reason' => 'target_insert_failed');
 	$wpdb->last_error = '';
-	$insert = $wpdb->insert(GIGPRESS_ARTISTS, array('artist_name' => $name, 'artist_alpha' => preg_replace('/^the /iu', '', strtolower($name)), 'artist_url' => ''), array('%s', '%s', '%s'));
+	$insert = $wpdb->insert(GIGPRESS_ARTISTS, array('artist_name' => $name, 'artist_alpha' => preg_replace('/^the /iu', '', strtolower($name)), 'artist_url' => '', 'artist_staged' => (int) $staged), array('%s', '%s', '%s', '%d'));
 	if ($insert === false || $wpdb->last_error !== '' || (int) $wpdb->insert_id < 1) return array('status' => 'failed', 'reason' => 'target_insert_failed');
 	$created_id = (int) $wpdb->insert_id;
 	$wpdb->last_error = '';
@@ -177,8 +185,8 @@ function gigpress_tour_conversion_source_engine(): array {
 
 function gigpress_tour_conversion_current_show($show_id) {
 	global $wpdb;
-	$row = $wpdb->get_row($wpdb->prepare('SELECT show_artist_id, show_tour_id FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $show_id), ARRAY_A);
-	return $row ? array('artist_id' => (int) $row['show_artist_id'], 'tour_id' => (int) $row['show_tour_id']) : null;
+	$row = $wpdb->get_row($wpdb->prepare('SELECT show_artist_id, show_tour_id, show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $show_id), ARRAY_A);
+	return $row ? gigpress_tour_reference($row) : null;
 }
 
 function gigpress_tour_conversion_entry($intent, $tour) {
@@ -186,7 +194,7 @@ function gigpress_tour_conversion_entry($intent, $tour) {
 		'tour_id' => (int) $tour['tour_id'], 'tour_name' => (string) $tour['name'], 'source_fingerprint' => hash('sha256', serialize($tour)),
 		'target_artist_id' => 0, 'stage' => 'started', 'shows' => array(), 'errors' => array(), 'terminal' => false);
 	foreach ($tour['shows'] as $show) {
-		$original = array('artist_id' => (int) $show['original']['artist_id'], 'tour_id' => (int) $show['original']['tour_id']);
+		$original = $show['original'];
 		$entry['shows'][(int) $show['show_id']] = array('original' => $original,
 			'intended' => array('artist_id' => 0, 'tour_id' => 0), 'latest' => null, 'ownership' => 'unverified', 'write_applied' => false, 'readback' => false, 'error' => '');
 	}
@@ -195,6 +203,7 @@ function gigpress_tour_conversion_entry($intent, $tour) {
 
 function gigpress_tour_conversion_process_tour($intent, $tour) {
 	global $wpdb;
+	if (!gigpress_can_publish_shows()) return array('status' => 'failed', 'stage' => 'access', 'reason' => 'not_authorized');
 	$tour_id = (int) $tour['tour_id'];
 	if (!gigpress_tour_conversion_lock_refresh()) return array('status' => 'failed', 'stage' => 'lock', 'reason' => 'conversion_lock_lost', 'tour_id' => $tour_id);
 	$GLOBALS['gigpress_tour_conversion_current_tour'] = $tour_id;
@@ -204,7 +213,7 @@ function gigpress_tour_conversion_process_tour($intent, $tour) {
 	if (!isset($journal[$key]) && !gigpress_tour_conversion_journal_write($key, $entry)) return array('status' => 'failed', 'stage' => 'journal-start', 'reason' => 'journal_write_failed', 'tour_id' => $tour_id);
 	if (!empty($entry['terminal'])) return array('status' => 'complete', 'tour_id' => $tour_id, 'artist_id' => (int) $entry['target_artist_id']);
 	$wpdb->last_error = '';
-	$source = $wpdb->get_row($wpdb->prepare('SELECT tour_id, tour_name, tour_status FROM ' . GIGPRESS_TOURS . ' WHERE tour_id = %d', $tour_id), ARRAY_A);
+	$source = $wpdb->get_row($wpdb->prepare('SELECT tour_id, tour_name, tour_status, tour_staged FROM ' . GIGPRESS_TOURS . ' WHERE tour_id = %d', $tour_id), ARRAY_A);
 	if ($wpdb->last_error !== '') return array('status' => 'failed', 'stage' => 'source-check', 'reason' => 'source_read_failed', 'tour_id' => $tour_id);
 	if (!$source && in_array($entry['stage'] ?? '', array('references-reassigned', 'verification-pending', 'source-deleted'), true)) {
 		$verified = true;
@@ -219,12 +228,12 @@ function gigpress_tour_conversion_process_tour($intent, $tour) {
 			return array('status' => 'complete', 'tour_id' => $tour_id, 'artist_id' => (int) $entry['target_artist_id']);
 		}
 	}
-	if (!$source || $source['tour_name'] !== $tour['name'] || $source['tour_status'] !== 'active') return array('status' => 'failed', 'stage' => 'source-check', 'reason' => 'source_changed', 'tour_id' => $tour_id);
+	if (!$source || $source['tour_name'] !== $tour['name'] || $source['tour_status'] !== 'active' || (bool) $source['tour_staged'] !== !empty($tour['staged'])) return array('status' => 'failed', 'stage' => 'source-check', 'reason' => 'source_changed', 'tour_id' => $tour_id);
 	if ((int) $entry['target_artist_id'] > 0) $target = gigpress_tour_conversion_resolve_target($tour['name'], false, (int) $entry['target_artist_id']);
-	else $target = gigpress_tour_conversion_resolve_target($tour['name'], true);
+	else $target = gigpress_tour_conversion_resolve_target($tour['name'], true, 0, !empty($tour['staged']));
 	if (!in_array($target['status'] ?? '', array('created', 'reused'), true)) return array('status' => 'failed', 'stage' => 'target', 'reason' => $target['reason'] ?? ($target['status'] ?? 'target_failed'), 'tour_id' => $tour_id);
 	$entry['target_artist_id'] = (int) $target['artist_id'];
-	foreach ($entry['shows'] as $show_id => &$showState) $showState['intended'] = array('artist_id' => (int) $target['artist_id'], 'tour_id' => 0);
+	foreach ($entry['shows'] as $show_id => &$showState) $showState['intended'] = array('artist_id' => (int) $target['artist_id'], 'tour_id' => 0) + $showState['original'];
 	unset($showState);
 	$entry['stage'] = 'target-ready';
 	if (!gigpress_tour_conversion_journal_write($key, $entry)) return array('status' => 'failed', 'stage' => 'journal-target', 'reason' => 'journal_write_failed', 'tour_id' => $tour_id);
@@ -349,6 +358,9 @@ function gigpress_tour_conversion_confirm($token, $owner_id = null) {
 }
 
 function gigpress_tour_conversion_confirm_operation($token, $owner_id = null) {
+	if (!gigpress_can_publish_shows() || ($owner_id !== null && (int) $owner_id !== get_current_user_id())) {
+		return array('status' => 'rejected', 'reason' => 'not_authorized');
+	}
 	if ($owner_id === null) $owner_id = get_current_user_id();
 	$intent = gigpress_tour_conversion_get_intent($token, $owner_id);
 	if (!$intent) return array('status' => 'rejected', 'reason' => 'invalid_intent');
@@ -391,7 +403,7 @@ function gigpress_tour_conversion_confirm_operation($token, $owner_id = null) {
 }
 
 function gigpress_tour_conversion_dispatch() {
-	if (!gigpress_csv_user_can_manage()) return array('status' => 'rejected', 'reason' => 'not_authorized');
+	if (!gigpress_can_publish_shows()) return array('status' => 'rejected', 'reason' => 'not_authorized');
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !check_admin_referer('gigpress-tour-conversion', '_wpnonce', false)) return array('status' => 'rejected', 'reason' => 'invalid_nonce');
 	if (!gigpress_require_database_ready()) return array('status' => 'rejected', 'reason' => 'database_not_ready');
 	$action = sanitize_key(wp_unslash($_POST['gpaction'] ?? ''));
@@ -411,7 +423,7 @@ function gigpress_tour_conversion_dispatch() {
 function gigpress_tour_conversion_render_preview(array $intent) {
 	if (($intent['status'] ?? '') !== 'ready' && empty($intent['token'])) return;
 	echo '<section class="gigpress-tour-conversion-preview"><h3>' . esc_html__('Review tour conversion', 'gigpress') . '</h3>';
-	echo '<p>' . esc_html__('Confirm to reassign the listed shows to artists and remove each source tour only after verification. Cancel leaves show and tour records unchanged.', 'gigpress') . '</p><ul>';
+	echo '<p>' . esc_html__('Confirm to reassign the listed shows to artists and remove each source tour only after verification. Drafts stay private. Cancel leaves show and tour records unchanged.', 'gigpress') . '</p><ul>';
 	foreach ($intent['tours'] as $tour) echo '<li>' . esc_html($tour['name']) . ' — ' . esc_html(sprintf(__('%d active and %d trashed show references', 'gigpress'), $tour['active_count'], $tour['trashed_count'])) . '</li>';
 	echo '</ul><form method="post" action="' . esc_url(admin_url('admin.php?page=gigpress-artists')) . '">';
 	wp_nonce_field('gigpress-tour-conversion'); echo '<input type="hidden" name="conversion_token" value="' . esc_attr($intent['token']) . '" />';

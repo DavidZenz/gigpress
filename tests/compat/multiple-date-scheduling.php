@@ -16,6 +16,7 @@ function gigpress_dates_send(string $command, array $record = array(), array $in
 }
 
 function gigpress_dates_checks(array $request): array {
+    require_once __DIR__ . '/publication-permissions.php';
     $method = $_SERVER['REQUEST_METHOD'] ?? null;
     $original = array($_GET, $_POST, $_REQUEST);
     $tz = get_option('timezone_string');
@@ -205,6 +206,8 @@ function gigpress_dates_recovery_checks(array $report, array $another): array {
     $checks['dates_wrong_site_refused'] = !gigpress_bulk_read($report['token'], false, 'dates') && isset(gigpress_dates_send('view', $report)['error']);
     gigpress_bulk_save($report);
     $before = gigpress_administration_entry_snapshot();
+    $denied = gigpress_test_without_publish(static fn() => gigpress_dates_send('retry', $report));
+    $checks['publication_multiple_retry_blocked'] = isset($denied['error']) && $before === gigpress_administration_entry_snapshot();
     $first = gigpress_dates_send('retry', $report)['record'];
     $cancelled = gigpress_dates_send('cancel', $first);
     $checks['dates_retry_cancel'] = ($cancelled['record'] ?? null) === $report
@@ -352,6 +355,8 @@ function gigpress_dates_confirm_checks(array $input, array $weekly, string $othe
     $before = gigpress_administration_entry_snapshot();
     $review = gigpress_dates_send('update_3', $page['record'], array('venue' => $otherVenue, 'clock' => '00:00:00'))['record'];
     $review = gigpress_dates_send('update_4', $review, array('venue' => $otherVenue, 'clock' => ''))['record'];
+    $denied = gigpress_test_without_publish(static fn() => gigpress_dates_send('confirm', $review));
+    $checks['publication_multiple_confirm_blocked'] = isset($denied['error']) && $before === gigpress_administration_entry_snapshot();
     $response = gigpress_dates_send('confirm', $review);
     if (!isset($response['record'])) {
         $checks['dates_saved_twelve'] = false;
@@ -361,6 +366,7 @@ function gigpress_dates_confirm_checks(array $input, array $weekly, string $othe
     $ids = array_column($report['rows'], 'show_id');
     $after = gigpress_administration_entry_snapshot();
     $created = array_values(array_filter($after['shows'], static fn($show) => in_array((int) $show['show_id'], $ids, true)));
+    $checks['publication_multiple_public'] = array_column($created, 'show_publication') === array_fill(0, 12, 'published');
     $checks['dates_saved_twelve'] = count($ids) === 12 && count(array_unique($ids)) === 12
         && count($after['shows']) === count($before['shows']) + 12 && count($created) === 12
         && array_column($created, 'show_date') === array_column($review['rows'], 'date')
@@ -389,6 +395,7 @@ function gigpress_dates_confirm_checks(array $input, array $weekly, string $othe
     $checks['dates_copy_unchanged'] = str_contains($copy['html'], 'name="gpaction" value="add"') && !str_contains($copy['html'], 'name="show_id"')
         && str_contains($copy['html'], $created[3]['show_date']) && $after === gigpress_administration_entry_snapshot();
     $edit = gigpress_administration_entry_request(array_merge($request, array('gpaction' => 'update', 'show_id' => (string) $ids[3],
+        'gp_publication' => 'update', 'gp_entry_ticket' => gigpress_entry_ticket($created[3]),
         'show_date' => $created[3]['show_date'], 'show_notes' => 'One independent show.')));
     $edited = gigpress_administration_entry_snapshot();
     $siblings = static fn($snapshot) => array_values(array_filter($snapshot['shows'], static fn($row) => (int) $row['show_id'] !== $ids[3]));

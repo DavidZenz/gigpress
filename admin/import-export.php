@@ -75,8 +75,8 @@ function gigpress_import_export() {
 
 	$state = gigpress_csv_export_state($_GET);
 	$selection = gigpress_csv_export_selection($state, false);
-	$artists = fetch_gigpress_artists();
-	$tours = fetch_gigpress_tours();
+	$artists = fetch_gigpress_artists(true);
+	$tours = fetch_gigpress_tours(true);
 	$artistLabel = __('All artists', 'gigpress');
 	$tourLabel = __('All tours', 'gigpress');
 	foreach ((array) $artists as $artist) if ((int) $artist->artist_id === $state['artist_id']) $artistLabel = $artist->artist_name;
@@ -88,6 +88,8 @@ function gigpress_import_export() {
 		<h2><?php esc_html_e('Import/Export', 'gigpress'); ?></h2>
 		<section class="gp-csv-section gp-import-panel" aria-labelledby="gp-csv-import-heading">
 			<h3 id="gp-csv-import-heading"><?php esc_html_e('Import', 'gigpress'); ?></h3>
+			<p><?php echo esc_html(gigpress_can_publish_shows() ? __('A confirmed import creates public shows.', 'gigpress')
+				: __('You can preview a file. Ask a publisher to review and import it as public shows.', 'gigpress')); ?></p>
 			<?php if (isset($importResult['custom'])) :
 				gigpress_csv_render_custom($importResult);
 			else : ?>
@@ -132,7 +134,7 @@ function gigpress_import_export() {
 		</section>
 		<section class="gp-csv-section gp-export-panel" aria-labelledby="gp-csv-export-heading">
 			<h3 id="gp-csv-export-heading"><?php esc_html_e('Export', 'gigpress'); ?></h3>
-			<p><?php esc_html_e('Download matching show records as a CSV file for transfer to another GigPress installation.', 'gigpress'); ?></p>
+			<p><?php esc_html_e('Download matching public shows for transfer to another GigPress installation. Drafts are excluded.', 'gigpress'); ?></p>
 			<p><?php esc_html_e('The matching show count updates when you change a filter.', 'gigpress'); ?></p>
 			<p class="gp-csv-spreadsheet-note"><?php esc_html_e('Spreadsheet apps may interpret some CSV values when a file is opened directly. For exact values, import selected columns as text.', 'gigpress'); ?></p>
 			<?php if (isset($_GET['export_notice']) && $_GET['export_notice'] === 'no_matches') : ?><div class="notice notice-info" role="status"><p><?php esc_html_e('No shows match these export filters', 'gigpress'); ?>.</p></div><?php endif; ?>

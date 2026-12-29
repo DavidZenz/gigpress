@@ -214,6 +214,7 @@ function gigpress_schedule_comparison(array $record): void {
 	gigpress_schedule_rows($record);
 	echo '<div id="gp-dates-actions" tabindex="-1" class="gp-bulk-actions">';
 	if ($ready && !$invalid) {
+		echo '<p>' . esc_html__('These shows become public immediately when you confirm.', 'gigpress') . '</p>';
 		gigpress_schedule_button('confirm', sprintf(_n('Create %d show', 'Create %d shows', $ready, 'gigpress'), $ready), $record, true);
 	}
 	if (!isset($record['parent'])) gigpress_schedule_button('correct', __('Edit schedule', 'gigpress'), $record);
@@ -267,8 +268,8 @@ function gigpress_schedule_history_screen(): void {
 
 function gigpress_schedule_screen(): array|WP_Error {
 	global $wpdb;
-	if (!gigpress_listing_allowed()) {
-		echo '<p>' . esc_html__('You do not have permission to schedule shows.', 'gigpress') . '</p>';
+	if (!gigpress_can_publish_shows()) {
+		echo '<p>' . esc_html__('Creating multiple dates publishes them immediately. You need GigPress access and permission to publish posts.', 'gigpress') . '</p>';
 		return gigpress_schedule_invalid();
 	}
 	$previous = $wpdb->suppress_errors(true);

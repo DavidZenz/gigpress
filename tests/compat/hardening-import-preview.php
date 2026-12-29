@@ -34,7 +34,15 @@ function gigpress_hardening_import_preview() {
 		wp_set_current_user($user);
 		$forged = $review; $forged['token'] = str_repeat('a', 48); $confirm($forged);
 		$checks['modified_token_writes_nothing'] = $snapshot() === $before;
+		require_once __DIR__ . '/publication-permissions.php';
+		$pending = get_user_meta($user, $key, true);
+		$denied = gigpress_test_without_publish(static fn() => $confirm($review));
+		$checks['publication_import_rechecks_access'] = !empty($denied['file_error']) && $snapshot() === $before && get_user_meta($user, $key, true) === $pending;
+		$prepared = gigpress_csv_validate_record($base, 2, false);
+		$denied = gigpress_test_without_publish(static fn() => gigpress_csv_persist_record($prepared));
+		$checks['publication_direct_import_blocked'] = $denied['group'] === 'failed' && $snapshot() === $before;
 		$result = $confirm($review); $after = $snapshot();
+		$checks['publication_import_public'] = $wpdb->get_var('SELECT show_publication FROM ' . GIGPRESS_SHOWS . ' ORDER BY show_id DESC LIMIT 1') === 'published';
 		$checks['confirmation_imports_only_ready_row_with_exact_seconds'] = $result['counts']['imported'] === 1 && (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . GIGPRESS_SHOWS . ' WHERE show_time = %s AND show_id = %d', '19:30:11', $result['records']['imported'][0]['show_id'])) === 1;
 		$checks['confirmation_preserves_literal_backslashes'] = $wpdb->get_var($wpdb->prepare('SELECT show_notes FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $result['records']['imported'][0]['show_id'])) === $base['Notes'];
 		$replay = $confirm($review);

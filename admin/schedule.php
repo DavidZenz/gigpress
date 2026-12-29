@@ -138,6 +138,7 @@ function gigpress_schedule_submit(array $post): array|WP_Error {
 	if (!is_string($command) || !is_string($commands[$command]) || ($input && !preg_match('/\A(review|cancel|back|(?:reset|update)_\d{1,2})\z/', $command))
 		|| !wp_verify_nonce($commands[$command], gigpress_schedule_action($command, $token))) return gigpress_schedule_invalid();
 	return gigpress_with_data_lock(static function () use ($token, $command, $input) {
+		if (!gigpress_can_publish_shows()) return new WP_Error('publication', gigpress_publication_denied());
 		$record = $token === '' ? array() : gigpress_bulk_read($token, false, 'dates');
 		if ($token !== '' && !$record) return gigpress_schedule_invalid();
 		return gigpress_schedule_dispatch($command, $record, $input);

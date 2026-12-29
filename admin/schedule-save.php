@@ -2,10 +2,11 @@
 /** Insert just one ready performance. The surrounding transaction holds the site and destination locks. */
 function gigpress_schedule_insert(array $shared, array $row): int {
 	global $wpdb;
+	if (!gigpress_can_publish_shows()) throw new RuntimeException('publication_denied');
 	$fields = array('show_artist_id', 'show_tour_id', 'show_related', 'show_status', 'show_price',
 		'show_ages', 'show_tix_phone', 'show_tix_url', 'show_external_url', 'show_notes');
 	if (count($shared) !== count($fields) || array_diff_key($shared, array_flip($fields))) throw new RuntimeException('invalid_schedule');
-	$show = $shared + array('show_venue_id' => $row['venue'], 'show_date' => $row['date'], 'show_time' => $row['time'],
+	$show = $shared + array('show_publication' => 'published', 'show_venue_id' => $row['venue'], 'show_date' => $row['date'], 'show_time' => $row['time'],
 		'show_timezone' => $row['timezone'] ?? '',
 		'show_multi' => $row['date'] !== $row['end'] ? '1' : '0', 'show_expire' => $row['end']);
 	// A replacement wpdb connection cannot own the original transaction and advisory lock.
@@ -39,6 +40,7 @@ function gigpress_schedule_insert(array $shared, array $row): int {
 
 /** Commit the single-use review and verified outcome with its shows. Never create related entities. */
 function gigpress_schedule_confirm(array $record): array|WP_Error {
+	if (!gigpress_can_publish_shows()) return new WP_Error('publication', gigpress_publication_denied());
 	$states = array_column($record['rows'], 'state');
 	if (!in_array('ready', $states, true) || in_array('invalid', $states, true)) return gigpress_schedule_invalid();
 	if ($record['timezone'] !== wp_timezone_string() && !array_filter(array_column($record['rows'], 'timezone'), 'strlen')) {
@@ -84,6 +86,7 @@ function gigpress_schedule_compact_report(array $report): array {
 
 /** Only failed occurrences from this report can enter a second review. */
 function gigpress_schedule_retry(array $report): array|WP_Error {
+	if (!gigpress_can_publish_shows()) return new WP_Error('publication', gigpress_publication_denied());
 	$rows = gigpress_schedule_failures($report);
 	if (!$rows || ($report['timezone'] !== wp_timezone_string() && !array_filter(array_column($rows, 'timezone'), 'strlen'))) return gigpress_schedule_invalid();
 	foreach ($rows as &$row) {

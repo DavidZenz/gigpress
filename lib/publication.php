@@ -1,7 +1,9 @@
 <?php
 /** The shared workspace uses the configured capability, including stricter site settings. */
 function gigpress_can_manage_shows(): bool {
-	$cap = get_option('gigpress_settings')['user_level'] ?? '';
+	$settings = get_option('gigpress_settings');
+	if (!is_array($settings)) return false;
+	$cap = array_key_exists('user_level', $settings) ? $settings['user_level'] : 'edit_posts';
 	return is_string($cap) && $cap !== '' && current_user_can($cap);
 }
 

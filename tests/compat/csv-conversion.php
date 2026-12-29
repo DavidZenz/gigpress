@@ -31,6 +31,7 @@ function gigpress_csv_conversion_case($case) {
 	$showIds = array();
 	foreach (array(0, 1, 3) as $tourIndex) {
 		foreach ($fixture['shows'] as $show) {
+			$show['show_publication'] = 'published';
 			$show['show_date'] = '2033-04-05';
 			$show['show_time'] = '00:00:01';
 			$show['show_expire'] = '2033-04-05';
@@ -79,6 +80,10 @@ function gigpress_csv_conversion_case($case) {
 	$checks['invalid_intent_rejected'] = ($invalidIntent['status'] ?? '') === 'rejected';
 	if (!empty($expired['token'])) delete_transient(gigpress_tour_conversion_intent_key($expired['token']));
 	$singleIntent = gigpress_tour_conversion_intent(gigpress_tour_conversion_preview(array($tourIds[1])));
+	require_once __DIR__ . '/publication-permissions.php';
+	$beforePublish = gigpress_csv_conversion_snapshot();
+	$denied = gigpress_test_without_publish(static fn() => gigpress_tour_conversion_confirm($singleIntent['token']));
+	$checks['publication_conversion_rechecks_authority'] = $denied['status'] === 'rejected' && gigpress_csv_conversion_snapshot() === $beforePublish;
 	$confirmed = !empty($singleIntent['token']) ? gigpress_tour_conversion_confirm($singleIntent['token'], get_current_user_id()) : array();
 	$retryConfirm = !empty($singleIntent['token']) ? gigpress_tour_conversion_confirm($singleIntent['token'], get_current_user_id()) : array();
 	$checks['explicit_confirm_completes_once'] = ($confirmed['status'] ?? '') === 'complete' && count($confirmed['completed'] ?? array()) === 1;
@@ -101,6 +106,16 @@ function gigpress_csv_conversion_snapshot() {
 function gigpress_csv_conversion_retry_checks($tourIds, $showIds) {
 	global $wpdb;
 	$checks = array();
+	$fixture = gigpress_csv_conversion_reset_fixture();
+	$privateTour = $fixture['tour_ids'][1];
+	$wpdb->update(GIGPRESS_TOURS, array('tour_staged' => 1), array('tour_id' => $privateTour));
+	$wpdb->update(GIGPRESS_SHOWS, array('show_publication' => 'draft'), array('show_tour_id' => $privateTour));
+	$intent = gigpress_tour_conversion_intent(gigpress_tour_conversion_preview(array($privateTour)));
+	$result = gigpress_tour_conversion_confirm($intent['token']);
+	$target = (int) $wpdb->get_var($wpdb->prepare('SELECT show_artist_id FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $fixture['show_ids'][1][0]));
+	$checks['publication_conversion_private'] = $result['status'] === 'complete' && $target > 0
+		&& !gigpress_selection_names(array('artist' => array($target)))
+		&& (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . GIGPRESS_SHOWS . " WHERE show_artist_id=%d AND show_publication='draft'", $target)) === 2;
 	$faultCases = array('insert-before', 'insert-after', 'update-before', 'update-after', 'show-readback', 'delete-before', 'delete-after');
 	$faultOutcomes = array();
 	foreach ($faultCases as $faultStage) {
@@ -144,6 +159,9 @@ function gigpress_csv_conversion_retry_checks($tourIds, $showIds) {
 	};
 	$partial = gigpress_tour_conversion_confirm($intent['token'], get_current_user_id());
 	unset($GLOBALS['gigpress_tour_conversion_test_fault']);
+	$beforeRetry = gigpress_csv_conversion_snapshot();
+	$denied = gigpress_test_without_publish(static fn() => gigpress_tour_conversion_confirm($intent['token']));
+	$checks['publication_conversion_retry_blocked'] = $denied['status'] === 'rejected' && gigpress_csv_conversion_snapshot() === $beforeRetry;
 	$otherRelation = array('show_artist_id' => $fixture['artist_ids'][0], 'show_tour_id' => $fixture['tour_ids'][0]);
 	$wpdb->update(GIGPRESS_SHOWS, $otherRelation, array('show_id' => $ownedShowId), array('%d', '%d'), array('%d'));
 	$retry = gigpress_tour_conversion_confirm($intent['token'], get_current_user_id());
@@ -291,7 +309,7 @@ function gigpress_csv_conversion_reset_fixture() {
 	foreach ($fixture['tours'] as $tour) { $wpdb->insert(GIGPRESS_TOURS, $tour); $tourIds[] = (int) $wpdb->insert_id; }
 	$showIds = array();
 	foreach (array(0, 1, 3) as $tourIndex) foreach ($fixture['shows'] as $show) {
-		$show = array_merge(array('show_date' => '2033-04-05', 'show_time' => '00:00:01', 'show_expire' => '2033-04-05', 'show_multi' => 0), $show);
+		$show = array_merge(array('show_publication' => 'published', 'show_date' => '2033-04-05', 'show_time' => '00:00:01', 'show_expire' => '2033-04-05', 'show_multi' => 0), $show);
 		$show['show_tour_id'] = $tourIds[$tourIndex]; $wpdb->insert(GIGPRESS_SHOWS, $show); $showIds[$tourIndex][] = (int) $wpdb->insert_id;
 	}
 	return array('artist_ids' => $artistIds, 'tour_ids' => $tourIds, 'show_ids' => $showIds);

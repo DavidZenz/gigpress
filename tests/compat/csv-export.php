@@ -21,7 +21,14 @@ function gigpress_csv_export_case($case) {
 			$created = array();
 			foreach (array($past, $soon, $later) as $index => $row) $created[] = gigpress_csv_persist_record(gigpress_csv_validate_record($row, $index + 2, false));
 			$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'deleted'), array('show_id' => (int) $created[2]['show_id']));
+			$private = $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $created[1]['show_id']), ARRAY_A);
+			unset($private['show_id'], $private['show_publication']);
+			$private['show_notes'] = 'Private CSV sentinel';
+			$insert = $wpdb->insert(GIGPRESS_SHOWS, $private);
 			$all = gigpress_csv_export_selection($default);
+			$checks['publication_export_excludes_drafts'] = $insert === 1 && gigpress_csv_export_selection($default, false)['count'] === 2
+				&& !str_contains(gigpress_csv_export_encode($all['rows']), 'Private CSV sentinel')
+				&& !str_contains(wp_json_encode(gigpress_csv_export_selection($default, true, true)), 'Private CSV sentinel');
 			$upcoming = gigpress_csv_export_selection(gigpress_csv_export_state(array('scope' => 'upcoming')));
 			$pastOnly = gigpress_csv_export_selection(gigpress_csv_export_state(array('scope' => 'past')));
 			$artistId = (int) $created[1]['artist_id']; $tourId = (int) $created[1]['tour_id'];
@@ -46,7 +53,9 @@ function gigpress_csv_export_case($case) {
 			$configuredCapability = 'gigpress_csv_export_manager';
 			if ($managerUser) $managerUser->add_cap($configuredCapability);
 			$previousLevel = $gpo['user_level'] ?? null;
+			$stored = get_option('gigpress_settings');
 			$gpo['user_level'] = $configuredCapability;
+			update_option('gigpress_settings', array('user_level' => $configuredCapability) + $stored);
 			wp_set_current_user((int) $manager);
 			$_POST = array('_wpnonce' => wp_create_nonce('gigpress-action'), 'artist_id' => '-1', 'tour_id' => '-1', 'scope' => '-1'); $_REQUEST = $_POST;
 			ob_start(); $managerDownload = gigpress_export(); $managerOutput = ob_get_clean();
@@ -70,6 +79,7 @@ function gigpress_csv_export_case($case) {
 			$editorId = wp_insert_user(array('user_login' => 'csv-export-editor-' . wp_generate_password(12, false, false), 'user_pass' => wp_generate_password(24), 'role' => 'editor'));
 			$editorId = is_wp_error($editorId) ? 0 : (int) $editorId;
 			unset($gpo['user_level']);
+			update_option('gigpress_settings', array_diff_key($stored, array('user_level' => true)));
 			wp_set_current_user($editorId);
 			$editorDefaultAllowed = $editorId > 0 && current_user_can('edit_posts') && !current_user_can('manage_options') && gigpress_csv_user_can_manage();
 			$_POST = array('_wpnonce' => wp_create_nonce('gigpress-action'), 'artist_id' => '-1', 'tour_id' => '-1', 'scope' => '-1'); $_REQUEST = $_POST;
@@ -90,6 +100,7 @@ function gigpress_csv_export_case($case) {
 				&& strpos($editorImportOutput, 'not authorized') === false;
 			$deniedUser = wp_insert_user(array('user_login' => 'csv-export-denied-' . wp_generate_password(12, false, false), 'user_pass' => wp_generate_password(24), 'role' => 'subscriber'));
 			$gpo['user_level'] = $configuredCapability;
+			update_option('gigpress_settings', array('user_level' => $configuredCapability) + $stored);
 			wp_set_current_user((int) $deniedUser);
 			$_POST = array('_wpnonce' => wp_create_nonce('gigpress-action'), 'artist_id' => '-1', 'tour_id' => '-1', 'scope' => '-1'); $_REQUEST = $_POST;
 			ob_start(); $deniedDownload = gigpress_export(); $deniedOutput = ob_get_clean();
@@ -113,6 +124,7 @@ function gigpress_csv_export_case($case) {
 			$checks['unconfigured_user_cannot_preview'] = (bool) $deniedPreviewPassed;
 			$checks['configured_gigpress_manager_can_preview_and_download_while_denied_user_cannot'] = (bool) $managerAllowed
 				&& (bool) $managerPreviewPassed && (bool) $deniedExportPassed && (bool) $deniedPreviewPassed;
+			update_option('gigpress_settings', $stored);
 			if ($previousLevel === null) unset($gpo['user_level']); else $gpo['user_level'] = $previousLevel;
 			wp_set_current_user($admin->ID);
 		}

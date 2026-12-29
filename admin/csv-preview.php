@@ -108,6 +108,9 @@ function gigpress_csv_confirm_preview(): array {
 	$nonce = is_string($_POST['_wpnonce'] ?? null) ? wp_unslash($_POST['_wpnonce']) : '';
 	$token = is_string($_POST['review_token'] ?? null) ? wp_unslash($_POST['review_token']) : '';
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !in_array($_POST['gpaction'] ?? '', GIGPRESS_CSV_REVIEW_ACTIONS, true) || !gigpress_csv_user_can_manage() || !wp_verify_nonce($nonce, 'gigpress-csv-confirm') || !preg_match('/\A[a-zA-Z0-9]{48}\z/', $token)) return $failure();
+	if ($_POST['gpaction'] === 'import-confirm' && !gigpress_can_publish_shows()) {
+		return gigpress_csv_import_result(array(), array('reason' => gigpress_publication_denied(), 'next_step' => __('Ask a publisher to review the import.', 'gigpress')));
+	}
 	$user = get_current_user_id(); $key = gigpress_csv_preview_key();
 	$review = get_user_meta($user, $key, true);
 	if ($review === '') {
