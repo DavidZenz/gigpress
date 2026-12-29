@@ -872,6 +872,7 @@ if (in_array((getenv('COMPAT_PURPOSE') ?: 'activation-menu'), array('csv-roundtr
             list($year, $month, $day) = array_map('intval', explode('-', $future));
             $_POST = array(
                 '_wpnonce' => wp_create_nonce('gigpress-action'), 'show_id' => $show->show_id,
+                'gp_publication' => 'update', 'gp_entry_ticket' => gigpress_entry_ticket((array) $show),
                 'gp_yy' => $year, 'gp_mm' => $month, 'gp_dd' => $day, 'gp_hh' => 'na', 'gp_min' => 'na',
                 'show_price' => $show->show_price, 'show_tix_url' => $show->show_tix_url, 'show_tix_phone' => $show->show_tix_phone,
                 'show_external_url' => $show->show_external_url, 'show_ages' => $show->show_ages, 'show_notes' => $show->show_notes,

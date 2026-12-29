@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/tour-conversion.php';
 require_once __DIR__ . '/timezones.php';
+require_once __DIR__ . '/entry-publication.php';
 require_once __DIR__ . '/permanent-delete.php';
 
 function gigpress_require_database_ready() {
@@ -104,13 +105,13 @@ function gigpress_show_validate($raw, $mode, $normalized = null, ?array &$clock 
 	}
 	if (isset($raw['gpaction']) && $raw['gpaction'] !== $mode) $errors['gpaction'] = __('This form action is invalid. Open Add a show or Edit from the show list and retry.', 'gigpress');
 	$clock = gigpress_show_clock($raw, $existing ?? gigpress_entry_existing($raw), $errors);
-	$errors += gigpress_show_details_errors($raw, $normalized);
+	$errors += gigpress_show_details_errors($raw, $normalized, $existing);
 	if ($mode === 'update' && (!preg_match('/\A[1-9][0-9]*\z/', $raw['show_id'] ?? '') || strlen($raw['show_id'] ?? '') > 18)) $errors['show_id'] = __('The show identity is invalid. Open it again from the show list.', 'gigpress');
 	return $errors;
 }
 
 /** A schedule validates each clock separately. Do not invent a time for its shared fields. */
-function gigpress_show_details_errors(array $raw, ?array $normalized = null): array {
+function gigpress_show_details_errors(array $raw, ?array $normalized = null, ?array $existing = null): array {
 	global $wpdb;
 	$normalized ??= gigpress_show_normalized_required_fields($raw);
 	$errors = array();
@@ -135,7 +136,7 @@ function gigpress_show_details_errors(array $raw, ?array $normalized = null): ar
 			continue;
 		} elseif (!preg_match('/\A[1-9][0-9]*\z/', $value) || strlen($value) > 18 || !$wpdb->get_var($wpdb->prepare('SELECT ' . $column . ' FROM ' . $table . ' WHERE ' . $column . ' = %d', $value))) {
 			$errors[$field] = __('Select an existing entry or choose Add a new entry.', 'gigpress');
-		} elseif ($kind === 'post' && !current_user_can('edit_post', (int) $value)) {
+		} elseif ($kind === 'post' && (int) ($existing['show_related'] ?? 0) !== (int) $value && !current_user_can('edit_post', (int) $value)) {
 			$errors[$field] = __('Choose a WordPress post your account can edit, or choose None.', 'gigpress');
 		}
 	}
@@ -167,18 +168,18 @@ function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized
 		}
 		if ($kind === 'artist') {
 			$name = $normalized['artist_name'];
-			$data = array('artist_name' => $name, 'artist_alpha' => preg_replace('/^the /iu', '', strtolower($name)), 'artist_url' => wp_kses_post(trim($raw['artist_url'] ?? '')));
+			$data = array('artist_staged' => 1, 'artist_name' => $name, 'artist_alpha' => preg_replace('/^the /iu', '', strtolower($name)), 'artist_url' => wp_kses_post(trim($raw['artist_url'] ?? '')));
 			$write = $wpdb->insert(GIGPRESS_ARTISTS, $data);
 			$id = $write === false ? 0 : (int) $wpdb->insert_id;
 		} elseif ($kind === 'venue') {
-			$data = array('venue_timezone' => $raw['venue_timezone'] ?? '');
+			$data = array('venue_staged' => 1, 'venue_timezone' => $raw['venue_timezone'] ?? '');
 			foreach (array('venue_name', 'venue_address', 'venue_city', 'venue_state', 'venue_postal_code', 'venue_country', 'venue_url', 'venue_phone') as $key) {
 				$data[$key] = $normalized[$key] ?? ($key === 'venue_url' ? wp_kses_post(trim($raw[$key] ?? '')) : sanitize_text_field(trim($raw[$key] ?? '')));
 			}
 			$write = $wpdb->insert(GIGPRESS_VENUES, $data);
 			$id = $write === false ? 0 : (int) $wpdb->insert_id;
 		} elseif ($kind === 'tour') {
-			$write = $wpdb->insert(GIGPRESS_TOURS, array('tour_name' => $normalized['tour_name']));
+			$write = $wpdb->insert(GIGPRESS_TOURS, array('tour_staged' => 1, 'tour_name' => $normalized['tour_name']));
 			$id = $write === false ? 0 : (int) $wpdb->insert_id;
 		} else {
 			$postType = get_post_type_object('post');
@@ -186,14 +187,14 @@ function gigpress_prepare_show_fields($context = 'new', $raw = null, $normalized
 				$prepared['field_errors']['show_related'] = __('Your account cannot create WordPress posts.', 'gigpress');
 				return $prepared;
 			}
-			$postStatus = current_user_can($postType->cap->publish_posts) ? 'publish' : 'draft';
+			// Even an explicit public submission can still fail at the show write.
 			$artist = $wpdb->get_var($wpdb->prepare('SELECT artist_name FROM ' . GIGPRESS_ARTISTS . ' WHERE artist_id = %d', $show['show_artist_id']));
 			$venue = $wpdb->get_row($wpdb->prepare('SELECT venue_name, venue_city FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d', $show['show_venue_id']), ARRAY_A);
 			$title = strip_tags(trim($raw['show_related_title'] ?? $gpo['default_title']));
 			$title = str_replace(array('%date%', '%long_date%', '%artist%', '%venue%', '%city%'), array(mysql2date($gpo['date_format'], $date), mysql2date($gpo['date_format_long'], $date), $artist, $venue['venue_name'], $venue['venue_city']), $title);
 			$postDates = gigpress_related_post_dates($clock, ($raw['show_related_date'] ?? $gpo['related_date']) === 'show');
 			$write = wp_insert_post(wp_slash($postDates + array('post_title' => $title, 'post_category' => array($gpo['related_category']),
-				'post_status' => $postStatus, 'post_content' => '')), true);
+				'post_status' => 'draft', 'post_content' => '')), true);
 			$id = is_wp_error($write) ? 0 : (int) $write;
 		}
 		if ($id === 0) {
@@ -224,8 +225,9 @@ function gigpress_show_save_operation($mode) {
 	$raw = gigpress_show_raw_state();
 	$outcome = array('status' => 'invalid', 'mode' => $mode, 'raw_state' => $raw, 'field_errors' => array(), 'system_errors' => array(), 'created_ids' => gigpress_show_completed_ids($raw));
 	$gpo = get_option('gigpress_settings');
-	if (!current_user_can($gpo['user_level'])) {
+	if (!gigpress_can_manage_shows()) {
 		$outcome['status'] = 'blocked';
+		$outcome['reopen'] = true;
 		$outcome['system_errors'][] = __('You do not have permission to save shows. Ask a site administrator for access.', 'gigpress');
 		return $outcome;
 	}
@@ -243,6 +245,13 @@ function gigpress_show_save_operation($mode) {
 		$outcome['show_id'] = $id;
 		// Older forms omit the selector. Preserve the stored choice on a failed retry as well.
 		$outcome['raw_state']['show_timezone'] ??= $existing['show_timezone'];
+	}
+	$publication = gigpress_entry_publication($raw, $existing);
+	if (is_wp_error($publication)) {
+		$outcome['status'] = 'blocked';
+		$outcome['reopen'] = true;
+		$outcome['system_errors'][] = $publication->get_error_message();
+		return $outcome;
 	}
 	if (array_key_exists('gp_preview_time', $_POST)) {
 		gigpress_show_clock($raw, $existing, $outcome['field_errors']);
@@ -270,6 +279,13 @@ function gigpress_show_save_operation($mode) {
 		$outcome['system_errors'][] = __('Calendar identities could not be preserved. No show data was changed. Resolve the database condition and retry.', 'gigpress');
 		return $outcome;
 	}
+	// Consume under the same data lock as the write, after any read-only clock review.
+	if (isset($raw['gp_entry_ticket']) && !delete_transient('gigpress_entry_' . $raw['gp_entry_ticket'])) {
+		$outcome['status'] = 'blocked';
+		$outcome['reopen'] = true;
+		$outcome['system_errors'][] = __('This form has expired. Reopen the show and try again.', 'gigpress');
+		return $outcome;
+	}
 	$prepared = gigpress_prepare_show_fields($mode === 'add' ? 'new' : 'edit', $raw, $normalized, $clock);
 	foreach (array('raw_state', 'field_errors', 'system_errors', 'created_ids') as $key) $outcome[$key] = $prepared[$key];
 	if ($prepared['field_errors'] || $prepared['system_errors']) {
@@ -277,8 +293,9 @@ function gigpress_show_save_operation($mode) {
 		return $outcome;
 	}
 	$show = $prepared['fields'];
+	$show['show_publication'] = $publication;
 	$write = $mode === 'add' ? $wpdb->insert(GIGPRESS_SHOWS, $show)
-		: $wpdb->update(GIGPRESS_SHOWS, $show, array('show_id' => $id), null, array('%d'));
+		: $wpdb->update(GIGPRESS_SHOWS, $show, array('show_id' => $id, 'show_publication' => $existing['show_publication']), null, array('%d', '%s'));
 	if ($mode === 'add') $id = $write === false ? 0 : (int) $wpdb->insert_id;
 	$saved = $id > 0 ? $wpdb->get_row($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $id), ARRAY_A) : null;
 	$matches = $saved !== null;
@@ -290,8 +307,17 @@ function gigpress_show_save_operation($mode) {
 	}
 	$outcome['status'] = 'saved';
 	$outcome['show_id'] = $id;
+	$outcome['publication'] = $saved['show_publication'];
+	// Never change an existing article, even when releasing the draft it belongs to.
+	if ($publication === 'published' && ($raw['show_related'] ?? '') === 'new' && gigpress_can_publish_shows()
+		&& current_user_can('edit_post', $show['show_related']) && get_post_status($show['show_related']) === 'draft') {
+		$onShowDate = ($raw['show_related_date'] ?? $gpo['related_date']) === 'show';
+		$dates = gigpress_related_post_dates($clock, $onShowDate);
+		// WordPress resets a draft's local date on publication unless explicitly edited.
+		wp_update_post(wp_slash($dates + array('ID' => $show['show_related'], 'edit_date' => $onShowDate, 'post_status' => 'publish')), true);
+	}
 	$outcome['related_post_draft'] = ($raw['show_related'] ?? '') === 'new' && !empty($show['show_related']) && get_post_status($show['show_related']) === 'draft';
-	if ($mode === 'add') {
+	if ($mode === 'add' && $publication === 'published') {
 		foreach (array('date','time','ages','artist_id','venue_id','tour_id') as $key) {
 			$setting = array('artist_id' => 'artist', 'venue_id' => 'venue', 'tour_id' => 'tour')[$key] ?? $key;
 			$gpo['default_' . $setting] = $show['show_' . $key];
@@ -320,6 +346,7 @@ function gigpress_show_outcome_notice($outcome) {
 	if ($outcome['status'] === 'saved') {
 		echo '<div id="message" class="notice notice-success" role="status" tabindex="-1"><p>' . esc_html($outcome['mode'] === 'add'
 			? __('Your show was successfully added. Add another show below.', 'gigpress') : __('Your show was successfully updated.', 'gigpress')) . ' ';
+		echo esc_html($outcome['publication'] === 'published' ? __('Show published.', 'gigpress') : __('Draft saved. Only GigPress managers can see this show.', 'gigpress')) . ' ';
 		echo '<a href="' . esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gpaction=edit&show_id=' . $outcome['show_id'])) . '">' . esc_html__('Edit saved show', 'gigpress') . '</a> | ';
 		echo '<a href="' . esc_url(admin_url('admin.php?page=gigpress-shows')) . '">' . esc_html__('View list', 'gigpress') . '</a></p></div>';
 		if (!empty($outcome['related_post_draft'])) echo '<div class="notice notice-info"><p>' . esc_html__('The related post was saved as a draft. An authorized publisher can review and publish it in Posts.', 'gigpress') . '</p></div>';

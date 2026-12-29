@@ -13,6 +13,7 @@ function gigpress_hardening_admin() {
 			$userId = wp_insert_user(array('user_login' => 'hardening-' . $role, 'user_pass' => wp_generate_password(), 'role' => $role));
 			wp_set_current_user($userId);
 			$input = array_merge($base, array('show_related' => 'new', 'show_related_title' => 'Related post by ' . $role, 'show_related_date' => 'now'));
+			if ($role !== 'contributor') $input += array('gp_publication' => 'publish', 'gp_entry_ticket' => gigpress_entry_ticket(null));
 			$result = gigpress_administration_entry_request($input)['outcome'];
 			$related = $wpdb->get_var($wpdb->prepare('SELECT show_related FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $result['show_id'] ?? 0));
 			$checks[$role . '_can_save_show'] = $result['status'] === 'saved';

@@ -613,7 +613,9 @@ function gigpress_administration_settings_case($case) {
     $GLOBALS['gpo'] = $expected;
     $request = gigpress_administration_entry_base();
     $request['show_notes'] = 'Settings sticky integration';
-    $created = gigpress_administration_entry_request($request);
+    $private = gigpress_administration_entry_request($request);
+    $checks['private_entry_keeps_published_defaults'] = $private['outcome']['status'] === 'saved' && get_option('gigpress_settings') === $expected;
+    $created = gigpress_administration_entry_request(array('gp_publication' => 'publish', 'gp_entry_ticket' => gigpress_entry_ticket(null)) + $request);
     $expected = array_replace($expected, array('default_date' => '2032-05-06', 'default_time' => '00:00:01', 'default_ages' => 'Not sure',
         'default_artist' => $request['show_artist_id'], 'default_venue' => $request['show_venue_id'], 'default_tour' => 0));
     $checks['real_show_handler_sticky_defaults_and_unknown_baseline'] = ($created['outcome']['status'] ?? null) === 'saved' && get_option('gigpress_settings') === $expected;

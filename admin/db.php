@@ -721,6 +721,7 @@ function gigpress_uninstall_auxiliary_cleanup() {
 	$prefixes = array(
 		$wpdb->esc_like('gigpress_show_undo_') . '%', $wpdb->esc_like('gigpress_bulk_edit_') . '%',
 		$wpdb->esc_like('gigpress_bulk_dates_') . '%', $wpdb->esc_like('gigpress_bulk_move_') . '%',
+		$wpdb->esc_like('_transient_gigpress_entry_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_entry_') . '%',
 		$wpdb->esc_like('_transient_gigpress_show_selection_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_show_selection_') . '%',
 		$wpdb->esc_like('_transient_gigpress_trash_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_trash_') . '%',
 		$wpdb->esc_like('_transient_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_tour_conversion_intent_') . '%', $wpdb->esc_like('gigpress_trash_claim_') . '%', $wpdb->esc_like('gigpress_calendar_event_') . '%', $wpdb->esc_like('gigpress_permanent_delete_') . '%');

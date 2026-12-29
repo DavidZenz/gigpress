@@ -121,7 +121,7 @@ function gigpress_show_clock_preview(array $clock, array $raw, ?array $existing)
 function gigpress_entry_existing(array $raw): ?array {
 	global $wpdb;
 	if (($raw['gpaction'] ?? '') !== 'update' || !preg_match('/\A[1-9][0-9]{0,17}\z/', $raw['show_id'] ?? '')) return null;
-	return $wpdb->get_row($wpdb->prepare('SELECT show_id, show_date, show_expire, show_time, show_timezone FROM '
+	return $wpdb->get_row($wpdb->prepare('SELECT * FROM '
 		. GIGPRESS_SHOWS . ' WHERE show_id = %d', $raw['show_id']), ARRAY_A);
 }
 
