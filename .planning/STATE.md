@@ -4,12 +4,12 @@ milestone: v2.10.0
 milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 29
 current_phase_name: Publication Controls
-status: Discussing Phase 29
-stopped_at: Phase 29 discussion opened after milestone research and baseline checks
-last_updated: "2026-12-28T12:49:25Z"
-last_activity: 2026-12-28
-last_activity_desc: Defined the 2.10.0 roadmap and measured public visibility on the installed 2.9.0 ZIP.
-state_head: 51703c8d4603934c7c8195c88f7929c1cf214f4e
+status: Planning Phase 29
+stopped_at: Phase 29 context gathered
+last_updated: "2026-12-29T14:07:52.104Z"
+last_activity: 2026-12-29
+last_activity_desc: Approved all four Phase 29 publication decisions.
+state_head: b6cb2e270b0c61746baa1b7f1b5bc6b72f9dc667
 progress:
   total_phases: 4
   completed_phases: 0
@@ -33,9 +33,9 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 Phase: 29 (Publication Controls)
 Total Phases: 4
 Plan: None yet
-Progress: 0%
-Status: Discussing Phase 29
-Last activity: 2026-12-28 — Measured [show and post visibility](phases/29-publication-controls/29-BASELINE.md) on the installed 2.9.0 ZIP.
+Progress: [░░░░░░░░░░] 0%
+Status: Planning Phase 29
+Last activity: 2026-12-29 — Approved the [publication controls](phases/29-publication-controls/29-CONTEXT.md).
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ The [previous audit](milestones/v2.9.0-MILESTONE-AUDIT.md) left no open gaps. No
 
 ## Session Continuity
 
-Last Date: 2026-12-28
-Stopped At: Phase 29 discussion opened after milestone research and baseline checks
-Resume File: .planning/phases/29-publication-controls/29-BASELINE.md
+Last Date: 2026-12-29T14:07:52.086Z
+Stopped At: Phase 29 context gathered
+Resume File: .planning/phases/29-publication-controls/29-CONTEXT.md
 
 The organizer approved the [four choices](phases/29-publication-controls/29-BASELINE.md#decisions-after-the-baseline) before planning Phase 29. Cover save defaults, authority, changes after publication and linked posts. Phase 30 handles private review and imports, Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
