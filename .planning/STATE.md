@@ -5,16 +5,16 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 30
 current_phase_name: Draft Management and Previews
 status: executing
-stopped_at: Phase 30 decisions approved
-last_updated: "2026-12-29T17:54:58.005Z"
+stopped_at: Completed 30-01
+last_updated: "2026-12-29T17:59:15.641Z"
 last_activity: 2026-12-29
-last_activity_desc: Phase 30 execution started
-state_head: 6538f883d785d72f0b89d059e3efca4e001cb06e
+last_activity_desc: Find drafts and copy a show privately.
+state_head: 4a59f9b04df8ac348713479a0e2b05c27bb6181e
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 12
-  completed_plans: 6
+  completed_plans: 7
   percent: 25
 ---
 
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 30 (Draft Management and Previews) — EXECUTING
 Total Phases: 4
-Plan: 1 of 6
+Plan: 1 of 6 complete
 Progress: [███░░░░░░░] 25%
 Status: Executing Phase 30
-Last activity: 2026-12-29 — Phase 30 execution started
+Last activity: 2026-12-29 — Find drafts and copy a show privately.
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ The [local rehearsal](phases/29-publication-controls/29-ZIP-ACCEPTANCE.md) passe
 
 ## Session Continuity
 
-Last Date: 2026-12-29T17:50:28.266Z
-Stopped At: Phase 30 decisions approved
-Resume File: .planning/phases/30-draft-management-and-previews/30-CONTEXT.md
+Last Date: 2026-12-29T17:59:15.613Z
+Stopped At: Completed 30-01
+Resume File: .planning/phases/30-draft-management-and-previews/30-01-SUMMARY.md
 
-Continue with `/gsd:execute-phase 30` and the [handoff](phases/29-publication-controls/29-HANDOFF.md). Phase 30 covers private review, filtering, copying, imports and reviewed publication. Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
+Continue from the [latest summary](phases/30-draft-management-and-previews/30-01-SUMMARY.md). Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).

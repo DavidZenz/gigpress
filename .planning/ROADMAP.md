@@ -65,9 +65,9 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `admin/show-list.php`, `admin/show-selection.php`, `admin/bulk-store.php`, `admin/bulk-apply.php`, `admin/csv-preview.php`, `admin/csv-export.php`, `lib/listing-preview.php`, `lib/shows-block.php`, `tests/compat/bulk-editing.cjs`, `tests/compat/selection-csv.cjs`
 **UI hint**: yes
-**Plans**: 0/6 plans complete
+**Plans**: 1/6 plans executed
 **Wave 1**
-- [ ] 30-01 — Find drafts and copy a show privately
+- [x] 30-01 — Find drafts and copy a show privately
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 30-02 — Preview selected drafts in the private listing
@@ -120,6 +120,6 @@ Prepare a tour privately, review the dates and announce them together without ch
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
-| 30. Draft Management and Previews | 0/6 | Not started | — |
+| 30. Draft Management and Previews | 1/6 | In Progress|  |
 | 31. Scheduled Announcements | 0/TBD | Not started | — |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
