@@ -2,7 +2,7 @@
 /** Under the data lock, reject a mixed selection before consuming its review or Undo. */
 function gigpress_bulk_allowed(array $ids, string $channel = 'edit'): bool {
 	if (gigpress_can_publish_shows()) return true;
-	if ($channel === 'dates' || !$ids || !gigpress_can_manage_shows()) return false;
+	if ($channel === 'dates' || $channel === 'publish' || !$ids || !gigpress_can_manage_shows()) return false;
 	foreach (array_chunk(array_map('intval', $ids), 100) as $chunk) {
 		$sql = 'SELECT show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_id IN (' . implode(',', $chunk) . ')';
 		foreach (gigpress_permanent_rows($sql) as $show) {
@@ -25,6 +25,7 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 		$info = gigpress_permanent_rows($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
 		if (strcasecmp($info[0]['Engine'] ?? '', 'InnoDB') !== 0) {
 			return new WP_Error('storage', match ($channel) {
+				'publish' => __('Publication needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress'),
 				'dates' => __('Scheduling needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress'),
 				'move' => __('Rescheduling needs InnoDB for the site options and GigPress tables so dates and Undo data can be saved together.', 'gigpress'),
 				default => __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'),
@@ -60,10 +61,13 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 }
 
 /** The row was read FOR UPDATE. Verify the entire result, rolling back just this row on a mismatch. */
-function gigpress_bulk_write(int $id, array $show, array $changes): bool {
+function gigpress_bulk_write(int $id, array $show, array $changes, bool $publish = false): bool {
 	global $wpdb;
 	if (!gigpress_can_change_show($show)) throw new RuntimeException('publication_denied');
-	if (!$changes || array_diff_key($changes, gigpress_bulk_fields())
+	if ($publish) {
+		if (!gigpress_can_publish_shows() || $show['show_publication'] !== 'draft' || $show['show_status'] === 'deleted'
+			|| $changes !== array('show_publication' => 'published')) throw new RuntimeException('invalid_publication');
+	} elseif (!$changes || array_diff_key($changes, gigpress_bulk_fields())
 		|| (array_key_exists('show_timezone', $changes) && (!is_string($changes['show_timezone']) || !gigpress_timezone_valid($changes['show_timezone'])))) throw new RuntimeException('invalid_fields');
 	$set = $parameters = array();
 	foreach ($changes as $column => $value) {
@@ -75,6 +79,7 @@ function gigpress_bulk_write(int $id, array $show, array $changes): bool {
 	$parameters[] = gigpress_uninstall_lock_name();
 	$sql = 'UPDATE ' . GIGPRESS_SHOWS . ' SET ' . implode(', ', $set)
 		. ' WHERE `show_id` = %d AND IS_USED_LOCK(%s) = CONNECTION_ID()';
+	if ($publish) $sql .= " AND CAST(show_publication AS BINARY) = 'draft' AND show_status != 'deleted'";
 	gigpress_permanent_query('SAVEPOINT gigpress_bulk_row');
 	$written = $wpdb->query($wpdb->prepare($sql, $parameters));
 	try {

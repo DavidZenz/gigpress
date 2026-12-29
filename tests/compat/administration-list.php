@@ -80,6 +80,7 @@ function gigpress_administration_list_case($case) {
     if ($case === 'list-bulk') {
         require_once __DIR__ . '/bulk-editing.php';
         require_once __DIR__ . '/publication-bulk.php';
+        require_once __DIR__ . '/draft-publication.php';
         require_once __DIR__ . '/international-tours.php';
         require_once __DIR__ . '/rescheduling.php';
         require_once __DIR__ . '/timezones.php';
@@ -87,7 +88,8 @@ function gigpress_administration_list_case($case) {
             + gigpress_bulk_confirm_checks() + gigpress_bulk_storage_checks() + gigpress_bulk_undo_checks() + gigpress_bulk_lifetime_checks()
             + gigpress_bulk_large_checks() + gigpress_bulk_integrity_checks() + gigpress_bulk_calendar_checks()
             + gigpress_move_preview_checks() + gigpress_move_confirm_checks() + gigpress_move_group_checks()
-            + gigpress_move_recovery_checks() + gigpress_move_large_checks() + gigpress_international_bulk() + gigpress_publication_bulk_checks();
+            + gigpress_move_recovery_checks() + gigpress_move_large_checks() + gigpress_international_bulk() + gigpress_publication_bulk_checks()
+            + gigpress_publish_test_checks();
     }
     return array('case' => $case, 'checks' => $checks);
 }

@@ -4,13 +4,15 @@ require_once __DIR__ . '/bulk-fields.php';
 require_once __DIR__ . '/bulk-apply.php';
 require_once __DIR__ . '/bulk-screen.php';
 require_once __DIR__ . '/reschedule.php';
+require_once __DIR__ . '/bulk-publish.php';
 
 function gigpress_bulk_action(string $command, string $token, string $channel = 'edit'): string {
-	$prefix = $channel === 'move' ? 'gigpress-move-' : 'gigpress-bulk-';
+	$prefix = match ($channel) { 'move' => 'gigpress-move-', 'publish' => 'gigpress-publish-', default => 'gigpress-bulk-' };
 	return $prefix . get_current_blog_id() . '-' . $command . '-' . $token;
 }
 
 function gigpress_bulk_invalid(string $channel = 'edit'): WP_Error {
+	if ($channel === 'publish') return new WP_Error('invalid', __('This publication review is unavailable, expired or already used. Check publication history or select drafts again.', 'gigpress'));
 	if ($channel === 'move') return new WP_Error('invalid', __('This rescheduling request is unavailable, expired or already used. Check your rescheduling history or start again from Shows.', 'gigpress'));
 	return new WP_Error('invalid', __('This bulk edit is unavailable, expired or already used. Check your bulk edit history or start again from Shows.', 'gigpress'));
 }
@@ -28,6 +30,7 @@ function gigpress_bulk_start(array $state, array $ids, string $channel = 'edit')
 	$previous = $wpdb->suppress_errors(true);
 	try {
 		if (!gigpress_bulk_allowed($ids, $channel)) return new WP_Error('publication', gigpress_publication_denied());
+		if ($channel === 'publish') return gigpress_publish_review($state, $ids);
 		return gigpress_bulk_open(gigpress_bulk_record('draft', compact('state', 'ids', 'channel')));
 	} catch (Throwable $error) {
 		return new WP_Error('storage', __('Your selection could not be opened. Check the selected shows and try again.', 'gigpress'));
@@ -85,6 +88,7 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 		gigpress_bulk_consume($record);
 		return array('kind' => 'navigate', 'state' => gigpress_bulk_return_state($record['state']));
 	}
+	if (($record['channel'] ?? '') === 'publish') return gigpress_publish_dispatch($command, $record);
 	if (in_array($command, array('review', 'correct'), true) && !gigpress_bulk_allowed($record['ids'])) {
 		return new WP_Error('publication', gigpress_publication_denied());
 	}
@@ -104,8 +108,10 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 function gigpress_bulk_submit(array $post): array|WP_Error {
 	$commands = $post['gp_command'] ?? null;
 	$move = isset($post['gp_move']);
-	$channel = $move ? 'move' : 'edit';
-	$token = $post[$move ? 'gp_move' : 'gp_bulk'] ?? null;
+	$publish = isset($post['gp_publish']);
+	$channel = $publish ? 'publish' : ($move ? 'move' : 'edit');
+	$token = $post[$publish ? 'gp_publish' : ($move ? 'gp_move' : 'gp_bulk')] ?? null;
+	if ($publish && array_diff_key($post, array_flip(array('gp_publish', 'gp_command', 'gp_complete')))) return gigpress_bulk_invalid($channel);
 	if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !gigpress_listing_allowed() || ($post['gp_complete'] ?? '') !== '1'
 		|| !is_array($commands) || count($commands) !== 1 || !is_string($token) || strlen($token) > 48) return gigpress_bulk_invalid($channel);
 	$command = array_key_first($commands);
@@ -123,6 +129,7 @@ function gigpress_bulk_submit(array $post): array|WP_Error {
 			if (!$record) return gigpress_bulk_invalid($channel);
 			return gigpress_bulk_dispatch($command, $record, $post);
 		} catch (Throwable $error) {
+			if ($channel === 'publish') return new WP_Error('storage', __('Publication could not be verified. Check publication history and the current shows before trying again.', 'gigpress'));
 			if ($channel === 'move') return new WP_Error('storage', __('The move could not be verified. Check rescheduling history and the current dates before trying again.', 'gigpress'));
 			return new WP_Error('storage', __('The bulk edit could not be verified. Check your history and the current shows before trying again.', 'gigpress'));
 		} finally { $wpdb->suppress_errors($previous); }

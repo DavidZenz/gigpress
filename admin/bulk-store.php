@@ -1,7 +1,7 @@
 <?php
 /** Private, non-autoloaded site options. Read from the database, including inside the edit transaction. */
 function gigpress_bulk_prefix(string $channel = 'edit'): string {
-	if (!in_array($channel, array('edit', 'dates', 'move'), true)) throw new InvalidArgumentException('invalid_channel');
+	if (!in_array($channel, array('edit', 'dates', 'move', 'publish'), true)) throw new InvalidArgumentException('invalid_channel');
 	$scope = array(get_current_blog_id(), get_current_user_id(), (string) get_option('gigpress_confirmation_epoch', ''));
 	return 'gigpress_bulk_' . $channel . '_' . hash('sha256', serialize($scope)) . '_';
 }
@@ -23,7 +23,7 @@ function gigpress_bulk_raw(string $key, bool $lock = false): ?string {
 }
 
 function gigpress_bulk_read(string $token, bool $lock = false, string $channel = 'edit'): array {
-	if (!gigpress_listing_allowed() || !preg_match('/\A(draft|review|report)_[a-zA-Z0-9]{40}\z/', $token, $parts)) return array();
+	if (($channel === 'publish' && !gigpress_can_publish_shows()) || !gigpress_listing_allowed() || !preg_match('/\A(draft|review|report)_[a-zA-Z0-9]{40}\z/', $token, $parts)) return array();
 	$raw = gigpress_bulk_raw(gigpress_bulk_prefix($channel) . $token, $lock);
 	if ($raw === null) return array();
 	$record = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
@@ -57,7 +57,7 @@ function gigpress_bulk_consume(array $record): void {
 }
 
 function gigpress_bulk_expire(string $key): void {
-	if (!preg_match('/\Agigpress_bulk_(edit|dates|move)_[0-9a-f]{64}_(draft|review|report)_[a-zA-Z0-9]{40}\z/', $key)) return;
+	if (!preg_match('/\Agigpress_bulk_(edit|dates|move|publish)_[0-9a-f]{64}_(draft|review|report)_[a-zA-Z0-9]{40}\z/', $key)) return;
 	global $wpdb;
 	$previous = $wpdb->suppress_errors(true);
 	try {
@@ -149,8 +149,9 @@ function gigpress_bulk_forget_shows(array $ids): void {
 	global $wpdb;
 	if (!$ids) return;
 	$removed = array_fill_keys($ids, true);
-	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-		$wpdb->esc_like('gigpress_bulk_edit_') . '%', $wpdb->esc_like('gigpress_bulk_dates_') . '%', $wpdb->esc_like('gigpress_bulk_move_') . '%'));
+	$names = gigpress_permanent_rows($wpdb->prepare("SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+		$wpdb->esc_like('gigpress_bulk_edit_') . '%', $wpdb->esc_like('gigpress_bulk_dates_') . '%', $wpdb->esc_like('gigpress_bulk_move_') . '%',
+		$wpdb->esc_like('gigpress_bulk_publish_') . '%'));
 	foreach ($names as $item) {
 		$key = $item['option_name'];
 		$raw = gigpress_bulk_raw($key, true);

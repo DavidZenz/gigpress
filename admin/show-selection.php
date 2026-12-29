@@ -78,6 +78,7 @@ function gigpress_list_submit(array $state, array $post) {
 			return new WP_Error('stale', __('The list or selection changed. Review the current page and select your shows again.', 'gigpress'));
 		}
 		$command = $post['gp_action'];
+		if ($command === 'publish-drafts' && !gigpress_can_publish_shows()) return new WP_Error('publication', gigpress_publication_denied());
 		if (isset($page['problem']) && !in_array($command, array('reset', 'apply', 'clear'), true)) return $invalid;
 		$storage = new WP_Error('storage', __('Your selection could not be saved. Check your choices before continuing.', 'gigpress'));
 		if ($command === 'confirm-filter') {
@@ -101,7 +102,7 @@ function gigpress_list_submit(array $state, array $post) {
 		$ids = array_merge(array_diff($page['selected'], $shown), $checked);
 		sort($ids, SORT_NUMERIC);
 		if ($command === 'clear') $ids = array();
-		if (in_array($command, array('review', 'bulk', 'move', 'preview-drafts'), true) && !$ids) return new WP_Error('empty', __('Check at least one show to review your selection.', 'gigpress'));
+		if (in_array($command, array('review', 'bulk', 'move', 'preview-drafts', 'publish-drafts'), true) && !$ids) return new WP_Error('empty', __('Check at least one show to review your selection.', 'gigpress'));
 
 		$target = $state; // Carry existing state through display-only changes.
 		if ($command === 'apply') {
@@ -124,7 +125,7 @@ function gigpress_list_submit(array $state, array $post) {
 		} elseif ($command === 'back') {
 			$target['gp-page'] = $state['gp_origin'] ?? 1;
 			unset($target['gp_review'], $target['gp_origin']);
-		} elseif (!in_array($command, array('clear', 'select-page', 'clear-page', 'save', 'trash', 'bulk', 'move', 'preview-drafts'), true)) return $invalid;
+		} elseif (!in_array($command, array('clear', 'select-page', 'clear-page', 'save', 'trash', 'bulk', 'move', 'preview-drafts', 'publish-drafts'), true)) return $invalid;
 
 		if ($command === 'trash') {
 			if (!is_string($post['_wpnonce'] ?? null) || !wp_verify_nonce($post['_wpnonce'], 'gigpress-action')) return $invalid;
@@ -134,6 +135,7 @@ function gigpress_list_submit(array $state, array $post) {
 			}
 		}
 		if (!gigpress_list_store($state, $page, $ids)) return $storage;
+		if ($command === 'publish-drafts') return gigpress_bulk_start($state, $ids, 'publish');
 		if ($command === 'preview-drafts') return gigpress_draft_preview($state, $ids);
 		if ($command === 'bulk' || $command === 'move') return gigpress_bulk_start($state, $ids, $command === 'move' ? 'move' : 'edit');
 		if ($command === 'trash') return array('kind' => 'trash', 'state' => $state, 'ids' => $targets);
