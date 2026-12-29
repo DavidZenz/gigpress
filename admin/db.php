@@ -387,38 +387,47 @@ function gigpress_db_additive_journal(array $journal): bool {
 }
 
 function gigpress_db_bootstrap() {
-	global $wpdb, $gp_db, $default_settings, $gpo, $gigpress_db_bootstrap_result;
+	global $gp_db, $gigpress_db_bootstrap_result;
 	if (isset($gigpress_db_bootstrap_result)) return $gigpress_db_bootstrap_result;
 	$settings = get_option('gigpress_settings', false);
 	$recovery = get_option('gigpress_uninstall_state', false);
-	if ($recovery !== false) {
-		if (!gigpress_uninstall_lock()) return gigpress_db_block('uninstall_in_progress');
-		try {
-		// Another request may have finished recovery before this lock was acquired.
-		wp_cache_delete('gigpress_uninstall_state', 'options');
-		wp_cache_delete('alloptions', 'options');
+	$upgrade = is_array($settings) && isset($settings['db_version']) && $settings['db_version'] !== GIGPRESS_DB_VERSION;
+	if ($recovery === false && !$upgrade) return gigpress_db_bootstrap_schema($settings);
+
+	// Serialize upgrades with recovery. Two requests must never both add a missing column.
+	if (!gigpress_uninstall_lock()) return gigpress_db_block($recovery === false ? 'upgrade_in_progress' : 'uninstall_in_progress');
+	try {
+		// The preceding request may have finished between the version check and the lock.
+		foreach (array('alloptions', 'notoptions', 'gigpress_settings', 'gigpress_upgrade_state', 'gigpress_uninstall_state') as $key) {
+			wp_cache_delete($key, 'options');
+		}
 		$recovery = get_option('gigpress_uninstall_state', false);
 		$settings = get_option('gigpress_settings', false);
 		if ($recovery !== false) {
-		if (!is_array($recovery) || ($recovery['format'] ?? null) !== 1 || ($recovery['tables'] ?? null) !== gigpress_owned_tables()
-			|| !is_array($recovery['settings'] ?? null) || !in_array($recovery['settings']['db_version'] ?? null, array('1.6', '1.7', GIGPRESS_DB_VERSION), true)) return gigpress_db_block('unsafe_uninstall_metadata');
-		// Only our verified, explicit cleanup journal permits reconstruction.
-		// Shows are dropped first during cleanup, so leftover related records remain safe.
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
-		if (!gigpress_confirmation_epoch_rotate()) return gigpress_db_block('uninstall_recovery_confirmations');
-		if (!gigpress_uninstall_auxiliary_cleanup()) return gigpress_db_block('uninstall_recovery_cleanup');
-		dbDelta($gp_db);
-		if (!gigpress_db_tables_exist() || !gigpress_db_schema_ready()) return gigpress_db_block('uninstall_recovery_schema');
-		$settings = gigpress_db_merge_settings($recovery['settings']);
-		$settings['db_version'] = GIGPRESS_DB_VERSION;
-		$settings['uninstall_remove_data'] = 0;
-		update_option('gigpress_settings', $settings);
-		if (get_option('gigpress_settings') !== $settings) return gigpress_db_block('uninstall_recovery_settings');
-		delete_option('gigpress_uninstall_state');
-		if (get_option('gigpress_uninstall_state', false) !== false) return gigpress_db_block('uninstall_recovery_marker');
+			if (!is_array($recovery) || ($recovery['format'] ?? null) !== 1 || ($recovery['tables'] ?? null) !== gigpress_owned_tables()
+				|| !is_array($recovery['settings'] ?? null) || !in_array($recovery['settings']['db_version'] ?? null, array('1.6', '1.7', GIGPRESS_DB_VERSION), true)) return gigpress_db_block('unsafe_uninstall_metadata');
+			// Only our verified, explicit cleanup journal permits reconstruction.
+			// Shows are dropped first during cleanup, so leftover related records remain safe.
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+			if (!gigpress_confirmation_epoch_rotate()) return gigpress_db_block('uninstall_recovery_confirmations');
+			if (!gigpress_uninstall_auxiliary_cleanup()) return gigpress_db_block('uninstall_recovery_cleanup');
+			dbDelta($gp_db);
+			if (!gigpress_db_tables_exist() || !gigpress_db_schema_ready()) return gigpress_db_block('uninstall_recovery_schema');
+			$settings = gigpress_db_merge_settings($recovery['settings']);
+			$settings['db_version'] = GIGPRESS_DB_VERSION;
+			$settings['uninstall_remove_data'] = 0;
+			update_option('gigpress_settings', $settings);
+			if (get_option('gigpress_settings') !== $settings) return gigpress_db_block('uninstall_recovery_settings');
+			delete_option('gigpress_uninstall_state');
+			if (get_option('gigpress_uninstall_state', false) !== false) return gigpress_db_block('uninstall_recovery_marker');
 		}
-		} finally { gigpress_uninstall_lock(true); }
-	}
+		return gigpress_db_bootstrap_schema($settings);
+	} finally { gigpress_uninstall_lock(true); }
+}
+
+/** Existing version upgrades run under the site lock held by gigpress_db_bootstrap(). */
+function gigpress_db_bootstrap_schema($settings) {
+	global $wpdb, $gp_db, $default_settings, $gpo, $gigpress_db_bootstrap_result;
 	$tablesExist = gigpress_db_tables_exist();
 	if ($settings === false) {
 		// A paused first install can have tables but no settings yet. Require our original intent.
@@ -690,7 +699,7 @@ function gigpress_uninstall_lock_name() {
 	return 'gigpress-uninstall-' . substr(hash('sha256', $wpdb->dbname . ':' . $wpdb->prefix), 0, 40);
 }
 
-/** Serialize removal and repair across requests; never wait inside a web request. */
+/** Serialize upgrades, removal and repair without blocking a web request. */
 function gigpress_uninstall_lock($release = false) {
 	global $wpdb;
 	$previous = $wpdb->suppress_errors(true);

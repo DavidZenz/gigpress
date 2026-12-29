@@ -220,6 +220,22 @@ function gigpress_upgrade_preservation_run_current() {
 		unset($GLOBALS['gigpress_db_bootstrap_result']);
 		return gigpress_db_bootstrap();
 	};
+	// An overlapping request must leave both the old rows and the upgrade journal alone.
+	$contended = static function () use ($boot): bool {
+		$before = gigpress_upgrade_preservation_snapshot();
+		$other = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+		$name = gigpress_uninstall_lock_name();
+		$held = (int) $other->get_var($other->prepare('SELECT GET_LOCK(%s, 0)', $name));
+		try {
+			$result = $boot();
+			return $held === 1 && $result === array('status' => 'blocked', 'code' => 'upgrade_in_progress')
+				&& !get_option('gigpress_upgrade_state', false) && gigpress_upgrade_preservation_snapshot() === $before;
+		} finally {
+			$other->get_var($other->prepare('SELECT RELEASE_LOCK(%s)', $name));
+			$other->close();
+		}
+	};
+	$timezoneContention = $contended();
 	$before = gigpress_upgrade_preservation_snapshot();
 	$first = $boot();
 	$after = gigpress_upgrade_preservation_snapshot();
@@ -246,9 +262,19 @@ function gigpress_upgrade_preservation_run_current() {
 		$result['settings']['db_version'] = $source['settings']['db_version'];
 		return $result === $source;
 	};
+	$checks['timezone_16_contention'] = $timezoneContention;
 	$unchanged = $preserved($before, $after);
 	$checks['upgraded_once'] = $first['status'] === 'ready' && $first['code'] === 'upgraded'
 		&& $second['code'] === 'current' && $unchanged && $after === $repeat;
+
+	// Simulate a request that saw the old marker just before another request finished.
+	$stale = wp_load_alloptions();
+	$stale['gigpress_settings'] = maybe_serialize($before['settings']);
+	wp_cache_set('alloptions', $stale, 'options');
+	$checks['upgrade_rereads_marker_after_lock'] = get_option('gigpress_settings') === $before['settings']
+		&& $boot()['code'] === 'current' && gigpress_upgrade_preservation_snapshot() === $after
+		&& get_option('gigpress_upgrade_state', false) === false;
+
 	foreach (array('before_schema', 'after_show_timezone', 'after_publication_add', 'after_publication_default', 'after_schema', 'before_final_marker') as $point) {
 		$seeded = upgrade_preservation_seed($fixture);
 		$source = gigpress_upgrade_preservation_snapshot();
@@ -338,6 +364,7 @@ function gigpress_upgrade_preservation_run_current() {
 		$settings = get_option('gigpress_settings');
 		$settings['db_version'] = '1.7';
 		update_option('gigpress_settings', $settings);
+		if ($point === 'after_publication_add') $checks['publication_17_contention'] = $contended();
 		$source = gigpress_upgrade_preservation_snapshot();
 		$upgradeFailurePoint = $point;
 		$pause = $boot();
