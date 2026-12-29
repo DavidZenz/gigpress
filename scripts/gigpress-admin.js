@@ -19,7 +19,7 @@ $gp(document).ready(function()
 					box.indeterminate = here > 0 && here < rows.length;
 					box.disabled = !rows.length;
 				}
-				for (const button of shows.querySelectorAll('[name="gp_action"][value="review"], [name="gp_action"][value="trash"]')) {
+				for (const button of shows.querySelectorAll('[name="gp_action"][value="review"], [name="gp_action"][value="preview-drafts"], [name="gp_action"][value="trash"]')) {
 					button.disabled = !total;
 				}
 				shows.querySelector('[name="gp_action"][value="clear"]').disabled = !saved && !total;

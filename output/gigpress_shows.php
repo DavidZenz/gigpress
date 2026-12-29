@@ -19,6 +19,18 @@ function gigpress_shows($filter = null, $content = null) {
 }
 
 /** Shared public output for classic shortcodes and the dynamic block. */
+function gigpress_listing_templates(): array {
+	// Resolve the complete structural set before a bundled-only style opt-in is emitted.
+	$gigpress_list_start_template = gigpress_template('shows-list-start');
+	$gigpress_list_body_template = gigpress_template('shows-list');
+	$gigpress_list_end_template = gigpress_template('shows-list-end');
+	$gigpress_bundled_templates = trailingslashit(WP_PLUGIN_DIR) . 'gigpress/templates/';
+	$gigpress_bundled_layout = realpath($gigpress_list_start_template) === realpath($gigpress_bundled_templates . 'shows-list-start.php')
+		&& realpath($gigpress_list_body_template) === realpath($gigpress_bundled_templates . 'shows-list.php')
+		&& realpath($gigpress_list_end_template) === realpath($gigpress_bundled_templates . 'shows-list-end.php');
+	return array($gigpress_list_start_template, $gigpress_list_body_template, $gigpress_list_end_template, $gigpress_bundled_layout);
+}
+
 function gigpress_render_shows($filter, $content = null, ?string $instance = null) {
 
 	global $wpdb, $gpo;
@@ -123,15 +135,9 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 	}
 	
 	$shows_markup = array();
-	// Resolve the complete structural set before a bundled-only style opt-in is emitted.
-	$gigpress_list_start_template = gigpress_template('shows-list-start');
-	$gigpress_list_body_template = gigpress_template('shows-list');
-	$gigpress_list_end_template = gigpress_template('shows-list-end');
-	$gigpress_bundled_templates = trailingslashit(WP_PLUGIN_DIR) . 'gigpress/templates/';
-	$gigpress_bundled_layout = realpath($gigpress_list_start_template) === realpath($gigpress_bundled_templates . 'shows-list-start.php')
-		&& realpath($gigpress_list_body_template) === realpath($gigpress_bundled_templates . 'shows-list.php')
-		&& realpath($gigpress_list_end_template) === realpath($gigpress_bundled_templates . 'shows-list-end.php');
-	
+	[$gigpress_list_start_template, $gigpress_list_body_template, $gigpress_list_end_template, $gigpress_bundled_layout] = gigpress_listing_templates();
+	$gigpress_private_preview = false;
+
 	$grouped_shows = array();
 	if ($grouped && $limit && $total_artists > 1) {
 		// Query only artists with matching rows. The display limit applies separately to each.
@@ -160,35 +166,7 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 		}
 		if (!$shows) continue;
 		$some_results = true;
-		$current_tour = '';
-		$i = 0;
-		if ($grouped) {
-			$showdata = array(
-				'artist' => (!empty($artist_group->artist_url) && !empty($gpo['artist_link'])) ? '<a href="' . esc_url($artist_group->artist_url) . '"' . gigpress_target($artist_group->artist_url) . '>' . gigpress_public_text_fragment($artist_group->artist_name) . '</a>' : gigpress_public_text_fragment($artist_group->artist_name),
-				'artist_plain' => wptexturize($artist_group->artist_name),
-				'artist_id' => $artist_group->artist_id,
-				'artist_url' => !empty($artist_group->artist_url) ? esc_url($artist_group->artist_url) : '',
-			);
-			include gigpress_template('shows-artist-heading');
-		}
-		include $gigpress_list_start_template;
-		foreach ($shows as $show) {
-			$showdata = gigpress_prepare($show, 'public');
-			if ($showdata['tour'] && $showdata['tour'] != $current_tour && !$tour) {
-				$current_tour = $showdata['tour'];
-				include gigpress_template('shows-tour-heading');
-			}
-			$class = $showdata['status'];
-			$class .= (++$i % 2) ? '' : ' gigpress-alt';
-			if (!$showdata['tour'] && $current_tour) {
-				$current_tour = '';
-				$class .= ' gigpress-divider';
-			}
-			$class .= ($showdata['tour'] && !$tour) ? ' gigpress-tour' : '';
-			include $gigpress_list_body_template;
-			if ($gpo['output_schema_json'] === 'y') $shows_markup[] = gigpress_json_ld($showdata);
-		}
-		include $gigpress_list_end_template;
+		include __DIR__ . '/listing-group.php';
 	}
 
 	if ($some_results) {

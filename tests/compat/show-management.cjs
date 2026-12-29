@@ -199,8 +199,8 @@ async function selection(page, js) {
     const saved = new URL(page.url());
     assert.equal(saved.searchParams.get('gp-page'), '3');
     assert.ok(!saved.searchParams.has('show_id'));
-    for (const command of ['Edit', 'Copy']) {
-        await go(page, page.getByRole('link', { name: command + ' show #26' + (command === 'Copy' ? ' as draft' : ''), exact: true }));
+    for (const command of ['Edit', 'Copy as draft for']) {
+        await go(page, page.getByRole('link', { name: command + ' show #26', exact: true }));
         assert.ok(await page.locator('#show_form').isVisible());
         await go(page, page.getByRole('link', { name: 'Back to Shows' }));
         assert.ok(page.url() === saved.href, 'Row link lost the page, filters or saved selection');

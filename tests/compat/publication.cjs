@@ -131,6 +131,61 @@ async function validators(visitor, previous = {}, expected = 200) {
     return current;
 }
 
+async function privatePreview(page, publisher, visitor, id, marker, scripts) {
+    await page.goto(base + '/wp-admin/admin.php?page=gigpress-shows&scope=all');
+    await page.selectOption('#gp-list-gp_visibility', 'draft');
+    await page.locator('#gp-status-soldout').press('Space');
+    await page.fill('#gp-list-search', '#' + id);
+    await submit(page, page.locator('[name=gp_action][value=apply]'));
+    assert.equal(await page.locator('.gp-show-row').count(), 1);
+    assert.equal(await page.locator('.gp-show-publication').innerText(), 'Draft');
+    await page.locator('#gp-select-show-' + id).press('Space');
+    const [response] = await Promise.all([
+        page.waitForResponse(item => item.request().isNavigationRequest() && item.request().method() === 'POST'),
+        submit(page, page.getByRole('button', {name: 'Preview selected drafts'}))
+    ]);
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()['cache-control'], /private/i);
+    assert.match(response.headers()['cache-control'], /no-store/i);
+    assert.match(response.headers()['x-robots-tag'], /noindex/);
+    const preview = page.locator('.gp-draft-preview');
+    assert.equal(await preview.locator('h1').innerText(), 'Private preview');
+    assert.ok((await preview.innerText()).includes(marker));
+    assert.deepEqual(await preview.locator('tr.gigpress-row').evaluateAll(rows => rows.map(row => row.dataset.showId)), [id]);
+    assert.equal(await preview.locator('script, img, form, .gigpress-calendar-actions, .gigpress-artist-subscriptions, .gigpress-table a[href]').count(), 0);
+    const request = response.request();
+    const replay = {data: request.postData(), headers: {'Content-Type': request.headers()['content-type']}};
+    for (const other of [visitor, publisher]) {
+        const denied = await other.request.post(response.url(), replay);
+        const html = await denied.text();
+        assert.equal(html.includes('class="wrap gigpress gp-draft-preview"'), false);
+        if (other === visitor) assert.equal(html.includes(marker), false);
+    }
+    const get = await page.request.get(response.url());
+    assert.equal((await get.text()).includes('class="wrap gigpress gp-draft-preview"'), false);
+    await draftLayout(page, '.gp-draft-preview', 'private-preview', scripts);
+    await submit(page, preview.getByRole('link', {name: 'Back to Shows'}));
+    assert.ok(await page.locator('#gp-select-show-' + id).isChecked());
+    assert.equal(await page.inputValue('#gp-list-gp_visibility'), 'draft');
+}
+
+async function draftLayout(page, selector, name, scripts) {
+    const scan = scripts && process.env.GIGPRESS_PUBLICATION_AXE === '1';
+    if (scan) await page.addScriptTag({path: require.resolve('axe-core/axe.min.js')});
+    for (const width of [320, 1280]) {
+        await page.setViewportSize({width, height: 980});
+        const panel = page.locator(selector);
+        assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), name + ' overflow at ' + width);
+        if (scan) {
+            const issues = await panel.evaluate(async el => (await window.axe.run(el, {
+                runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
+            })).violations.map(item => [item.id, item.nodes.map(node => node.target)]));
+            assert.deepEqual(issues, [], name + ' accessibility at ' + width + 'px, ' + JSON.stringify(issues));
+        }
+        if (capture) await panel.screenshot({path: path.join(capture, name + '-' + width + (scripts ? '-js' : '-native') + '.png')});
+    }
+}
+
 async function lifecycle(browser, scripts) {
     const organizer = await account(browser, 'browser-organizer', scripts);
     const publisher = await account(browser, session.admin_user, scripts);
@@ -194,6 +249,9 @@ async function lifecycle(browser, scripts) {
         await organizer.fill('#show_price', '18 USD');
         await submit(organizer, action(organizer, 'draft'));
         assert.match(await organizer.locator('#message').innerText(), /Draft saved/);
+        await privatePreview(organizer, publisher, visitor, id, marker, scripts);
+        // Keep the organizer's original revision open while the publisher releases this show.
+        await organizer.goto(edit.href);
         for (const type of surfaces) assert.deepEqual(await listing(visitor, type, marker, postTitle, 0), baseline[type]);
         await feeds(visitor, id, artist, marker, postTitle, false);
         await read(visitor, 'p=' + post, 404);

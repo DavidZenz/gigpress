@@ -197,6 +197,48 @@ function gigpress_management_selection() {
         && ($warning['kind'] ?? '') === 'warning' && $selection($warning['state']) === $chosen
         && !$selection(array_replace($descending, array('gp_visibility' => 'published')));
     $send($descending, 'clear');
+    // Exercise the real Shows submission and presentation boundaries with a mixed selection.
+    $ready = $send($start, 'clear')['state'];
+    $all = gigpress_list_state(array_replace($ready, array('limit' => 50)));
+    $wpdb->update(GIGPRESS_SHOWS, array('show_notes' => 'Private preview marker <img src="https://example.org/pixel">',
+        'show_status' => 'soldout'), array('show_id' => $ids[1]));
+    $before = gigpress_administration_list_snapshot();
+    $public = gigpress_shows(array('scope' => 'all'));
+    $mixed = array($ids[1], $ids[10], $ids[16]);
+    $payload = $form($all, 'preview-drafts', $mixed);
+    $first = gigpress_list_submit($all, $payload);
+    $render = static function ($submission) {
+        global $gigpress_show_submission;
+        $gigpress_show_submission = $submission;
+        ob_start();
+        try { gigpress_admin_shows(); return ob_get_contents(); }
+        finally { ob_end_clean(); unset($gigpress_show_submission); }
+    };
+    $preview = is_wp_error($first) ? '' : $render($first);
+    $checks['draft_preview_exact'] = str_contains($preview, 'Private preview') && str_contains($preview, 'gigpress-table')
+        && str_contains($preview, 'Private preview marker') && str_contains($preview, 'gigpress-event-status')
+        && str_contains($preview, 'data-show-id="' . $ids[10] . '"') && !str_contains($preview, 'data-show-id="' . $ids[16] . '"')
+        && !str_contains($preview, 'data-show-id="' . $ids[0] . '"') && str_contains($preview, '1 selected show skipped')
+        && $selection($first['state']) === $mixed;
+    $checks['draft_preview_isolated'] = $preview !== '' && !preg_match('/<script|ld\+json|<img|webcal|\/calendar\/|gigpress-calendar-actions|feed=|Download iCal/i', $preview)
+        && $public === gigpress_shows(array('scope' => 'all')) && !str_contains($public, 'Private preview marker')
+        && $before === gigpress_administration_list_snapshot();
+    $user = get_current_user_id();
+    $other = wp_insert_user(array('user_login' => 'different-gp-preview', 'user_pass' => wp_generate_password(), 'role' => 'editor'));
+    foreach (array('other' => $other, 'visitor' => 0) as $kind => $account) {
+        wp_set_current_user($account);
+        $checks['draft_preview_denies_' . $kind] = is_wp_error(gigpress_list_submit($all, $payload))
+            && !is_wp_error($first) && !str_contains($render($first), 'Private preview marker');
+    }
+    wp_set_current_user($user);
+    $payload['gp_page_nonce'] = 'bad';
+    $checks['draft_preview_post_only'] = is_wp_error(gigpress_list_submit($all, $payload))
+        && is_wp_error($send($all, 'preview-drafts')) && is_wp_error($send($all, 'preview-drafts', array(9999999)));
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $checks['draft_preview_post_only'] = $checks['draft_preview_post_only'] && is_wp_error($send($all, 'preview-drafts', $mixed));
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $publicOnly = $send($all, 'preview-drafts', array($ids[16]));
+    $checks['draft_preview_empty'] = !is_wp_error($publicOnly) && str_contains($render($publicOnly), 'No selected drafts');
     $checks += gigpress_management_large_trash($send, $selection);
     return $checks;
 }

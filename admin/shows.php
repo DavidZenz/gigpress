@@ -83,6 +83,10 @@ function gigpress_show_scopes(array $state): void {
 function gigpress_admin_shows() {
 	require_once __DIR__ . '/handlers.php';
 	global $wpdb, $gigpress_show_submission;
+	if (is_array($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'draft-preview') {
+		gigpress_draft_preview_screen($gigpress_show_submission);
+		return array('status' => 'preview');
+	}
 	if (is_array($gigpress_show_submission) && $gigpress_show_submission['kind'] === 'bulk') {
 		if (($gigpress_show_submission['record']['channel'] ?? '') === 'move') gigpress_move_screen($gigpress_show_submission);
 		else gigpress_bulk_screen($gigpress_show_submission);
@@ -171,6 +175,7 @@ function gigpress_admin_shows() {
 					<button class="button" name="gp_action" value="clear-page"><?php esc_html_e('Clear this page', 'gigpress'); ?></button>
 				<?php endif; ?>
 				<?php if (!$review) : ?><button class="button" name="gp_action" value="review"><?php esc_html_e('Review selection', 'gigpress'); ?></button><?php endif; ?>
+				<button class="button" name="gp_action" value="preview-drafts"><?php esc_html_e('Preview selected drafts', 'gigpress'); ?></button>
 				<button class="button" name="gp_action" value="bulk"><?php esc_html_e('Edit selected shows', 'gigpress'); ?></button>
 				<button class="button" name="gp_action" value="move"><?php esc_html_e('Reschedule selected shows', 'gigpress'); ?></button>
 				<button class="button-link" name="gp_action" value="clear"><?php esc_html_e('Clear selection', 'gigpress'); ?></button>
@@ -209,7 +214,7 @@ function gigpress_admin_shows() {
 									$url = gigpress_list_url($state, array('page' => 'gigpress/gigpress.php', 'gp_return' => '1',
 										'gpaction' => $action, 'show_id' => $show->show_id));
 									?>
-									<a aria-label="<?php echo esc_attr(sprintf($action === 'copy' ? __('Copy show #%d as draft', 'gigpress') : __('Edit show #%d', 'gigpress'), $show->show_id)); ?>"
+									<a aria-label="<?php echo esc_attr(sprintf($action === 'copy' ? __('Copy as draft for show #%d', 'gigpress') : __('Edit show #%d', 'gigpress'), $show->show_id)); ?>"
 										href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
 								<?php endforeach; ?>
 								<?php if ($editable) : ?>
