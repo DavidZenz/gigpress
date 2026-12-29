@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 30",
-    "label": "Discuss Phase 30 — Draft Management and Previews",
-    "reason": "The seven Phase 29 requirements passed. Choose how draft filtering, previews, copying, imports and reviewed publication should work."
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 30 of 4 · 25% · executing"
   },
-  "updated_at": "2026-12-29T16:36:04Z"
+  "updated_at": "2026-12-29T17:54:38.921Z"
 }

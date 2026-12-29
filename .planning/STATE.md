@@ -4,16 +4,16 @@ milestone: v2.10.0
 milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 30
 current_phase_name: Draft Management and Previews
-status: Planning Phase 30
+status: executing
 stopped_at: Phase 30 decisions approved
-last_updated: "2026-12-29T17:50:28.341Z"
+last_updated: "2026-12-29T17:54:38.907Z"
 last_activity: 2026-12-29
-last_activity_desc: Verified seven publication requirements, four upgrade paths and all 129 compatibility jobs.
-state_head: d7efcdad6a604f9d44a351344a790a955c9b6d8d
+last_activity_desc: Planned six Phase 30 changes covering four approved decisions.
+state_head: 961fa14a4bca153c5c3a74d9a0010f70289038f5
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 6
+  total_plans: 12
   completed_plans: 6
   percent: 25
 ---
@@ -30,12 +30,12 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 ## Current Position
 
-Phase: 30 — Draft Management and Previews
+Phase: 30 (Draft Management and Previews) — READY TO EXECUTE
 Total Phases: 4
 Plan: Not started
 Progress: [███░░░░░░░] 25%
-Status: Planning Phase 30
-Last activity: 2026-12-29 — Verified private show entry, public visibility, article independence, recovery and installed upgrades.
+Status: Ready to execute
+Last activity: 2026-12-29 — Planned six Phase 30 changes covering four approved decisions.
 
 ## Accumulated Context
 
@@ -49,4 +49,4 @@ Last Date: 2026-12-29T17:50:28.266Z
 Stopped At: Phase 30 decisions approved
 Resume File: .planning/phases/30-draft-management-and-previews/30-CONTEXT.md
 
-Continue with `/gsd:plan-phase 30` and the [handoff](phases/29-publication-controls/29-HANDOFF.md). Phase 30 covers private review, filtering, copying, imports and reviewed publication. Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
+Continue with `/gsd:execute-phase 30` and the [handoff](phases/29-publication-controls/29-HANDOFF.md). Phase 30 covers private review, filtering, copying, imports and reviewed publication. Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
