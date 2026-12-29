@@ -1,0 +1,183 @@
+---
+phase: 29-publication-controls
+verified: "2026-12-29T16:35:41Z"
+status: passed
+score: 5/5 must-haves verified
+covered_files:
+  - .github/workflows/compatibility.yml
+  - .github/workflows/release.yml
+  - .planning/phases/29-publication-controls/29-01-PLAN.md
+  - .planning/phases/29-publication-controls/29-01-SUMMARY.md
+  - .planning/phases/29-publication-controls/29-02-PLAN.md
+  - .planning/phases/29-publication-controls/29-02-SUMMARY.md
+  - .planning/phases/29-publication-controls/29-03-PLAN.md
+  - .planning/phases/29-publication-controls/29-03-SUMMARY.md
+  - .planning/phases/29-publication-controls/29-04-PLAN.md
+  - .planning/phases/29-publication-controls/29-04-SUMMARY.md
+  - .planning/phases/29-publication-controls/29-05-PLAN.md
+  - .planning/phases/29-publication-controls/29-05-SUMMARY.md
+  - .planning/phases/29-publication-controls/29-06-PLAN.md
+  - .planning/phases/29-publication-controls/29-06-SUMMARY.md
+  - .planning/phases/29-publication-controls/29-BASELINE.json
+  - .planning/phases/29-publication-controls/29-BASELINE.md
+  - .planning/phases/29-publication-controls/29-CONTEXT.md
+  - .planning/phases/29-publication-controls/29-DISCUSSION-LOG.md
+  - .planning/phases/29-publication-controls/29-HANDOFF.md
+  - .planning/phases/29-publication-controls/29-PATTERNS.md
+  - .planning/phases/29-publication-controls/29-RESEARCH.md
+  - .planning/phases/29-publication-controls/29-RESULTS.json
+  - .planning/phases/29-publication-controls/29-REVIEW.md
+  - .planning/phases/29-publication-controls/29-SECURITY.md
+  - .planning/phases/29-publication-controls/29-UI-REVIEW.md
+  - .planning/phases/29-publication-controls/29-UI-SPEC.md
+  - .planning/phases/29-publication-controls/29-VALIDATION.md
+  - .planning/phases/29-publication-controls/29-ZIP-ACCEPTANCE.md
+  - README.md
+  - admin/artists.php
+  - admin/bulk-apply.php
+  - admin/bulk-edit.php
+  - admin/bulk-fields.php
+  - admin/calendar-builder.php
+  - admin/csv-export.php
+  - admin/csv-preview.php
+  - admin/csv-selection.php
+  - admin/csv.php
+  - admin/db.php
+  - admin/entry-publication.php
+  - admin/handlers.php
+  - admin/import-export.php
+  - admin/listing-builder.php
+  - admin/new.php
+  - admin/permanent-delete.php
+  - admin/publication.php
+  - admin/reschedule-apply.php
+  - admin/schedule-dates.php
+  - admin/schedule-save.php
+  - admin/schedule-screen.php
+  - admin/schedule.php
+  - admin/settings.php
+  - admin/show-selection.php
+  - admin/shows.php
+  - admin/timezones.php
+  - admin/tour-conversion.php
+  - admin/tours.php
+  - admin/venues.php
+  - css/gigpress-admin.css
+  - docs/public-template-adoption.md
+  - docs/releasing.md
+  - gigpress.php
+  - lib/calendar-selection.php
+  - lib/calendar-state.php
+  - lib/feed-response.php
+  - lib/listing-preview.php
+  - lib/listing-selection.php
+  - lib/public-day.php
+  - lib/publication.php
+  - lib/shows-block.php
+  - output/feed.php
+  - output/gigpress_related.php
+  - output/gigpress_shows.php
+  - output/gigpress_sidebar.php
+  - output/ical.php
+  - tests/compat/ADMIN-BROWSER.md
+  - tests/compat/administration-calendar.php
+  - tests/compat/administration-entry.php
+  - tests/compat/administration-list.php
+  - tests/compat/administration-settings.php
+  - tests/compat/browser-bootstrap.php
+  - tests/compat/bulk-editing.cjs
+  - tests/compat/bulk-editing.php
+  - tests/compat/csv-conversion.php
+  - tests/compat/csv-export.php
+  - tests/compat/fixtures/public-clocks.php
+  - tests/compat/fixtures/upgrade-preservation/1.0.php
+  - tests/compat/fixtures/upgrade-preservation/1.1.php
+  - tests/compat/fixtures/upgrade-preservation/1.2.php
+  - tests/compat/fixtures/upgrade-preservation/1.3.php
+  - tests/compat/fixtures/upgrade-preservation/1.4.php
+  - tests/compat/fixtures/upgrade-preservation/1.5.php
+  - tests/compat/fixtures/upgrade-preservation/1.6.php
+  - tests/compat/hardening-admin.php
+  - tests/compat/hardening-archive-bench.php
+  - tests/compat/hardening-feeds.php
+  - tests/compat/hardening-import-preview.php
+  - tests/compat/hardening-performance.php
+  - tests/compat/hardening-permanent-delete.php
+  - tests/compat/hardening-public.php
+  - tests/compat/hardening-uninstall.php
+  - tests/compat/hardening.php
+  - tests/compat/multiple-date-scheduling.cjs
+  - tests/compat/multiple-date-scheduling.php
+  - tests/compat/probe.php
+  - tests/compat/public-calendar-times.php
+  - tests/compat/public-days.php
+  - tests/compat/public-feeds.php
+  - tests/compat/public-html.php
+  - tests/compat/public-layout.php
+  - tests/compat/public-migrated.php
+  - tests/compat/public-timezones.cjs
+  - tests/compat/publication-bulk.php
+  - tests/compat/publication-changes.php
+  - tests/compat/publication-entry.php
+  - tests/compat/publication-output.php
+  - tests/compat/publication-permissions.php
+  - tests/compat/publication.cjs
+  - tests/compat/run.sh
+  - tests/compat/show-management.cjs
+  - tests/compat/timezones.cjs
+  - tests/compat/updates/browser.cjs
+  - tests/compat/updates/compose.yaml
+  - tests/compat/updates/contracts.php
+  - tests/compat/updates/fixtures.py
+  - tests/compat/updates/journey.cjs
+  - tests/compat/updates/journey.php
+  - tests/compat/updates/preferences.php
+  - tests/compat/updates/run.sh
+  - tests/compat/updates/site.php
+  - tests/compat/updates/subscriptions.cjs
+  - tests/compat/updates/tour-data.cjs
+  - tests/compat/updates/transfer.cjs
+  - tests/compat/updates/transport.php
+  - tests/compat/upgrade-preservation-crud.php
+  - tests/compat/upgrade-preservation-migrations.php
+  - tests/compat/visitor-filters.cjs
+  - tools/package-release.py
+  - tools/release/baseline.json
+  - tools/release/candidate.py
+  - tools/release/matrix.py
+  - tools/release/release.py
+  - tools/release/spreadsheet.py
+  - tools/release/test_release.py
+covered_digest: "v2:sha256:827ee7f3b63cbf55663d071b061948d62e25c241526bdfbad9f7ae1df1ce1c5c"
+behavior_unverified: 0
+overrides_applied: 0
+decision_coverage:
+  honored: 4
+  total: 4
+  not_honored: []
+human_verification: []
+---
+
+# Phase 29 verification · Publication Controls
+
+All five [roadmap criteria](../../ROADMAP.md#phase-29-publication-controls) passed. This covers the seven [publication requirements](../../REQUIREMENTS.md#publication-controls) and the four [approved decisions](29-CONTEXT.md). The [installed results](29-ZIP-ACCEPTANCE.md) refer to source commit `8a3ea49`.
+
+| Criterion | Coverage | Observed result |
+| --- | --- | --- |
+| 1. Save, reopen, edit and publish one show | DRAFT-01, DRAFT-02 · D-01 | In the [fresh editor](../../../tests/compat/publication.cjs), a contributor saved a sold-out date. Pressing Enter as a publisher saved a private edit. **Publish now** released that same ID with its local date, seconds and timezone intact. [Server checks](../../../tests/compat/publication-entry.php) rejected an invalid date, changed venue, stale form and repeated release. The [four upgrades](../../../tests/compat/updates/browser.cjs) each saved and edited a private date, then published it with the original ID. |
+| 2. Enforce access at the time of each change | DRAFT-03 · D-02 | The [entry tests](../../../tests/compat/publication-entry.php) exercised subscriber, contributor, author, administrator and custom permissions. Publication requires both site access and `publish_posts`. Stricter settings and a WordPress callback that removed access stopped the save. [Directory changes](../../../tests/compat/publication-changes.php), [batch changes](../../../tests/compat/publication-bulk.php), [CSV](../../../tests/compat/hardening-import-preview.php), [multiple dates](../../../tests/compat/multiple-date-scheduling.php) and [conversion retries](../../../tests/compat/csv-conversion.php) applied the same rule to public writes. |
+| 3. Exclude private shows before filtering and counting | PUB-11 · D-01, D-02 | [Public response tests](../../../tests/compat/publication-output.php) checked a distinctive private marker, mixed records, unknown visibility, menus, limits, related shows, both sidebar groupings, calendars and three legacy directory helpers. An existing public artist with an empty calendar remained valid. [Signed-out requests](../../../tests/compat/publication.cjs) confirmed the expected show membership in the shortcode, block, JSON-LD, RSS, direct download and subscriptions. Draft saves kept origin validators stable. Publication changed them and returned one event per eligible route. |
+| 4. Keep articles independent and preserve visibility through Trash | DRAFT-04, DRAFT-05 · D-03, D-04 | A [new article](../../../tests/compat/publication-entry.php) remained a draft with no scheduled event. Publishing the show left it private. An existing article kept its status. A new article explicitly requested with a public show retained both timing choices. [Trash and Undo](../../../tests/compat/publication-changes.php) preserved the prior visibility, status and ID, including an older public Undo. Browser tests confirmed the cancelled event retained its calendar IDs. |
+| 5. Preserve existing sites and recover interrupted upgrades | UPD-10 · D-01, D-03 | The [migration checks](../../../tests/compat/upgrade-preservation-migrations.php) tested new sites, old tables, an interrupted column change and the default change. Existing shows stayed published while earlier Trash entries stayed hidden. [Upgrade checks](../../../tests/compat/updates/site.php) retained the original rows, clocks, settings and calendar identities. Both supported WordPress lines passed single-site and network upgrades with their custom templates. |
+
+## Integrated checks
+
+- The six plans cover [storage](29-01-SUMMARY.md), [public selection](29-02-SUMMARY.md), [show entry](29-03-SUMMARY.md), [shared edits and recovery](29-04-SUMMARY.md), [alternate writers](29-05-SUMMARY.md) and [installed workflows](29-06-SUMMARY.md). All twelve tasks have completion evidence. The [validation record](29-VALIDATION.md) includes the observed failures that motivated corrections.
+- All 129 [compatibility jobs](29-RESULTS.json) and 45 release-tool tests passed. The [package report](29-ZIP-ACCEPTANCE.md) records two identical builds, four upgraded sites, both installed browser runs and both spreadsheet formats.
+- [Code review](29-REVIEW.md) and [the six security controls](29-SECURITY.md) have no open findings. The [interface review](29-UI-REVIEW.md) scored 23/24. The editor passed keyboard and layout checks with and without scripts. Automated accessibility checks cover the tested Chromium configuration. Screen readers, other browser engines and translations were outside the review.
+
+## Scope of the result
+
+WordPress 7.0 core produced the two previously observed deprecations under PHP 8.6.1. No GigPress diagnostic failed. The [published release](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) remains 2.9.0. The private 2.10.0 rehearsal produced no approval bundle.
+
+The [handoff](29-HANDOFF.md) records the current behavior of copy, import, editing and subscriptions. Phase 30 adds explicit private review and import workflows. Scheduled publication and milestone qualification remain in Phases 31 and 32.
