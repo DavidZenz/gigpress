@@ -121,7 +121,7 @@ function gigpress_artists() {
 	<div class="tablenav">
 		<div class="alignleft"><p><?php _e("Note that you cannot delete an artist while they have shows in the database.", "gigpress"); ?></p></div>
 	<?php
-		$artists = fetch_gigpress_artists();
+		$artists = fetch_gigpress_artists(public_only: false);
 		// One request-scoped aggregate includes trash for deletion dependencies.
 		$artistCounts = array();
 		foreach ((array) $wpdb->get_results("SELECT show_artist_id, COUNT(*) AS dependencies, SUM(show_status != 'deleted') AS visible FROM " . GIGPRESS_SHOWS . ' GROUP BY show_artist_id') as $counts) $artistCounts[(int) $counts->show_artist_id] = $counts;

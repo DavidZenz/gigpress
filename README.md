@@ -68,7 +68,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 2. Open **GigPress → Shows** and look for **Draft**. Anyone with GigPress access can edit it. Visitors cannot see it in listings, search choices, related shows, event metadata, feeds or calendar downloads.
 3. When the details are ready, a publisher can open the draft and choose **Publish now**. You can also publish directly from the new show form. Public edits use **Update public show** and take effect immediately.
 
-New artist, venue and tour names added inside a draft stay out of public choices until a published show uses them. Changes to an existing public name can affect several shows and require a publisher.
+New artist, venue and tour names added inside a draft stay out of public choices until a published show uses them. Changes to an existing public name can affect several shows and require a publisher. If your theme has its own show filters or queries, [check how it handles drafts](docs/public-template-adoption.md#keep-drafts-out-of-custom-templates).
 
 A show and its related WordPress post have separate publication settings. If you request a new post while saving a draft, the post also stays in draft, even if you selected the show date. Publish it separately in **Posts**. Publishing a show leaves any linked post unchanged.
 

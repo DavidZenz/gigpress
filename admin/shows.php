@@ -256,9 +256,9 @@ function gigpress_list_filter_problem(array $state): string {
 
 function gigpress_show_filters(array $state): void {
 	$groups = array(
-		'artist' => array(__('Artists', 'gigpress'), __('All artists', 'gigpress'), __('Search artists', 'gigpress'), fetch_gigpress_artists()),
-		'tour' => array(__('Tours', 'gigpress'), __('All tours', 'gigpress'), __('Search tours', 'gigpress'), fetch_gigpress_tours()),
-		'venue' => array(__('Venues', 'gigpress'), __('All venues', 'gigpress'), __('Search venues', 'gigpress'), fetch_gigpress_venues()),
+		'artist' => array(__('Artists', 'gigpress'), __('All artists', 'gigpress'), __('Search artists', 'gigpress'), fetch_gigpress_artists(public_only: false)),
+		'tour' => array(__('Tours', 'gigpress'), __('All tours', 'gigpress'), __('Search tours', 'gigpress'), fetch_gigpress_tours(public_only: false)),
+		'venue' => array(__('Venues', 'gigpress'), __('All venues', 'gigpress'), __('Search venues', 'gigpress'), fetch_gigpress_venues(public_only: false)),
 	);
 	$search = isset($state['view_show_id']) ? '#' . $state['view_show_id'] : ($state['gp_search'] ?? '');
 	$statuses = explode(',', $state['gp_status'] ?? '');

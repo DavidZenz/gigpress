@@ -159,11 +159,11 @@ function gigpress_add() {
 		return $outcome;
 	}
 	$artists = array('' => __('Select an artist', 'gigpress'), 'new' => __('Add a new artist', 'gigpress'));
-	foreach (fetch_gigpress_artists() ?: array() as $artist) $artists[$artist->artist_id] = $artist->artist_name;
+	foreach (fetch_gigpress_artists(public_only: false) ?: array() as $artist) $artists[$artist->artist_id] = $artist->artist_name;
 	$venues = array('' => __('Select a venue', 'gigpress'), 'new' => __('Add a new venue', 'gigpress'));
-	foreach (fetch_gigpress_venues() ?: array() as $venue) $venues[$venue->venue_id] = $venue->venue_name . ' (' . $venue->venue_city . ')';
+	foreach (fetch_gigpress_venues(public_only: false) ?: array() as $venue) $venues[$venue->venue_id] = $venue->venue_name . ' (' . $venue->venue_city . ')';
 	$tours = array('0' => __('No', 'gigpress'), 'new' => __('Add a new tour', 'gigpress'));
-	foreach (fetch_gigpress_tours() ?: array() as $tour) $tours[$tour->tour_id] = $tour->tour_name;
+	foreach (fetch_gigpress_tours(public_only: false) ?: array() as $tour) $tours[$tour->tour_id] = $tour->tour_name;
 	$posts = array('0' => __('None', 'gigpress'), 'new' => __('Add a new post', 'gigpress'));
 	$postType = get_post_type_object('post');
 	$canPublishPost = $postType && current_user_can($postType->cap->publish_posts);

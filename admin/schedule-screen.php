@@ -22,7 +22,7 @@ function gigpress_schedule_close(): void {
 
 function gigpress_schedule_venues(): array {
 	$venues = array('' => __('Select a venue', 'gigpress'));
-	foreach (fetch_gigpress_venues() ?: array() as $venue) {
+	foreach (fetch_gigpress_venues(public_only: false) ?: array() as $venue) {
 		$venues[$venue->venue_id] = sprintf('%s, %s (#%d)', $venue->venue_name, $venue->venue_city, $venue->venue_id);
 	}
 	return $venues;
@@ -91,9 +91,9 @@ function gigpress_schedule_entry(array $form): void {
 	$record = $form['record'];
 	$form['input'] += array('timezone' => '');
 	$artists = array('' => __('Select an artist', 'gigpress'));
-	foreach (fetch_gigpress_artists() ?: array() as $artist) $artists[$artist->artist_id] = sprintf('%s (#%d)', $artist->artist_name, $artist->artist_id);
+	foreach (fetch_gigpress_artists(public_only: false) ?: array() as $artist) $artists[$artist->artist_id] = sprintf('%s (#%d)', $artist->artist_name, $artist->artist_id);
 	$tours = array('0' => __('No tour', 'gigpress'));
-	foreach (fetch_gigpress_tours() ?: array() as $tour) $tours[$tour->tour_id] = sprintf('%s (#%d)', $tour->tour_name, $tour->tour_id);
+	foreach (fetch_gigpress_tours(public_only: false) ?: array() as $tour) $tours[$tour->tour_id] = sprintf('%s (#%d)', $tour->tour_name, $tour->tour_id);
 	$posts = array('0' => __('None', 'gigpress'));
 	$choices = gigpress_permanent_rows("SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = 'post'
 		AND post_status IN ('publish','future','pending','draft','private') ORDER BY post_date DESC LIMIT 500");

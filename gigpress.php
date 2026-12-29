@@ -806,7 +806,7 @@ function gigpress_move_artist_operation() {
 	if (!gigpress_can_publish_shows()) return new WP_Error('artist_order_forbidden', gigpress_publication_denied());
 	$id = $_POST['artist_id'] ?? null; $direction = $_POST['direction'] ?? null;
 	if (!is_string($id) || !preg_match('/\A[1-9][0-9]{0,17}\z/D', $id) || !in_array($direction, array('up', 'down'), true)) return new WP_Error('artist_move_invalid', __('Choose an artist and an available direction.', 'gigpress'));
-	$ids = array_map(function ($artist) { return (int) $artist->artist_id; }, (array) fetch_gigpress_artists());
+	$ids = array_map(function ($artist) { return (int) $artist->artist_id; }, (array) fetch_gigpress_artists(public_only: false));
 	$index = array_search((int) $id, $ids, true); $next = $index === false ? -1 : $index + ($direction === 'up' ? -1 : 1);
 	if ($index === false || !isset($ids[$next])) return new WP_Error('artist_move_boundary', __('This artist cannot move further in that direction.', 'gigpress'));
 	list($ids[$index], $ids[$next]) = array($ids[$next], $ids[$index]);
@@ -857,22 +857,22 @@ function gigpress_save_settings()
 }
 */
 
-/** Widget and public selection controls must not expose names used only in private work. */
-function fetch_gigpress_artists(bool $public_only = false) {
+/** Legacy themes use these helpers without arguments. Only the workspace can request private names. */
+function fetch_gigpress_artists(bool $public_only = true) {
 	global $wpdb;
-	$source = $public_only ? gigpress_public_artists_sql() : ' FROM ' . GIGPRESS_ARTISTS;
+	$source = ($public_only || !gigpress_can_manage_shows()) ? gigpress_public_artists_sql() : ' FROM ' . GIGPRESS_ARTISTS;
 	return $wpdb->get_results('SELECT *' . $source . ' ORDER BY artist_order ASC,artist_alpha ASC');
 }
 
-function fetch_gigpress_tours(bool $public_only = false) {
+function fetch_gigpress_tours(bool $public_only = true) {
 	global $wpdb;
-	$filter = $public_only ? ' AND ' . gigpress_public_entity_sql('tour') : '';
+	$filter = ($public_only || !gigpress_can_manage_shows()) ? ' AND ' . gigpress_public_entity_sql('tour') : '';
 	return $wpdb->get_results('SELECT * FROM ' . GIGPRESS_TOURS . " AS directory WHERE tour_status = 'active'" . $filter . ' ORDER BY tour_name ASC');
 }
 
-function fetch_gigpress_venues(bool $public_only = false) {
+function fetch_gigpress_venues(bool $public_only = true) {
 	global $wpdb;
-	$filter = $public_only ? ' WHERE ' . gigpress_public_entity_sql('venue') : '';
+	$filter = ($public_only || !gigpress_can_manage_shows()) ? ' WHERE ' . gigpress_public_entity_sql('venue') : '';
 	return $wpdb->get_results('SELECT * FROM ' . GIGPRESS_VENUES . ' AS directory' . $filter . ' ORDER BY venue_name ASC, venue_city ASC');
 }
 

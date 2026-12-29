@@ -101,7 +101,7 @@ function gigpress_tours() {
 			<p><?php _e("Note that deleting a tour will <strong>NOT</strong> delete the shows associated with that tour.", "gigpress"); ?></p>
 		</div>
 		<?php // Get all tours from the DB
-			$tours = fetch_gigpress_tours();
+			$tours = fetch_gigpress_tours(public_only: false);
 			
 			if($tours) {
 				$pagination_args['page'] = 'gigpress-tours';

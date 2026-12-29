@@ -310,6 +310,8 @@ PUBLICATION_CHECKS = {
     'hardening': {
         'public-inputs': (
             'publication_empty_label', 'publication_linked_draft', 'publication_limit_and_menu',
+            'publication_directory_artist', 'publication_directory_venue', 'publication_directory_tour',
+            'publication_public_directories',
             'publication_hidden_related', 'publication_empty_upcoming', 'publication_names_artist',
             'publication_private_artist', 'publication_names_tour', 'publication_private_tour',
             'publication_names_venue', 'publication_private_venue', 'publication_sidebar_0',

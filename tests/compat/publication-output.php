@@ -45,6 +45,22 @@ function gigpress_publication_output_checks(): array {
 		$checks['publication_hidden_related'] = !str_contains(gigpress_show_related(), 'Secret');
 		$checks['publication_empty_upcoming'] = !gigpress_has_upcoming(array('artist' => $artist));
 		$source = gigpress_listing_source(array(), 'all');
+		// Older themes call the directory helpers without arguments, even for logged-in visitors.
+		$directory = static function (string $kind, int $id): bool {
+			$fetch = 'fetch_gigpress_' . $kind . 's';
+			$contains = static fn($rows) => in_array($id, array_map('intval', array_column($rows, $kind . '_id')), true);
+			$manager = get_current_user_id();
+			$public = $contains($fetch());
+			$workspace = $contains($fetch(false));
+			try {
+				wp_set_current_user(0);
+				$visitor = $contains($fetch());
+				$restricted = $contains($fetch(false));
+			} finally {
+				wp_set_current_user($manager);
+			}
+			return !$public && $workspace && !$visitor && !$restricted;
+		};
 		foreach (array('artist' => $artist, 'tour' => $tour, 'venue' => $place) as $kind => $id) {
 			$request = new WP_REST_Request('POST', '/');
 			$request->set_url_params(array('group' => $kind));
@@ -52,6 +68,7 @@ function gigpress_publication_output_checks(): array {
 			$request->set_body(wp_json_encode(array('search' => 'Secret', 'selected' => array((string) $id))));
 			$names = gigpress_shows_names($request);
 			$fetch = 'fetch_gigpress_' . $kind . 's';
+			$checks['publication_directory_' . $kind] = $directory($kind, $id);
 			$checks['publication_names_' . $kind] = is_array($names) && !$names['options'] && !$names['selected']
 				&& !in_array($id, array_map('intval', array_column($fetch(true), $kind . '_id')), true);
 			$checks['publication_private_' . $kind] = gigpress_selection_names(array($kind => array($id))) === null
@@ -75,6 +92,10 @@ function gigpress_publication_output_checks(): array {
 		$checks['publication_visible_related'] = str_contains(gigpress_show_related(), 'Secret Hall');
 		$checks['publication_released_label'] = gigpress_ical_filter_label(array('tour' => array($tour))) === 'Secret Tour'
 			&& gigpress_ical_filter_label(array('artist' => array($artist))) === null;
+		$checks['publication_public_directories'] = in_array($band, array_map('intval', array_column(fetch_gigpress_artists(), 'artist_id')), true)
+			&& !in_array($artist, array_map('intval', array_column(fetch_gigpress_artists(), 'artist_id')), true)
+			&& in_array($tour, array_map('intval', array_column(fetch_gigpress_tours(), 'tour_id')), true)
+			&& in_array($place, array_map('intval', array_column(fetch_gigpress_venues(), 'venue_id')), true);
 		$checks['publication_unchanged_control'] = !gigpress_ical_upcoming_rows(array('show_id' => $alone), 1);
 	} finally {
 		foreach (array_reverse($created) as [$table, $key, $id]) {

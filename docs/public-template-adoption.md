@@ -17,6 +17,16 @@ The table and its established hooks remain available to themes: `.gigpress-table
 
 The show partial continues to receive `$showdata` and `$class`, along with `$artist`, `$group_artists`, `$total_artists`, `$scope`, `$cols`, and `$gpo`. Heading and footer partials keep their existing caller variables. Custom partials can keep using their current filenames, variables, and hooks.
 
+## Keep drafts out of custom templates
+
+**In development for 2.10.0.** GigPress selects published shows before it builds the listing, sidebar or related view. If your override renders the supplied `$showdata`, you can keep it. For an article link, check that `$showdata['related_url']` is nonempty and pass it through `esc_url()` when writing the `href` attribute. A public show can still have a private article.
+
+For a custom selector, call `fetch_gigpress_artists()`, `fetch_gigpress_tours()` or `fetch_gigpress_venues()` without arguments. All three return public choices, even while a manager is viewing the page. A new name created inside a draft first appears when a published show uses it. Existing public artists can still have an empty calendar.
+
+If your theme queries GigPress tables directly, review it before enabling drafts. Performance status alone cannot tell you whether a show is public. Prefer the [Shows block or shortcode](../README.md#publish-your-first-show) so counts, filters, date limits and links follow the same rules as the listing.
+
+To check the result, save a draft with a distinctive new venue name. Visit the page signed out and verify that the name is absent from both the page and its filter choices. Publish the show and check that it appears once wherever it matches the filters.
+
 ## Show times and calendar actions
 
 In GigPress 2.9.0, the original `$showdata['time']` still contains just the formatted clock. To adopt the bundled labels, use `$showdata['time_with_zone']` in `shows-list.php` and `related.php`. It is an HTML text fragment ready for display. It stays empty for an unspecified time. Midnight is a valid clock.
