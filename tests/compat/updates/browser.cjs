@@ -163,6 +163,10 @@ async function run(browser) {
     await page.setInputFiles('#pluginzip', file(`gigpress-${previous}.zip`));
     await Promise.all([page.waitForNavigation(), page.click('#install-plugin-submit')]);
     await Promise.all([page.waitForNavigation(), page.click('.update-from-upload-overwrite')]);
+    // Let WordPress finish loading the pinned release before the CLI inspects its upgrade journal.
+    await page.waitForLoadState('networkidle');
+    const landing = await page.goto(admin + 'plugins.php', {waitUntil: 'networkidle'});
+    assert.equal(landing.status(), 200);
     await preserved(previous);
 
     const candidate = { wordpress: state.wordpress, php: state.php, source: previous, target,

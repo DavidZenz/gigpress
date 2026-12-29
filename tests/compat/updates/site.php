@@ -64,6 +64,7 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 	}
 	update_site_option('auto_update_plugins', is_multisite() ? array('other/other.php', $plugin) : array('other/other.php'));
 } elseif ($task === 'legacy-review') {
+	require_once WP_PLUGIN_DIR . '/gigpress/admin/handlers.php';
 	// Use the original review from the 2.4.5 installation, after both upgrades.
 	$token = get_transient('gp_compat_original_review');
 	delete_transient('gp_compat_original_review');
@@ -81,7 +82,6 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 		|| empty(gigpress_csv_confirm_preview()['file_error'])) {
 		throw new RuntimeException('Legacy import did not produce a single private draft');
 	}
-	require_once WP_PLUGIN_DIR . '/gigpress/admin/handlers.php';
 	$site_id = get_current_blog_id();
 	$preview = gigpress_draft_preview(array(), array($id));
 	if (is_wp_error($preview) || !gigpress_draft_preview_allowed($preview) || count($preview['rows']) !== 1) {
