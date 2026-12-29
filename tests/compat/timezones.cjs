@@ -159,6 +159,8 @@ async function workflow(browser, session, scripts) {
         copy.searchParams.set('gpaction', 'copy');
         await page.goto(copy.href);
         assert.equal(await page.inputValue('#gpaction'), 'add');
+        assert.equal(await page.locator('#show_form [name="gp_copy"]').inputValue(), '1');
+        assert.equal(await page.locator('#show_form [name="show_related"], #show_form button[value="publish"]').count(), 0);
         assert.equal(await zone.inputValue(), 'America/New_York');
         await page.selectOption('#show_venue_id', '1');
         assert.equal(await zone.inputValue(), 'America/New_York');

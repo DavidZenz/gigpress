@@ -105,11 +105,13 @@ function gigpress_add() {
 	}
 	$state = $defaults;
 	$mode = 'add';
+	$copy = false;
 	$id = 0;
 	$errors = array();
 	if ($outcome !== null) {
 		$mode = $outcome['mode'];
 		if ($outcome['status'] !== 'saved' || $mode === 'update') {
+			$copy = ($outcome['raw_state']['gp_copy'] ?? '') === '1';
 			$state = array_merge($defaults, $outcome['raw_state']);
 			$state['show_date'] = $outcome['raw_state']['show_date'] ?? gigpress_show_received_date($outcome['raw_state']);
 			$state['show_end_date'] = $outcome['raw_state']['show_end_date'] ?? gigpress_show_received_date($outcome['raw_state'], true);
@@ -140,10 +142,16 @@ function gigpress_add() {
 			$state['gp_hh'] = gigpress_time_is_unspecified($row['show_time']) ? 'na' : $time[0];
 			$state['gp_min'] = gigpress_time_is_unspecified($row['show_time']) ? 'na' : $time[1];
 			$state['gp_sec'] = gigpress_time_is_unspecified($row['show_time']) ? '00' : $time[2];
-			if ($_GET['gpaction'] === 'edit') { $mode = 'update'; $id = (int) $row['show_id']; }
+			$copy = $_GET['gpaction'] === 'copy';
+			if (!$copy) { $mode = 'update'; $id = (int) $row['show_id']; }
 		} else {
 			gigpress_show_outcome_notice(array('status' => 'failed', 'field_errors' => array(), 'system_errors' => array(__('This show could not be loaded. Return to the show list and open it again.', 'gigpress'))));
+			return $outcome;
 		}
+	}
+	if ($copy) {
+		unset($state['show_id'], $state['show_publication']);
+		$state['show_related'] = '0';
 	}
 	// Use the stored version displayed in this form, never the submitted publication state.
 	$existing = $mode === 'update' ? ($saved ?? $row ?? gigpress_entry_existing(array('gpaction' => $mode, 'show_id' => (string) $id))) : null;
@@ -152,8 +160,8 @@ function gigpress_add() {
 		return $outcome;
 	}
 	$live = ($existing['show_publication'] ?? '') === 'published';
-	$canPublish = gigpress_can_publish_shows();
-	$ticket = gigpress_entry_ticket($existing, $outcome['raw_state']['gp_entry_ticket'] ?? '');
+	$canPublish = !$copy && gigpress_can_publish_shows();
+	$ticket = gigpress_entry_ticket($existing, $outcome['raw_state']['gp_entry_ticket'] ?? '', $copy);
 	if ($ticket === '') {
 		echo '<div class="notice notice-error"><p>' . esc_html__('Could not prepare the show form. Reload the page and try again.', 'gigpress') . '</p></div>';
 		return $outcome;
@@ -164,20 +172,23 @@ function gigpress_add() {
 	foreach (fetch_gigpress_venues(public_only: false) ?: array() as $venue) $venues[$venue->venue_id] = $venue->venue_name . ' (' . $venue->venue_city . ')';
 	$tours = array('0' => __('No', 'gigpress'), 'new' => __('Add a new tour', 'gigpress'));
 	foreach (fetch_gigpress_tours(public_only: false) ?: array() as $tour) $tours[$tour->tour_id] = $tour->tour_name;
-	$posts = array('0' => __('None', 'gigpress'), 'new' => __('Add a new post', 'gigpress'));
-	$postType = get_post_type_object('post');
-	$canPublishPost = $postType && current_user_can($postType->cap->publish_posts);
-	if (!$postType || !current_user_can($postType->cap->create_posts)) unset($posts['new']);
-	$entries = $wpdb->get_results($wpdb->prepare("SELECT ID, post_title FROM {$wpdb->posts} WHERE (post_status IN ('publish', 'future') OR (post_status IN ('draft', 'pending') AND post_author = %d)) AND post_type != 'page' ORDER BY post_date DESC LIMIT 500", get_current_user_id()), ARRAY_A);
-	foreach ($entries as $post) if (current_user_can('edit_post', (int) $post['ID'])) $posts[$post['ID']] = $post['post_title'];
-	if (ctype_digit((string) $state['show_related']) && (int) $state['show_related'] > 0 && !isset($posts[$state['show_related']])) {
-		$post = get_post((int) $state['show_related']);
-		if ($post && current_user_can('edit_post', $post->ID)) $posts[$post->ID] = $post->post_title;
-		elseif ($post && (int) ($existing['show_related'] ?? 0) === $post->ID) $posts[$post->ID] = __('Keep linked post', 'gigpress');
+	$posts = array();
+	if (!$copy) {
+		$posts = array('0' => __('None', 'gigpress'), 'new' => __('Add a new post', 'gigpress'));
+		$postType = get_post_type_object('post');
+		$canPublishPost = $postType && current_user_can($postType->cap->publish_posts);
+		if (!$postType || !current_user_can($postType->cap->create_posts)) unset($posts['new']);
+		$entries = $wpdb->get_results($wpdb->prepare("SELECT ID, post_title FROM {$wpdb->posts} WHERE (post_status IN ('publish', 'future') OR (post_status IN ('draft', 'pending') AND post_author = %d)) AND post_type != 'page' ORDER BY post_date DESC LIMIT 500", get_current_user_id()), ARRAY_A);
+		foreach ($entries as $post) if (current_user_can('edit_post', (int) $post['ID'])) $posts[$post['ID']] = $post['post_title'];
+		if (ctype_digit((string) $state['show_related']) && (int) $state['show_related'] > 0 && !isset($posts[$state['show_related']])) {
+			$post = get_post((int) $state['show_related']);
+			if ($post && current_user_can('edit_post', $post->ID)) $posts[$post->ID] = $post->post_title;
+			elseif ($post && (int) ($existing['show_related'] ?? 0) === $post->ID) $posts[$post->ID] = __('Keep linked post', 'gigpress');
+		}
 	}
 	?>
 	<div class="wrap gigpress gigpress-entry">
-	<h1 id="gigpress-entry-heading"><?php echo esc_html($mode === 'update' ? __('Edit this show', 'gigpress') : __('Add a show', 'gigpress')); ?></h1>
+	<h1 id="gigpress-entry-heading"><?php echo esc_html($mode === 'update' ? __('Edit this show', 'gigpress') : ($copy ? __('Copy as draft', 'gigpress') : __('Add a show', 'gigpress'))); ?></h1>
 	<?php if ($mode === 'add' && $canPublish && !isset($_GET['gpaction'])) : ?>
 		<p class="gp-schedule-links">
 			<a href="<?php echo esc_url(admin_url('admin.php?page=gigpress/gigpress.php&gp_schedule=dates')); ?>"><?php esc_html_e('Multiple dates', 'gigpress'); ?></a>
@@ -191,6 +202,7 @@ function gigpress_add() {
 	<form id="show_form" tabindex="-1" method="post" novalidate action="<?php echo esc_url($form_url); ?>">
 	<?php wp_nonce_field('gigpress-action'); ?>
 	<input type="hidden" name="gp_entry_ticket" value="<?php echo esc_attr($ticket); ?>" />
+	<?php if ($copy) { ?><input type="hidden" name="gp_copy" value="1" /><?php } ?>
 	<input type="hidden" id="gpaction" name="gpaction" value="<?php echo esc_attr($mode); ?>" />
 	<?php if ($mode === 'update') { ?><input type="hidden" id="show_id" name="show_id" value="<?php echo esc_attr($id); ?>" /><?php } ?>
 	<?php foreach (($outcome['created_ids'] ?? array()) as $kind => $createdId) { ?><input type="hidden" name="<?php echo esc_attr('created_' . $kind . '_id'); ?>" value="<?php echo esc_attr($createdId); ?>" /><?php } ?>
@@ -199,7 +211,8 @@ function gigpress_add() {
 		<strong><?php echo esc_html($live ? __('Published', 'gigpress') : ($existing ? __('Draft', 'gigpress') : __('New show', 'gigpress'))); ?></strong>
 		<?php echo esc_html($live ? __('Changes appear publicly as soon as you save.', 'gigpress')
 			: __('Visitors cannot see drafts. Anyone with GigPress access can work on them.', 'gigpress')); ?>
-		<?php if (!$canPublish) esc_html_e('Ask someone who can publish posts and manage shows to publish this date.', 'gigpress'); ?>
+		<?php if ($copy) esc_html_e('Save a separate draft without linking or creating a post. The original show stays unchanged.', 'gigpress');
+		elseif (!$canPublish) esc_html_e('Ask someone who can publish posts and manage shows to publish this date.', 'gigpress'); ?>
 	</p>
 	<div class="gp-entry-savebar">
 		<?php gigpress_entry_buttons($live, $canPublish); ?>
@@ -240,6 +253,7 @@ function gigpress_add() {
 		'show_venue_id' => array(__('Venue', 'gigpress'), $venues, array('venue_name' => __('Venue name', 'gigpress'), 'venue_address' => __('Venue address', 'gigpress'), 'venue_city' => __('Venue city', 'gigpress'), 'venue_state' => __('Venue state/province', 'gigpress'), 'venue_postal_code' => __('Venue postal code', 'gigpress'), 'venue_country' => __('Venue country', 'gigpress'), 'venue_timezone' => __('Default timezone', 'gigpress'), 'venue_url' => __('Venue website', 'gigpress'), 'venue_phone' => __('Venue phone', 'gigpress'))),
 		'show_tour_id' => array(__('Part of a tour?', 'gigpress'), $tours, array('tour_name' => __('Tour name', 'gigpress'))),
 		'show_related' => array(__('Related post', 'gigpress'), $posts, array('show_related_title' => __('Related post title', 'gigpress'))));
+	if ($copy) unset($groups['show_related']);
 	foreach ($groups as $field => $group) {
 		list($label, $options, $extra) = $group;
 		$essential = in_array($field, array('show_artist_id', 'show_venue_id'), true);

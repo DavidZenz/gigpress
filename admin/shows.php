@@ -167,7 +167,7 @@ function gigpress_admin_shows() {
 			<?php if ($data['rows']) : ?>
 				<div class="description" id="gp-save-hint">
 					<button class="button-link" name="gp_action" value="save"><?php esc_html_e('Save selection', 'gigpress'); ?></button>
-					<?php esc_html_e('Save before opening Edit or Copy. Paging and sorting save your checks automatically.', 'gigpress'); ?>
+					<?php esc_html_e('Save before opening Edit or Copy as draft. Paging and sorting save your checks automatically.', 'gigpress'); ?>
 				</div>
 			<?php endif; ?>
 			<table class="widefat gp-shows-list" role="table">
@@ -193,12 +193,12 @@ function gigpress_admin_shows() {
 						<td class="gp-centre gp-row-actions" role="cell">
 							<?php gigpress_list_mobile_label(__('Actions', 'gigpress')); ?>
 							<span class="gp-row-controls">
-								<?php foreach (array('edit' => __('Edit', 'gigpress'), 'copy' => __('Copy', 'gigpress')) as $action => $label) :
+								<?php foreach (array('edit' => __('Edit', 'gigpress'), 'copy' => __('Copy as draft', 'gigpress')) as $action => $label) :
 									if ($action === 'edit' && !$editable) continue;
 									$url = gigpress_list_url($state, array('page' => 'gigpress/gigpress.php', 'gp_return' => '1',
 										'gpaction' => $action, 'show_id' => $show->show_id));
 									?>
-									<a aria-label="<?php echo esc_attr(sprintf(__('%1$s show #%2$d', 'gigpress'), $label, $show->show_id)); ?>"
+									<a aria-label="<?php echo esc_attr(sprintf($action === 'copy' ? __('Copy show #%d as draft', 'gigpress') : __('Edit show #%d', 'gigpress'), $show->show_id)); ?>"
 										href="<?php echo esc_url($url); ?>"><?php echo esc_html($label); ?></a>
 								<?php endforeach; ?>
 								<?php if ($editable) : ?>

@@ -102,7 +102,44 @@ function gigpress_publication_entry_checks(array $base): array {
 		$result = gigpress_administration_entry_request($update)['outcome'];
 		$checks['publication_cancel_keeps_live'] = $result['status'] === 'saved' && $read($id)['show_status'] === 'cancelled'
 			&& $read($id)['show_publication'] === 'published' && get_post_status($story) === 'draft';
+		// Copy opens a detached add form, even when automatic articles are enabled.
+		update_option('gigpress_settings', array('autocreate_post' => 1) + $gpo);
+		$source = $read($id);
+		$before = gigpress_administration_entry_snapshot();
+		$copyForm = static fn() => gigpress_administration_entry_request(array(), true, array('gpaction' => 'copy', 'show_id' => $id))['html'];
+		$html = $copyForm();
+		$checks['copy_private_form'] = $before === gigpress_administration_entry_snapshot()
+			&& str_contains($html, 'Copy as draft') && str_contains($html, 'name="gp_copy" value="1"')
+			&& !str_contains($html, 'value="publish"') && !str_contains($html, 'name="show_related"')
+			&& !str_contains($html, 'name="show_id"') && !str_contains($html, 'Private article by organizer');
+		$copy = array('gpaction' => 'add', 'gp_copy' => '1', 'gp_entry_ticket' => $ticket($html),
+			'gp_publication' => 'draft', 'show_status' => 'cancelled', 'show_timezone' => $source['show_timezone'])
+			+ array_diff_key($edit, array_flip(array('show_id', 'show_related', 'show_related_date', 'show_related_title')));
+		$checks['copy_intent_bound'] = $blocked(array('gp_publication' => 'publish') + $copy)
+			&& $blocked(array('show_related' => 'new') + $copy)
+			&& $blocked(array('show_related' => $story) + $copy)
+			&& $blocked(array('gpaction' => 'update', 'show_id' => $id) + $copy)
+			&& $blocked(array('gp_publication' => 'publish') + array_diff_key($copy, array('gp_copy' => 1)));
+		$bad = gigpress_administration_entry_request(array('show_date' => '2032-02-31') + $copy, true);
+		$clock = gigpress_administration_entry_request(array('gp_preview_time' => 1) + $copy, true);
+		$checks['copy_correction_keeps_intent'] = $bad['outcome']['status'] === 'invalid' && $clock['outcome']['status'] === 'preview'
+			&& $ticket($bad['html']) === $ticket($html) && $ticket($clock['html']) === $ticket($html)
+			&& str_contains($clock['html'], 'name="gp_copy"') && !str_contains($bad['html'], 'value="publish"')
+			&& $before === gigpress_administration_entry_snapshot();
+		$savedCopy = gigpress_administration_entry_request($copy)['outcome'];
+		$duplicate = $read($savedCopy['show_id'] ?? 0);
+		$checks['copy_detached_once'] = $duplicate && $duplicate['show_publication'] === 'draft' && !$duplicate['show_related']
+			&& $duplicate['show_status'] === $source['show_status'] && $duplicate['show_time'] === $source['show_time']
+			&& $duplicate['show_timezone'] === $source['show_timezone'] && $duplicate['show_notes'] === $source['show_notes']
+			&& $duplicate['show_id'] !== $source['show_id'] && $read($id) === $source
+			&& gigpress_calendar_legacy_uid((object) $source) !== gigpress_calendar_legacy_uid((object) $duplicate)
+			&& $before['posts'] === gigpress_administration_entry_snapshot()['posts'] && $blocked($copy);
 		wp_set_current_user($contributor);
+		$copy['gp_entry_ticket'] = $ticket($copyForm());
+		$mine = gigpress_administration_entry_request($copy)['outcome'];
+		$checks['copy_manager_can_prepare'] = $mine['status'] === 'saved' && $read($mine['show_id'])['show_publication'] === 'draft'
+			&& $read($id) === $source && $before['posts'] === gigpress_administration_entry_snapshot()['posts'];
+		update_option('gigpress_settings', $gpo);
 		$checks['publication_cannot_edit_live'] = $blocked($update) && !str_contains($open($id), 'id="show_form"');
 		// A contributor can delete their own article, but cannot rewrite a published show.
 		$other = gigpress_administration_entry_request(array('show_related' => $story) + $base)['outcome'];
