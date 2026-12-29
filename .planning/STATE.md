@@ -5,16 +5,16 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 30
 current_phase_name: Draft Management and Previews
 status: executing
-stopped_at: Completed 30-04
-last_updated: "2026-12-29T18:19:24.637Z"
+stopped_at: Completed 30-05
+last_updated: "2026-12-29T18:23:28.094Z"
 last_activity: 2026-12-29
-last_activity_desc: Bind native and mapped CSV draft intent.
-state_head: 4d44d56b0c0430fcbe43a8e2c621ffcb97a2730f
+last_activity_desc: Preserve public CSV exports and explain draft exclusions.
+state_head: 05e75ac551f90bb19eac47bf7701a9acbe4e2630
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 12
-  completed_plans: 10
+  completed_plans: 11
   percent: 25
 ---
 
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 30 (Draft Management and Previews) — EXECUTING
 Total Phases: 4
-Plan: 4 of 6 complete
+Plan: 5 of 6 complete
 Progress: [███░░░░░░░] 25%
 Status: Executing Phase 30
-Last activity: 2026-12-29 — Bind native and mapped CSV draft intent.
+Last activity: 2026-12-29 — Preserve public CSV exports and explain draft exclusions.
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ The [local rehearsal](phases/29-publication-controls/29-ZIP-ACCEPTANCE.md) passe
 
 ## Session Continuity
 
-Last Date: 2026-12-29T18:19:24.598Z
-Stopped At: Completed 30-04
-Resume File: .planning/phases/30-draft-management-and-previews/30-04-SUMMARY.md
+Last Date: 2026-12-29T18:23:28.036Z
+Stopped At: Completed 30-05
+Resume File: .planning/phases/30-draft-management-and-previews/30-05-SUMMARY.md
 
 Continue from the [latest summary](phases/30-draft-management-and-previews/30-01-SUMMARY.md). Phase 31 adds scheduling, and Phase 32 qualifies the package. Keep the existing [release and approval process](../docs/releasing.md).
