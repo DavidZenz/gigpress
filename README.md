@@ -89,6 +89,24 @@ The same permissions apply to changes that affect public shows, including edits 
 3. A publisher chooses **Publish selected drafts**. Check the number of eligible dates, artists, venues, local times, timezones and skipped shows. Confirm the displayed count within 15 minutes or choose **Cancel**. Publishing makes the dates public immediately. There is no Undo for publication.
 4. Check **Publication history** within 24 hours. If a date changed, disappeared or was already published, GigPress skips it. Check changed dates in Shows and start a fresh review. For a failed save, choose **Review failed drafts** and confirm the new list. It excludes dates that already went public.
 
+### Schedule an announcement
+
+**In development for 2.10.0.** A [publisher](#who-can-publish) can announce one draft or an entire tour at the same instant. Each show keeps its own performance date, local time and timezone. Linked posts have their own publication settings.
+
+1. In **GigPress → Shows**, filter **Publication** by **Drafts**. Check the dates, across pages if needed, and choose **Schedule announcement**.
+2. Enter a future date and time. The timezone starts with the WordPress site setting. Choose another zone if needed. If the clocks skip that time, choose a different time. If it occurs twice, choose the occurrence by its UTC offset.
+3. Choose **Review announcement**. Check the local time, offset and UTC equivalent, then check every included and skipped show. Confirm the count within 15 minutes and before the deadline. If a reviewed show changed, review the selection again.
+
+For example, Friday, July 2, 2027 at 10:00 in `Europe/Vienna` is 08:00 UTC, 09:00 in London and 04:00 in New York. Changing the site timezone later leaves that announcement instant in place. Fresh listings, blocks, feeds, calendars and exports use the new visibility from that instant, even with WP-Cron disabled. Page caches and calendar apps may refresh later.
+
+Use **Publication → Scheduled** to find individual dates. Open **Pending announcements → View announcement** to manage the group before its deadline.
+
+- **Change show** lets you review the venue, timezone, tour, status, price and ticket details for one performance. Moving to a different venue keeps the saved timezone unless you change it. **Copy as draft** makes an independent show.
+- **Postpone announcement** moves the entire group to a later instant. Review and confirm the new time before the original deadline.
+- **Cancel announcement** leaves the dates as private drafts. It preserves performance statuses and sends no calendar cancellation. To change other details or the list of shows, cancel, edit and schedule the drafts again.
+
+If the confirmation page fails to load, check **Pending announcements** and **Publication → Published** before trying again. Once the dates go public, you cannot withdraw them through an announcement.
+
 ### Choose the timezone for a show
 
 Existing shows keep following the timezone under **Settings → General**, including a manually selected offset. You can leave every venue and show on site time.
@@ -276,7 +294,7 @@ These feeds are public even if you hide the subscription links. The existing upc
 
 Under **GigPress → Import/Export**, download the blank template or export existing shows. You can filter the export by artist, tour and date.
 
-**In development for 2.10.0.** Both export formats contain public shows only. The summary shows how many matching drafts are excluded. If all dates are drafts, choose the blank template to start a new file.
+**In development for 2.10.0.** Both export formats contain public shows only. The summary counts matching drafts and scheduled shows excluded from the file. If all dates are private, choose the blank template to start a new file.
 
 Both import paths start with **Import as drafts**. Select **Import selected rows as drafts** after checking the preview. To make the dates public on confirmation, a publisher must choose **Publish immediately** before uploading, then **Import and publish selected rows**. To switch modes during review, cancel and upload again. A review started before upgrading can only create drafts. On 2.9.0, confirmed imports go public immediately.
 

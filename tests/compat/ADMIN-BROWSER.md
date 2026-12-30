@@ -60,6 +60,7 @@ rtk proxy node tests/compat/timezones.cjs /private/tmp/gigpress-browser-XXXXXX/s
 rtk proxy node tests/compat/international-tours.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 rtk proxy node tests/compat/public-timezones.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 rtk proxy node tests/compat/publication.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
+rtk proxy node tests/compat/announcements.cjs /private/tmp/gigpress-browser-XXXXXX/session.json
 ```
 
 ### Shared draft and publication acceptance
@@ -71,6 +72,16 @@ The same script copies a cancelled booking into two private drafts with second-a
 The contributor also uploads 27 rows, omits one valid row, corrects the invalid row and retries a duplicate through mapping. Expect 26 drafts. Select the first and last across two pages, check the listing preview and verify both individual calendars are empty. After the publisher confirms both, the live and server-rendered export summaries must report two public shows and 24 excluded drafts. Compare the two downloaded files after removing the timezone column. A long unbroken tour name must wrap inside the export summary at 320 pixels.
 
 Run with JavaScript enabled and disabled using the single command above. It checks keyboard submissions and form layout at 320 and 1280 pixels. To test 15 widths from 320 to 1440 pixels, set `GIGPRESS_PUBLICATION_LAYOUT=1`. For WCAG A and AA checks through 2.2, make `axe-core` available to Node and set `GIGPRESS_PUBLICATION_AXE=1`. The scans cover new, draft, published and copy forms, date correction, the private listing, publication review, results and history, CSV choices, review, results and export controls with scripts enabled at 320 and 1280 pixels. Set `GIGPRESS_PUBLICATION_CAPTURE` to a private, existing directory to inspect screenshots. The separate ZIP upgrade suite repeats draft, edit and publish on single-site and network installations, including original themed listings, a named timezone and second-accurate time. It checks that a pending 2.4.5 CSV review can only import privately after both upgrades, then copies a show, previews it with the theme override and publishes the selected copy exactly once.
+
+### Scheduled announcement acceptance
+
+Run `announcements.cjs` last on the disposable `--case visitor` site or on a fresh fixture. It sets a test clock in the container, disables WP-Cron and changes the site's timezone. Only the fixture command can set the clock or arm a page transition. Stop the fixture after the run. The clock plugin and fixture scripts stay outside the release ZIP.
+
+A publisher selects 30 performances across three pages in Vienna, London and New York. Check the spring gap, both offsets at the autumn overlap, the count and the UTC equivalent. A contributor can copy a scheduled booking but cannot manage the announcement. The publisher moves one show to another venue, postpones the group by a day, then schedules and cancels a separate draft.
+
+After switching the site timezone to Auckland, make signed-out requests at the original deadline and at July 2, 2027, 07:59:59 UTC. Only the public control should appear for this artist. Let the server clock advance between calendar pages. The whole response must use the earlier cutoff. At 08:00:00 UTC the first fresh request must include all 30 dates plus the control. Compare event IDs, local clocks, JSON-LD, the block, shortcode, RSS, individual downloads, subscriptions and conditional responses. The cancelled announcement, independent draft and copy stay private. The administration cell checks the CSV rows and exclusion counts separately.
+
+The default run checks keyboard use and 320 and 1280 pixel layouts with scripts enabled and disabled. Set `GIGPRESS_ANNOUNCEMENT_LAYOUT=1` for nine widths and `GIGPRESS_ANNOUNCEMENT_AXE=1` with `axe-core` installed for automated accessibility checks on the two endpoint widths. Set `GIGPRESS_ANNOUNCEMENT_CAPTURE` to an existing private directory for screenshots.
 
 ### Multiple dates acceptance
 

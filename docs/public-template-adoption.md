@@ -23,9 +23,9 @@ The show partial continues to receive `$showdata` and `$class`, along with `$art
 
 For a custom selector, call `fetch_gigpress_artists()`, `fetch_gigpress_tours()` or `fetch_gigpress_venues()` without arguments. All three return public choices, even while a manager is viewing the page. A new name created inside a draft first appears when a published show uses it. Existing public artists can still have an empty calendar.
 
-If your theme queries GigPress tables directly, review it before enabling drafts. Performance status alone cannot tell you whether a show is public. Prefer the [Shows block or shortcode](../README.md#publish-your-first-show) so counts, filters, date limits and links follow the same rules as the listing.
+If your theme queries GigPress tables directly, review it before enabling drafts. A show scheduled for announcement becomes public on the first fresh request at or after the deadline. Its stored `show_publication` can still say `scheduled`. Checking that column or performance status alone gives the wrong result. For a direct query with the shows table aliased as `s`, use `gigpress_public_show_sql()` in the `WHERE` clause before counting or limiting results. Prefer the [Shows block or shortcode](../README.md#publish-your-first-show) so counts, filters, date limits and links follow the same rules as the listing.
 
-To check the result, save a draft with a distinctive new venue name. Visit the page signed out and verify that the name is absent from both the page and its filter choices. Publish the show and check that it appears once wherever it matches the filters.
+To check the result, save a draft with a distinctive new venue name. Visit the page signed out and verify that the name is absent from both the page and its filter choices. Schedule an announcement and check again just before the deadline. At the deadline, use a fresh request that bypasses the page cache and verify the show appears once wherever it matches the filters.
 
 ## Show times and calendar actions
 
