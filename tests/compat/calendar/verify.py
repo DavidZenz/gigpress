@@ -39,12 +39,24 @@ def verify_reader(reader, tour, references):
         current = view(client, display(rows, zone))
         changed = [event for event in current if previous.get(event[0]) != event]
         cancelled = sum(item[-1] == 'CANCELLED' for item in current)
-        require(len(changed) == (step['changes'] if previous else 12) and cancelled == step['cancelled'],
+        added = len(current) - len(previous)
+        require(len(current) == step.get('shows', 12) and added >= 0
+                and len(changed) == added + step['changes'] and cancelled == step['cancelled'],
                 'Display changes disagree with the installed tour')
-        history.append(dict(stage=stage, refreshes=2, shows=12, cancelled=cancelled, duplicates=0, differences=changed))
+        history.append(dict(stage=stage, refreshes=2, shows=len(current), cancelled=cancelled, duplicates=0, differences=changed))
         previous = {event[0]: event for event in current}
     require(same(reader, dict(client=client, zone=zone, versions=versions, history=history)),
             f'Invalid displayed times, status or refresh totals for {client} in {zone}')
+
+
+def checked_readers(report):
+    pairs = {(name, zone) for name in ('khal', 'Thunderbird') for zone in ('America/Los_Angeles', 'Pacific/Auckland')}
+    require(set(report) == {'image', 'candidate', 'readers'} and re.fullmatch('sha256:[a-f0-9]{64}', report['image']),
+            'Missing local image identity')
+    readers = report['readers']
+    require(len(readers) == 4 and {(r['client'], r['zone']) for r in readers} == pairs,
+            'Missing or repeated reader profile')
+    return readers
 
 
 def verify(matrix, reports):
@@ -52,7 +64,6 @@ def verify(matrix, reports):
     upgrades = [row for row in matrix['results'] if row['name'].startswith('upgrade-')]
     jobs = {row['name']: row for row in upgrades}
     require(len(jobs) == len(upgrades) == len(reports) == len(UPGRADES), 'Expected one job per WordPress line')
-    pairs = {(name, zone) for name in ('khal', 'Thunderbird') for zone in ('America/Los_Angeles', 'Pacific/Auckland')}
     for report in reports:
         candidate = report['candidate']
         wp = candidate['wordpress']
@@ -72,11 +83,7 @@ def verify(matrix, reports):
         require(same(candidate, source) and candidate['target'] == matrix['version']
                 and all(candidate[key] == matrix[key] for key in ('sha256', 'manifest_sha256')),
                 'Reader results do not match the installed ZIP and manifest')
-        require(set(report) == {'image', 'candidate', 'readers'} and re.fullmatch('sha256:[a-f0-9]{64}', report['image']),
-                'Missing local image identity')
-        readers = report['readers']
-        require(len(readers) == 4 and {(r['client'], r['zone']) for r in readers} == pairs,
-                'Missing or repeated reader profile')
+        readers = checked_readers(report)
         references = reference(tour['year'])
         for reader in readers:
             verify_reader(reader, tour, references)
