@@ -81,3 +81,63 @@ function gigpress_test_announcement_clocks(): array {
 	} finally { remove_filter('pre_option_timezone_string', $site); }
 	return $checks;
 }
+
+function gigpress_announcement_test_post(array|string $page, string $command, array $values = array()): array {
+	$token = is_string($page) ? $page : $page['record']['token'];
+	return array('gp_announce' => $token, 'gp_complete' => '1',
+		'gp_command' => array($command => wp_create_nonce(gigpress_bulk_action($command, $token, 'announce')))) + $values;
+}
+
+function gigpress_announcement_test_send(array|string $page, string $command, array $values = array(), ?callable $fault = null) {
+	if ($fault) add_filter('query', $fault);
+	try { return gigpress_bulk_submit(gigpress_announcement_test_post($page, $command, $values)); }
+	finally { if ($fault) remove_filter('query', $fault); }
+}
+
+function gigpress_announcement_test_time(string $date = '2044-07-02'): array {
+	return array('gp_announce_date' => $date, 'gp_announce_time' => '10:00', 'gp_announce_zone' => 'Europe/Vienna');
+}
+
+function gigpress_test_announcement_review(): array {
+	global $wpdb;
+	$checks = array();
+	$fixture = gigpress_administration_list_seed(13);
+	$ids = $fixture['ids'];
+	$state = gigpress_list_state(array_replace($fixture['state'], array('sort' => 'asc')));
+	$wpdb->query('UPDATE ' . GIGPRESS_SHOWS . " SET show_publication = 'draft', show_date = '2044-12-01', show_expire = '2044-12-01' WHERE show_id IN (" . implode(',', $ids) . ')');
+	$wpdb->update(GIGPRESS_SHOWS, array('show_publication' => 'published'), array('show_id' => $ids[1]));
+	$first = array($ids[0], $ids[1], $ids[4]);
+	$checks['announcement_publisher_only'] = is_wp_error(gigpress_test_without_publish(static fn() => gigpress_bulk_test_list($state, $first, 'schedule-announcement')));
+	$page = gigpress_bulk_test_list($state, $first, 'page-2');
+	$draft = gigpress_bulk_test_list($page['state'], array($ids[12]), 'schedule-announcement');
+	$checks['announcement_exact_selection'] = !is_wp_error($draft) && $draft['record']['ids'] === array_merge($first, array($ids[12]));
+	if (!$checks['announcement_exact_selection']) return $checks;
+	$send = 'gigpress_announcement_test_send';
+	$gap = $send($draft, 'review', array('gp_announce_time' => '02:30') + gigpress_announcement_test_time('2044-03-27'));
+	$fold = $send($draft, 'review', array('gp_announce_time' => '02:30') + gigpress_announcement_test_time('2044-10-30'));
+	$checks['announcement_correct_without_reselection'] = isset($gap['error'], $fold['error']) && $gap['error']->get_error_code() === 'gap'
+		&& $fold['error']->get_error_code() === 'overlap' && $gap['record'] === $draft['record'] && $fold['record'] === $draft['record'];
+	$review = $send($draft, 'review', gigpress_announcement_test_time());
+	$checks['announcement_eligibility'] = !is_wp_error($review) && $review['record']['stage'] === 'review'
+		&& $review['record']['members'] === array($ids[0], $ids[4], $ids[12]) && $review['record']['rows'][$ids[1]]['reason'] === 'published'
+		&& $review['record']['expires'] - $review['record']['created'] === 900 && is_wp_error($send($draft, 'review', gigpress_announcement_test_time()));
+	if (!$checks['announcement_eligibility']) return $checks;
+	$bad = gigpress_announcement_test_post($review, 'confirm');
+	$checks['announcement_closed_confirmation'] = is_wp_error(gigpress_bulk_submit($bad + array('show_id' => array($ids[3]))))
+		&& is_wp_error(gigpress_bulk_submit($bad + gigpress_announcement_test_time()))
+		&& is_wp_error(gigpress_bulk_submit($bad + array('gp_publish' => $bad['gp_announce'])))
+		&& is_wp_error(gigpress_bulk_submit(array('gp_command' => array('confirm' => 'no')) + $bad))
+		&& is_wp_error(gigpress_bulk_submit(array('gp_complete' => '0') + $bad))
+		&& is_wp_error(gigpress_test_without_publish(static fn() => $send($review, 'confirm')));
+	$owner = get_current_user_id();
+	wp_set_current_user(gigpress_bulk_test_owner());
+	$checks['announcement_private_review'] = is_wp_error($send($review, 'confirm'));
+	wp_set_current_user($owner);
+	$correct = $send($review, 'correct');
+	$checks['announcement_correct_review'] = $correct['record']['ids'] === $review['record']['ids']
+		&& $correct['record']['clock'] === $review['record']['clock'] && is_wp_error($send($review, 'correct'));
+	$discard = $send($correct, 'cancel');
+	$checks['announcement_abandon_review'] = $discard['kind'] === 'navigate' && is_wp_error($send($correct, 'cancel'))
+		&& gigpress_trash_row($ids[0])['show_publication'] === 'draft';
+	return $checks;
+}

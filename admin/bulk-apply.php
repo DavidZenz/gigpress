@@ -1,6 +1,7 @@
 <?php
 /** Under the data lock, reject a mixed selection before consuming its review or Undo. */
 function gigpress_bulk_allowed(array $ids, string $channel = 'edit'): bool {
+	if ($channel === 'announce') return gigpress_announcement_allowed();
 	if (gigpress_can_publish_shows()) return true;
 	if ($channel === 'dates' || $channel === 'publish' || !$ids || !gigpress_can_manage_shows()) return false;
 	foreach (array_chunk(array_map('intval', $ids), 100) as $chunk) {
@@ -25,7 +26,7 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 		$info = gigpress_permanent_rows($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
 		if (strcasecmp($info[0]['Engine'] ?? '', 'InnoDB') !== 0) {
 			return new WP_Error('storage', match ($channel) {
-				'publish' => __('Publication needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress'),
+				'announce', 'publish' => __('Publication needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress'),
 				'dates' => __('Scheduling needs InnoDB for the site options and GigPress tables so results and shows can be saved together.', 'gigpress'),
 				'move' => __('Rescheduling needs InnoDB for the site options and GigPress tables so dates and Undo data can be saved together.', 'gigpress'),
 				default => __('Bulk editing needs InnoDB for the site options and GigPress tables so Undo data and edits can be saved together.', 'gigpress'),

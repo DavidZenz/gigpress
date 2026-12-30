@@ -92,7 +92,8 @@ function gigpress_administration_list_case($case) {
             + gigpress_move_recovery_checks() + gigpress_move_large_checks() + gigpress_international_bulk() + gigpress_publication_bulk_checks()
             + gigpress_publish_test_checks()
             + gigpress_test_announcement_visibility()
-            + gigpress_test_announcement_clocks();
+            + gigpress_test_announcement_clocks()
+            + gigpress_test_announcement_review();
     }
     return array('case' => $case, 'checks' => $checks);
 }

@@ -13,7 +13,9 @@ function gigpress_publish_row(int $id, array $data, ?array $original = null): ar
 	$performance = gigpress_list_statuses()[$show['show_status']];
 	$row = compact('label', 'dates', 'performance', 'before');
 	if ($show['show_publication'] !== 'draft') {
-		return $row + array('status' => 'conflict', 'reason' => gigpress_effective_publication($show) === 'published' ? 'published' : 'missing');
+		return $row + array('status' => 'conflict', 'reason' => match (gigpress_effective_publication($show)) {
+			'published' => 'published', 'scheduled' => 'scheduled', default => 'missing',
+		});
 	}
 	$clock = gigpress_tour_clock($show['show_date'], $show['show_expire'], $show['show_time'], $show['show_timezone']);
 	$row += array('clock' => $clock['description'], 'clock_signature' => $clock['signature']);

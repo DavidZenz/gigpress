@@ -5,14 +5,15 @@ require_once __DIR__ . '/bulk-apply.php';
 require_once __DIR__ . '/bulk-screen.php';
 require_once __DIR__ . '/reschedule.php';
 require_once __DIR__ . '/bulk-publish.php';
-require_once __DIR__ . '/announcement-time.php';
+require_once __DIR__ . '/announcements.php';
 
 function gigpress_bulk_action(string $command, string $token, string $channel = 'edit'): string {
-	$prefix = match ($channel) { 'move' => 'gigpress-move-', 'publish' => 'gigpress-publish-', default => 'gigpress-bulk-' };
+	$prefix = match ($channel) { 'announce' => 'gigpress-announce-', 'move' => 'gigpress-move-', 'publish' => 'gigpress-publish-', default => 'gigpress-bulk-' };
 	return $prefix . get_current_blog_id() . '-' . $command . '-' . $token;
 }
 
 function gigpress_bulk_invalid(string $channel = 'edit'): WP_Error {
+	if ($channel === 'announce') return gigpress_announcement_invalid();
 	if ($channel === 'publish') return new WP_Error('invalid', __('This publication review is unavailable, expired or already used. Check publication history or select drafts again.', 'gigpress'));
 	if ($channel === 'move') return new WP_Error('invalid', __('This rescheduling request is unavailable, expired or already used. Check your rescheduling history or start again from Shows.', 'gigpress'));
 	return new WP_Error('invalid', __('This bulk edit is unavailable, expired or already used. Check your bulk edit history or start again from Shows.', 'gigpress'));
@@ -107,6 +108,7 @@ function gigpress_bulk_dispatch(string $command, array $record, array $post): ar
 }
 
 function gigpress_bulk_submit(array $post): array|WP_Error {
+	if (array_key_exists('gp_announce', $post)) return gigpress_announcement_submit($post);
 	$commands = $post['gp_command'] ?? null;
 	$move = isset($post['gp_move']);
 	$publish = isset($post['gp_publish']);

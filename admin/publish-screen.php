@@ -11,6 +11,7 @@ function gigpress_publish_outcome(array $row): string {
 		'failed' => __('Failed to save. The show remains a draft.', 'gigpress'),
 		default => match ($row['reason'] ?? '') {
 			'published' => __('Skipped — already published.', 'gigpress'),
+			'scheduled' => __('Skipped — already scheduled for announcement.', 'gigpress'),
 			'stale' => __('Skipped — the show or its local time changed. Select it again for a new review.', 'gigpress'),
 			'clock' => sprintf(__('Skipped — %s', 'gigpress'), $row['problem']),
 			default => __('Skipped — this show or a required artist, venue or tour is unavailable.', 'gigpress'),
