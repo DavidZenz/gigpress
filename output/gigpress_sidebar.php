@@ -255,6 +255,7 @@ function gigpress_sidebar($filter = null) {
 			$shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND " . gigpress_public_show_sql() . " AND s.show_artist_id = " . $artist_group->artist_id . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY " . $show_order . " LIMIT " . $limit);
 			
 			if($shows) {
+				$shows = array_map('gigpress_sale_public_row', $shows);
 				// For each artist group
 				
 				$some_results = TRUE;
@@ -329,6 +330,7 @@ function gigpress_sidebar($filter = null) {
 		$shows = $wpdb->get_results("SELECT * FROM " . GIGPRESS_ARTISTS . " AS a, " . GIGPRESS_VENUES . " as v, " . GIGPRESS_SHOWS ." AS s LEFT JOIN  " . GIGPRESS_TOURS . " AS t ON s.show_tour_id = t.tour_id WHERE " . $date_condition . " AND " . gigpress_public_show_sql() . " AND s.show_artist_id = a.artist_id AND s.show_venue_id = v.venue_id " . $further_where . " ORDER BY " . $show_order . " LIMIT " . $limit);
 			
 		if($shows) {
+			$shows = array_map('gigpress_sale_public_row', $shows);
 			
 			$current_tour = '';
 			$i = 0;

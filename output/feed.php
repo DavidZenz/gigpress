@@ -26,7 +26,7 @@ function gigpress_feed_cdata($value) {
 function gigpress_feed_description($showdata, $show) {
 	$plain = isset($showdata['plain']) && is_array($showdata['plain']) ? $showdata['plain'] : array();
 	$html = '<ul>';
-	if (in_array($showdata['status'], array('cancelled', 'soldout'), true)) $html .= '<li>' . $showdata['ticket_link'] . '</li>';
+	if (!empty($showdata['sale_notice']) || in_array($showdata['status'], array('cancelled', 'soldout'), true)) $html .= '<li>' . $showdata['ticket_link'] . '</li>';
 	$html .= '<li><strong>' . esc_html((string) $GLOBALS['gpo']['artist_label']) . ':</strong> ' . esc_html($plain['artist'] ?? '') . '</li>';
 	if (!empty($plain['tour'])) $html .= '<li><strong>' . esc_html((string) $GLOBALS['gpo']['tour_label']) . ':</strong> ' . esc_html($plain['tour']) . '</li>';
 	$html .= '<li><strong>' . esc_html__('Date', 'gigpress') . ':</strong> ' . esc_html(mysql2date($GLOBALS['gpo']['date_format_long'], $show->show_date));

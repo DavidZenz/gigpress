@@ -28,6 +28,7 @@ function gigpress_show_related($args = array(), $content = '') {
 		);
 	
 		if($shows != FALSE) {
+			$shows = array_map('gigpress_sale_public_row', $shows);
 			
 			$shows_markup = array();
 			ob_start();

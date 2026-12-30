@@ -146,6 +146,7 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 		$order = $grouped ? "$artist_sort, $show_order" : $show_order;
 		$sql = $total_artists === null ? "SELECT *, ($artist_count_sql) AS gp_artist_count" . $source . $further_where : $rows_sql;
 		$shows = $wpdb->get_results($sql . ' ORDER BY ' . $order . $limit);
+		if ($shows) $shows = array_map('gigpress_sale_public_row', $shows);
 		$total_artists ??= $shows[0]->gp_artist_count ?? $wpdb->get_var($artist_count_sql);
 		$grouped = $grouped && $total_artists > 1;
 		$artists = $grouped ? array() : array(null);
@@ -163,6 +164,7 @@ function gigpress_render_shows($filter, $content = null, ?string $instance = nul
 				? $wpdb->get_results($rows_sql . $wpdb->prepare(' AND s.show_artist_id = %d', $artist_group->artist_id)
 					. ' ORDER BY ' . $show_order . $limit)
 				: $grouped_shows[$artist_group->artist_id];
+			if ($limit && $shows) $shows = array_map('gigpress_sale_public_row', $shows);
 		}
 		if (!$shows) continue;
 		$some_results = true;

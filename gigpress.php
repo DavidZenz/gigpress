@@ -295,6 +295,7 @@ function gigpress_prepare($show, $scope = 'public') {
 	global $wpdb, $gp_countries, $gpo;
 	
 	$showdata = array();
+	if ($scope !== 'admin') $show = gigpress_sale_public_row($show);
 	// The article can stay in draft after its show is published. Never link to an editor-only URL.
 	if ($scope !== 'admin' && !empty($show->show_related) && !is_post_publicly_viewable((int) $show->show_related)) {
 		$show = clone $show;
@@ -381,6 +382,8 @@ function gigpress_prepare($show, $scope = 'public') {
 			case 'cancelled' : $showdata['ticket_link'] = '<strong class="gigpress-cancelled">' . __("Cancelled", "gigpress") . '</strong>';
 			break;
 		}
+		$showdata['sale_notice'] = gigpress_sale_notice($show);
+		if ($showdata['sale_notice'] !== '') $showdata['ticket_link'] = esc_html($showdata['sale_notice']);
 		$showdata['ticket_url'] = (!empty($show->show_tix_url)) ? esc_url($show->show_tix_url) : '';
 		$showdata['ticket_phone'] = gigpress_public_text_fragment($show->show_tix_phone);
 		$showdata['time'] = $dates['untimed'] ? '' : gigpress_public_text_fragment($dates['local_start']->format($gpo['time_format']));
