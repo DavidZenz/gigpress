@@ -31,7 +31,7 @@ function gigpress_entry_ticket(?array $existing, string $previous = '', bool $co
 
 /** The submit button selects a transition. Never accept a raw publication value. */
 function gigpress_entry_publication(array $raw, ?array $existing): string|WP_Error {
-	$live = ($existing['show_publication'] ?? null) === 'published';
+	$live = gigpress_effective_publication($existing ?? array()) === 'published';
 	// Preview time has its own submit button. It must pass the same checks without saving.
 	$preview = array_key_exists('gp_preview_time', $_POST);
 	$intent = $raw['gp_publication'] ?? ($live && $preview ? 'update' : 'draft');

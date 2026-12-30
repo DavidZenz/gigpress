@@ -38,18 +38,21 @@ function gigpress_csv_export_predicate(array $state): array {
 function gigpress_csv_export_selection(array $state, bool $include_rows = true, bool $with_zones = false): array {
 	global $wpdb;
 	$query = gigpress_csv_export_predicate($state);
-	$failure = array('state' => $query['state'], 'count' => 0, 'zoned' => 0, 'drafts' => 0, 'rows' => array(),
+	$failure = array('state' => $query['state'], 'count' => 0, 'zoned' => 0, 'drafts' => 0, 'scheduled' => 0, 'rows' => array(),
 		'error' => __('The export selection could not be read. Reload the page and try again.', 'gigpress'));
 	if (!$include_rows) {
 		$public = gigpress_public_show_sql();
+		$draft = gigpress_publication_sql('s', 'draft');
+		$scheduled = gigpress_publication_sql('s', 'scheduled');
 		$sql = "SELECT COUNT(CASE WHEN $public THEN 1 END) AS total,
 			COUNT(CASE WHEN $public AND s.show_timezone <> '' THEN 1 END) AS zoned,
-			COUNT(CASE WHEN CAST(s.show_publication AS BINARY) = 'draft' THEN 1 END) AS drafts"
+			COUNT(CASE WHEN $draft THEN 1 END) AS drafts,
+			COUNT(CASE WHEN $scheduled THEN 1 END) AS scheduled"
 			. $query['from'] . $query['count_where'];
 		$counts = $wpdb->get_row($query['params'] ? $wpdb->prepare($sql, $query['params']) : $sql, ARRAY_A);
 		if ($wpdb->last_error !== '' || !$counts) return $failure;
 		return array('state' => $query['state'], 'count' => (int) $counts['total'], 'zoned' => (int) $counts['zoned'],
-			'drafts' => (int) $counts['drafts'], 'rows' => array(), 'error' => null);
+			'drafts' => (int) $counts['drafts'], 'scheduled' => (int) $counts['scheduled'], 'rows' => array(), 'error' => null);
 	}
 	$rowsSql = "SELECT s.show_date AS `Date`, s.show_time AS `Time`, s.show_expire AS `End date`, a.artist_name AS `Artist`, a.artist_url AS `Artist URL`, v.venue_name AS `Venue`, v.venue_address AS `Address`, v.venue_city AS `City`, v.venue_state AS `State`, v.venue_postal_code AS `Postal code`, v.venue_country AS `Country`, v.venue_phone AS `Venue phone`, v.venue_url AS `Venue URL`, s.show_ages AS `Admittance`, s.show_price AS `Price`, s.show_tix_url AS `Ticket URL`, s.show_tix_phone AS `Ticket phone`, s.show_external_url AS `External URL`, s.show_notes AS `Notes`, t.tour_name AS `Tour`, s.show_status AS `Status`, s.show_related AS `Related ID`, s.show_timezone AS `Show timezone`" . $query['from'] . $query['where'] . ' ORDER BY s.show_date DESC, s.show_time DESC, s.show_id DESC';
 	$rows = $wpdb->get_results($query['params'] ? $wpdb->prepare($rowsSql, $query['params']) : $rowsSql, ARRAY_A);
@@ -118,8 +121,10 @@ function gigpress_csv_download_allowed(array $selection): bool {
 	return is_string($token) && wp_verify_nonce(wp_unslash($token), gigpress_csv_loss_action($selection)) !== false;
 }
 
-function gigpress_csv_export_exclusions(int $drafts): string {
-	return sprintf(_n('This export omits %d matching draft.', 'This export omits %d matching drafts.', $drafts, 'gigpress'), $drafts);
+function gigpress_csv_export_exclusions(int $drafts, int $scheduled = 0): string {
+	$message = sprintf(_n('This export omits %d matching draft.', 'This export omits %d matching drafts.', $drafts, 'gigpress'), $drafts);
+	if ($scheduled) $message .= ' ' . sprintf(_n('It also omits %d scheduled show.', 'It also omits %d scheduled shows.', $scheduled, 'gigpress'), $scheduled);
+	return $message;
 }
 
 function gigpress_export_preview() {
@@ -128,7 +133,7 @@ function gigpress_export_preview() {
 	$selection = gigpress_csv_export_selection(gigpress_csv_export_state($_POST), false);
 	if (!empty($selection['error'])) wp_send_json_error(array('message' => (string) $selection['error']), 500);
 	wp_send_json_success(array('count' => (int) $selection['count'], 'warning' => gigpress_csv_export_warning($selection),
-		'drafts' => $selection['drafts'], 'excluded' => gigpress_csv_export_exclusions($selection['drafts']),
+		'drafts' => $selection['drafts'], 'excluded' => gigpress_csv_export_exclusions($selection['drafts'], $selection['scheduled']),
 		'lossToken' => gigpress_csv_loss_token($selection)));
 }
 

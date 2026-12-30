@@ -11,9 +11,18 @@ function gigpress_can_publish_shows(): bool {
 	return gigpress_can_manage_shows() && current_user_can('publish_posts');
 }
 
-/** Use the stored value. Unrecognized states cannot be edited or restored. */
+/** Compare a committed group projection to the request clock. Reads never release rows as a side effect. */
+function gigpress_effective_publication(array $row, int $at = GIGPRESS_REQUEST_TIME): string {
+	$state = $row['show_publication'] ?? '';
+	$when = (int) ($row['show_announce_at'] ?? 0);
+	if ($when === 0 && in_array($state, array('draft', 'published'), true)) return $state;
+	if (!in_array($state, array('scheduled', 'published'), true) || $when <= 0
+		|| !preg_match('/\A[0-9a-fA-F]{32}\z/', $row['show_announcement'] ?? '')) return 'unavailable';
+	return $when <= $at ? 'published' : 'scheduled';
+}
+
 function gigpress_can_change_show(array $row): bool {
-	return match ($row['show_publication'] ?? null) {
+	return match (gigpress_effective_publication($row)) {
 		'draft' => gigpress_can_manage_shows(),
 		'published' => gigpress_can_publish_shows(),
 		default => false,
@@ -24,6 +33,7 @@ function gigpress_publication_label(string $value): string {
 	return match ($value) {
 		'published' => __('Published', 'gigpress'),
 		'draft' => __('Draft', 'gigpress'),
+		'scheduled' => __('Scheduled', 'gigpress'),
 		default => __('Unavailable', 'gigpress'),
 	};
 }
@@ -44,10 +54,23 @@ function gigpress_review_publication_snapshot(?array $row): ?array {
 	return $row;
 }
 
-/** Every public reader, including filtered subqueries, must select before it limits. */
-function gigpress_public_show_sql(string $alias = 's'): string {
+/** Filter before ordering, paging or capping. No options lookup, conversion or clock change between pages. */
+function gigpress_publication_sql(string $alias, string $state, int $at = GIGPRESS_REQUEST_TIME): string {
 	if (!in_array($alias, array('s', 'past_s', 'booking'), true)) throw new InvalidArgumentException('Invalid show alias.');
-	return "$alias.show_status != 'deleted' AND CAST($alias.show_publication AS BINARY) = 'published'";
+	$value = "CAST($alias.show_publication AS BINARY)";
+	$when = "$alias.show_announce_at";
+	$group = "$alias.show_announcement";
+	$valid = "($value IN ('scheduled','published') AND $when > 0 AND CHAR_LENGTH($group) = 32 AND UNHEX($group) IS NOT NULL)";
+	return match ($state) {
+		'published' => "(($value = 'published' AND $when = 0) OR ($valid AND $when <= $at))",
+		'scheduled' => "($valid AND $when > $at)",
+		'draft' => "($value = 'draft' AND $when = 0)",
+		default => throw new InvalidArgumentException('Invalid publication filter.'),
+	};
+}
+
+function gigpress_public_show_sql(string $alias = 's', int $at = GIGPRESS_REQUEST_TIME): string {
+	return "$alias.show_status != 'deleted' AND " . gigpress_publication_sql($alias, 'published', $at);
 }
 
 /** Retain public names with empty calendars. A private entry's new labels become

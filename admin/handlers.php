@@ -316,7 +316,7 @@ function gigpress_show_save_operation($mode) {
 	$outcome['status'] = 'saved';
 	$outcome['show_id'] = $id;
 	$outcome['publication'] = $saved['show_publication'];
-	$outcome['public_update'] = ($existing['show_publication'] ?? '') === 'published';
+	$outcome['public_update'] = gigpress_effective_publication($existing ?? array()) === 'published';
 	// Never change an existing article, even when releasing the draft it belongs to.
 	$postType = get_post_type_object('post');
 	if ($publication === 'published' && ($raw['show_related'] ?? '') === 'new' && gigpress_can_publish_shows()
@@ -476,7 +476,7 @@ function gigpress_trash_identity($id, $row) {
 	$venue = $wpdb->get_var($wpdb->prepare('SELECT venue_name FROM ' . GIGPRESS_VENUES . ' WHERE venue_id = %d', $row['show_venue_id']));
 	$performance = gigpress_list_statuses()[$row['show_status']] ?? __('Unavailable', 'gigpress');
 	return sprintf(__('Show #%1$d — %2$s — %3$s — %4$s — %5$s — %6$s', 'gigpress'), $id, $row['show_date'], $artist, $venue,
-		gigpress_publication_label($row['show_publication']), $performance);
+		gigpress_publication_label(gigpress_effective_publication($row)), $performance);
 }
 
 function gigpress_trash_blocked($state, $message) {

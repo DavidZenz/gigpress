@@ -159,7 +159,7 @@ function gigpress_add() {
 		if ($outcome === null) gigpress_show_outcome_notice(array('status' => 'blocked', 'field_errors' => array(), 'system_errors' => array(gigpress_publication_denied())));
 		return $outcome;
 	}
-	$live = ($existing['show_publication'] ?? '') === 'published';
+	$live = gigpress_effective_publication($existing ?? array()) === 'published';
 	$canPublish = !$copy && gigpress_can_publish_shows();
 	$ticket = gigpress_entry_ticket($existing, $outcome['raw_state']['gp_entry_ticket'] ?? '', $copy);
 	if ($ticket === '') {

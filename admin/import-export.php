@@ -166,7 +166,7 @@ function gigpress_import_export() {
 			</form>
 			<p id="gp-export-summary" class="description" role="status" aria-live="polite"><?php
 				echo esc_html($selection['error'] ?: sprintf(__('Artist: %1$s; Tour: %2$s; Date scope: %3$s; matching shows: %4$d.', 'gigpress'), $artistLabel, $tourLabel, $scopeLabels[$state['scope']], (int) $selection['count'])
-					. ' ' . gigpress_csv_export_exclusions($selection['drafts']));
+					. ' ' . gigpress_csv_export_exclusions($selection['drafts'], $selection['scheduled']));
 			?></p>
 			<form class="gp-csv-download" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" method="post">
 				<?php echo gigpress_csv_nonce_field('gigpress-action'); ?>

@@ -103,7 +103,7 @@ function gigpress_list_parse_filters(array $request, array &$state, array &$inva
 	}
 	if (isset($state['gp_from'], $state['gp_through']) && $state['gp_from'] > $state['gp_through']) $invalid[] = 'gp_through';
 	if (array_key_exists('gp_visibility', $request) && $request['gp_visibility'] !== 'all') {
-		if (in_array($request['gp_visibility'], array('draft', 'published'), true)) $state['gp_visibility'] = $request['gp_visibility'];
+		if (in_array($request['gp_visibility'], array('draft', 'scheduled', 'published'), true)) $state['gp_visibility'] = $request['gp_visibility'];
 		else $invalid[] = 'gp_visibility';
 	}
 	if (array_key_exists('gp_status', $request)) {
@@ -149,8 +149,7 @@ function gigpress_list_source(array $state): string {
 	if (isset($state['gp_from'])) { $sql .= ' AND s.show_expire >= %s'; $params[] = $state['gp_from']; }
 	if (isset($state['gp_through'])) { $sql .= ' AND s.show_date <= %s'; $params[] = $state['gp_through']; }
 	if (isset($state['gp_visibility'])) {
-		$sql .= ' AND CAST(s.show_publication AS BINARY) = %s';
-		$params[] = $state['gp_visibility'];
+		$sql .= ' AND ' . gigpress_publication_sql('s', $state['gp_visibility']);
 	}
 	if (isset($state['gp_status'])) {
 		$values = explode(',', $state['gp_status']);
