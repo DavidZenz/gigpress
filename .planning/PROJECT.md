@@ -14,7 +14,9 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 The [Phase 29 implementation](phases/29-publication-controls/29-VERIFICATION.md) adds a separate publication state in development. Organizers can save a private show, and publishers can make it public without changing the related post. The [local rehearsal](phases/29-publication-controls/29-ZIP-ACCEPTANCE.md) passed 129 jobs and four upgrades from 2.9.0.
 
-The [Phase 30 implementation](phases/30-draft-management-and-previews/30-VERIFICATION.md) lets an organizer prepare and privately preview a tour across pages. A publisher can release reviewed dates together. Imports start as drafts, and both export formats report how many matching drafts they exclude. The [local rehearsal](phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md) passed 129 jobs and four installed upgrades. The first 13 of the milestone's 23 requirements are verified.
+The [Phase 30 implementation](phases/30-draft-management-and-previews/30-VERIFICATION.md) lets an organizer prepare and privately preview a tour across pages. A publisher can release reviewed dates together. Imports start as drafts, and both export formats report how many matching drafts they exclude. The [local rehearsal](phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md) passed 129 jobs and four installed upgrades.
+
+The [Phase 31 implementation](phases/31-scheduled-announcements/31-VERIFICATION.md) lets a publisher schedule a reviewed group across timezones, correct a performance, postpone the announcement or keep the shows private. The [installed rehearsal](phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md) passed 129 jobs. All 30 tour dates appeared together on fresh requests at the revised instant with WP-Cron disabled. Eighteen of the 23 milestone requirements are verified.
 
 ## Current Milestone: v2.10.0 Show Drafts and Scheduled Announcements
 
@@ -22,7 +24,7 @@ Let organizers prepare shows privately, review a tour and announce it at a chose
 
 - [Phase 29 is complete](phases/29-publication-controls/29-HANDOFF.md). Shows have private drafts, explicit publication and independent performance status. Existing schedules retain their visibility.
 - [Phase 30 is complete](phases/30-draft-management-and-previews/30-HANDOFF.md). Organizers can filter, copy, import and preview drafts. Publishers can release reviewed dates together.
-- Phase 31 schedules a shared announcement across timezones and lets an organizer postpone or cancel a pending announcement.
+- [Phase 31 is complete](phases/31-scheduled-announcements/31-HANDOFF.md). Publishers can schedule and revise a shared deadline independently of performance times.
 - Phase 32 tests public visibility, cache behavior, upgrades from 2.9.0 and the complete installation package.
 
 <details>
@@ -102,10 +104,10 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 - ✓ **TOUR-01, ICAL-02, UPD-09 and REL-13** — Follow twelve performances through an installed upgrade and transfer, verify the displayed event changes in two subscribed clients and retain the complete rehearsal evidence. [Phase 28 passed all four criteria](milestones/v2.9.0-phases/28-calendar-interoperability-and-release-qualification/28-VERIFICATION.md).
 - ✓ **DRAFT-01 through DRAFT-05, PUB-11 and UPD-10** — Save shared drafts, publish individual shows, enforce capabilities, preserve article independence and Undo, exclude private shows from public output and keep existing records intact. [Phase 29 passed all five criteria](phases/29-publication-controls/29-VERIFICATION.md).
 - ✓ **FIND-05, DRAFT-06, DRAFT-07, BULK-08, CSV-15 and CSV-16** — Filter and copy shows, privately preview selected drafts, publish the reviewed dates once and transfer public schedules without including drafts. [Phase 30 passed all five criteria](phases/30-draft-management-and-previews/30-VERIFICATION.md).
+- ✓ **ANN-01 through ANN-05** — Review exact dates, resolve ambiguous local times, announce the group on fresh requests and safely postpone or cancel it. [Phase 31 passed all four criteria](phases/31-scheduled-announcements/31-VERIFICATION.md).
 
 ### Active
 
-- [ ] Schedule and change announcements independently of performance times.
 - [ ] Verify public outputs, caches, upgrade safety and the release package on both supported WordPress lines.
 
 ### Out of Scope
@@ -221,10 +223,14 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 | Render the selected drafts for the current site and login only. | Organizers need the real listing structure while dates are private. | [Preview tests](phases/30-draft-management-and-previews/30-SECURITY.md) verified isolation across sessions and sites. |
 | Confirm the reviewed IDs once. Offer a new review for failed writes only. | A concurrent change must never release a different date. | The [publication checks](../tests/compat/draft-publication.php) verified stale rows, rollback and recovery. |
 | Store CSV publication intent on each review. Export public rows only. | Reusing a mapping or correcting a file must never make new dates public implicitly. | [Installed tests](phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md) verified private defaults and both file formats. |
+| Schedule the checked draft IDs in Shows. Only publishers can manage the pending group. | Adding another performance to a tour must never silently add it to an announcement. | The [browser checks](phases/31-scheduled-announcements/31-UI-REVIEW.md) covered three pages, a separate copy and one changed venue. |
+| Resolve the chosen local time once and store the UTC instant apart from performance clocks. | Wall times can repeat or disappear when daylight saving changes. | [Time checks](phases/31-scheduled-announcements/31-VALIDATION.md) covered missing times, both occurrences, fixed offsets and non-hour transitions. |
+| Commit the group and all member deadlines together. Compare one cutoff per fresh request. | A quiet site and a multi-page feed must release the same dates at the same instant. | [Installed tests](phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md) passed across a page boundary with WP-Cron disabled. |
+| Review changes and replace the pending revision on every decision. | A late edit, old confirmation or Undo must never reverse a newer decision. | The [transaction checks](phases/31-scheduled-announcements/31-SECURITY.md) covered concurrent updates, cancellation, rollback and a deadline during a write. |
 
 ## Evolution
 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-29 after completing Phase 30.*
+*Last updated on 2026-12-30 after completing Phase 31.*

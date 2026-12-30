@@ -2,7 +2,7 @@
 
 Defined 2026-12-28 · Show Drafts and Scheduled Announcements
 
-Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.9.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0). The [Phase 29 decisions](phases/29-publication-controls/29-CONTEXT.md) and [Phase 30 decisions](phases/30-draft-management-and-previews/30-CONTEXT.md) are implemented. Scheduling and release qualification remain open.
+Site owners can manage show information and reliably publish it on their WordPress sites. Preserve WordPress 7.0+ and PHP 8.3+ support. The [four-phase research](research/SUMMARY.md) starts from the [published 2.9.0 plugin](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0). The [Phase 29 decisions](phases/29-publication-controls/29-CONTEXT.md), [Phase 30 decisions](phases/30-draft-management-and-previews/30-CONTEXT.md) and [Phase 31 decisions](phases/31-scheduled-announcements/31-CONTEXT.md) are implemented. Phase 32 covers publication integrity and release qualification.
 
 ## v2.10.0 Requirements
 
@@ -27,11 +27,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Scheduled Announcements
 
-- [ ] **ANN-01**: A publisher can review the exact shows, chosen timezone, local announcement time and corresponding instant before scheduling one or many drafts together.
-- [ ] **ANN-02**: A publisher can correct a missing or ambiguous local announcement time without losing the selection or silently shifting the deadline.
-- [ ] **ANN-03**: Visitors requesting fresh public output see the complete eligible selection from the agreed instant, even with no traffic or scheduled job at that moment. The performances retain their own clocks.
-- [ ] **ANN-04**: A publisher can postpone a pending announcement without releasing any selected show at the old deadline or changing unrelated dates.
-- [ ] **ANN-05**: A publisher can cancel a pending announcement and keep the shows private without cancelling the performances. A stale or repeated request cannot reverse the latest decision.
+- [x] **ANN-01**: A publisher can review the exact shows, chosen timezone, local announcement time and corresponding instant before scheduling one or many drafts together.
+- [x] **ANN-02**: A publisher can correct a missing or ambiguous local announcement time without losing the selection or silently shifting the deadline.
+- [x] **ANN-03**: Visitors requesting fresh public output see the complete eligible selection from the agreed instant, even with no traffic or scheduled job at that moment. The performances retain their own clocks.
+- [x] **ANN-04**: A publisher can postpone a pending announcement without releasing any selected show at the old deadline or changing unrelated dates.
+- [x] **ANN-05**: A publisher can cancel a pending announcement and keep the shows private without cancelling the performances. A stale or repeated request cannot reverse the latest decision.
 
 ### Publication Integrity and Release Qualification
 
@@ -72,15 +72,15 @@ Site owners can manage show information and reliably publish it on their WordPre
 | BULK-08 | Phase 30 | Complete |
 | CSV-15 | Phase 30 | Complete |
 | CSV-16 | Phase 30 | Complete |
-| ANN-01 | Phase 31 | Pending |
-| ANN-02 | Phase 31 | Pending |
-| ANN-03 | Phase 31 | Pending |
-| ANN-04 | Phase 31 | Pending |
-| ANN-05 | Phase 31 | Pending |
+| ANN-01 | Phase 31 | Complete |
+| ANN-02 | Phase 31 | Complete |
+| ANN-03 | Phase 31 | Complete |
+| ANN-04 | Phase 31 | Complete |
+| ANN-05 | Phase 31 | Complete |
 | TOUR-02 | Phase 32 | Pending |
 | PUB-12 | Phase 32 | Pending |
 | FEED-13 | Phase 32 | Pending |
 | UPD-11 | Phase 32 | Pending |
 | REL-14 | Phase 32 | Pending |
 
-23 requirements mapped once each across four phases. 13 verified across [Phase 29](phases/29-publication-controls/29-VERIFICATION.md) and [Phase 30](phases/30-draft-management-and-previews/30-VERIFICATION.md), with 10 pending. None unmapped.
+23 requirements mapped once each across four phases. 18 verified across [Phase 29](phases/29-publication-controls/29-VERIFICATION.md), [Phase 30](phases/30-draft-management-and-previews/30-VERIFICATION.md) and [Phase 31](phases/31-scheduled-announcements/31-VERIFICATION.md), with 5 pending. None unmapped.

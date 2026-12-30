@@ -21,7 +21,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 - [x] **Phase 29: Publication Controls** - Organizers can save a show privately and publish it intentionally while existing schedules keep their visibility. (completed 2026-12-29)
 - [x] **Phase 30: Draft Management and Previews** - Organizers can find, preview, copy and import private shows, then publish the dates they reviewed. (completed 2026-12-29)
-- [ ] **Phase 31: Scheduled Announcements** - A publisher can schedule one announcement for selected dates in different timezones and change it while it is pending.
+- [x] **Phase 31: Scheduled Announcements** - A publisher can schedule one announcement for selected dates in different timezones and change it while it is pending. (completed 2026-12-30)
 - [ ] **Phase 32: Publication Integrity and Release Qualification** - Maintainers can prove that a private tour becomes public only when intended and that existing sites can upgrade safely.
 
 ## Phase Details
@@ -89,24 +89,16 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `gigpress.php`, `lib/event-time.php`, `lib/public-day.php`, `lib/mutation-lock.php`, `admin/schedule-save.php`, `admin/reschedule-apply.php`, `lib/calendar-state.php`, `tests/compat/international-tours.php`, `tests/compat/public-days.php`
 **UI hint**: yes
-**Plans**: 6/6 plans executed
-**Wave 1**
+**Plans**: 6/6 plans complete
+
 - [x] 31-01 — Upgrade show storage and apply the request cutoff
-
-**Wave 2** *(blocked on Wave 1 completion)*
 - [x] 31-02 — Resolve and review zoned announcement times
-
-**Wave 3** *(blocked on Wave 2 completion)*
 - [x] 31-03 — Schedule one verified selection atomically
-
-**Wave 4** *(blocked on Wave 3 completion)*
 - [x] 31-04 — Protect and revise pending announcements
-
-**Wave 5** *(blocked on Wave 4 completion)*
 - [x] 31-05 — Make scheduling and pending changes accessible in Shows
-
-**Wave 6** *(blocked on Wave 5 completion)*
 - [x] 31-06 — Prove the international reveal on an installed candidate
+
+[Phase 31 verification](phases/31-scheduled-announcements/31-VERIFICATION.md) · [Installed results](phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md) · [Phase 32 handoff](phases/31-scheduled-announcements/31-HANDOFF.md)
 
 ### Phase 32: Publication Integrity and Release Qualification
 
@@ -130,5 +122,5 @@ Prepare a tour privately, review the dates and announce them together without ch
 | --- | --- | --- | --- |
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
 | 30. Draft Management and Previews | 6/6 | Complete | 2026-12-29 |
-| 31. Scheduled Announcements | 6/6 | In Progress|  |
+| 31. Scheduled Announcements | 6/6 | Complete | 2026-12-30 |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
