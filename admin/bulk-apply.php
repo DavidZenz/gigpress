@@ -52,6 +52,7 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 		if (!gigpress_bulk_allowed($record['ids'] ?? array(), $channel) || (int) $wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', gigpress_uninstall_lock_name())) !== 1) {
 			throw new RuntimeException('lost_lock');
 		}
+		if ($channel === 'announce') gigpress_announcement_assert_pending($record);
 		gigpress_permanent_query('COMMIT');
 		$committed = true;
 	} finally {

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/announcement-time.php';
+require_once __DIR__ . '/announcement-store.php';
 
 function gigpress_announcement_allowed(): bool {
 	global $wpdb;
@@ -34,6 +35,7 @@ function gigpress_announcement_dispatch(string $token, string $command, array $p
 		return array('kind' => 'navigate', 'state' => gigpress_bulk_return_state($record['state']));
 	}
 	if ($record['stage'] === 'draft' && $command === 'review') return gigpress_announcement_review($record, $post);
+	if ($record['stage'] === 'review' && $command === 'confirm') return gigpress_announcement_confirm($record);
 	if ($record['stage'] === 'review' && $command === 'correct') {
 		$draft = gigpress_bulk_record('draft', array_intersect_key($record, array_flip(array('channel', 'ids', 'state', 'clock'))));
 		return gigpress_bulk_open($draft, $record);

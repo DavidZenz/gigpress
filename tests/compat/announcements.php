@@ -141,3 +141,66 @@ function gigpress_test_announcement_review(): array {
 		&& gigpress_trash_row($ids[0])['show_publication'] === 'draft';
 	return $checks;
 }
+
+function gigpress_announcement_test_fixture(int $count = 4): array {
+	global $wpdb;
+	$fixture = gigpress_administration_list_seed($count);
+	$ids = $fixture['ids'];
+	$wpdb->query('UPDATE ' . GIGPRESS_SHOWS . " SET show_publication = 'draft', show_date = '2044-12-01',
+		show_expire = '2044-12-01', show_time = '20:00:00', show_timezone = 'Europe/Vienna' WHERE show_id IN (" . implode(',', $ids) . ')');
+	return array('state' => gigpress_list_state($fixture['state']), 'ids' => $ids);
+}
+
+function gigpress_announcement_test_review(array $fixture, ?array $selection = null): array {
+	$draft = gigpress_bulk_test_list($fixture['state'], $selection ?? $fixture['ids'], 'schedule-announcement');
+	return gigpress_announcement_test_send($draft, 'review', gigpress_announcement_test_time());
+}
+
+function gigpress_test_announcement_save(): array {
+	global $wpdb;
+	$checks = array();
+	$fixture = gigpress_announcement_test_fixture();
+	[$a, $b, $other, $live] = $fixture['ids'];
+	$article = wp_insert_post(array('post_title' => 'Independent draft', 'post_status' => 'draft'));
+	$wpdb->update(GIGPRESS_SHOWS, array('show_related' => $article, 'show_status' => 'soldout'), array('show_id' => $a));
+	$wpdb->update(GIGPRESS_SHOWS, array('show_timezone' => 'Europe/London'), array('show_id' => $b));
+	$wpdb->update(GIGPRESS_SHOWS, array('show_publication' => 'published'), array('show_id' => $live));
+	$open = static fn() => gigpress_announcement_test_review($fixture, array($a, $b, $live));
+	$send = 'gigpress_announcement_test_send';
+	$count = static fn() => (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like('gigpress_announcement_') . '%'));
+	$initial = $count();
+	$stale = $open();
+	$wpdb->update(GIGPRESS_SHOWS, array('show_notes' => 'Revised booking'), array('show_id' => $b));
+	$before = gigpress_bulk_test_snapshot();
+	$checks['announcement_stale_selection'] = is_wp_error($send($stale, 'confirm')) && $before === gigpress_bulk_test_snapshot() && $count() === $initial;
+	$review = $open();
+	$racing = $open();
+	$bad = static fn($sql) => str_starts_with($sql, 'UPDATE ' . GIGPRESS_SHOWS . ' SET show_publication = ')
+		? $sql . ' AND show_id != ' . $b : $sql;
+	$checks['announcement_rollback_members'] = is_wp_error($send($review, 'confirm', array(), $bad)) && $before === gigpress_bulk_test_snapshot()
+		&& $count() === $initial && gigpress_bulk_read($review['record']['token'], false, 'announce') === $review['record'];
+	$bad = static fn($sql) => str_starts_with($sql, "UPDATE `{$wpdb->options}`") && str_contains($sql, 'gigpress_bulk_announce_')
+		? 'SELECT * FROM gigpress_intentionally_missing_report' : $sql;
+	$checks['announcement_rollback_result'] = is_wp_error($send($review, 'confirm', array(), $bad)) && $before === gigpress_bulk_test_snapshot()
+		&& $count() === $initial && gigpress_bulk_read($review['record']['token'], false, 'announce') === $review['record'];
+	$saved = $send($review, 'confirm');
+	$checks['announcement_committed'] = !is_wp_error($saved) && !empty($saved['record']['complete']) && $count() === $initial + 1;
+	if (!$checks['announcement_committed']) return $checks;
+	$group = $saved['record']['result'];
+	$key = gigpress_announcement_key($group['revision']);
+	$row = $wpdb->get_row($wpdb->prepare("SELECT option_value, autoload FROM {$wpdb->options} WHERE option_name=%s", $key), ARRAY_A);
+	$checks['announcement_durable_group'] = $group['ids'] === array($a, $b) && $group['clock'] === $review['record']['clock']
+		&& json_decode($row['option_value'], true) === $group && $row['autoload'] === 'no' && !isset($group['expires']);
+	$expected = $before;
+	foreach ($expected['shows'] as &$show) if (in_array((int) $show['show_id'], $group['ids'], true)) {
+		$show['show_publication'] = 'scheduled';
+		$show['show_announcement'] = $group['revision'];
+		$show['show_announce_at'] = (string) $group['clock']['at'];
+	}
+	unset($show);
+	$checks['announcement_only_intended_members'] = $expected === gigpress_bulk_test_snapshot() && get_post_status($article) === 'draft'
+		&& gigpress_trash_row($other)['show_publication'] === 'draft';
+	$checks['announcement_concurrent_schedule'] = is_wp_error($send($racing, 'confirm')) && is_wp_error($send($review, 'confirm'))
+		&& $expected === gigpress_bulk_test_snapshot() && $count() === $initial + 1;
+	return $checks;
+}
