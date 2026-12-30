@@ -285,6 +285,15 @@ class ReleaseTest(unittest.TestCase):
         with patch.object(publish, 'revision', return_value=self.commit):
             return publish.publish(self.api, self.folder, self.env)
 
+    def test_review_distinguishes_origin_and_local_clients(self):
+        review = (self.folder / 'REVIEW.md').read_text()
+        for wp in matrix.FLOOR.values():
+            self.assertIn(f'| {wp} | 30 | 30 | 30 | 1 | 31 | 31 |', review)
+        self.assertIn('07:59:59 UTC', review)
+        self.assertIn('08:00:00 UTC', review)
+        self.assertIn('two private drafts per site', review)
+        self.assertIn('Review local khal and Thunderbird observations separately', review)
+
     def test_inventory(self):
         jobs = matrix.inventory()
         self.assertEqual(len(jobs), 131)

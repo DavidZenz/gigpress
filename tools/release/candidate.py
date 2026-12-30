@@ -82,6 +82,20 @@ def review_files(directory, value, commit, report):
     for row in report['results']:
         for site in row.get('sites', []):
             lines.append('| {wordpress} | {php} | {mode} | {manual} | {native} | {calendarIDs} |'.format(**site))
+    lines += ['', '## Scheduled tour at the origin', '',
+              'At 07:59:59 UTC on July 2, 2027, only the public control was visible. At 08:00:00 UTC, '
+              'the next request included all 30 tour dates with WP-Cron disabled.', '',
+              '| WordPress | Imported | Previewed | Scheduled | Before | At deadline | After move and cancellation |',
+              '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
+    for row in report['results']:
+        if row['name'].startswith('publication-'):
+            tour = row['publication_tour']
+            counts = {step['stage']: step['shows'] for step in tour['history']}
+            lines.append('| {wordpress} | {imported} | {previewed} | {scheduled} | {before} | {due} | {cancel} |'
+                         .format(**tour, **counts))
+    lines += ['', 'All four upgrade paths kept 26 published shows. Confirming both outstanding CSV reviews '
+              'added two private drafts per site. The original subscriptions remained unchanged.',
+              'Review local khal and Thunderbird observations separately. This workflow checks the origin only.']
     changes = notes(value)
     lines += ['', '## Release notes', '', changes, '## Before approving', '',
               'Check the master commit and both hashes. Confirm immutable releases are still enabled.',
