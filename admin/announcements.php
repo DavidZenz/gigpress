@@ -13,9 +13,19 @@ function gigpress_announcement_invalid(): WP_Error {
 
 /** Only the server-side selection and snapshot can supply IDs. Timing corrections keep that selection. */
 function gigpress_announcement_review(array $record, array $post): array|WP_Error {
-	$clock = gigpress_announcement_clock($post, max(time(), GIGPRESS_REQUEST_TIME));
+	$after = max(time(), GIGPRESS_REQUEST_TIME);
+	if (isset($record['group'])) {
+		$group = gigpress_announcement_read($record['group']['revision']);
+		if ($group !== $record['group']) return gigpress_announcement_invalid();
+		$after = $group['clock']['at'];
+	}
+	$clock = gigpress_announcement_clock($post, $after);
 	if (is_wp_error($clock)) return array('kind' => 'bulk', 'record' => $record, 'error' => $clock, 'input' => $post);
 	$data = gigpress_bulk_snapshot($record['ids'], array());
+	if (isset($group)) {
+		$rows = gigpress_announcement_rows($group, $data, $record['rows']);
+		return gigpress_bulk_open(gigpress_bulk_record('review', compact('clock', 'rows') + $record), $record);
+	}
 	$rows = $members = array();
 	foreach ($record['ids'] as $id) {
 		$row = gigpress_publish_row($id, $data);
@@ -26,8 +36,22 @@ function gigpress_announcement_review(array $record, array $post): array|WP_Erro
 	return gigpress_bulk_open($review, $record);
 }
 
+/** Signed actions on a durable revision start a new review owned by the acting publisher. */
+function gigpress_announcement_manage(string $revision, string $command): array|WP_Error {
+	$group = gigpress_announcement_read($revision);
+	$ids = $group['ids'];
+	$rows = gigpress_announcement_rows($group, gigpress_bulk_snapshot($ids, array()));
+	$base = compact('group', 'ids', 'rows') + array('clock' => $group['clock'], 'members' => $ids,
+		'channel' => 'announce', 'state' => gigpress_list_state(array()));
+	if ($command === 'inspect') return array('kind' => 'bulk', 'record' => array('stage' => 'pending') + $base);
+	if ($command === 'postpone') return gigpress_bulk_open(gigpress_bulk_record('draft', array('mode' => 'postpone') + $base));
+	if ($command === 'withdraw') return gigpress_bulk_open(gigpress_bulk_record('review', array('mode' => 'withdraw') + $base));
+	return gigpress_announcement_invalid();
+}
+
 function gigpress_announcement_dispatch(string $token, string $command, array $post): array|WP_Error {
 	if (!gigpress_announcement_allowed()) return new WP_Error('permission', gigpress_publication_denied());
+	if (preg_match('/\A[0-9a-f]{32}\z/', $token)) return gigpress_announcement_manage($token, $command);
 	$record = gigpress_bulk_read($token, false, 'announce');
 	if (!$record || !in_array($record['stage'], array('draft', 'review'), true)) return gigpress_announcement_invalid();
 	if ($command === 'cancel') {
@@ -36,8 +60,8 @@ function gigpress_announcement_dispatch(string $token, string $command, array $p
 	}
 	if ($record['stage'] === 'draft' && $command === 'review') return gigpress_announcement_review($record, $post);
 	if ($record['stage'] === 'review' && $command === 'confirm') return gigpress_announcement_confirm($record);
-	if ($record['stage'] === 'review' && $command === 'correct') {
-		$draft = gigpress_bulk_record('draft', array_intersect_key($record, array_flip(array('channel', 'ids', 'state', 'clock'))));
+	if ($record['stage'] === 'review' && $command === 'correct' && $record['mode'] !== 'withdraw') {
+		$draft = gigpress_bulk_record('draft', array_intersect_key($record, array_flip(array('channel', 'ids', 'state', 'clock', 'group', 'mode', 'members', 'rows'))));
 		return gigpress_bulk_open($draft, $record);
 	}
 	return gigpress_announcement_invalid();

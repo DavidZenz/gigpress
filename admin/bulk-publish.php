@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/publish-screen.php';
 
-/** Publishing is a separate forward-only transition, never an editable bulk field. */
-function gigpress_publish_row(int $id, array $data, ?array $original = null): array {
+/** A single presentation and snapshot for immediate and scheduled reviews. */
+function gigpress_publication_details(int $id, array $data): array {
 	$show = $data['shows'][$id] ?? null;
 	$before = $show ? gigpress_bulk_fingerprint($show, $data) : '';
 	if (!$before) return array('status' => 'conflict', 'reason' => 'missing', 'label' => sprintf(__('Show #%d', 'gigpress'), $id));
@@ -12,15 +12,23 @@ function gigpress_publish_row(int $id, array $data, ?array $original = null): ar
 	if ($show['show_expire'] !== $dates) $dates .= ' – ' . $show['show_expire'];
 	$performance = gigpress_list_statuses()[$show['show_status']];
 	$row = compact('label', 'dates', 'performance', 'before');
-	if ($show['show_publication'] !== 'draft') {
+	$clock = gigpress_tour_clock($show['show_date'], $show['show_expire'], $show['show_time'], $show['show_timezone']);
+	$row += array('clock' => $clock['description'], 'clock_signature' => $clock['signature']);
+	if ($clock['problem']) return $row + array('status' => 'conflict', 'reason' => 'clock', 'problem' => $clock['problem']);
+	return $row;
+}
+
+/** Publishing is a separate forward-only transition, never an editable bulk field. */
+function gigpress_publish_row(int $id, array $data, ?array $original = null): array {
+	$row = gigpress_publication_details($id, $data);
+	if (isset($row['status'])) return $row;
+	$show = $data['shows'][$id];
+	if (gigpress_effective_publication($show) !== 'draft') {
 		return $row + array('status' => 'conflict', 'reason' => match (gigpress_effective_publication($show)) {
 			'published' => 'published', 'scheduled' => 'scheduled', default => 'missing',
 		});
 	}
-	$clock = gigpress_tour_clock($show['show_date'], $show['show_expire'], $show['show_time'], $show['show_timezone']);
-	$row += array('clock' => $clock['description'], 'clock_signature' => $clock['signature']);
-	if ($clock['problem']) return $row + array('status' => 'conflict', 'reason' => 'clock', 'problem' => $clock['problem']);
-	if ($original && ($original['before'] !== $before || $original['clock_signature'] !== $clock['signature'])) {
+	if ($original && ($original['before'] !== $row['before'] || $original['clock_signature'] !== $row['clock_signature'])) {
 		return $row + array('status' => 'conflict', 'reason' => 'stale');
 	}
 	return $row + array('status' => 'pending');

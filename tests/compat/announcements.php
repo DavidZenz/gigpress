@@ -37,6 +37,8 @@ function gigpress_test_announcement_visibility(): array {
 		&& !gigpress_test_without_publish(static fn() => gigpress_can_change_show(gigpress_trash_row($due)));
 	$checks['announcement_export_cutoff'] = $summary['count'] === 2 && $summary['drafts'] === 1
 		&& $summary['scheduled'] === 1 && count($export['rows']) === 2;
+	// Avoid an orphaned synthetic projection in later pending-list checks.
+	$set($next, array('show_publication' => 'draft', 'show_announcement' => '', 'show_announce_at' => 0));
 	return $checks;
 }
 
@@ -202,5 +204,63 @@ function gigpress_test_announcement_save(): array {
 		&& gigpress_trash_row($other)['show_publication'] === 'draft';
 	$checks['announcement_concurrent_schedule'] = is_wp_error($send($racing, 'confirm')) && is_wp_error($send($review, 'confirm'))
 		&& $expected === gigpress_bulk_test_snapshot() && $count() === $initial + 1;
+	return $checks;
+}
+
+function gigpress_test_announcement_decisions(): array {
+	global $wpdb;
+	$checks = array();
+	$fixture = gigpress_announcement_test_fixture(4);
+	[$a, $b, $c, $other] = $fixture['ids'];
+	$ids = array($a, $b, $c);
+	$send = 'gigpress_announcement_test_send';
+	$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'soldout'), array('show_id' => $a));
+	$wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => $b));
+	$wpdb->update(GIGPRESS_SHOWS, array('show_timezone' => 'America/New_York'), array('show_id' => $c));
+	$before = gigpress_bulk_test_snapshot();
+	$original = gigpress_announcement_test_review($fixture, $ids);
+	$stale = gigpress_announcement_test_review($fixture, $ids);
+	$group = $send($original, 'confirm')['record']['result'];
+	$key = $group['revision'];
+	$visible = static fn($at) => array_map('intval', $wpdb->get_col('SELECT s.show_id FROM ' . GIGPRESS_SHOWS . ' AS s WHERE '
+		. gigpress_public_show_sql('s', $at) . ' AND s.show_artist_id=' . (int) $fixture['state']['artist_id'] . ' ORDER BY s.show_id'));
+	$checks['announcement_pending_visibility'] = $visible($group['clock']['at'] - 1) === array() && $visible($group['clock']['at']) === $ids;
+	$oldCancel = $send($key, 'withdraw');
+	$owner = get_current_user_id();
+	$checks['announcement_manage_requires_access'] = gigpress_test_without_publish(static fn() => gigpress_announcement_pending() === array()
+		&& is_wp_error($send($key, 'withdraw')) && is_wp_error($send($key, 'postpone')));
+	wp_set_current_user(gigpress_bulk_test_owner());
+	$checks['announcement_shared_pending'] = in_array($group, gigpress_announcement_pending(), true) && $send($key, 'inspect')['record']['members'] === $ids;
+	$postpone = $send($key, 'postpone');
+	$early = $send($postpone, 'review', gigpress_announcement_test_time());
+	$checks['announcement_later_only'] = isset($early['error']) && $early['error']->get_error_code() === 'early';
+	$review = $send($postpone, 'review', gigpress_announcement_test_time('2044-07-04'));
+	$bad = static fn($sql) => str_starts_with($sql, 'UPDATE ' . GIGPRESS_SHOWS . ' SET show_publication = ')
+		? $sql . ' AND show_id != ' . $b : $sql;
+	$checks['announcement_postpone_rollback'] = is_wp_error($send($review, 'confirm', array(), $bad)) && gigpress_announcement_read($key) === $group
+		&& $visible($group['clock']['at']) === $ids;
+	$later = $send($review, 'confirm')['record']['result'];
+	$checks['announcement_postpone_atomic'] = $later['revision'] !== $key && $later['ids'] === $ids
+		&& gigpress_bulk_raw(gigpress_announcement_key($key)) === null
+		&& $visible($group['clock']['at']) === array() && $visible($later['clock']['at'] - 1) === array()
+		&& $visible($later['clock']['at']) === $ids && is_wp_error($send($review, 'confirm'));
+	wp_set_current_user($owner);
+	$checks['announcement_prior_revision_rejected'] = is_wp_error($send($oldCancel, 'confirm')) && is_wp_error($send($key, 'postpone'))
+		&& gigpress_announcement_read($later['revision']) === $later;
+	$cancel = $send($later['revision'], 'withdraw');
+	$race = $send($send($later['revision'], 'postpone'), 'review', gigpress_announcement_test_time('2044-07-06'));
+	$calendars = static fn() => $wpdb->get_results($wpdb->prepare("SELECT * FROM {$wpdb->options} WHERE option_name LIKE %s ORDER BY option_name",
+		$wpdb->esc_like('gigpress_calendar_event_') . '%'), ARRAY_A);
+	$events = $calendars();
+	$result = $send($cancel, 'confirm');
+	$checks['announcement_cancel_private'] = !is_wp_error($result) && $visible($later['clock']['at'] + DAY_IN_SECONDS) === array()
+		&& gigpress_bulk_raw(gigpress_announcement_key($later['revision'])) === null && $calendars() === $events;
+	if (is_wp_error($result)) return $checks;
+	$revision = $result['record']['result']['revision'];
+	foreach ($before['shows'] as &$row) if (in_array((int) $row['show_id'], $ids, true)) $row['show_announcement'] = $revision;
+	unset($row);
+	$checks['announcement_cancel_status_unchanged'] = $before === gigpress_bulk_test_snapshot();
+	$checks['announcement_stale_after_cancel'] = is_wp_error($send($cancel, 'confirm')) && is_wp_error($send($race, 'confirm'))
+		&& is_wp_error($send($stale, 'confirm')) && $before === gigpress_bulk_test_snapshot();
 	return $checks;
 }
