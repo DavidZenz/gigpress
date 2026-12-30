@@ -699,6 +699,14 @@ legend {
 #wpcontent .gp-bulk .gp-bulk-inputs :is(select, input) { display: block; width: 100%; max-width: none; margin: 0; }
 .gp-bulk-difference { grid-template-columns: 8rem repeat(2, minmax(0, 1fr)); padding: 8px 0; border-top: 1px solid #dcdcde; }
 .gp-bulk-new { color: #135e96; }
+.gp-announce-time { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; }
+.gp-announce-time label { min-width: 0; font-weight: 600; }
+#wpcontent .gp-announce-time :is(input, select) { display: block; width: 100%; max-width: 100%; margin: 4px 0 0; font-weight: 400; }
+.gp-announce-occurrences label, .gp-announce-deadline strong { display: block; margin: 8px 0; }
+.gp-bulk-fields .gp-announce-occurrences { margin-top: 16px; }
+.gp-announce-deadline { border-inline-start: 4px solid var(--wp-admin-theme-color, #2271b1); padding: 4px 12px 12px; background: #fff; }
+.gp-announcements .button { max-width: 100%; white-space: normal; }
+.gp-announcements .gp-bulk-actions:focus { outline: 2px solid currentColor; outline-offset: 4px; }
 .gp-move-dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
 .gp-move-dates strong { display: block; }
 .gp-tour-clock {

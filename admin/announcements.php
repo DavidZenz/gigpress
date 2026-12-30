@@ -2,6 +2,7 @@
 require_once __DIR__ . '/announcement-time.php';
 require_once __DIR__ . '/announcement-store.php';
 require_once __DIR__ . '/announcement-change.php';
+require_once __DIR__ . '/announcement-screen.php';
 
 function gigpress_announcement_allowed(): bool {
 	global $wpdb;

@@ -30,7 +30,9 @@ function gigpress_bulk_editor(array $record, array $input): void {
 		return;
 	} finally { $wpdb->suppress_errors($previous); }
 	?>
-	<p><?php esc_html_e('Choose Set and enter a value to replace it on each selected show. Clear removes a value. Keep unchanged ignores the value beside it.', 'gigpress'); ?></p>
+	<p><?php echo esc_html(($record['channel'] ?? '') === 'announce'
+		? __('Choose Set to change a value for this show. Clear removes a value. All other performances stay unchanged.', 'gigpress')
+		: __('Choose Set and enter a value to replace it on each selected show. Clear removes a value. Keep unchanged ignores the value beside it.', 'gigpress')); ?></p>
 	<div class="gp-bulk-fields">
 	<?php foreach (gigpress_bulk_fields() as $field => $label) :
 		$value = $record['patch'][$field] ?? null;
