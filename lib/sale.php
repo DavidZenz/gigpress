@@ -7,7 +7,8 @@ function gigpress_sale_zone_valid(string $zone): bool {
 
 function gigpress_sale_decode(string $value): ?array {
 	$sale = json_decode($value, true, 3);
-	if (!is_array($sale) || array_keys($sale) !== array('zone', 'start', 'end')
+	if (!is_array($sale) || count($sale) !== 3 || !isset($sale['zone'])
+		|| !array_key_exists('start', $sale) || !array_key_exists('end', $sale)
 		|| !is_string($sale['zone']) || !gigpress_sale_zone_valid($sale['zone'])) return null;
 	foreach (array('start', 'end') as $key) {
 		$at = $sale[$key];

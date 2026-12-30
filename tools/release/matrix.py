@@ -707,13 +707,17 @@ def execute(args, env, pins, commit, log):
                 ], 'installed publication and draft management browser checks')
                 evidence['publication_browser'] = True
                 evidence['draft_management_browser'] = True
-                # Last because this fixture advances only the disposable site's clock.
+                # Run clock-controlled fixtures last on the disposable site.
                 result = run('node', 'tests/compat/announcements.cjs', session)
                 require(result.splitlines() == [
                     'PASS: scheduled announcement review, changes, postponement and cancellation with and without scripts',
                     'PASS: 30 international dates, fresh origin boundary, paged feeds and independent controls with WP-Cron disabled',
                 ], 'installed scheduled announcements browser checks')
                 evidence['scheduled_announcements_browser'] = True
+                result = run('node', 'tests/compat/sales.cjs', session)
+                require(result.splitlines() == ['PASS ticket sale windows with and without JavaScript'],
+                        'installed ticket sale browser checks')
+                evidence['ticket_sales_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -828,6 +832,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
         if kind in INSTALLED_BROWSERS:
             wp, branch = params
             if kind == 'visitor':
+                require(row.get('ticket_sales_browser') is True, 'missing installed visitor ticket sale evidence')
                 require(row.get('show_management_browser') is True, 'missing installed Shows browser evidence')
                 for workflow in ADMIN_CHECKS:
                     require(row.get(workflow + '_browser') is True,

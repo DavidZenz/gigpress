@@ -133,6 +133,7 @@ def passing_report(commit, checksum, manifest_checksum):
                 row['publication_browser'] = True
                 row['draft_management_browser'] = True
                 row['scheduled_announcements_browser'] = True
+                row['ticket_sales_browser'] = True
             row.update(wordpress=params[0], php=pins[params[1]]['php'],
                        sha256=checksum, manifest_sha256=manifest_checksum)
         if kind == 'calendar':
@@ -391,7 +392,7 @@ class ReleaseTest(unittest.TestCase):
 
     def test_requires_visitor_evidence(self):
         for wp in matrix.FLOOR.values():
-            for key in ('visitor_browser', 'wordpress', 'php', 'sha256', 'manifest_sha256'):
+            for key in ('visitor_browser', 'ticket_sales_browser', 'wordpress', 'php', 'sha256', 'manifest_sha256'):
                 for operation in ('missing', 'changed'):
                     data = deepcopy(self.report)
                     row = next(r for r in data['results'] if r['name'] == 'visitor-' + wp)

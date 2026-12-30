@@ -287,6 +287,7 @@ async function lifecycle(browser, scripts) {
         await setClock('2027-07-02', '10:00');
         await click('Review postponement');
         await title('Review postponement');
+        assert.match(await panel.innerText(), /Sales will already be closed when this show is announced/);
         assert.match(await panel.innerText(), /2027-07-01 08:00 UTC[\s\S]*2027-07-02 08:00 UTC/);
         await layout(publisher, 'postpone', scripts);
         await click('Confirm postponement');

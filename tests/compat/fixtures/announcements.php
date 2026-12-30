@@ -3,7 +3,18 @@
 function gigpress_browser_announcements(string $step): array {
     global $wpdb;
     $dates = array('prepare' => '2027-06-30 08:00:00', 'seed' => '2027-01-02 09:00:00', 'old' => '2027-07-01 08:00:00',
-        'before' => '2027-07-02 07:59:59', 'due' => '2027-07-02 08:00:00', 'after' => '2027-07-10 12:00:00');
+        'before' => '2027-07-02 07:59:59', 'due' => '2027-07-02 08:00:00', 'closing' => '2027-07-03 07:59:59',
+        'closed' => '2027-07-03 08:00:00', 'after' => '2027-07-10 12:00:00');
+    if ($step === 'revoke' || $step === 'restore') {
+        $user = get_user_by('login', 'browser-admin');
+        if ($step === 'revoke') $user->add_cap('publish_posts', false);
+        else $user->remove_cap('publish_posts');
+        return array('can_publish' => user_can($user, 'publish_posts'));
+    }
+    if ($step === 'sales') {
+        require_once __DIR__ . '/sales.php';
+        return gigpress_browser_sales();
+    }
     if ($step === 'cross') {
         if (GIGPRESS_REQUEST_TIME !== strtotime($dates['before'] . ' UTC')) throw new RuntimeException('Unexpected starting instant.');
         if (!file_put_contents('/tmp/gigpress-fixture-cross', 'armed', LOCK_EX)) throw new RuntimeException('Could not arm clock transition.');
@@ -90,6 +101,8 @@ PHP;
         $ids[] = $add(GIGPRESS_SHOWS, array('show_artist_id' => $artist, 'show_venue_id' => $venues[$i % 3],
             'show_tour_id' => $i < 30 ? $tour : 0, 'show_date' => $day, 'show_expire' => $day, 'show_time' => '20:00:00',
             'show_timezone' => $zones[$i % 3], 'show_status' => $i === 17 ? 'soldout' : 'active',
+            'show_sale_window' => $i === 3 ? wp_json_encode(array('zone' => 'Europe/Vienna',
+                'start' => null, 'end' => strtotime($dates['due'] . ' UTC'))) : '',
             'show_publication' => $i === 32 ? 'published' : 'draft', 'show_notes' => 'Performance ' . ($i + 1)));
     }
     // More than one full calendar page, with equal sort keys, before the embargoed dates.
