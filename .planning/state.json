@@ -16,7 +16,7 @@
     {
       "number": "31",
       "name": "Scheduled Announcements",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "32",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:progress",
-    "label": "Show progress",
-    "reason": "Unsure of state — showing progress"
+    "command": "/gsd:progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 31 of 4 · 50% · executing"
   },
-  "updated_at": "2026-12-30T07:59:53.226Z"
+  "updated_at": "2026-12-30T08:06:02.066Z"
 }
