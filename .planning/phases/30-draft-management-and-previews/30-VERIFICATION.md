@@ -174,7 +174,7 @@ covered_files:
   - tools/release/spreadsheet.py
   - tools/release/test_publication_proof.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:b56fb789e3631bddf4299c15d664c486cec448c850d445759c1f8013b238845b"
+covered_digest: "v2:sha256:3799d06211e67f00064ce6ad55e2651f3ab408f3a425d49ba663194a48c2d1b5"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:

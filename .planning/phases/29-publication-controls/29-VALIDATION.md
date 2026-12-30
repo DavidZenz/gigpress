@@ -1,7 +1,7 @@
 ---
 phase: 29
 slug: publication-controls
-status: complete
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 ---

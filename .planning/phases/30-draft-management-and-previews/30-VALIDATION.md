@@ -1,7 +1,7 @@
 ---
 phase: 30
 slug: draft-management-and-previews
-status: complete
+status: validated
 nyquist_compliant: true
 wave_0_complete: true
 ---
