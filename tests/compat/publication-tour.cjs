@@ -168,6 +168,46 @@ async function schedule(page, data) {
     assert.equal(await panel.locator('h1').innerText(), 'Announcement cancelled');
 }
 
+async function publicChanges(page, data, observe) {
+    const select = async id => {
+        await page.goto(shows + '&view_show_id=' + id);
+        await page.locator('#gp-select-show-' + id).press('Space');
+    };
+    await select(data.ids[5]);
+    await press(page, 'Reschedule selected shows');
+    await page.getByLabel('Number of days').fill('1');
+    await press(page, 'Preview dates');
+    await press(page, 'Move 1 show');
+    assert.match(await page.locator('.gp-move').getByRole('status').innerText(), /Moved 1 · Skipped 0 · Failed 0/);
+    checkRows(data, 'move');
+    await observe('move');
+
+    await select(data.ids[7]);
+    await press(page, 'Edit selected shows');
+    await page.selectOption('[name="gp_modes[show_status]"]', 'set');
+    await page.selectOption('[name="gp_values[show_status]"]', 'cancelled');
+    await press(page, 'Review changes');
+    await press(page, 'Confirm changes');
+    assert.match(await page.locator('.gp-bulk').getByRole('status').innerText(), /Changed 1 · Unchanged 0 · Conflicts 0 · Failed 0/);
+    checkRows(data, 'cancel');
+    await observe('cancel');
+}
+
+function proof(history, data) {
+    const target = process.env.GIGPRESS_TARGET || '';
+    const candidate = { wordpress: session.wp, commit: session.source_revision, target,
+        imported: data.ids.length, deadline: due, history };
+    if (target) {
+        assert.match(target, /^\d+\.\d+\.\d+$/);
+        const digest = suffix => require('node:crypto').createHash('sha256')
+            .update(fs.readFileSync(require('node:path').join(process.env.GIGPRESS_CANDIDATE_DIR,
+                'gigpress-' + target + suffix))).digest('hex');
+        candidate.sha256 = digest('.zip');
+        candidate.manifest_sha256 = digest('.manifest.json');
+    }
+    return candidate;
+}
+
 async function run(browser) {
     const data = fixture('prepare');
     const organizer = await account(browser, 'browser-organizer', true);
@@ -177,31 +217,38 @@ async function run(browser) {
     const initial = fixture('snapshot');
     assert.equal(initial.clock, data.at);
     assert.equal(initial.rows.length, 3);
-    const { observe, cross } = observer(visitor, data);
-    await observe('baseline');
-    await importTour(organizer, data);
-    checkRows(data, 'draft');
-    await observe('draft');
-    await preview(organizer, publisher, visitor, data);
-    await editDraft(organizer, data.ids[6]);
-    checkRows(data, 'edited');
-    await observe('edited');
-    await schedule(publisher, data);
-    checkRows(data, 'pending');
-    await observe('pending');
-    assert.equal(fixture('old').at, utc('2027-07-01T08:00:00Z'));
-    await observe('old');
-    assert.equal(checkRows(data, 'old').zone, 'Pacific/Auckland');
-    assert.equal(fixture('before').at, due - 1);
-    await observe('before');
-    await cross();
-    assert.equal(checkRows(data, 'due').clock, due);
-    fixture('after');
-    await observe('after');
-    checkRows(data, 'after');
-    assert.deepEqual(errors, []);
-    assert.deepEqual(await visitor.context().cookies(), []);
-    console.log('PASS: 30 imported, previewed, edited and scheduled dates');
+    const clients = require('./calendar/clients.cjs').open({ visitor, publication: true,
+        url: base + '/?feed=gigpress-ical-filtered&artist=' + data.artist });
+    try {
+        const { observe, cross, history } = observer(visitor, data, clients);
+        await observe('baseline');
+        await importTour(organizer, data);
+        checkRows(data, 'draft');
+        await observe('draft');
+        await preview(organizer, publisher, visitor, data);
+        await editDraft(organizer, data.ids[6]);
+        checkRows(data, 'edited');
+        await observe('edited');
+        await schedule(publisher, data);
+        checkRows(data, 'pending');
+        await observe('pending');
+        assert.equal(fixture('old').at, utc('2027-07-01T08:00:00Z'));
+        await observe('old');
+        assert.equal(checkRows(data, 'old').zone, 'Pacific/Auckland');
+        assert.equal(fixture('before').at, due - 1);
+        await observe('before');
+        await cross();
+        assert.equal(checkRows(data, 'due').clock, due);
+        fixture('after');
+        await observe('after');
+        checkRows(data, 'after');
+        await publicChanges(publisher, data, observe);
+        assert.deepEqual(errors, []);
+        assert.deepEqual(await visitor.context().cookies(), []);
+        const result = proof(history, data);
+        clients?.save(result);
+        console.log(JSON.stringify(result));
+    } finally { await clients?.close(); }
 }
 
 (async () => {

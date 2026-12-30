@@ -87,22 +87,22 @@ function thunderbird(image, visitor, url, zone) {
 
 function recorder(client, zone, session) {
     const proof = { client, zone, history: [] };
-    let previous;
+    let previous = new Map();
     return {
         proof,
         async check(stage, rows) {
             const { events, versions, refreshes } = await session.refresh(stage, rows);
             assert.equal(refreshes, 2);
-            assert.equal(events.length, 12);
-            assert.equal(new Set(events.map(event => event[0])).size, 12);
-            if (!previous) proof.versions = versions;
+            assert.equal(events.length, rows.length);
+            assert.equal(new Set(events.map(event => event[0])).size, rows.length);
+            if (!previous.size) proof.versions = versions;
             assert.deepEqual(versions, proof.versions);
-            const differences = events.filter((event, i) => !previous || JSON.stringify(event) !== JSON.stringify(previous[i]));
+            const differences = events.filter(event => JSON.stringify(event) !== previous.get(event[0]));
             const cancelled = events.filter(event => event.at(-1) === 'CANCELLED').length;
             assert.equal(cancelled, Number(stage === 'cancel'));
             // Retain full initial values, then the displayed rows that changed. No URLs or calendar IDs.
             proof.history.push({ stage, refreshes, shows: events.length, cancelled, duplicates: 0, differences });
-            previous = events;
+            previous = new Map(events.map(event => [event[0], JSON.stringify(event)]));
         },
         close: session.close
     };
@@ -115,7 +115,7 @@ async function all(tasks) {
     if (failed) throw failed.reason;
 }
 
-function open({ visitor, url }) {
+function open({ visitor, url, publication = false }) {
     const { GIGPRESS_TOUR_PYTHON: python, GIGPRESS_TOUR_REPORTS: output, GIGPRESS_TOUR_IMAGE: image } = process.env;
     if (!python && !output && !image) return null;
     assert.ok(python && output && path.isAbsolute(python) && path.isAbsolute(output), 'Set the calendar reader and report paths');
@@ -133,12 +133,16 @@ function open({ visitor, url }) {
             for (const { proof } of readers) {
                 assert.deepEqual(proof.history.map(item => item.stage), candidate.history.map(item => item.stage));
                 for (const [i, step] of proof.history.entries()) {
-                    assert.equal(step.differences.length, i === 0 ? 12 : candidate.history[i].changes);
+                    const count = publication ? candidate.history[i].shows : 12;
+                    assert.equal(step.shows, count);
+                    const added = i === 0 ? count : count - proof.history[i - 1].shows;
+                    assert.equal(step.differences.length, added + candidate.history[i].changes);
                 }
             }
             const data = { candidate, image, readers: readers.map(reader => reader.proof) };
             assert.match(candidate.wordpress, /^7\.\d+\.\d+$/);
-            fs.writeFileSync(path.join(output, 'clients-' + candidate.wordpress + '.json'),
+            const prefix = publication ? 'publication-' : 'clients-';
+            fs.writeFileSync(path.join(output, prefix + candidate.wordpress + '.json'),
                 JSON.stringify(data, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
         },
         close: () => all(readers.map(async reader => reader.close()))

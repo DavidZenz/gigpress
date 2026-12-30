@@ -28,12 +28,16 @@ def display(rows, zone):
             return point.astimezone(ZoneInfo(zone))
         return datetime.strptime(value, '%Y%m%d').date()
 
-    require(len(rows) == len({row['room'] for row in rows}) == 12, 'Missing reference shows')
+    require(rows and len(rows) == len({row['room'] for row in rows}), 'Missing or duplicate reference shows')
+    artist = rows[0].get('artist', 'Meridian Trio')
+    sizes = {'Meridian Trio': (12,), 'Transit Quartet': (1, 31)}
+    require(len(rows) in sizes.get(artist, ()) and all(row.get('artist', 'Meridian Trio') == artist for row in rows),
+            'Wrong calendar or reference count')
     for row in rows:
         first, last = local(row['start']), local(row['end'])
         if not isinstance(last, datetime):
             last -= timedelta(days=1)
-        yield ('Meridian Trio at ' + row['room'], first, last,
+        yield (artist + ' at ' + row['room'], first, last,
                'CANCELLED' if row['status'] == 'cancelled' else 'CONFIRMED', row['sequence'])
 
 

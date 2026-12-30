@@ -164,7 +164,7 @@ async function representation(visitor, query, previous, changed) {
     return result;
 }
 
-function observer(visitor, data) {
+function observer(visitor, data, clients) {
     const queries = {
         all: 'gigpress-ical-all', stable: 'gigpress-ical-stable',
         upcoming: 'gigpress-ical&artist=' + data.artist,
@@ -201,6 +201,10 @@ function observer(visitor, data) {
         assert.equal(revised.length, Number(['move', 'cancel'].includes(stage)));
         history.push({stage, shows: expected.size, changes: revised.length,
             cancelled: [...expected.values()].filter(row => row.status === 'cancelled').length});
+        if (clients) await clients.observe(stage, [...expected].map(([id, row]) => ({
+            artist, room: row.room, start: row.start, end: row.end, status: row.status,
+            sequence: next.filtered.get(id).event.sequence
+        })));
         previous = current;
         identities = next;
         console.error('Verified publication stage ' + stage);
