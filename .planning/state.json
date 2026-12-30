@@ -21,13 +21,13 @@
     {
       "number": "32",
       "name": "Publication Integrity and Release Qualification",
-      "status": "in_progress"
+      "status": "complete"
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 32",
-    "label": "Execute Phase 32",
-    "reason": "Check all five requirements against the installed rehearsal."
+    "command": "/gsd:audit-milestone",
+    "label": "Audit v2.10.0",
+    "reason": "All four phases and 24 plans passed. Review the 23 requirements before archiving the milestone."
   },
-  "updated_at": "2026-12-30T11:14:41Z"
+  "updated_at": "2026-12-30T11:17:05Z"
 }

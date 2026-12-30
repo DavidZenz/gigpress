@@ -35,11 +35,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ### Publication Integrity and Release Qualification
 
-- [ ] **TOUR-02**: An organizer can take a 30-date international tour through private preparation, preview and a common announcement on the installed candidate, with every intended local performance time intact.
-- [ ] **PUB-12**: A maintainer can verify that all public views, metadata, conditional HTTP responses and cache behavior agree before, at and after announcement, including postponed and cancelled cases.
-- [ ] **FEED-13**: A subscriber can refresh an existing calendar URL and see newly public shows once, retain established identities through edits and cancellations and receive no private event.
-- [ ] **UPD-11**: A maintainer can demonstrate native upgrades from the pinned 2.9.0 ZIP on single-site and multisite installations on both supported WordPress lines with existing schedules, views, settings, review safety and subscriptions preserved.
-- [ ] **REL-14**: A maintainer can reproduce the candidate ZIP and manifest and run the complete compatibility suite, including the new publication scenarios, against the reviewed package before a release decision.
+- [x] **TOUR-02**: An organizer can take a 30-date international tour through private preparation, preview and a common announcement on the installed candidate, with every intended local performance time intact.
+- [x] **PUB-12**: A maintainer can verify that all public views, metadata, conditional HTTP responses and cache behavior agree before, at and after announcement, including postponed and cancelled cases.
+- [x] **FEED-13**: A subscriber can refresh an existing calendar URL and see newly public shows once, retain established identities through edits and cancellations and receive no private event.
+- [x] **UPD-11**: A maintainer can demonstrate native upgrades from the pinned 2.9.0 ZIP on single-site and multisite installations on both supported WordPress lines with existing schedules, views, settings, review safety and subscriptions preserved.
+- [x] **REL-14**: A maintainer can reproduce the candidate ZIP and manifest and run the complete compatibility suite, including the new publication scenarios, against the reviewed package before a release decision.
 
 ## Future Requirements
 
@@ -77,10 +77,10 @@ Site owners can manage show information and reliably publish it on their WordPre
 | ANN-03 | Phase 31 | Complete |
 | ANN-04 | Phase 31 | Complete |
 | ANN-05 | Phase 31 | Complete |
-| TOUR-02 | Phase 32 | Pending |
-| PUB-12 | Phase 32 | Pending |
-| FEED-13 | Phase 32 | Pending |
-| UPD-11 | Phase 32 | Pending |
-| REL-14 | Phase 32 | Pending |
+| TOUR-02 | Phase 32 | Complete |
+| PUB-12 | Phase 32 | Complete |
+| FEED-13 | Phase 32 | Complete |
+| UPD-11 | Phase 32 | Complete |
+| REL-14 | Phase 32 | Complete |
 
-23 requirements mapped once each across four phases. 18 verified across [Phase 29](phases/29-publication-controls/29-VERIFICATION.md), [Phase 30](phases/30-draft-management-and-previews/30-VERIFICATION.md) and [Phase 31](phases/31-scheduled-announcements/31-VERIFICATION.md), with 5 pending. None unmapped.
+All 23 requirements are mapped once and verified across [Phase 29](phases/29-publication-controls/29-VERIFICATION.md), [Phase 30](phases/30-draft-management-and-previews/30-VERIFICATION.md), [Phase 31](phases/31-scheduled-announcements/31-VERIFICATION.md) and [Phase 32](phases/32-publication-integrity-and-release-qualification/32-VERIFICATION.md). None are pending or unmapped. The [milestone audit](phases/32-publication-integrity-and-release-qualification/32-HANDOFF.md) is next.

@@ -22,7 +22,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 - [x] **Phase 29: Publication Controls** - Organizers can save a show privately and publish it intentionally while existing schedules keep their visibility. (completed 2026-12-29)
 - [x] **Phase 30: Draft Management and Previews** - Organizers can find, preview, copy and import private shows, then publish the dates they reviewed. (completed 2026-12-29)
 - [x] **Phase 31: Scheduled Announcements** - A publisher can schedule one announcement for selected dates in different timezones and change it while it is pending. (completed 2026-12-30)
-- [ ] **Phase 32: Publication Integrity and Release Qualification** - Maintainers can prove that a private tour becomes public only when intended and that existing sites can upgrade safely.
+- [x] **Phase 32: Publication Integrity and Release Qualification** - Maintainers can prove that a private tour becomes public only when intended and that existing sites can upgrade safely. (completed 2026-12-30)
 
 ## Phase Details
 
@@ -116,6 +116,8 @@ Prepare a tour privately, review the dates and announce them together without ch
 **UI hint**: no
 **Plans**: 6/6 plans complete
 
+[Verification](phases/32-publication-integrity-and-release-qualification/32-VERIFICATION.md) · [Installed results](phases/32-publication-integrity-and-release-qualification/32-ZIP-ACCEPTANCE.md) · [Calendar observations](phases/32-publication-integrity-and-release-qualification/32-CLIENTS.md) · [Audit handoff](phases/32-publication-integrity-and-release-qualification/32-HANDOFF.md)
+
 - [x] 32-01 — Follow the imported dates into a reviewed announcement
 - [x] 32-02 — Prove anonymous publication at the exact second
 - [x] 32-03 — Verify persistent subscribers through publication and edits
@@ -130,4 +132,4 @@ Prepare a tour privately, review the dates and announce them together without ch
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
 | 30. Draft Management and Previews | 6/6 | Complete | 2026-12-29 |
 | 31. Scheduled Announcements | 6/6 | Complete | 2026-12-30 |
-| 32. Publication Integrity and Release Qualification | 6/6 | In progress | — |
+| 32. Publication Integrity and Release Qualification | 6/6 | Complete | 2026-12-30 |
