@@ -5,17 +5,17 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 32
 current_phase_name: Publication Integrity and Release Qualification
 status: executing
-stopped_at: Completed plan 32-03 — Verify persistent subscribers through publication and edits
-last_updated: "2026-12-30T10:28:05Z"
+stopped_at: Completed plan 32-04 — Verify the four native update paths
+last_updated: "2026-12-30T10:31:59Z"
 last_activity: 2026-12-30
-last_activity_desc: Completed plan 32-03 — Verify persistent subscribers through publication and edits
-state_head: 1ef3af7047ff902d2b3d0ba02f44085b5b198098
+last_activity_desc: Completed plan 32-04 — Verify the four native update paths
+state_head: 125e0fbb04927a0f7fbb900572227c9c03bc975d
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 24
-  completed_plans: 21
-  percent: 88
+  completed_plans: 22
+  percent: 92
 ---
 
 # Project State
@@ -32,10 +32,10 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 32 (Publication Integrity and Release Qualification) — EXECUTING
 Total Phases: 4
-Plan: 3 of 6 complete
-Progress: [█████████░] 88%
+Plan: 4 of 6 complete
+Progress: [█████████░] 92%
 Status: Executing Phase 32
-Last activity: 2026-12-30 — Completed plan 32-03 — Verify persistent subscribers through publication and edits.
+Last activity: 2026-12-30 — Completed plan 32-04 — Verify the four native update paths.
 
 ## Accumulated Context
 
@@ -45,8 +45,8 @@ The [local rehearsal](phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md) pa
 
 ## Session Continuity
 
-Last Date: 2026-12-30T10:28:05Z
-Stopped At: Completed plan 32-03 — Verify persistent subscribers through publication and edits
-Resume File: .planning/phases/32-publication-integrity-and-release-qualification/32-04-PLAN.md
+Last Date: 2026-12-30T10:31:59Z
+Stopped At: Completed plan 32-04 — Verify the four native update paths
+Resume File: .planning/phases/32-publication-integrity-and-release-qualification/32-05-PLAN.md
 
 Start with `/gsd:execute-phase 32` and the [handoff](phases/31-scheduled-announcements/31-HANDOFF.md). Phase 32 qualifies the complete private tour journey, public output, client refreshes and upgrades. Keep the existing [release and approval process](../docs/releasing.md).
