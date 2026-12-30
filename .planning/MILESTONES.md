@@ -1,5 +1,20 @@
 # GigPress milestones
 
+## v2.10.0 Show Drafts and Scheduled Announcements (2026-12-30)
+
+**Verified and archived** · 4 phases · 24 plans · 48 tasks · 23 of 23 requirements satisfied
+
+- Save and restore shows independently of their performance status and linked posts.
+- Copy, import, filter and privately preview dates before releasing a reviewed selection.
+- Schedule, change, postpone or cancel a shared announcement without moving performance clocks.
+- Verify a 30-date tour, four upgrades, two spreadsheet formats and existing calendar subscriptions in a 131-job rehearsal.
+
+The implementation and phase evidence span 138 commits after the 2.9.0 release through `63fae4a` from December 28–30. Outside planning, 137 files changed with 6,019 additions and 469 deletions. The release requires a separate build and approval.
+
+[Roadmap](milestones/v2.10.0-ROADMAP.md) · [Requirements](milestones/v2.10.0-REQUIREMENTS.md) · [Audit](milestones/v2.10.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v2.10.0-phases/)
+
+---
+
 ## v2.9.0 International Touring and Timezone Support (2026-12-28)
 
 **Verified and archived** · 4 phases · 19 plans · 38 tasks · 22 of 22 requirements satisfied

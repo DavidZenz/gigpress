@@ -108,3 +108,11 @@ Completed December 21, 2026. Three phases covered seven plans and 13 tasks. The 
 | Public listings and WordPress integration | 17–20 | 13 | Shared previews, installed blocks, independent filtered links, calendar refresh and 129 rehearsal jobs |
 | Show management and tour scheduling | 21–24 | 16 | Exact selections, independent dates, Undo, upgrade recovery and repeated calendar refreshes |
 | International touring and timezone support | 25–28 | 19 | Local-day and offset checks, both CSV widths, four installed upgrades and two subscribed calendar clients |
+
+## v2.10.0 Show Drafts and Scheduled Announcements · December 30, 2026
+
+A single tour made gaps between private preparation, scheduling and public output observable. Testing the superseded deadline with WP-Cron disabled showed that a quiet site could still announce all 30 dates on time. Keeping the original calendar stores through edits exposed identity changes a new subscription could hide.
+
+The upgrade exercise carried reviews from two different plugin versions through a rejected ZIP and retry. Keep those owners and the original review choices in future upgrade fixtures. Check release reports against independent expected clocks and membership as well as against each other. Two sites can agree on the same error.
+
+All 23 requirements passed. Future qualification should keep fresh origin responses distinct from external cache behavior and client polling. The [audit](milestones/v2.10.0-MILESTONE-AUDIT.md) links to the retained checks.

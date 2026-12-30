@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:audit-milestone",
-    "label": "Audit v2.10.0",
-    "reason": "All four phases and 24 plans passed. Review the 23 requirements before archiving the milestone."
+    "command": "/gsd:new-milestone",
+    "label": "Define the next milestone",
+    "reason": "v2.10.0 verified and archived. No active phases."
   },
-  "updated_at": "2026-12-30T11:17:05Z"
+  "updated_at": "2026-12-30T17:11:19Z"
 }
