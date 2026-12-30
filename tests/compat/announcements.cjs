@@ -154,6 +154,33 @@ async function origin(visitor, data, visible, prior = {}) {
     return tags;
 }
 
+async function exportsAtCutoff(publisher, data, scripts, visible) {
+    const indices = visible ? [...Array(30).keys(), 32] : [32];
+    const button = name => publisher.getByRole('button', {name, exact: true});
+    await publisher.goto(base + '/wp-admin/admin.php?page=gigpress-import-export');
+    await publisher.selectOption('#gp-export-artist', {label: data.marker});
+    if (!scripts) await submit(publisher, button('Apply filters'));
+    const summary = publisher.locator('#gp-export-summary');
+    const counts = 'matching shows: ' + indices.length + '. This export omits 3 matching drafts.';
+    await summary.filter({hasText: counts}).waitFor();
+    assert.equal((await summary.innerText()).includes('It also omits 30 scheduled shows.'), !visible);
+    const download = async name => {
+        const [file] = await Promise.all([publisher.waitForEvent('download'), button(name).press('Enter')]);
+        return fs.readFileSync(await file.path(), 'utf8');
+    };
+    const zoned = await download('Download CSV with timezones');
+    const rows = zoned.trimEnd().split('\r\n').slice(1);
+    assert.equal(rows.length, indices.length);
+    for (const index of indices) {
+        const day = isoStart(index).slice(0, 10);
+        const row = rows.find(line => line.startsWith('"' + day + '","20:00:00",'));
+        assert.ok(row && row.includes('"' + data.marker + '"') && row.endsWith('"' + data.zones[index % 3] + '"'), day);
+        assert.equal(row.includes(data.marker + ' New Hall'), index === 3);
+    }
+    await publisher.locator('[name=confirm_loss]').press('Space');
+    assert.equal(await download('Download CSV'), zoned.replace(/,"(?:Show timezone|Europe\/Vienna|Europe\/London|America\/New_York)"\r\n/g, '\r\n'));
+}
+
 async function timeline(publisher, visitor, data, scripts) {
     assert.equal(fixture('old').at, utc('2027-07-01T08:00:00Z'));
     const quiet = await origin(visitor, data, false);
@@ -161,6 +188,7 @@ async function timeline(publisher, visitor, data, scripts) {
     await feed(visitor, 'gigpress&artist=' + data.artist, quiet.rss, 304);
     await feed(visitor, 'gigpress-ical-all', quiet.all, 304);
     const before = await origin(visitor, data, false);
+    await exportsAtCutoff(publisher, data, scripts, false);
     if (scripts) {
         assert.equal(fixture('cross').armed, true);
         const crossing = await feed(visitor, 'gigpress-ical-all');
@@ -177,6 +205,7 @@ async function timeline(publisher, visitor, data, scripts) {
     }
     const after = await origin(visitor, data, true, before);
     assert.notEqual(after.rss, before.rss);
+    await exportsAtCutoff(publisher, data, scripts, true);
     await publisher.goto(shows + '&gp_visibility=published&artist_id=' + data.artist + '&limit=50');
     assert.equal(await publisher.locator('.gp-show-row').count(), 31);
     await publisher.goto(directory);
