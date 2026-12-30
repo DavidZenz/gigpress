@@ -89,7 +89,24 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `gigpress.php`, `lib/event-time.php`, `lib/public-day.php`, `lib/mutation-lock.php`, `admin/schedule-save.php`, `admin/reschedule-apply.php`, `lib/calendar-state.php`, `tests/compat/international-tours.php`, `tests/compat/public-days.php`
 **UI hint**: yes
-**Plans**: TBD
+**Plans**: 6 plans
+**Wave 1**
+- [ ] 31-01 — Upgrade show storage and apply the request cutoff
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 31-02 — Resolve and review zoned announcement times
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 31-03 — Schedule one verified selection atomically
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 31-04 — Protect and revise pending announcements
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 31-05 — Make scheduling and pending changes accessible in Shows
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 31-06 — Prove the international reveal on an installed candidate
 
 ### Phase 32: Publication Integrity and Release Qualification
 
