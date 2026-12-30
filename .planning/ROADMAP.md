@@ -89,12 +89,12 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `gigpress.php`, `lib/event-time.php`, `lib/public-day.php`, `lib/mutation-lock.php`, `admin/schedule-save.php`, `admin/reschedule-apply.php`, `lib/calendar-state.php`, `tests/compat/international-tours.php`, `tests/compat/public-days.php`
 **UI hint**: yes
-**Plans**: 1/6 plans executed
+**Plans**: 2/6 plans executed
 **Wave 1**
 - [x] 31-01 — Upgrade show storage and apply the request cutoff
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 31-02 — Resolve and review zoned announcement times
+- [x] 31-02 — Resolve and review zoned announcement times
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 31-03 — Schedule one verified selection atomically
@@ -130,5 +130,5 @@ Prepare a tour privately, review the dates and announce them together without ch
 | --- | --- | --- | --- |
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
 | 30. Draft Management and Previews | 6/6 | Complete | 2026-12-29 |
-| 31. Scheduled Announcements | 1/6 | In Progress|  |
+| 31. Scheduled Announcements | 2/6 | In Progress|  |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
