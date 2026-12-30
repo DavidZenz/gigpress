@@ -5,11 +5,11 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 31
 current_phase_name: Scheduled Announcements
 status: Ready to discuss Phase 31
-stopped_at: Phase 31 decisions confirmed
-last_updated: "2026-12-30T07:55:49.702Z"
+stopped_at: Phase 31 UI contract ready
+last_updated: "2026-12-30T07:58:09.877Z"
 last_activity: 2026-12-29
 last_activity_desc: Verified six draft management requirements, publication regressions and all 129 compatibility jobs.
-state_head: b9ef8c08a68b7223b50c88eaf49d6346e91fc354
+state_head: bfe2aadc3f8e8a5c80d7903f74415f1953d97d75
 progress:
   total_phases: 4
   completed_phases: 2
@@ -45,8 +45,8 @@ The [local rehearsal](phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.
 
 ## Session Continuity
 
-Last Date: 2026-12-30T07:55:49.651Z
-Stopped At: Phase 31 decisions confirmed
-Resume File: .planning/phases/31-scheduled-announcements/31-CONTEXT.md
+Last Date: 2026-12-30T07:58:09.822Z
+Stopped At: Phase 31 UI contract ready
+Resume File: .planning/phases/31-scheduled-announcements/31-UI-SPEC.md
 
 Start with `/gsd:discuss-phase 31` and the [handoff](phases/30-draft-management-and-previews/30-HANDOFF.md). Phase 31 covers scheduled announcements, including ambiguous local times, changes and cancellation. Phase 32 qualifies the complete milestone. Keep the existing [release and approval process](../docs/releasing.md).
