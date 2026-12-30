@@ -27,7 +27,7 @@
   "next": {
     "command": "/gsd:execute-phase 32",
     "label": "Execute Phase 32",
-    "reason": "Next plan — Prove anonymous publication at the exact second."
+    "reason": "Next plan — Verify persistent subscribers through publication and edits."
   },
-  "updated_at": "2026-12-30T10:21:25Z"
+  "updated_at": "2026-12-30T10:25:39Z"
 }
