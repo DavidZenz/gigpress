@@ -80,6 +80,19 @@ Check **GigPress → Settings → Permissions** after upgrading. The configured 
 
 The same permissions apply to changes that affect public shows, including edits to shared artists, venues and tours, Trash, Undo and retries. For a selection containing public shows, ask a publisher to make the change or select only drafts. Multiple-date scheduling creates public shows and requires a publisher. Contributors can [import a tour as drafts](#move-shows-with-csv).
 
+### Set ticket sale times (in development for 2.11.0)
+
+Open the ticket details on a single show. Enter a price, ticket URL and box-office phone as usual. **Sales open** and **Sales close** are optional. Leaving both blank keeps the existing behavior.
+
+- Set only an opening time to start selling at that minute. Set only a closing time to sell immediately until that minute. You can also set both. At the closing instant the link and phone disappear.
+- **Ticket sale timezone** defaults to the performance timezone. Choose a different zone for a box office in another city. Use **Preview time** to check local time, UTC offset and UTC. If the clock skips that minute, enter another time. If it occurs twice, choose the intended offset and preview again.
+- Publishing the show and opening sales are separate decisions. Visitors can see the price and opening time on a public show before sales start. GigPress releases the timed ticket link and phone only while the sale is open and the performance is active and upcoming. Keep restricted details out of notes and other public fields.
+- Moving the performance, changing its timezone or postponing its announcement leaves saved sale instants fixed. Review any warnings. To remove the restriction, clear both times and review the change before saving. **Copy as draft** omits timed ticket details unless you choose to keep the times, URL and phone together.
+
+Both CSV layouts omit the ticket URL and phone for timed shows, even during a sale. The files cannot carry the sale window. Keep a database backup for a complete transfer.
+
+Fresh requests use the server clock. No scheduled task is required. Check page and feed caches around both deadlines. A cached page or a downloaded calendar may still show older details. The ticket provider controls purchases through links people already have.
+
 ### Preview and publish selected drafts
 
 To reuse a booking, open **GigPress → Shows** and choose **Copy as draft** on its row. The new form starts with the original performance details, including status, local time and timezone. Check the date and status before saving. Opening the form creates nothing. The first save always creates a separate draft, even for publishers. It has its own show ID and no linked post. The copy creates no article and never reuses the original calendar event.
