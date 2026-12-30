@@ -89,7 +89,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `gigpress.php`, `lib/event-time.php`, `lib/public-day.php`, `lib/mutation-lock.php`, `admin/schedule-save.php`, `admin/reschedule-apply.php`, `lib/calendar-state.php`, `tests/compat/international-tours.php`, `tests/compat/public-days.php`
 **UI hint**: yes
-**Plans**: 3/6 plans executed
+**Plans**: 4/6 plans executed
 **Wave 1**
 - [x] 31-01 — Upgrade show storage and apply the request cutoff
 
@@ -100,7 +100,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 - [x] 31-03 — Schedule one verified selection atomically
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 31-04 — Protect and revise pending announcements
+- [x] 31-04 — Protect and revise pending announcements
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 31-05 — Make scheduling and pending changes accessible in Shows
@@ -130,5 +130,5 @@ Prepare a tour privately, review the dates and announce them together without ch
 | --- | --- | --- | --- |
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
 | 30. Draft Management and Previews | 6/6 | Complete | 2026-12-29 |
-| 31. Scheduled Announcements | 3/6 | In Progress|  |
+| 31. Scheduled Announcements | 4/6 | In Progress|  |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
