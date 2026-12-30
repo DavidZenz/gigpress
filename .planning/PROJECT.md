@@ -10,14 +10,25 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
+[GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) shipped at `7e1cf94` on December 30, 2026. All 131 checks passed in the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/52808849649). The public ZIP and manifest matched the reviewed files. A publisher can already announce shows together. An active upcoming show with a ticket URL currently offers that link as soon as the show is public.
+
+## Current Milestone: v2.11.0 Ticket Availability and Sales Scheduling
+
+Let a publisher announce a tour on Monday, open a presale on Wednesday and release general admission links on Friday without changing performance times. Ticket providers handle purchases and inventory.
+
+- **33 · Ticket Availability Foundations** — Give an individual show an optional sales window. Preserve existing behavior when no window is set.
+- **34 · Presales and Tour-wide Management** — Prepare distinct destinations, preview the selected dates and review or undo batch changes.
+- **35 · Public Ticket Experience** — Show accessible availability information and keep unreleased details out of public responses and exports.
+- **36 · Ticket Integrity and Release Qualification** — Verify the installed tour, upgrade continuity and candidate on both WordPress lines.
+
+<details>
+<summary>Previous milestones</summary>
+
 The [v2.10.0 milestone](milestones/v2.10.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.10.0-MILESTONE-AUDIT.md) confirmed 23 requirements across 24 plans and 48 tasks. Organizers can prepare, import and preview private shows. Publishers can release checked dates together or schedule a common announcement while keeping the local time of each performance.
 
 The [installed rehearsal](milestones/v2.10.0-phases/32-publication-integrity-and-release-qualification/32-ZIP-ACCEPTANCE.md) passed 131 jobs and four upgrades from 2.9.0. All 30 shows appeared together at the revised deadline. The [calendar checks](milestones/v2.10.0-phases/32-publication-integrity-and-release-qualification/32-CLIENTS.md) covered 464 explicit refreshes. The [release workflow](../docs/releasing.md) validates a new build for separate approval.
 
 [GigPress 2.9.0](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) was the published baseline at closeout. Its [approved release run](https://github.com/DavidZenz/gigpress/actions/runs/52286577011) passed all 129 jobs at `e43f603`.
-
-<details>
-<summary>Previous milestones</summary>
 
 The [v2.9.0 milestone](milestones/v2.9.0-ROADMAP.md) is verified and archived. The [audit](milestones/v2.9.0-MILESTONE-AUDIT.md) confirmed 22 requirements across 19 plans and 38 tasks. Organizers can give venues a default timezone, save a performance in a different zone or continue using WordPress site time. Existing schedules retain their original behavior. The same choice follows a show through tour edits, Undo, CSV, public listings and calendar updates.
 
@@ -98,7 +109,7 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-No active requirements. Start with Phase 33 after defining the next milestone.
+Define optional ticket timing, separate presale and general-sale links, reviewed tour edits and consistent public output. Keep checkout, payments, reservations and inventory with external providers.
 
 ### Out of Scope
 
@@ -227,4 +238,4 @@ No active requirements. Start with Phase 33 after defining the next milestone.
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-30 after archiving v2.10.0.*
+*Last updated on 2026-12-30 when opening v2.11.0.*

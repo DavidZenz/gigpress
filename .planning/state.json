@@ -1,33 +1,12 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.10.0 — Show Drafts and Scheduled Announcements",
-  "phases": [
-    {
-      "number": "29",
-      "name": "Publication Controls",
-      "status": "complete"
-    },
-    {
-      "number": "30",
-      "name": "Draft Management and Previews",
-      "status": "complete"
-    },
-    {
-      "number": "31",
-      "name": "Scheduled Announcements",
-      "status": "complete"
-    },
-    {
-      "number": "32",
-      "name": "Publication Integrity and Release Qualification",
-      "status": "complete"
-    }
-  ],
+  "milestone": "v2.11.0",
+  "phases": [],
   "next": {
-    "command": "/gsd:new-milestone",
-    "label": "Define the next milestone",
-    "reason": "v2.10.0 verified and archived. No active phases."
+    "command": "/gsd:discuss-phase",
+    "label": "Discuss the first phase",
+    "reason": "Project initialized — plan your first phase"
   },
-  "updated_at": "2026-12-30T17:11:19Z"
+  "updated_at": "2026-12-30T19:56:23.875Z"
 }
