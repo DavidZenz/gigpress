@@ -1,0 +1,636 @@
+{
+  "date": "2026-12-30",
+  "release_commit": "7e1cf9445d7397763e615cc8a1701e9782ac25bd",
+  "package": {
+    "version": "2.10.0",
+    "sha256": "3846680a825439ea30f88488fc18e9a46861276dba0613e1bb964d937cf3380c",
+    "manifest_sha256": "5c037dbe2f81075f62c41b13c4ea71e9278799125f51f037c53726075328d74d"
+  },
+  "files": 155,
+  "cells": [
+    {
+      "wp": "7.0.9",
+      "php": "8.3.38",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    },
+    {
+      "wp": "7.0.9",
+      "php": "8.4.29",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    },
+    {
+      "wp": "7.0.9",
+      "php": "8.5.14",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    },
+    {
+      "wp": "7.0.9",
+      "php": "8.6.1",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    },
+    {
+      "wp": "7.1.5",
+      "php": "8.3.38",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    },
+    {
+      "wp": "7.1.5",
+      "php": "8.4.29",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    },
+    {
+      "wp": "7.1.5",
+      "php": "8.5.14",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    },
+    {
+      "wp": "7.1.5",
+      "php": "8.6.1",
+      "gigpress": "2.10.0",
+      "schema": "1.9",
+      "observations": {
+        "active": {
+          "listing": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "soldout": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [
+            "url",
+            "phone",
+            "price"
+          ],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "cancelled": {
+          "listing": [
+            "phone",
+            "price"
+          ],
+          "structured_data": [],
+          "rss": [
+            "phone",
+            "price"
+          ],
+          "calendar": [
+            "phone",
+            "price"
+          ],
+          "csv23": true,
+          "csv24": true
+        },
+        "draft": {
+          "listing": [],
+          "structured_data": [],
+          "rss": [],
+          "calendar": [],
+          "csv23": false,
+          "csv24": false
+        }
+      },
+      "cleanup": "PASS"
+    }
+  ]
+}
