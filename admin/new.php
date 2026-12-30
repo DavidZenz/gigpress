@@ -166,7 +166,7 @@ function gigpress_add() {
 	}
 	$live = gigpress_effective_publication($existing ?? array()) === 'published';
 	$canPublish = !$copy && gigpress_can_publish_shows();
-	$ticket = gigpress_entry_ticket($existing, $outcome['raw_state']['gp_entry_ticket'] ?? '', $copy);
+	$ticket = gigpress_entry_ticket($existing, $outcome['raw_state']['gp_entry_ticket'] ?? '', $copy, isset($state['gp_sale_copy']));
 	if ($ticket === '') {
 		echo '<div class="notice notice-error"><p>' . esc_html__('Could not prepare the show form. Reload the page and try again.', 'gigpress') . '</p></div>';
 		return $outcome;

@@ -58,6 +58,10 @@ function gigpress_move_proposal(int $id, int $offset, array $data): array {
 		$target[$column] = $new;
 	}
 	$row['target'] = $target;
+	$sale = gigpress_sale_decode($show['show_sale_window'] ?? '');
+	if ($sale) {
+		$row['sale_message'] = gigpress_sale_conflict($sale, $target + $show) ?: __('Ticket sale times will stay fixed.', 'gigpress');
+	}
 	return $row + gigpress_move_clocks($row, $show);
 }
 

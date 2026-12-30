@@ -12,6 +12,9 @@ function gigpress_publication_details(int $id, array $data): array {
 	if ($show['show_expire'] !== $dates) $dates .= ' – ' . $show['show_expire'];
 	$performance = gigpress_list_statuses()[$show['show_status']];
 	$row = compact('label', 'dates', 'performance', 'before');
+	$sale = gigpress_sale_decode($show['show_sale_window'] ?? '');
+	if ($sale) $row['sale'] = array('window' => $sale, 'performance' => array_intersect_key($show,
+		array_flip(array('show_timezone', 'show_date', 'show_expire', 'show_time'))));
 	$clock = gigpress_tour_clock($show['show_date'], $show['show_expire'], $show['show_time'], $show['show_timezone']);
 	$row += array('clock' => $clock['description'], 'clock_signature' => $clock['signature']);
 	if ($clock['problem']) return $row + array('status' => 'conflict', 'reason' => 'clock', 'problem' => $clock['problem']);

@@ -63,6 +63,7 @@ function gigpress_move_rows(array $record): void {
 		?>
 		<section class="gp-bulk-row">
 			<h2><?php echo esc_html($row['label']); ?></h2>
+			<?php if (!empty($row['sale_message'])) : ?><p><?php echo esc_html($row['sale_message']); ?></p><?php endif; ?>
 			<?php if (!empty($row['linked'])) : ?>
 				<p><?php echo esc_html(sprintf(__('Group %d · These shows must move together.', 'gigpress'), $row['group'])); ?></p>
 			<?php endif; ?>

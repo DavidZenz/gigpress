@@ -19,7 +19,9 @@ function gigpress_sale_clock(array $raw, array $fields, ?array $existing, array 
 			$errors['gp_sale_start'] = __('Keep at least one sale time or leave the ticket details out of the copy.', 'gigpress');
 		}
 		if ($previous !== '') {
-			if (!isset($raw['gp_sale_start'], $raw['gp_sale_end'], $raw['gp_sale_zone'])) {
+			if (!gigpress_sale_decode($previous)) {
+				$errors['gp_sale_start'] = __('The saved sale schedule is unreadable. Enter a replacement sale time before saving.', 'gigpress');
+			} elseif (!isset($raw['gp_sale_start'], $raw['gp_sale_end'], $raw['gp_sale_zone'])) {
 				$errors['gp_sale_zone'] = __('Reload the complete ticket schedule before changing it.', 'gigpress');
 			}
 			$empty['lines'][] = __('Removing sale times makes tickets available immediately when the show is eligible.', 'gigpress');
@@ -68,6 +70,8 @@ function gigpress_sale_clock(array $raw, array $fields, ?array $existing, array 
 		$errors['gp_sale_end'] = __('Sales must close after they open.', 'gigpress');
 	}
 	if (!$errors) {
+		$warning = gigpress_sale_conflict($sale, $fields);
+		if ($warning !== '') $result['lines'][] = $warning;
 		$result['value'] = wp_json_encode($sale, JSON_UNESCAPED_SLASHES);
 		if (!gigpress_sale_decode($result['value'])) $errors['gp_sale_zone'] = __('Check the ticket dates and timezone.', 'gigpress');
 	}

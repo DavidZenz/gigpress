@@ -206,6 +206,10 @@ function gigpress_announcement_review_screen(array $record): void {
 	<?php foreach ($rows as $id => $row) : ?>
 		<div class="gp-bulk-row">
 			<?php gigpress_announcement_performance($row); ?>
+			<?php if (!empty($row['sale']) && in_array($mode, array('schedule', 'postpone'), true)) : ?>
+				<p><?php echo esc_html(gigpress_sale_conflict($row['sale']['window'], $row['sale']['performance'], $record['clock']['at'])
+					?: __('Ticket sale times will stay fixed.', 'gigpress')); ?></p>
+			<?php endif; ?>
 			<?php if ($mode === 'schedule') : ?>
 				<strong><?php echo esc_html($row['status'] === 'pending' ? __('Included', 'gigpress') : gigpress_publish_outcome($row)); ?></strong>
 			<?php elseif (($record['target'] ?? 0) === $id) : ?>

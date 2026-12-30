@@ -1,6 +1,6 @@
 <?php
 /** Bind the one-use editor form to this site, login and exact saved row. */
-function gigpress_entry_fingerprint(?array $existing, bool $copy = false): string {
+function gigpress_entry_fingerprint(?array $existing, bool $copy = false, bool $timedCopy = false): string {
 	global $wpdb;
 	// Shared names and addresses can change independently while a publisher reviews a draft.
 	$related = null;
@@ -13,19 +13,19 @@ function gigpress_entry_fingerprint(?array $existing, bool $copy = false): strin
 		if (!$related || $wpdb->last_error) return '';
 	}
 	return hash('sha256', serialize(array(get_current_blog_id(), get_current_user_id(), wp_get_session_token(),
-		get_option('gigpress_confirmation_epoch', ''), $copy ? 'copy' : $existing, $related)));
+		get_option('gigpress_confirmation_epoch', ''), $copy ? ($timedCopy ? 'timed_copy' : 'copy') : $existing, $related)));
 }
 
-function gigpress_entry_ticket_valid(string $ticket, ?array $existing, bool $copy = false): bool {
+function gigpress_entry_ticket_valid(string $ticket, ?array $existing, bool $copy = false, bool $timedCopy = false): bool {
 	if (!preg_match('/\A[A-Za-z0-9]{32}\z/', $ticket)) return false;
-	$fingerprint = gigpress_entry_fingerprint($existing, $copy);
+	$fingerprint = gigpress_entry_fingerprint($existing, $copy, $timedCopy);
 	return $fingerprint !== '' && get_transient('gigpress_entry_' . $ticket) === $fingerprint;
 }
 
-function gigpress_entry_ticket(?array $existing, string $previous = '', bool $copy = false): string {
-	if (gigpress_entry_ticket_valid($previous, $existing, $copy)) return $previous;
+function gigpress_entry_ticket(?array $existing, string $previous = '', bool $copy = false, bool $timedCopy = false): string {
+	if (gigpress_entry_ticket_valid($previous, $existing, $copy, $timedCopy)) return $previous;
 	$ticket = wp_generate_password(32, false);
-	$fingerprint = gigpress_entry_fingerprint($existing, $copy);
+	$fingerprint = gigpress_entry_fingerprint($existing, $copy, $timedCopy);
 	return $fingerprint !== '' && set_transient('gigpress_entry_' . $ticket, $fingerprint, DAY_IN_SECONDS) ? $ticket : '';
 }
 
@@ -53,6 +53,6 @@ function gigpress_entry_publication(array $raw, ?array $existing): string|WP_Err
 		|| (array_key_exists('gp_sale_copy', $_POST) && (!$copy || !in_array($raw['gp_sale_copy'] ?? '', array('omit', 'keep'), true)))) return $stale;
 	// Pre-upgrade forms without a ticket can only create or edit a private draft.
 	if (($timed || $copy || $intent !== 'draft' || array_key_exists('gp_entry_ticket', $_POST))
-		&& !gigpress_entry_ticket_valid($raw['gp_entry_ticket'] ?? '', $existing, $copy)) return $stale;
+		&& !gigpress_entry_ticket_valid($raw['gp_entry_ticket'] ?? '', $existing, $copy, isset($raw['gp_sale_copy']))) return $stale;
 	return $intent === 'draft' ? 'draft' : 'published';
 }

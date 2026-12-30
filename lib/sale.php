@@ -54,3 +54,25 @@ function gigpress_sale_notice(object $show): string {
 	$sale = gigpress_sale_decode($show->show_sale_window);
 	return sprintf(__('Tickets on sale %s', 'gigpress'), gigpress_sale_label($sale['start'], $sale['zone']));
 }
+
+/** Inform the reviewer without moving a ticket instant or changing publication. */
+function gigpress_sale_conflict(array $sale, array $fields, int $announcement = 0): string {
+	if (!$sale) return '';
+	if ($announcement && isset($sale['end']) && $sale['end'] <= $announcement) {
+		return __('Sales will already be closed when this show is announced. Check the ticket schedule.', 'gigpress');
+	}
+	if (isset($sale['start']) && gigpress_public_day($fields['show_timezone'], $sale['start']) > $fields['show_expire']) {
+		return __('Sales open after the last performance day. Check the ticket schedule.', 'gigpress');
+	}
+	if (isset($sale['start'], $fields['show_time'], $fields['show_date']) && !gigpress_time_is_unspecified($fields['show_time'])) {
+		$zone = gigpress_event_timezone((object) $fields);
+		$opens = gigpress_sale_local($sale['start'], $zone->getName());
+		if ($opens->format('Y-m-d H:i:s') > $fields['show_date'] . ' ' . $fields['show_time']) {
+			return __('Sales open after the performance starts. Check the ticket schedule.', 'gigpress');
+		}
+	}
+	if ($announcement && isset($sale['start']) && $sale['start'] < $announcement) {
+		return __('Sales start before this announcement. The ticket link stays private until the show is public.', 'gigpress');
+	}
+	return '';
+}
