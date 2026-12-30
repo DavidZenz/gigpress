@@ -32,12 +32,16 @@ def reference():
             for stage in STAGES}
 
 
-def verify(matrix, reports):
+def validate_matrix(matrix):
     require(re.fullmatch('[0-9a-f]{40}', matrix['commit'])
             and all(re.fullmatch('[0-9a-f]{64}', matrix[key]) for key in ('sha256', 'manifest_sha256')),
             'Missing candidate identity')
     validate(matrix, matrix['commit'], matrix['sha256'], matrix['manifest_sha256'],
              rehearsal=matrix['version'] if matrix['purpose'] == 'rehearsal' else None)
+
+
+def verify(matrix, reports):
+    validate_matrix(matrix)
     jobs = {row['wordpress']: row['publication_tour'] for row in matrix['results']
             if row['name'].startswith('publication-')}
     require(set(jobs) == set(FLOOR.values()) and len(reports) == len(jobs),

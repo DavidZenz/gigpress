@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { session, base, shows, directory, errors, fixture, submit, account, utc } = require('./announcement-browser.cjs');
 const { observer } = require('./publication-origin.cjs');
+const { candidateIdentity } = require('./tour-calendars.cjs');
 const { artist, tour, dates, performance } = require('./tour-reference.cjs');
 
 const press = (page, name) => submit(page, page.getByRole('button', {name, exact: true}));
@@ -200,18 +201,8 @@ async function publicChanges(page, data, observe) {
 }
 
 function proof(history, data) {
-    const target = process.env.GIGPRESS_TARGET || '';
-    const candidate = { wordpress: session.wp, commit: session.source_revision, target,
-        imported: data.ids.length, previewed: data.previewed, scheduled: data.scheduled, deadline: due, history };
-    if (target) {
-        assert.match(target, /^\d+\.\d+\.\d+$/);
-        const digest = suffix => require('node:crypto').createHash('sha256')
-            .update(fs.readFileSync(require('node:path').join(process.env.GIGPRESS_CANDIDATE_DIR,
-                'gigpress-' + target + suffix))).digest('hex');
-        candidate.sha256 = digest('.zip');
-        candidate.manifest_sha256 = digest('.manifest.json');
-    }
-    return candidate;
+    return { ...candidateIdentity(session), imported: data.ids.length, previewed: data.previewed,
+        scheduled: data.scheduled, deadline: due, history };
 }
 
 async function run(browser) {

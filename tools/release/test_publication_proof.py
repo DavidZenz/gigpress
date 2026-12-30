@@ -11,6 +11,7 @@ from test_release import passing_report
 sys.path.insert(0, str(release.ROOT / 'tests/compat/calendar'))
 from reader import display, view
 from verify_publication import reference, verify
+import verify_reference
 
 
 def readers():
@@ -45,6 +46,32 @@ class PublicationProofTest(unittest.TestCase):
         self.assertEqual(sum(s['refreshes'] for s in steps), 160)
         self.assertEqual(sum(s['refreshes'] * s['shows'] for s in steps), 2080)
         self.assertEqual([len(s['differences']) for s in steps[:10]], [1, 0, 0, 0, 0, 0, 30, 0, 1, 1])
+
+    def test_reference_set_requires_every_mode_route_and_revision(self):
+        profiles = []
+        for wp in matrix.FLOOR.values():
+            identity = dict(wordpress=wp, commit=self.report['commit'], target=self.report['version'],
+                            sha256=self.report['sha256'], manifest_sha256=self.report['manifest_sha256'])
+            for mode in ('native', 'js'):
+                for route in ('regular', 'all', 'filtered', 'stable'):
+                    profiles.append(dict(candidate=identity.copy(), mode=mode, route=route,
+                                         history=verify_reference.history()))
+        checked = verify_reference.verify(self.report, profiles)
+        self.assertEqual(len(checked), 16)
+        self.assertEqual([sum(step['sequences']) for step in checked[0]['history']], [0, 3, 6, 10])
+        for mutate in (
+            lambda p: p.pop(), lambda p: p.append(p[0]), lambda p: p.__setitem__(1, p[0]),
+            lambda p: p[0]['candidate'].update(commit='2' * 40),
+            lambda p: p[1]['candidate'].update(sha256='3' * 64),
+            lambda p: p[2]['candidate'].update(manifest_sha256='4' * 64),
+            lambda p: p[3]['history'][1].update(untimed=True),
+            lambda p: p[4]['history'][3]['sequences'].__setitem__(-1, 4),
+            lambda p: p[5].update(url='unexpected'),
+        ):
+            reports = deepcopy(checked)
+            mutate(reports)
+            with self.subTest(mutation=mutate.__code__.co_firstlineno), self.assertRaisesRegex(RuntimeError, 'Vienna'):
+                verify_reference.verify(self.report, reports)
 
     def test_require_the_installed_journey_on_each_line(self):
         for wp in matrix.FLOOR.values():

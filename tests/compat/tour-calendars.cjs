@@ -63,7 +63,22 @@ function eligible(shows, name, artist) {
     return upcoming.concat(past.slice(0, 2));
 }
 
-function observeCalendars(page, base, artist, ids, snapshot, { wp, js, performer }) {
+function candidateIdentity({wp, source_revision}) {
+    const target = process.env.GIGPRESS_TARGET || '';
+    const candidate = { wordpress: wp, commit: source_revision, target };
+    if (target) {
+        assert.match(target, /^\d+\.\d+\.\d+$/);
+        const digest = suffix => require('node:crypto').createHash('sha256')
+            .update(fs.readFileSync(path.join(process.env.GIGPRESS_CANDIDATE_DIR,
+                'gigpress-' + target + suffix))).digest('hex');
+        candidate.sha256 = digest('.zip');
+        candidate.manifest_sha256 = digest('.manifest.json');
+    }
+    return candidate;
+}
+
+function observeCalendars(page, base, artist, ids, snapshot, { session, js, performer }) {
+    const { wp } = session;
     const urls = { regular: base + '/?feed=gigpress-ical', all: base + '/?feed=gigpress-ical-all',
         stable: base + '/?feed=gigpress-ical-stable', filtered: base + '/?feed=gigpress-ical-filtered&artist=' + artist };
     const previous = {};
@@ -116,9 +131,14 @@ function observeCalendars(page, base, artist, ids, snapshot, { wp, js, performer
                 }));
                 execFileSync(python, [path.join(__dirname, 'tour-client.py'), clients[name]], { encoding: 'utf8',
                     input: JSON.stringify({ url, performer, stage, rows }), timeout: 90000 });
+                if (stage === 'final' && process.env.GIGPRESS_TARGET) {
+                    const profile = { candidate: candidateIdentity(session), mode: js ? 'js' : 'native', route: name };
+                    fs.writeFileSync(path.join(clients[name], 'profile.json'), JSON.stringify(profile),
+                        {flag: 'wx', mode: 0o600});
+                }
             }
         }
     };
 }
 
-module.exports = { observeCalendars, readCalendar: read, parseCalendar };
+module.exports = { observeCalendars, readCalendar: read, parseCalendar, candidateIdentity };

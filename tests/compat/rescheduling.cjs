@@ -182,7 +182,7 @@ async function workflow(browser, js) {
     const url = session.url + '/wp-admin/admin.php?page=gigpress-shows&scope=all&sort=asc&limit=10&artist_id=' + artist
         + '&gp_from=' + year + '-03-01&gp_through=' + year + '-06-30';
     const performer = original.artists.find(row => row.artist_id === artist).artist_name;
-    const refresh = observeCalendars(visitor, session.url, artist, ids, snapshot, { wp: session.wp, js, performer });
+    const refresh = observeCalendars(visitor, session.url, artist, ids, snapshot, { session, js, performer });
     async function verify(stage) {
         const expected = structuredClone(original);
         const changed = [];
