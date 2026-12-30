@@ -1,0 +1,83 @@
+<?php
+/** Only browser-bootstrap.php in the owned, loopback-only test stack can move this clock. */
+function gigpress_browser_announcements(string $step): array {
+    global $wpdb;
+    $dates = array('seed' => '2027-01-02 09:00:00', 'old' => '2027-07-01 08:00:00',
+        'before' => '2027-07-02 07:59:59', 'due' => '2027-07-02 08:00:00', 'after' => '2027-07-10 12:00:00');
+    if ($step === 'snapshot') {
+        $artist = (int) get_option('gigpress_fixture_announcement_artist');
+        if (!$artist) throw new RuntimeException('Run the seed step first.');
+        $rows = $wpdb->get_results($wpdb->prepare('SELECT * FROM ' . GIGPRESS_SHOWS . ' WHERE show_artist_id = %d ORDER BY show_id', $artist), ARRAY_A);
+        $clock = GIGPRESS_REQUEST_TIME;
+        $cron = defined('DISABLE_WP_CRON') && DISABLE_WP_CRON;
+        $zone = wp_timezone_string();
+        $plans = $wpdb->get_results('EXPLAIN ' . gigpress_ical_all_page_sql(2), ARRAY_A);
+        if (!$rows || !$plans || $wpdb->last_error) throw new RuntimeException('Missing announcement snapshot.');
+        return compact('clock', 'cron', 'rows', 'zone', 'plans');
+    }
+    if (!isset($dates[$step])) throw new InvalidArgumentException('Unknown test clock.');
+    $at = strtotime($dates[$step] . ' UTC');
+    if (!file_put_contents('/tmp/gigpress-fixture-second', (string) $at, LOCK_EX)) throw new RuntimeException('Test clock unavailable.');
+    if ($step !== 'seed') {
+        if ($step === 'old') update_option('timezone_string', 'Pacific/Auckland');
+        return compact('at');
+    }
+    $mu = WP_CONTENT_DIR . '/mu-plugins/gigpress-fixture-clock.php';
+    $source = <<<'PHP'
+<?php
+if (!defined('DISABLE_WP_CRON')) define('DISABLE_WP_CRON', true);
+add_filter('gigpress_current_instant', static fn() => (int) file_get_contents('/tmp/gigpress-fixture-second'));
+PHP;
+    if (!file_put_contents($mu, $source)) throw new RuntimeException('Missing disposable clock plugin.');
+    wp_set_current_user(get_user_by('login', 'browser-admin')->ID);
+    update_option('timezone_string', 'Europe/Vienna');
+    update_option('gigpress_settings', array_replace(get_option('gigpress_settings'), array('rss_limit' => 1000, 'ical_all_past_limit' => '2',
+        'time_format' => 'H:i:s', 'date_format' => 'Y-m-d', 'output_schema_json' => 'y')));
+    $add = static function ($table, $values) use ($wpdb) {
+        if ($wpdb->insert($table, $values) !== 1) throw new RuntimeException('Cannot create announcement fixture.');
+        return (int) $wpdb->insert_id;
+    };
+    $marker = 'Embargo ' . wp_generate_password(8, false);
+    $artist = $add(GIGPRESS_ARTISTS, array('artist_name' => $marker, 'artist_alpha' => strtolower($marker)));
+    update_option('gigpress_fixture_announcement_artist', $artist, false);
+    $tour = $add(GIGPRESS_TOURS, array('tour_name' => $marker . ' tour', 'tour_staged' => 1));
+    $zones = array('Europe/Vienna', 'Europe/London', 'America/New_York');
+    $cities = array('Vienna', 'London', 'New York');
+    $venues = array();
+    foreach ($zones as $i => $zone) {
+        $venues[] = $add(GIGPRESS_VENUES, array('venue_name' => $marker . ' Hall ' . $i, 'venue_city' => $cities[$i],
+            'venue_country' => array('AT', 'UK', 'US')[$i], 'venue_timezone' => $zone, 'venue_staged' => 1));
+    }
+    $changed = $add(GIGPRESS_VENUES, array('venue_name' => $marker . ' New Hall', 'venue_city' => 'Vienna',
+        'venue_country' => 'AT', 'venue_timezone' => 'Europe/London', 'venue_staged' => 1));
+    $first = new DateTimeImmutable('2027-07-12', new DateTimeZone('UTC'));
+    $ids = array();
+    for ($i = 0; $i < 33; $i++) {
+        $day = $first->modify('+' . $i . ' days')->format('Y-m-d');
+        $ids[] = $add(GIGPRESS_SHOWS, array('show_artist_id' => $artist, 'show_venue_id' => $venues[$i % 3],
+            'show_tour_id' => $i < 30 ? $tour : 0, 'show_date' => $day, 'show_expire' => $day, 'show_time' => '20:00:00',
+            'show_timezone' => $zones[$i % 3], 'show_status' => $i === 17 ? 'soldout' : 'active',
+            'show_publication' => $i === 32 ? 'published' : 'draft', 'show_notes' => 'Performance ' . ($i + 1)));
+    }
+    // More than one full calendar page, with equal sort keys, before the embargoed dates.
+    if (!get_option('gigpress_fixture_archive')) {
+        $control = $add(GIGPRESS_ARTISTS, array('artist_name' => 'Archive control', 'artist_alpha' => 'archive control'));
+        $hall = $add(GIGPRESS_VENUES, array('venue_name' => 'Control Hall', 'venue_city' => 'London', 'venue_country' => 'GB'));
+        for ($i = 0; $i < 105; $i++) {
+            $add(GIGPRESS_SHOWS, array('show_artist_id' => $control, 'show_venue_id' => $hall, 'show_date' => '2027-07-11',
+                'show_expire' => '2027-07-11', 'show_time' => '20:00:00', 'show_timezone' => 'Europe/London',
+                'show_publication' => 'published', 'show_notes' => 'Control ' . $i));
+        }
+        update_option('gigpress_fixture_archive', $control, false);
+    }
+    $listing = array('listing' => array('scope' => 'all', 'artist' => array((string) $artist), 'group_artists' => 'no'));
+    $pages = array();
+    foreach (array('shortcode' => '[gigpress_shows scope="all" artist="' . $artist . '" group_artists="no"]',
+        'block' => '<!-- wp:gigpress/shows ' . wp_json_encode($listing) . ' /-->') as $type => $content) {
+        $page = wp_insert_post(array('post_type' => 'page', 'post_status' => 'publish', 'post_name' => 'announcement-' . $artist . '-' . $type,
+            'post_title' => 'Announcements ' . $type, 'post_content' => $content), true);
+        if (is_wp_error($page)) throw new RuntimeException('Missing public page.');
+        $pages[$type] = get_permalink($page);
+    }
+    return compact('ids', 'artist', 'tour', 'marker', 'venues', 'changed', 'zones', 'pages', 'at');
+}

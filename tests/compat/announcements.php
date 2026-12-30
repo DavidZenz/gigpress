@@ -3,6 +3,7 @@
 function gigpress_test_announcement_visibility(): array {
 	global $wpdb;
 	$fixture = gigpress_administration_list_seed(7);
+	$wpdb->update(GIGPRESS_VENUES, array('venue_country' => 'GB'), array('venue_id' => $fixture['state']['venue_id']));
 	[$live, $due, $next, $draft, $deleted, $invalid, $incomplete] = $fixture['ids'];
 	$scheduled = array('show_publication' => 'scheduled', 'show_announcement' => str_repeat('c', 32), 'show_announce_at' => GIGPRESS_REQUEST_TIME);
 	$set = static fn($id, $change) => $wpdb->update(GIGPRESS_SHOWS, $change, array('show_id' => $id));
@@ -30,6 +31,9 @@ function gigpress_test_announcement_visibility(): array {
 			&& $public($alias, GIGPRESS_REQUEST_TIME) === array($live, $due)
 			&& $public($alias, GIGPRESS_REQUEST_TIME + 1) === array($live, $due, $next);
 	}
+	$shown = gigpress_list_state(array('gp_visibility' => 'published') + $fixture['state']);
+	$publicRow = gigpress_list_query($shown)['rows'][0];
+	$checks['announcement_legacy_country'] = gigpress_prepare($publicRow, 'admin')['country'] === 'GB';
 	$checks['announcement_effective_filter'] = $filter('scheduled') === array($next)
 		&& $filter('published') === array($due, $live) && $filter('draft') === array($draft);
 	$checks['announcement_effective_permissions'] = gigpress_can_change_show(gigpress_trash_row($due))

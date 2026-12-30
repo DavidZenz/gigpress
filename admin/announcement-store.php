@@ -16,8 +16,8 @@ function gigpress_announcement_create(array $group): void {
 
 /** A decision is valid until the earlier of the original and proposed deadlines. Recheck just before COMMIT. */
 function gigpress_announcement_assert_pending(array $review): void {
-	$now = max(time(), GIGPRESS_REQUEST_TIME);
-	if ($review['expires'] <= $now || $review['clock']['at'] <= $now
+	$now = max(gigpress_current_instant(), GIGPRESS_REQUEST_TIME);
+	if ($review['expires'] <= time() || $review['clock']['at'] <= $now
 		|| (isset($review['group']) && $review['group']['clock']['at'] <= $now)) {
 		throw new UnexpectedValueException('deadline_passed');
 	}
@@ -47,7 +47,7 @@ function gigpress_announcement_project(array $group, array $shows, bool $cancel 
 function gigpress_announcement_pending(): array {
 	global $wpdb;
 	if (!gigpress_announcement_allowed()) return array();
-	$now = max(time(), GIGPRESS_REQUEST_TIME);
+	$now = max(gigpress_current_instant(), GIGPRESS_REQUEST_TIME);
 	$sql = "SELECT groups_due.revision, groups_due.deadline, groups_due.members, o.option_value FROM
 		(SELECT s.show_announcement AS revision, s.show_announce_at AS deadline, COUNT(*) AS members FROM "
 		. GIGPRESS_SHOWS . ' AS s WHERE ' . gigpress_publication_sql('s', 'scheduled', $now)
@@ -80,7 +80,7 @@ function gigpress_announcement_decode(string $revision, ?string $raw): array {
 function gigpress_announcement_read(string $revision, bool $lock = false): array {
 	if (!gigpress_announcement_allowed()) throw new UnexpectedValueException('access');
 	$group = gigpress_announcement_decode($revision, gigpress_bulk_raw(gigpress_announcement_key($revision), $lock));
-	if ($group['clock']['at'] <= max(time(), GIGPRESS_REQUEST_TIME)) throw new UnexpectedValueException('already_public');
+	if ($group['clock']['at'] <= max(gigpress_current_instant(), GIGPRESS_REQUEST_TIME)) throw new UnexpectedValueException('already_public');
 	return $group;
 }
 

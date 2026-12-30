@@ -67,7 +67,7 @@ function gigpress_bulk_write(int $id, array $show, array $changes, bool $publish
 	global $wpdb;
 	if ($revision !== null) {
 		if ($publish || !gigpress_announcement_allowed() || $show['show_announcement'] !== $revision
-			|| gigpress_effective_publication($show, time()) !== 'scheduled') throw new RuntimeException('unreviewed_change');
+			|| gigpress_effective_publication($show, gigpress_current_instant()) !== 'scheduled') throw new RuntimeException('unreviewed_change');
 	} elseif (!gigpress_can_change_show($show)) throw new RuntimeException('publication_denied');
 	if ($publish) {
 		if (!gigpress_can_publish_shows() || $show['show_publication'] !== 'draft' || $show['show_status'] === 'deleted'

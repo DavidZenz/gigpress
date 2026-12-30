@@ -510,6 +510,15 @@ function browser_guards() {
     return $checks;
 }
 
+if ($mode === 'announcements') {
+    if (PHP_SAPI !== 'cli' || !get_option('gigpress_browser_fixture') || home_url() !== $base) exit(1);
+    require_once __DIR__ . '/fixtures/announcements.php';
+    $result = gigpress_browser_announcements(getenv('COMPAT_ANNOUNCEMENT_STEP'));
+    if ($errors || (is_file('/tmp/gigpress-browser-errors.log') && filesize('/tmp/gigpress-browser-errors.log'))) throw new RuntimeException('Announcement fixture produced PHP diagnostics');
+    echo wp_json_encode($result);
+    exit;
+}
+
 if ($mode === 'public-clocks') {
     if (PHP_SAPI !== 'cli' || !get_option('gigpress_browser_fixture') || home_url() !== $base) exit(1);
     require_once __DIR__ . '/fixtures/public-clocks.php';

@@ -45,7 +45,13 @@ define('GIGPRESS_DB_VERSION', '1.9');
 define('GIGPRESS_RSS', get_bloginfo('url') . '/?feed=gigpress');
 define('GIGPRESS_ICAL', get_bloginfo('url') . '/?feed=gigpress-ical');
 define('GIGPRESS_WEBCAL', str_replace('http://', 'webcal://', GIGPRESS_ICAL));
-define('GIGPRESS_REQUEST_TIME', time());
+/** Use a single UTC time source for public cutoffs and the final check under the site lock. */
+function gigpress_current_instant(): int {
+	$now = time();
+	$value = apply_filters('gigpress_current_instant', $now);
+	return is_int($value) && $value > 0 ? $value : $now;
+}
+define('GIGPRESS_REQUEST_TIME', gigpress_current_instant());
 require_once __DIR__ . '/lib/public-day.php';
 define('GIGPRESS_NOW', gigpress_public_day(''));
 define('GIGPRESS_DEBUG', '');
@@ -306,7 +312,7 @@ function gigpress_prepare($show, $scope = 'public') {
 	$showdata['city_plain'] = wptexturize($show->venue_city);	
 	$showdata['state'] = (!empty($show->venue_state)) ? gigpress_public_text_fragment($show->venue_state) : '';
 	$showdata['postal_code'] = (!empty($show->venue_postal_code)) ? $show->venue_postal_code : '';
-	$showdata['country'] = (!empty($gpo['country_view'])) ? gigpress_public_text_fragment($gp_countries[$show->venue_country]) : gigpress_public_text_fragment($show->venue_country);
+	$showdata['country'] = (!empty($gpo['country_view'])) ? gigpress_public_text_fragment($gp_countries[$show->venue_country] ?? $show->venue_country) : gigpress_public_text_fragment($show->venue_country);
 	$showdata['venue'] = (!empty($show->venue_url)) ? '<a href="' . esc_url($show->venue_url) . '"' . gigpress_target($show->venue_url) . '>' . gigpress_public_text_fragment($show->venue_name) . '</a>' : gigpress_public_text_fragment($show->venue_name);
 	$showdata['venue_id'] = $show->venue_id;
 	$showdata['venue_plain'] = wptexturize($show->venue_name);

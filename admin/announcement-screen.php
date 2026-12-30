@@ -111,6 +111,7 @@ function gigpress_announcement_screen(array $page): void {
 	$stage = $record['stage'];
 	$mode = $record['mode'] ?? 'schedule';
 	$state = gigpress_bulk_return_state($record['state']);
+	if ($stage === 'report') unset($state['gp_selection'], $state['gp_review'], $state['gp_origin']);
 	if ($stage === 'pending') $record['token'] = $record['group']['revision'];
 	$title = match ($stage) {
 		'pending' => __('Scheduled announcement', 'gigpress'),
@@ -176,9 +177,16 @@ function gigpress_announcement_performance(array $row): void {
 function gigpress_announcement_review_screen(array $record): void {
 	$mode = $record['mode'];
 	$count = count($record['members']);
+	$rows = $record['rows'];
+	if ($mode === 'change') {
+		$id = $record['target'];
+		$rows = array($id => $rows[$id]) + $rows;
+		$summary = sprintf(_n('Changing show #%1$d · %2$d scheduled show', 'Changing show #%1$d · %2$d scheduled shows', $count, 'gigpress'), $id, $count);
+	} else {
+		$summary = sprintf(__('Selected %1$d · Included %2$d · Skipped %3$d', 'gigpress'), count($record['ids']), $count, count($record['ids']) - $count);
+	}
 	?>
-	<p><strong><?php echo esc_html(sprintf(__('Selected %1$d · Included %2$d · Skipped %3$d', 'gigpress'),
-		count($record['ids']), $count, count($record['ids']) - $count)); ?></strong></p>
+	<p><strong><?php echo esc_html($summary); ?></strong></p>
 	<?php if ($mode === 'schedule' || $mode === 'postpone') : ?>
 		<p class="gp-announce-deadline"><strong><?php echo esc_html($mode === 'schedule' ? __('Announcement', 'gigpress') : __('New announcement', 'gigpress')); ?></strong>
 			<?php echo esc_html(gigpress_announcement_label($record['clock'])); ?></p>
@@ -195,7 +203,7 @@ function gigpress_announcement_review_screen(array $record): void {
 		<p role="status"><?php esc_html_e('No selected drafts are eligible. Return to Shows to choose other dates.', 'gigpress'); ?></p>
 	<?php endif; ?>
 	<?php if (count($record['rows']) > 5) : ?><a href="#gp-announce-actions"><?php esc_html_e('Skip to actions', 'gigpress'); ?></a><?php endif; ?>
-	<?php foreach ($record['rows'] as $id => $row) : ?>
+	<?php foreach ($rows as $id => $row) : ?>
 		<div class="gp-bulk-row">
 			<?php gigpress_announcement_performance($row); ?>
 			<?php if ($mode === 'schedule') : ?>

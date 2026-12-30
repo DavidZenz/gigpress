@@ -15,7 +15,7 @@ function gigpress_announcement_invalid(): WP_Error {
 
 /** Only the server-side selection and snapshot can supply IDs. Timing corrections keep that selection. */
 function gigpress_announcement_review(array $record, array $post): array|WP_Error {
-	$after = max(time(), GIGPRESS_REQUEST_TIME);
+	$after = max(gigpress_current_instant(), GIGPRESS_REQUEST_TIME);
 	if (isset($record['group'])) {
 		$group = gigpress_announcement_read($record['group']['revision']);
 		if ($group !== $record['group']) return gigpress_announcement_invalid();
