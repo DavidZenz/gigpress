@@ -109,7 +109,7 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-Define optional ticket timing, separate presale and general-sale links, reviewed tour edits and consistent public output. Keep checkout, payments, reservations and inventory with external providers.
+The [23 requirements](REQUIREMENTS.md) cover optional ticket timing, separate presale and general-sale links, reviewed tour edits and consistent public output. Begin with the [Phase 33 discussion](phases/33-ticket-availability-foundations/33-BASELINE.md#decisions-for-phase-33). Keep checkout, payments, reservations and inventory with external providers.
 
 ### Out of Scope
 

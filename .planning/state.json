@@ -1,12 +1,33 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v2.11.0",
-  "phases": [],
+  "milestone": "v2.11.0 — Ticket Availability and Sales Scheduling",
+  "phases": [
+    {
+      "number": "33",
+      "name": "Ticket Availability Foundations",
+      "status": "in_progress"
+    },
+    {
+      "number": "34",
+      "name": "Presales and Tour-wide Management",
+      "status": "pending"
+    },
+    {
+      "number": "35",
+      "name": "Public Ticket Experience",
+      "status": "pending"
+    },
+    {
+      "number": "36",
+      "name": "Ticket Integrity and Release Qualification",
+      "status": "pending"
+    }
+  ],
   "next": {
-    "command": "/gsd:discuss-phase",
-    "label": "Discuss the first phase",
-    "reason": "Project initialized — plan your first phase"
+    "command": "/gsd:discuss-phase 33",
+    "label": "Discuss Phase 33",
+    "reason": "The four-phase research and 2.10.0 baseline checks are complete. Settle the four ticket timing choices before planning."
   },
-  "updated_at": "2026-12-30T19:56:23.875Z"
+  "updated_at": "2026-12-30T20:02:52Z"
 }
