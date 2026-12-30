@@ -243,6 +243,25 @@ function gigpress_test_announcement_decisions(): array {
 		? $sql . ' AND show_id != ' . $b : $sql;
 	$checks['announcement_postpone_rollback'] = is_wp_error($send($review, 'confirm', array(), $bad)) && gigpress_announcement_read($key) === $group
 		&& $visible($group['clock']['at']) === $ids;
+	// Even an unrelated row incorrectly carrying the same revision must block a partial decision.
+	$wpdb->update(GIGPRESS_SHOWS, array('show_publication' => 'scheduled', 'show_announcement' => $key,
+		'show_announce_at' => $group['clock']['at']), array('show_id' => $other));
+	$checks['announcement_unexpected_member'] = is_wp_error($send($key, 'inspect')) && is_wp_error($send($review, 'confirm'));
+	$wpdb->update(GIGPRESS_SHOWS, array('show_publication' => 'draft', 'show_announcement' => '', 'show_announce_at' => 0), array('show_id' => $other));
+
+	// The old instant arrives between the row writes and COMMIT. The original decision must win.
+	$crossed = false;
+	$tick = static function ($sql) use (&$crossed) {
+		if (str_starts_with($sql, 'UPDATE ' . GIGPRESS_SHOWS . ' SET show_publication = ')) $crossed = true;
+		return $sql;
+	};
+	$now = static function ($time) use (&$crossed, $group) { return $crossed ? $group['clock']['at'] : $time; };
+	add_filter('gigpress_current_instant', $now);
+	try { $late = $send($review, 'confirm', array(), $tick); }
+	finally { remove_filter('gigpress_current_instant', $now); }
+	$checks['announcement_deadline_during_write'] = $crossed && is_wp_error($late)
+		&& gigpress_announcement_read($key) === $group && $visible($group['clock']['at']) === $ids;
+	if (!$checks['announcement_deadline_during_write']) return $checks;
 	$later = $send($review, 'confirm')['record']['result'];
 	$checks['announcement_postpone_atomic'] = $later['revision'] !== $key && $later['ids'] === $ids
 		&& gigpress_bulk_raw(gigpress_announcement_key($key)) === null

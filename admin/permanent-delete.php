@@ -69,6 +69,10 @@ function gigpress_permanent_snapshot(string $kind, int $target, bool $lock = fal
 			foreach ($rows as $row) {
 				$id = (int) $row[$pk]; $ids[] = $id; $cursor = $id;
 				hash_update($hash, serialize($row));
+				if ($group === 'shows' && (int) ($row['show_announce_at'] ?? 0) > 0) {
+					if (gigpress_effective_publication($row) !== 'published') throw new RuntimeException('pending_announcement');
+					$snapshot['released'][$row['show_announcement']] = $id;
+				}
 				if (count($sample) < 20) {
 					if ($group === 'shows') $label = sprintf(__('Show #%1$d — %2$s — artist #%3$d, venue #%4$d', 'gigpress'), $id, $row['show_date'], $row['show_artist_id'], $row['show_venue_id']);
 					else $label = '#' . $id . ' — ' . $row[rtrim($group, 's') . '_name'];
@@ -231,6 +235,7 @@ function gigpress_permanent_delete(string $kind): array {
 			if (!gigpress_permanent_consume($key, $raw)) throw new RuntimeException('intent_consumed');
 			if ($stage === 'cancel') return gigpress_permanent_notice($kind, $state, __('Cancelled. No records were deleted.', 'gigpress'), 'cancelled');
 			$tables = array(GIGPRESS_SHOWS);
+			if (!empty($intent['snapshot']['released'])) $tables[] = $wpdb->options;
 			foreach (gigpress_permanent_config($kind)['groups'] as $spec) $tables[] = $spec[0];
 			foreach (array_unique($tables) as $table) {
 				$engine = gigpress_permanent_rows($wpdb->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
@@ -250,6 +255,7 @@ function gigpress_permanent_delete(string $kind): array {
 					if (gigpress_permanent_rows('SELECT ' . $pk . ' FROM ' . $table . ' WHERE ' . $pk . ' IN (' . implode(',', $ids) . ')')) throw new RuntimeException('delete_readback');
 				}
 			}
+			if (!empty($fresh['released'])) gigpress_announcement_forget_removed($fresh['released']);
 			gigpress_bulk_forget_shows($fresh['groups']['shows']['ids'] ?? array());
 			gigpress_permanent_query('COMMIT'); $transaction = false;
 			foreach (gigpress_permanent_config($kind)['groups'] as $group => $spec) {

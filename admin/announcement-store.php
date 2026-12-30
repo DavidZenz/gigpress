@@ -78,9 +78,14 @@ function gigpress_announcement_decode(string $revision, ?string $raw): array {
 }
 
 function gigpress_announcement_read(string $revision, bool $lock = false): array {
+	global $wpdb;
 	if (!gigpress_announcement_allowed()) throw new UnexpectedValueException('access');
 	$group = gigpress_announcement_decode($revision, gigpress_bulk_raw(gigpress_announcement_key($revision), $lock));
 	if ($group['clock']['at'] <= max(gigpress_current_instant(), GIGPRESS_REQUEST_TIME)) throw new UnexpectedValueException('already_public');
+	// The snapshot checks every expected ID. Count the revision as well so an extra member cannot be left behind.
+	$rows = gigpress_permanent_rows($wpdb->prepare('SELECT COUNT(*) AS members FROM ' . GIGPRESS_SHOWS
+		. ' WHERE show_announcement = %s', $revision));
+	if ((int) $rows[0]['members'] !== count($group['ids'])) throw new UnexpectedValueException('inconsistent_membership');
 	return $group;
 }
 
@@ -107,6 +112,22 @@ function gigpress_announcement_replace(array $old): void {
 	$sql = $wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name = %s AND BINARY option_value = BINARY %s
 		AND IS_USED_LOCK(%s) = CONNECTION_ID()", $key, json_encode($old, JSON_THROW_ON_ERROR), gigpress_uninstall_lock_name());
 	if (gigpress_permanent_query($sql) !== 1 || gigpress_bulk_raw($key, true) !== null) throw new RuntimeException('group_replace');
+	wp_cache_delete($key, 'options');
+}
+
+/** A released group's original ID list is obsolete after any member is permanently removed.
+ * Surviving rows keep their own committed revision and instant. Never touch a pending decision.
+ */
+function gigpress_announcement_forget_removed(array $released): void {
+	foreach ($released as $revision => $id) {
+		$raw = gigpress_bulk_raw(gigpress_announcement_key($revision), true);
+		if ($raw === null) continue;
+		$group = gigpress_announcement_decode($revision, $raw);
+		if ($group['clock']['at'] > GIGPRESS_REQUEST_TIME || !in_array($id, $group['ids'], true)) {
+			throw new UnexpectedValueException('unverified_removal');
+		}
+		gigpress_announcement_replace($group);
+	}
 }
 
 function gigpress_announcement_confirm(array $record): array|WP_Error {

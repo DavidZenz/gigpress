@@ -420,10 +420,12 @@ ANNOUNCEMENT_CHECKS = {
             'announcement_changed_target_rejected', 'announcement_edit_rollback',
             'announcement_edit_confirm', 'announcement_reviewed_venue_only',
             'announcement_old_undo_after_cancellation', 'announcement_expired_decision_rejected',
+            'announcement_unexpected_member', 'announcement_deadline_during_write',
         ),
     },
     'hardening': {
         'uninstall': ('announcements_retained_by_default', 'announcements_owned_cleanup'),
+        'permanent-delete': ('announcement_purge_rollback', 'announcement_purge_membership'),
     },
 }
 

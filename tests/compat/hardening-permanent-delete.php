@@ -139,7 +139,30 @@ function gigpress_hardening_permanent_delete() {
 			$checks['fault_' . $point . '_truthful_atomic_outcome'] = !$armed && ($unknown ? $result['result']['status'] === 'unverified' && strpos($result['html'], 'Some records may have been deleted') !== false : $result['result']['status'] === 'blocked' && $snapshot() === $before);
 			$checks['fault_' . $point . '_review_cannot_replay'] = $confirm($r)['result']['status'] === 'blocked';
 		}
-		$fixture = $seed(); $r = $preview(); $before = $snapshot(); $post = wp_insert_post(array('post_title' => 'Survives permanent purge', 'post_status' => 'publish')); update_option('unrelated_permanent_delete_option', 'keep');
+		$fixture = $seed();
+		// Emptying Trash must remove an obsolete membership record without withdrawing a surviving date.
+		[$remove, $alsoRemove, $survive] = $fixture['shows'];
+		$revision = str_replace('-', '', wp_generate_uuid4());
+		$groupKey = gigpress_announcement_key($revision);
+		$stamp = GIGPRESS_REQUEST_TIME - 60;
+		$group = array('version' => 1, 'site' => get_current_blog_id(), 'revision' => $revision,
+			'ids' => array($remove, $survive), 'clock' => array('at' => $stamp, 'date' => gmdate('Y-m-d', $stamp),
+				'time' => gmdate('H:i', $stamp), 'zone' => 'UTC', 'offset' => '+00:00'));
+		add_option($groupKey, json_encode($group), '', false);
+		foreach ($group['ids'] as $member) {
+			$wpdb->update(GIGPRESS_SHOWS, array('show_publication' => 'scheduled', 'show_announcement' => $revision,
+				'show_announce_at' => $stamp), array('show_id' => $member));
+		}
+		$unrelated = gigpress_announcement_key(str_replace('-', '', wp_generate_uuid4()));
+		add_option($unrelated, 'keep', '', false);
+		$r = $preview();
+		$fail = static fn($sql) => $sql === 'COMMIT' ? 'SELECT * FROM gigpress_missing_purge_commit' : $sql;
+		add_filter('query', $fail);
+		try { $failed = $confirm($r); }
+		finally { remove_filter('query', $fail); }
+		$checks['announcement_purge_rollback'] = $failed['result']['status'] === 'blocked'
+			&& gigpress_bulk_raw($groupKey) === json_encode($group) && gigpress_trash_row($remove);
+		$r = $preview(); $before = $snapshot(); $post = wp_insert_post(array('post_title' => 'Survives permanent purge', 'post_status' => 'publish')); update_option('unrelated_permanent_delete_option', 'keep');
 		$otherDb = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST); $otherDb->set_prefix($wpdb->prefix);
 		$raceArmed = true; $racingImport = null; $racingSave = null;
 		$race = function ($sql) use (&$raceArmed, &$racingImport, &$racingSave, $otherDb) {
@@ -155,7 +178,6 @@ function gigpress_hardening_permanent_delete() {
 			return $sql;
 		};
 		add_filter('query', $race);
-		list($remove, $alsoRemove, $survive) = $fixture['shows'];
 		$onlyDeleted = gigpress_bulk_record('report', array('complete' => true, 'ids' => array($remove)));
 		$partial = gigpress_bulk_record('report', array('complete' => true, 'ids' => array($alsoRemove, $survive),
 			'rows' => array($alsoRemove => array('label' => 'Remove private data'), $survive => array('label' => 'Keep original data'))));
@@ -193,6 +215,9 @@ function gigpress_hardening_permanent_delete() {
 		$checks['bulk_purge_removes_only_deleted_history'] = !gigpress_bulk_read($onlyDeleted['token']) && $remaining['ids'] === array($survive)
 			&& $remaining['rows'] === array($survive => $partial['rows'][$survive]) && $recheck['rows'][$alsoRemove]['status'] === 'conflict'
 			&& !str_contains(json_encode($recheck), 'Remove private data');
+		$checks['announcement_purge_membership'] = gigpress_bulk_raw($groupKey) === null && get_option($groupKey) === false
+			&& gigpress_bulk_raw($unrelated) === 'keep' && gigpress_effective_publication(gigpress_trash_row($survive) ?? array()) === 'published';
+		delete_option($unrelated);
 		$checks['purge_forgets_deleted_show_status'] = get_option($undoKey) === false;
 		$checks['concurrent_csv_cannot_create_new_dependencies_during_delete'] = !$raceArmed && ($racingImport['group'] ?? '') === 'failed' && strpos($racingImport['reason'] ?? '', 'Another GigPress data change') !== false;
 		$checks['concurrent_entry_keeps_values_and_rejects_without_writes'] = ($racingSave['status'] ?? '') === 'blocked' && ($racingSave['raw_state']['artist_name'] ?? '') === 'Concurrent entry kept';
