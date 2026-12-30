@@ -5,16 +5,16 @@ milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 31
 current_phase_name: Scheduled Announcements
 status: executing
-stopped_at: Completed Phase 31 plan 02
-last_updated: "2026-12-30T08:07:11.971Z"
+stopped_at: Completed Phase 31 plan 03
+last_updated: "2026-12-30T08:10:57.249Z"
 last_activity: 2026-12-30
 last_activity_desc: Phase 31 execution started
-state_head: 6499c762003e955f2250b90dd1213fa9eeacf5c9
+state_head: 29834af9f1c2de0e21df218bda8afaf85017daa5
 progress:
   total_phases: 4
   completed_phases: 2
   total_plans: 18
-  completed_plans: 14
+  completed_plans: 15
   percent: 50
 ---
 
@@ -32,7 +32,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 Phase: 31 (Scheduled Announcements) — EXECUTING
 Total Phases: 4
-Plan: 3 of 6
+Plan: 4 of 6
 Progress: [█████░░░░░] 50%
 Status: Ready to execute
 Last activity: 2026-12-30 — Phase 31 execution started
@@ -45,8 +45,8 @@ The [local rehearsal](phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.
 
 ## Session Continuity
 
-Last Date: 2026-12-30T08:07:11.935Z
-Stopped At: Completed Phase 31 plan 02
-Resume File: .planning/phases/31-scheduled-announcements/31-02-SUMMARY.md
+Last Date: 2026-12-30T08:10:57.208Z
+Stopped At: Completed Phase 31 plan 03
+Resume File: .planning/phases/31-scheduled-announcements/31-03-SUMMARY.md
 
 Start with `/gsd:discuss-phase 31` and the [handoff](phases/30-draft-management-and-previews/30-HANDOFF.md). Phase 31 covers scheduled announcements, including ambiguous local times, changes and cancellation. Phase 32 qualifies the complete milestone. Keep the existing [release and approval process](../docs/releasing.md).
