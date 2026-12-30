@@ -165,6 +165,7 @@ def passing_report(commit, checksum, manifest_checksum):
                                      subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
                 for site in row['sites']:
+                    site['reviewRecovery'] = dict(source=pin['version'], published=26, private=2, reads=8)
                     site['subscriptionRoutes'] = dict(upcoming=26, all=26, stable=26, filtered=26, distinct=78, reads=24)
                 stages = [('baseline', 0), ('upgrade', 0), ('defaults', 0), ('zoned', 9), ('transfer', 0),
                           ('edit', 1), ('editUndo', 1), ('move', 3), ('moveUndo', 3), ('cancel', 1), ('cancelUndo', 1)]
@@ -456,6 +457,22 @@ class ReleaseTest(unittest.TestCase):
                         with self.subTest(wp=site['wordpress'], mode=site['mode'], field=key, value=value), \
                                 self.assertRaisesRegex(ValueError, 'missing ZIP upgrade evidence'):
                             matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_pending_reviews_stay_private_on_all_four_upgrades(self):
+        for row in (item for item in self.report['results'] if 'sites' in item):
+            for index, site in enumerate(row['sites']):
+                expected = site['reviewRecovery']
+                for invalid in [None, {}, dict(expected, source='0.0.0'), dict(expected, published=25),
+                                dict(expected, private=1), dict(expected, private=2.0), dict(expected, reads=0)]:
+                    report = deepcopy(self.report)
+                    changed = next(job for job in report['results'] if job['name'] == row['name'])['sites'][index]
+                    if invalid is None:
+                        del changed['reviewRecovery']
+                    else:
+                        changed['reviewRecovery'] = invalid
+                    with self.subTest(job=row['name'], site=site['mode'], invalid=invalid), \
+                            self.assertRaisesRegex(ValueError, 'post-review publication'):
+                        matrix.validate(report, self.commit, self.checksum, self.manifest)
 
     def test_requires_each_calendar_subscription_before_and_after_upgrade(self):
         for row in self.report['results']:

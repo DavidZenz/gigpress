@@ -849,6 +849,9 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                 tours.add(validate_calendar_upgrade(row.get('sites'), pin['version'], target, wp, php,
                                                     checksum, manifest_checksum))
                 for site in row['sites']:
+                    recovery = dict(source=pin['version'], published=26, private=2, reads=8)
+                    require(json.dumps(site.get('reviewRecovery'), sort_keys=True) == json.dumps(recovery, sort_keys=True),
+                            'missing post-review publication checks')
                     require(site['status'] == 'PASS' and site['wordpress'] == wp and site['php'] == php
                             and site['sha256'] == checksum and site['preserved'] is True
                             and site['baseline'] == pin and site['manifest_sha256'] == manifest_checksum
