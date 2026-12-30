@@ -1,47 +1,51 @@
 ---
 phase: 32
 slug: publication-integrity-and-release-qualification
-status: draft
-nyquist_compliant: false
+status: validated
+nyquist_compliant: true
 wave_0_complete: true
 created: "2026-12-30"
+validated: "2026-12-30"
 ---
 
 # Phase 32 validation
 
 ## Test infrastructure
 
-The 45 offline tests pass on the starting revision. All five core archives and the pinned plugin pair match the expected digests. The disposable calendar environment has Playwright, Chromium, a local Thunderbird image, khal, vdirsyncer, icalendar and LibreOffice Calc. Use an owned browser session and a new private observations directory for a fresh run.
+The starting revision passed 45 release tests. The final revision `5e010ca` passed 53, including negative checks on each upgraded site, the installed publication history, the three calendar exercises and the candidate review summary. Use the [local prerequisites](../../../docs/releasing.md#rehearse-locally) with the [calendar environment](../../../tests/compat/README-calendar-acceptance.md#run-both-subscribed-clients).
+
+| Run | Command |
+| --- | --- |
+| Offline | `python3 -B -m unittest discover -s tools/release -v` |
+| One origin | [Run a fresh owned WordPress session](../../../tests/compat/README-publication-tour.md#reproduce-a-single-failure) |
+| Full installed rehearsal | `python3 -B tools/release/candidate.py --output "$work/candidate" --cache "$cache" --rehearse 2.10.0 --jobs 3` |
+| Retained reader evidence | [Replay the checked files](32-CLIENTS.md#replay) |
 
 ## Sampling rate
 
-Run focused checks after each task. Recreate the disposable site before each full journey. Run each upgrade topology and both reader pairs in the final rehearsal. Replay client reports and validate mutation tests before sign-off. Fail the phase if any required job is missing.
+Focused checks ran after each change. The final run required all 131 jobs. The reader checks ran on both WordPress lines with persistent profiles. Each stage required two refreshes. The [compatibility report](32-RESULTS.json), the [client observations](32-CLIENTS.md) and offline negative tests are all necessary for sign-off.
 
 ## Per-task verification map
 
-| Task | Requirements | Check | Pass condition | Status |
-| --- | --- | --- | --- | --- |
-| 32-01-1 | TOUR-02 PUB-12 | `node --check tests/compat/tour-reference.cjs` | Controls are distinct from the thirty imported dates. Show clocks stay independent of the common reveal. | Pending |
-| 32-01-2 | TOUR-02 PUB-12 | `node tests/compat/publication-tour.cjs` | Zero early shows, one reviewed control cancellation and thirty exact selected IDs survive the handoff in order. | Pending |
-| 32-02-1 | PUB-12 TOUR-02 FEED-13 | `node --check tests/compat/publication-origin.cjs` | The single control remains visible before release and all 30 dates appear together at equality. Filtered results, metadata and times agree. | Pending |
-| 32-02-2 | PUB-12 TOUR-02 FEED-13 | `node tests/compat/publication-tour.cjs` | Tied controls are stable and never repeated. The in-flight request stays private and the first fresh request returns every intended date once. | Pending |
-| 32-03-1 | FEED-13 TOUR-02 PUB-12 | `node tests/compat/publication-tour.cjs` | Only the moved and cancelled shows advance revisions. Each client displays exactly the expected events twice per stage with no duplicates. | Pending |
-| 32-03-2 | FEED-13 TOUR-02 PUB-12 | `python3 -B tests/compat/calendar/verify_publication.py --help` | Both readers and both zones on both WordPress lines have matching, reproducible observations. Wrong times or missing stages fail. | Pending |
-| 32-04-1 | UPD-11 | `bash tests/compat/updates/run.sh 7.1.5 8.3 both` | All baseline performances stay public. The recovered draft stays out of public calendars and listings on single-site and network installations. | Pending |
-| 32-04-2 | UPD-11 | `python3 -B -m unittest discover -s tools/release` | Missing evidence on any of four upgraded sites fails validation. | Pending |
-| 32-05-1 | REL-14 PUB-12 FEED-13 TOUR-02 | `python3 -B -m unittest discover -s tools/release` | The 129 existing jobs and two new ones are all required. The report matches the installed ZIP, manifest, WordPress and commit. | Pending |
-| 32-05-2 | REL-14 PUB-12 FEED-13 TOUR-02 | `python3 -B -m unittest discover -s tools/release -p test_publication_proof.py` | A stale report, mismatched hash, failed job or duplicate client cannot qualify the candidate. | Pending |
-| 32-06-1 | TOUR-02 PUB-12 FEED-13 UPD-11 REL-14 | `python3 -B -m unittest discover -s tools/release` | An operator can distinguish origin errors from stale cache or client observations and safely recover using documented steps. | Pending |
-| 32-06-2 | TOUR-02 PUB-12 FEED-13 UPD-11 REL-14 | `python3 -B tools/release/candidate.py --output` | Two builds agree and the complete matrix, native paths, client replays and both spreadsheets pass on the same candidate. | Pending |
-
-## Edge coverage
-
-- **TOUR-02** — Check equal clocks as separate shows, empty public tour results, an unrelated public control and stable three-page selection.
-- **PUB-12** — Test exact equality, absent private downloads, and tied ordering across a history cap and a 100-row page.
-- **FEED-13** — Check growing membership, a repeated read, a moved row and an updated cancellation with stable route-specific identities.
-- **UPD-11** — Compare the failed update, successful retry and a review that predates the new publication model.
-- **REL-14** — Reject incomplete, ambiguous or stale observations.
+| Task | Requirements | Executed check and observed result | Result |
+| --- | --- | --- | --- |
+| 32-01-1 | TOUR-02 PUB-12 | [Fixed controls](../../../tests/compat/fixtures/publication-tour.php) and [time reference](../../../tests/compat/tour-reference.cjs) separated the three controls from 30 imported IDs. | Passed |
+| 32-01-2 | TOUR-02 PUB-12 | [Organizer and publisher](../../../tests/compat/publication-tour.cjs) selected three pages of drafts, reviewed the same IDs and cancelled a separate pending date on both sites. | Passed |
+| 32-02-1 | PUB-12 TOUR-02 FEED-13 | [Signed-out checks](../../../tests/compat/publication-origin.cjs) matched listings, filters, structured data, RSS, clocks, four feeds and individual events. | Passed |
+| 32-02-2 | PUB-12 TOUR-02 FEED-13 | A paginated read crossing the cutoff stayed unchanged. The next request saw 31 shows. GET and HEAD revalidation, private previews and the two-entry history limit passed. | Passed |
+| 32-03-1 | FEED-13 TOUR-02 PUB-12 | [Persistent profiles](../../../tests/compat/calendar/clients.cjs) retained the public control and gained exactly 30 entries. Only one event changed per public edit. | Passed |
+| 32-03-2 | FEED-13 TOUR-02 PUB-12 | [Replay](../../../tests/compat/calendar/verify_publication.py) matched all 160 refreshes to venue times, statuses and installed stages. Negative tests rejected wrong starts and incorrect counts. | Passed |
+| 32-04-1 | UPD-11 | Both [upgrade jobs](../../../tests/compat/updates/browser.cjs) checked failed ZIP, retry, four subscriptions, 26 published shows and two private confirmations on both topologies. | Passed |
+| 32-04-2 | UPD-11 | [Release tests](../../../tools/release/test_release.py) rejected missing, partial and mistyped recovery observations on every upgraded site. | Passed |
+| 32-05-1 | REL-14 PUB-12 FEED-13 TOUR-02 | [Inventory](../../../tools/release/matrix.py) preserved all 129 previous names and required two new installation results. Both had the exact ten stages. | Passed |
+| 32-05-2 | REL-14 PUB-12 FEED-13 TOUR-02 | [Mutation tests](../../../tools/release/test_publication_proof.py) rejected stale builds, early disclosure, duplicate profiles and identical wrong results on both sites. | Passed |
+| 32-06-1 | TOUR-02 PUB-12 FEED-13 UPD-11 REL-14 | [Operations guide](../../../tests/compat/README-publication-tour.md) and [review output](../../../tools/release/candidate.py) distinguish origin, cache and reader observations. Rehearsal supplies no approval data. | Passed |
+| 32-06-2 | TOUR-02 PUB-12 FEED-13 UPD-11 REL-14 | [Two matching builds](32-ZIP-ACCEPTANCE.md), four native updates, all 131 jobs, both spreadsheet formats and all three [client replays](32-CLIENTS.md) passed. | Passed |
 
 ## Manual checks and limits
 
-Real disposable reader profiles supply displayed values. The checks cannot establish third-party cache expiry or automatic polling frequency. A separate milestone audit and release decision follow qualification.
+No outstanding manual acceptance items. Disposable profiles exercised real applications. They cannot establish automatic refresh timing or behavior of an unrelated cache, reader or site. Milestone audit and release approval are separate decisions.
+
+## Validation audit 2026-12-30
+
+Twelve tasks mapped to five requirements. Six plan artifacts and six integration links verified. All six negative conditions have executable checks. No outstanding gaps, skips or waivers.
