@@ -389,7 +389,46 @@ DRAFT_MANAGEMENT_CHECKS = {
     },
 }
 
+ANNOUNCEMENT_CHECKS = {
+    'administration-workflows': {
+        'list-bulk': (
+            'announcement_cutoff_s', 'announcement_cutoff_past_s',
+            'announcement_cutoff_booking', 'announcement_legacy_country',
+            'announcement_effective_filter', 'announcement_effective_permissions',
+            'announcement_export_cutoff', 'announcement_vienna_clock',
+            'announcement_clock_validation', 'announcement_wall_gap',
+            'announcement_wall_fold', 'announcement_occurrence_0',
+            'announcement_occurrence_1', 'announcement_half_hour_fold',
+            'announcement_fixed_site_zone', 'announcement_publisher_only',
+            'announcement_exact_selection', 'announcement_correct_without_reselection',
+            'announcement_eligibility', 'announcement_closed_confirmation',
+            'announcement_private_review', 'announcement_correct_review',
+            'announcement_abandon_review', 'announcement_stale_selection',
+            'announcement_rollback_members', 'announcement_rollback_result',
+            'announcement_committed', 'announcement_durable_group',
+            'announcement_only_intended_members', 'announcement_concurrent_schedule',
+            'announcement_pending_visibility', 'announcement_manage_requires_access',
+            'announcement_shared_pending', 'announcement_later_only',
+            'announcement_postpone_rollback', 'announcement_postpone_atomic',
+            'announcement_prior_revision_rejected', 'announcement_cancel_private',
+            'announcement_cancel_status_unchanged', 'announcement_stale_after_cancel',
+            'announcement_blocks_immediate', 'announcement_blocks_old_publish',
+            'announcement_guard_entry_trash', 'announcement_blocks_shared_artist',
+            'announcement_blocks_shared_venue', 'announcement_blocks_shared_tour',
+            'announcement_blocks_conversion', 'announcement_edit_target_bound',
+            'announcement_edit_clock_bound', 'announcement_edit_compares',
+            'announcement_changed_target_rejected', 'announcement_edit_rollback',
+            'announcement_edit_confirm', 'announcement_reviewed_venue_only',
+            'announcement_old_undo_after_cancellation', 'announcement_expired_decision_rejected',
+        ),
+    },
+    'hardening': {
+        'uninstall': ('announcements_retained_by_default', 'announcements_owned_cleanup'),
+    },
+}
+
 ADMIN_CHECKS = {
+    'scheduled_announcements': ANNOUNCEMENT_CHECKS,
     'draft_management': DRAFT_MANAGEMENT_CHECKS,
     'publication': PUBLICATION_CHECKS,
     'bulk_editing': BULK_CHECKS,
@@ -659,6 +698,13 @@ def execute(args, env, pins, commit, log):
                 ], 'installed publication and draft management browser checks')
                 evidence['publication_browser'] = True
                 evidence['draft_management_browser'] = True
+                # Last because this fixture advances only the disposable site's clock.
+                result = run('node', 'tests/compat/announcements.cjs', session)
+                require(result.splitlines() == [
+                    'PASS: scheduled announcement review, changes, postponement and cancellation with and without scripts',
+                    'PASS: 30 international dates, fresh origin boundary, paged feeds and independent controls with WP-Cron disabled',
+                ], 'installed scheduled announcements browser checks')
+                evidence['scheduled_announcements_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
