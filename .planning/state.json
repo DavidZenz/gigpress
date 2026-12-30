@@ -27,7 +27,7 @@
   "next": {
     "command": "/gsd:execute-phase 32",
     "label": "Execute Phase 32",
-    "reason": "Next plan — Verify persistent subscribers through publication and edits."
+    "reason": "Next plan — Verify the four native update paths."
   },
-  "updated_at": "2026-12-30T10:25:39Z"
+  "updated_at": "2026-12-30T10:28:05Z"
 }
