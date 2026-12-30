@@ -38,7 +38,14 @@ Announce a show before its tickets become available, then offer the correct exte
   3. With no background job, request the show immediately before, at and after opening and closing. A draft, pending announcement, cancelled show or sold-out performance cannot open an early purchase path. Check raw output and export selection as well as visible actions.
   4. Repeat a stale edit and revoke publishing permission between load and save. Check the original ticket settings and linked post remain intact.
   5. Move, copy and postpone a timed show. Surface conflicts before saving and verify the resulting instants, destinations, announcement and local performance time independently.
-**Plans**: TBD
+**Plans**: 6 plans
+
+- [ ] 33-01 — Add resumable storage and clock rules
+- [ ] 33-02 — Protect ticket data on read
+- [ ] 33-03 — Edit one show safely
+- [ ] 33-04 — Preserve timing through changes
+- [ ] 33-05 — Exercise the installed behavior
+- [ ] 33-06 — Rehearse and verify
 
 ### Phase 34: Presales and Tour-wide Management
 
@@ -81,7 +88,7 @@ Announce a show before its tickets become available, then offer the correct exte
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 33. Ticket Availability Foundations | 0/TBD | Discussing | — |
+| 33. Ticket Availability Foundations | 0/6 | In progress | — |
 | 34. Presales and Tour-wide Management | 0/TBD | Not started | — |
 | 35. Public Ticket Experience | 0/TBD | Not started | — |
 | 36. Ticket Integrity and Release Qualification | 0/TBD | Not started | — |
