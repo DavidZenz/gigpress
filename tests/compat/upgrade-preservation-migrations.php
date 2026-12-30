@@ -115,6 +115,8 @@ function gigpress_upgrade_preservation_manifest_matches($fixture, $snapshot, $so
 		'journal_removed' => !get_option('gigpress_upgrade_state', false),
 		'schema' => $schemaMatches,
 		'legacy_show_publication' => array_column($snapshot['shows'], 'show_publication') === array_fill(0, count($snapshot['shows']), 'published'),
+		'legacy_unscheduled' => array_column($snapshot['shows'], 'show_announcement') === array_fill(0, count($snapshot['shows']), '')
+			&& array_column($snapshot['shows'], 'show_announce_at') === array_fill(0, count($snapshot['shows']), '0'),
 		'legacy_show_site_time' => array_column($snapshot['shows'], 'show_timezone') === array_fill(0, count($snapshot['shows']), ''),
 		'legacy_venue_site_time' => array_column($snapshot['venues'], 'venue_timezone') === array_fill(0, count($snapshot['venues']), ''),
 		'schema_rejects_wrong_type_default' => !gigpress_upgrade_preservation_schema_matches($wrongDefinition['shows'] ?? array(), $currentSchema['shows']),
@@ -258,7 +260,14 @@ function gigpress_upgrade_preservation_run_current() {
 				unset($result[$table][$index][$column]);
 			}
 		}
-		if ($result['settings']['db_version'] !== '1.8') return false;
+		foreach (array('show_announcement' => '', 'show_announce_at' => '0') as $column => $initial) {
+			unset($result['schema']['shows'][$column]);
+			foreach ($result['shows'] as $index => $row) {
+				if (($row[$column] ?? null) !== $initial) return false;
+				unset($result['shows'][$index][$column]);
+			}
+		}
+		if ($result['settings']['db_version'] !== '1.9') return false;
 		$result['settings']['db_version'] = $source['settings']['db_version'];
 		return $result === $source;
 	};
@@ -286,7 +295,7 @@ function gigpress_upgrade_preservation_run_current() {
 		$retry = $boot();
 		$repaired = gigpress_upgrade_preservation_snapshot();
 		$checks['retry_' . $point] = $seeded && $blocked['status'] === 'blocked'
-			&& ($during['settings']['db_version'] ?? '') === '1.6' && ($journal['target'] ?? '') === '1.8'
+			&& ($during['settings']['db_version'] ?? '') === '1.6' && ($journal['target'] ?? '') === '1.9'
 			&& ($point !== 'after_show_timezone' || (isset($during['schema']['shows']['show_timezone']) && !isset($during['schema']['venues']['venue_timezone'])))
 			&& $retry['status'] === 'ready' && $repaired['schema'] === $after['schema'] && $preserved($source, $repaired)
 			&& $repaired['settings'] === $after['settings'] && $boot()['code'] === 'current'
@@ -321,7 +330,7 @@ function gigpress_upgrade_preservation_run_current() {
 
 	// This additive path never stores a replacement settings array. Reject an impossible journal.
 	upgrade_preservation_seed($fixture);
-	$unexpected = array('source' => '1.6', 'target' => '1.8', 'completed' => array(),
+	$unexpected = array('source' => '1.6', 'target' => '1.9', 'completed' => array(),
 		'pre_mutation_ids' => array(), 'created_ids' => array(), 'settings' => array('db_version' => '1.6'));
 	update_option('gigpress_upgrade_state', $unexpected);
 	$checks['reject_conflicting_settings'] = $boot()['status'] === 'blocked'
@@ -346,7 +355,7 @@ function gigpress_upgrade_preservation_run_current() {
 	$upgradeFailurePoint = null;
 	$resume = $boot();
 	$checks['resume_previous_target'] = $pause['status'] === 'blocked' && $resume['status'] === 'ready'
-		&& get_option('gigpress_settings')['db_version'] === '1.8' && !get_option('gigpress_upgrade_state', false);
+		&& get_option('gigpress_settings')['db_version'] === '1.9' && !get_option('gigpress_upgrade_state', false);
 
 	upgrade_preservation_seed($fixture);
 	$badJournal = array('source' => '1.6', 'target' => '9.0', 'completed' => array());
@@ -372,10 +381,10 @@ function gigpress_upgrade_preservation_run_current() {
 		$retry = $boot();
 		$repaired = gigpress_upgrade_preservation_snapshot();
 		$expected = $source['shows'];
-		foreach ($expected as &$show) $show['show_publication'] = 'published';
+		foreach ($expected as &$show) $show += array('show_publication' => 'published', 'show_announcement' => '', 'show_announce_at' => '0');
 		unset($show);
 		$checks['publication_17_' . $point] = $seeded && $pause['status'] === 'blocked' && $retry['status'] === 'ready'
-			&& ($repaired['settings']['db_version'] ?? '') === '1.8' && $repaired['shows'] === $expected
+			&& ($repaired['settings']['db_version'] ?? '') === '1.9' && $repaired['shows'] === $expected
 			&& $source['linked_posts'] === $repaired['linked_posts'] && $boot()['code'] === 'current'
 			&& $repaired === gigpress_upgrade_preservation_snapshot() && !get_option('gigpress_upgrade_state', false);
 	}
@@ -390,6 +399,29 @@ function gigpress_upgrade_preservation_run_current() {
 	$checks['publication_after_recovery'] = $boot()['status'] === 'ready'
 		&& $wpdb->get_var($wpdb->prepare('SELECT show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_id=%d', $newId)) === 'draft';
 
+	// Recreate an intermediate 1.8 database with both drafts and published shows.
+	foreach (array('after_show_announcement', 'after_show_announce_at', 'after_final_marker') as $point) {
+		$wpdb->query('ALTER TABLE ' . GIGPRESS_SHOWS . ' DROP COLUMN show_announcement, DROP COLUMN show_announce_at');
+		$settings = get_option('gigpress_settings');
+		$settings['db_version'] = '1.8';
+		update_option('gigpress_settings', $settings);
+		$source = gigpress_upgrade_preservation_snapshot();
+		$upgradeFailurePoint = $point;
+		$pause = $boot();
+		$upgradeFailurePoint = null;
+		$retry = $boot();
+		$repaired = gigpress_upgrade_preservation_snapshot();
+		foreach ($source['shows'] as &$show) $show += array('show_announcement' => '', 'show_announce_at' => '0');
+		unset($show);
+		$checks['announcements_18_' . $point] = $pause['status'] === 'blocked' && $retry['status'] === 'ready'
+			&& $source['shows'] === $repaired['shows'] && $source['linked_posts'] === $repaired['linked_posts']
+			&& $repaired['settings'] === array_replace($settings, array('db_version' => '1.9'))
+			&& $boot()['code'] === 'current' && $repaired === gigpress_upgrade_preservation_snapshot()
+			&& !get_option('gigpress_upgrade_state', false);
+	}
+	$wpdb->query('ALTER TABLE ' . GIGPRESS_SHOWS . ' ALTER COLUMN show_announce_at SET DEFAULT 1');
+	$checks['announcement_unsafe_default_blocked'] = $boot()['status'] === 'blocked';
+
 	// The first installation also has to survive a failure between DDL and saving settings.
 	foreach (gigpress_owned_tables() as $table) $wpdb->query("DROP TABLE `$table`");
 	delete_option('gigpress_settings');
@@ -400,7 +432,7 @@ function gigpress_upgrade_preservation_run_current() {
 	$freshRetry = $boot();
 	$checks['fresh_resume_before_marker'] = $freshPause['status'] === 'blocked' && ($freshJournal['source'] ?? '') === 'fresh'
 		&& $freshRetry['code'] === 'fresh' && $boot()['code'] === 'current' && gigpress_db_timezone_columns()
-		&& get_option('gigpress_settings')['db_version'] === '1.8' && !get_option('gigpress_upgrade_state', false);
+		&& get_option('gigpress_settings')['db_version'] === '1.9' && !get_option('gigpress_upgrade_state', false);
 	$ok = !in_array(false, $checks, true) && !get_option('gigpress_upgrade_state', false);
 	return array('status' => $ok ? 'PASS' : 'FAIL', 'checks' => $checks, 'unchanged' => $unchanged, 'repeat' => $after === $repeat, 'journal_absent' => !get_option('gigpress_upgrade_state', false));
 }

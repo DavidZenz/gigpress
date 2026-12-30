@@ -5,6 +5,9 @@ function gigpress_hardening_uninstall() {
 	require_once WP_PLUGIN_DIR . '/gigpress/admin/tour-conversion.php';
 	require_once WP_PLUGIN_DIR . '/gigpress/admin/show-selection.php';
 	$fixture = gigpress_hardening_seed();
+	$announcement = 'gigpress_announcement_' . str_repeat('a', 32);
+	$announcementReview = 'gigpress_bulk_announce_review';
+	foreach (array($announcement, $announcementReview, 'unrelated_' . $announcement) as $key) add_option($key, 'keep', '', false);
 	$bulk = gigpress_bulk_record('report', array('complete' => true, 'ids' => array(42)));
 	$bulkKey = gigpress_bulk_prefix() . $bulk['token'];
 	gigpress_bulk_schedule($bulk);
@@ -43,6 +46,7 @@ function gigpress_hardening_uninstall() {
 		&& $before === $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A) && get_option('gigpress_settings') === $settings;
 	$checks['move_history_retained_by_default'] = gigpress_bulk_raw($moveKey) !== null
 		&& wp_next_scheduled('gigpress_bulk_expire', array($moveKey)) !== false;
+	$checks['announcements_retained_by_default'] = get_option($announcement) === 'keep' && get_option($announcementReview) === 'keep';
 	$checks['dates_history_retained_by_default'] = gigpress_bulk_raw($scheduleKey) !== null
 		&& wp_next_scheduled('gigpress_bulk_expire', array($scheduleKey)) !== false;
 	$checks['bulk_history_retained_by_default'] = gigpress_bulk_raw($bulkKey) !== null && gigpress_bulk_raw($draftKey) !== null
@@ -77,7 +81,7 @@ function gigpress_hardening_uninstall() {
 	$wpdb->query('ALTER TABLE ' . GIGPRESS_VENUES . ' DROP COLUMN venue_timezone');
 	unset($GLOBALS['gigpress_db_bootstrap_result']); $recovered = gigpress_db_bootstrap();
 	$checks['previous_cleanup_rebuilds_timezone_fields'] = gigpress_db_timezone_columns()
-		&& get_option('gigpress_settings')['db_version'] === '1.8';
+		&& get_option('gigpress_settings')['db_version'] === '1.9';
 	$checks['partial_cleanup_reinstall_usable_without_more_drops'] = $recovered['status'] === 'ready' && gigpress_db_tables_exist() && get_option('gigpress_uninstall_state', false) === false
 		&& get_option('gigpress_settings')['uninstall_remove_data'] === 0;
 	$checks['unrelated_post_survives_partial_cleanup'] = get_post_status($post) === 'publish';
@@ -92,6 +96,8 @@ function gigpress_hardening_uninstall() {
 	$checks['listing_presets_cleanup_scoped_to_site'] = !metadata_exists('user', $user, gigpress_listing_presets_key())
 		&& get_user_meta($user, $other_listing, true) === array('elsewhere');
 	delete_user_meta($user, $other_listing);
+	$checks['announcements_owned_cleanup'] = get_option($announcement) === false && get_option($announcementReview) === false
+		&& get_option('unrelated_' . $announcement) === 'keep';
 	$checks['move_owned_cleanup'] = gigpress_bulk_raw($moveKey) === null
 		&& wp_next_scheduled('gigpress_bulk_expire', array($moveKey)) === false && get_option('unrelated_gigpress_bulk_move_') === 'keep';
 	$checks['dates_owned_cleanup'] = gigpress_bulk_raw($scheduleKey) === null

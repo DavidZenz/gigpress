@@ -128,7 +128,15 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 	// Compare every original value. Accept exactly the verified schema additions and marker transition.
 	$zoned = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.9.0', '>=');
 	$publication = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.10.0', '>=');
-	$expected = $publication ? '1.8' : ($zoned ? '1.7' : '1.6');
+	$expected = $publication ? '1.9' : ($zoned ? '1.7' : '1.6');
+	foreach ($state[GIGPRESS_SHOWS] as $i => $row) {
+		foreach (array('show_announcement' => '', 'show_announce_at' => '0') as $column => $initial) {
+			if ($publication ? ($row[$column] ?? null) !== $initial : array_key_exists($column, $row)) {
+				throw new RuntimeException('Unexpected announcement on an existing row');
+			}
+			unset($state[GIGPRESS_SHOWS][$i][$column]);
+		}
+	}
 	foreach (array(GIGPRESS_SHOWS => 'show_publication', GIGPRESS_ARTISTS => 'artist_staged',
 		GIGPRESS_VENUES => 'venue_staged', GIGPRESS_TOURS => 'tour_staged') as $table => $column) {
 		foreach ($state[$table] as $i => $row) {

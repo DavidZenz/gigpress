@@ -303,6 +303,8 @@ function upgrade_preservation_current_schema() {
             $column('show_venue', 'varchar(255)', 'YES'), $column('show_venue_url', 'varchar(255)', 'YES'),
             $column('show_venue_phone', 'varchar(255)', 'YES'), $column('show_timezone', 'varchar(64)', 'NO', '', ''),
             $column('show_publication', 'varchar(12)', 'NO', '', 'draft'),
+            $column('show_announcement', 'char(32)', 'NO', '', ''),
+            $column('show_announce_at', 'bigint(20) unsigned', 'NO', '', '0'),
         ),
         'artists' => array(
             $column('artist_id', 'int(4)', 'NO', 'PRI', null, 'auto_increment'), $column('artist_name', 'varchar(255)', 'NO'),
