@@ -1,6 +1,6 @@
 ---
 phase: 30-draft-management-and-previews
-verified: "2026-12-29T21:54:44Z"
+verified: "2026-12-30T09:08:43Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -30,7 +30,18 @@ covered_files:
   - .planning/phases/30-draft-management-and-previews/30-UI-SPEC.md
   - .planning/phases/30-draft-management-and-previews/30-VALIDATION.md
   - .planning/phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md
+  - .planning/phases/31-scheduled-announcements/31-RESULTS.json
+  - .planning/phases/31-scheduled-announcements/31-REVIEW.md
+  - .planning/phases/31-scheduled-announcements/31-SECURITY.md
+  - .planning/phases/31-scheduled-announcements/31-UI-REVIEW.md
+  - .planning/phases/31-scheduled-announcements/31-VALIDATION.md
+  - .planning/phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md
   - README.md
+  - admin/announcement-change.php
+  - admin/announcement-screen.php
+  - admin/announcement-store.php
+  - admin/announcement-time.php
+  - admin/announcements.php
   - admin/bulk-apply.php
   - admin/bulk-edit.php
   - admin/bulk-fields.php
@@ -51,12 +62,16 @@ covered_files:
   - admin/import-export.php
   - admin/listing-builder.php
   - admin/new.php
+  - admin/permanent-delete.php
+  - admin/publication.php
   - admin/publish-screen.php
   - admin/show-list.php
   - admin/show-selection.php
   - admin/shows.php
+  - admin/tour-conversion.php
   - css/gigpress-admin.css
   - css/gigpress.css
+  - docs/public-template-adoption.md
   - docs/releasing.md
   - gigpress.php
   - lib/calendar-state.php
@@ -76,6 +91,8 @@ covered_files:
   - templates/shows-tour-heading.php
   - tests/compat/ADMIN-BROWSER.md
   - tests/compat/administration-list.php
+  - tests/compat/announcements.cjs
+  - tests/compat/announcements.php
   - tests/compat/browser-bootstrap.php
   - tests/compat/bulk-editing.cjs
   - tests/compat/csv-export.php
@@ -84,9 +101,21 @@ covered_files:
   - tests/compat/csv-timezones.php
   - tests/compat/custom-csv.cjs
   - tests/compat/draft-publication.php
+  - tests/compat/fixtures/announcements.php
+  - tests/compat/fixtures/upgrade-preservation/1.0.php
+  - tests/compat/fixtures/upgrade-preservation/1.1.php
+  - tests/compat/fixtures/upgrade-preservation/1.2.php
+  - tests/compat/fixtures/upgrade-preservation/1.3.php
+  - tests/compat/fixtures/upgrade-preservation/1.4.php
+  - tests/compat/fixtures/upgrade-preservation/1.5.php
+  - tests/compat/fixtures/upgrade-preservation/1.6.php
   - tests/compat/hardening-import-preview.php
+  - tests/compat/hardening-permanent-delete.php
+  - tests/compat/hardening-uninstall.php
   - tests/compat/international-tours.cjs
+  - tests/compat/probe.php
   - tests/compat/public-calendar-times.php
+  - tests/compat/public-migrated.php
   - tests/compat/public-timezones.cjs
   - tests/compat/publication-entry.php
   - tests/compat/publication.cjs
@@ -118,7 +147,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:6bbb83c3eb4b5f7e3e5ef6702621dcac5dc10ac8e09ae3e01e9174bc059e3acf"
+covered_digest: "v2:sha256:3f29b189ce79b5e12d319d30c22daf8a9521df7e9afb4f0020036a185dc7b05d"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -146,6 +175,14 @@ All five [roadmap criteria](../../ROADMAP.md#phase-30-draft-management-and-previ
 - [Compatibility evidence](30-RESULTS.json) covers all 129 jobs and four upgrades. The installed visitor jobs require the ordinary publication test and the additional draft management workflow. Both builds agree and the ZIP matches the manifest.
 - The fingerprint covers the changed source, tests, release tooling, relevant unchanged dependencies, decisions, plans, summaries and supporting evidence. Changes to covered files require fresh verification.
 
+## Regression review after Phase 31
+
+28 files covered by this verification changed for scheduled announcements. The [Phase 31 rehearsal](../31-scheduled-announcements/31-ZIP-ACCEPTANCE.md) at `52b94b7` ran all 129 jobs. The [raw report](../31-scheduled-announcements/31-RESULTS.json) supplements the [original Phase 30 report](30-RESULTS.json). All 56 draft management checks passed again, totaling 574 successful executions.
+
+- Selection and status filters still intersect. Private copies, isolated preview, exact publication, stale decisions and retries were exercised on both installed WordPress lines with scripts enabled and disabled. A copy of a scheduled show was an independent draft.
+- Native and mapped draft imports, published-only exports and both spreadsheet formats passed. The announcement workflow compared actual downloads before and at the deadline, preserving the existing 23- and 24-column formats.
+- The four upgrade tests preserved saved preferences, mappings, presets, theme overrides, review fingerprints and subscription identities. Legacy pending imports remained private. No Phase 30 criterion was relaxed.
+
 ## Scope of the result
 
-This phase covers immediate publication. The committed plugin version stays 2.9.0. No deployment, tag or GitHub release was requested. [Phase 31](30-HANDOFF.md) covers scheduled announcements. Phase 32 qualifies the complete milestone.
+This phase covers immediate publication. The committed plugin version stays 2.9.0. No deployment, tag or GitHub release was requested. The [Phase 31 handoff](../31-scheduled-announcements/31-HANDOFF.md) covers scheduled announcements. Phase 32 qualifies the complete milestone.

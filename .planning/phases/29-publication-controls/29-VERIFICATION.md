@@ -1,6 +1,6 @@
 ---
 phase: 29-publication-controls
-verified: "2026-12-29T21:54:33Z"
+verified: "2026-12-30T09:08:43Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -37,7 +37,18 @@ covered_files:
   - .planning/phases/30-draft-management-and-previews/30-SECURITY.md
   - .planning/phases/30-draft-management-and-previews/30-UI-REVIEW.md
   - .planning/phases/30-draft-management-and-previews/30-ZIP-ACCEPTANCE.md
+  - .planning/phases/31-scheduled-announcements/31-RESULTS.json
+  - .planning/phases/31-scheduled-announcements/31-REVIEW.md
+  - .planning/phases/31-scheduled-announcements/31-SECURITY.md
+  - .planning/phases/31-scheduled-announcements/31-UI-REVIEW.md
+  - .planning/phases/31-scheduled-announcements/31-VALIDATION.md
+  - .planning/phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md
   - README.md
+  - admin/announcement-change.php
+  - admin/announcement-screen.php
+  - admin/announcement-store.php
+  - admin/announcement-time.php
+  - admin/announcements.php
   - admin/artists.php
   - admin/bulk-apply.php
   - admin/bulk-edit.php
@@ -99,6 +110,8 @@ covered_files:
   - tests/compat/administration-entry.php
   - tests/compat/administration-list.php
   - tests/compat/administration-settings.php
+  - tests/compat/announcements.cjs
+  - tests/compat/announcements.php
   - tests/compat/browser-bootstrap.php
   - tests/compat/bulk-editing.cjs
   - tests/compat/bulk-editing.php
@@ -109,6 +122,7 @@ covered_files:
   - tests/compat/csv-timezones.php
   - tests/compat/custom-csv.cjs
   - tests/compat/draft-publication.php
+  - tests/compat/fixtures/announcements.php
   - tests/compat/fixtures/public-clocks.php
   - tests/compat/fixtures/upgrade-preservation/1.0.php
   - tests/compat/fixtures/upgrade-preservation/1.1.php
@@ -172,7 +186,7 @@ covered_files:
   - tools/release/release.py
   - tools/release/spreadsheet.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:21ede21ce4e0909085d194c07cc4aa2cdc8aead2ed8fb92e483bc162a0489637"
+covered_digest: "v2:sha256:7cfdfeb0823890bc942a9a708698a923333bb7e04b14777148693c5b95f514e1"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -208,8 +222,16 @@ The [new installed results](../30-draft-management-and-previews/30-ZIP-ACCEPTANC
 - The permission and public response cases still excluded private records from visitor output and prevented unauthorized public changes. New CSV reviews default to private, while explicitly public uploads still require publication rights. Filtering the export never includes private data.
 - The four upgraded sites preserved the original records and 52 calendar identifiers each. The [migration suite](../../../tests/compat/upgrade-preservation-migrations.php) also verified contention at database versions 1.6 and 1.7, a stale cached marker, safe interruption and a clean retry. The schema version stays 1.8.
 
+## Regression review after Phase 31
+
+43 files covered by this verification changed for scheduled announcements. The [Phase 31 rehearsal](../31-scheduled-announcements/31-ZIP-ACCEPTANCE.md) at `52b94b7` ran all 129 jobs. The [raw report](../31-scheduled-announcements/31-RESULTS.json) supplements the [original Phase 29 report](29-RESULTS.json). All 113 publication checks passed again, totaling 1,381 successful executions.
+
+- Publisher checks still apply to public updates, directory changes, Trash, Undo and retries. The new pending state requires separate publisher review. Public and private administration remain distinct on both sides of the deadline.
+- Draft entries and staged names stay out of public output. Both installed browser runs repeated the contributor and publisher flows, with scripts enabled and disabled. A linked article stayed independent. A private copy acquired no pending deadline or calendar identity.
+- All four upgrades preserved the original calendar identities, settings and review signatures. The additional schema fields were neutral on upgraded shows. No Phase 29 criterion was relaxed.
+
 ## Scope of the result
 
 WordPress 7.0 core produced the two previously observed deprecations under PHP 8.6.1. No GigPress diagnostic failed. The [published release](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) remains 2.9.0. The private 2.10.0 rehearsal produced no approval bundle.
 
-The [original handoff](29-HANDOFF.md) records the Phase 29 behavior. The [Phase 30 handoff](../30-draft-management-and-previews/30-HANDOFF.md) covers private copies, previews, reviewed publication and private imports. Scheduling and release qualification remain in Phases 31 and 32.
+The [original handoff](29-HANDOFF.md) records the Phase 29 behavior. The [Phase 30 handoff](../30-draft-management-and-previews/30-HANDOFF.md) covers private copies, previews, reviewed publication and private imports. The [Phase 31 handoff](../31-scheduled-announcements/31-HANDOFF.md) covers scheduling. Release qualification remains in Phase 32.
