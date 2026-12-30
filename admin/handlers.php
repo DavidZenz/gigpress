@@ -267,7 +267,7 @@ function gigpress_show_save_operation($mode) {
 		return $outcome;
 	}
 	if ($outcome['field_errors']) return $outcome;
-	if (isset($raw['show_timezone']) || array_key_exists('gp_time_confirm', $_POST) || (!$existing && $clock['fields']['show_timezone'] !== '')) {
+	if ($clock['sale']['lines'] || isset($raw['show_timezone']) || array_key_exists('gp_time_confirm', $_POST) || (!$existing && $clock['fields']['show_timezone'] !== '')) {
 		$preview = gigpress_show_clock_preview($clock, $raw, $existing);
 		if ($preview['token'] !== ($raw['gp_time_confirm'] ?? '')) {
 			$outcome['status'] = 'preview';
@@ -295,6 +295,7 @@ function gigpress_show_save_operation($mode) {
 	}
 	$show = $prepared['fields'];
 	$show['show_publication'] = $publication;
+	if (($raw['gp_sale_copy'] ?? '') === 'omit') $show['show_tix_url'] = $show['show_tix_phone'] = '';
 	// Creating an article invokes WordPress callbacks. The original access check may now be stale.
 	if (!gigpress_can_change_show($show)) {
 		$outcome['status'] = 'blocked';

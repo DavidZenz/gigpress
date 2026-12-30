@@ -11,10 +11,13 @@ function gigpress_sale_clock(array $raw, array $fields, ?array $existing, array 
 			return $empty;
 		}
 	}
-	if (isset($raw['gp_sale_copy']) && $raw['gp_sale_copy'] === 'omit') return $empty;
+	if (($raw['gp_sale_copy'] ?? '') === 'omit') return $empty;
 	$start = $raw['gp_sale_start'] ?? '';
 	$end = $raw['gp_sale_end'] ?? '';
 	if ($start === '' && $end === '') {
+		if (($raw['gp_sale_copy'] ?? '') === 'keep') {
+			$errors['gp_sale_start'] = __('Keep at least one sale time or leave the ticket details out of the copy.', 'gigpress');
+		}
 		if ($previous !== '') {
 			if (!isset($raw['gp_sale_start'], $raw['gp_sale_end'], $raw['gp_sale_zone'])) {
 				$errors['gp_sale_zone'] = __('Reload the complete ticket schedule before changing it.', 'gigpress');

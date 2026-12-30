@@ -47,8 +47,12 @@ function gigpress_entry_publication(array $raw, ?array $existing): string|WP_Err
 	if (($existing && !gigpress_can_change_show($existing)) || ($intent !== 'draft' && !gigpress_can_publish_shows())) {
 		return new WP_Error('permission', gigpress_publication_denied());
 	}
+	// An old ticketless form must never overwrite a restriction or supply raw storage.
+	$timed = ($existing['show_sale_window'] ?? '') !== '' || ($raw['gp_sale_start'] ?? '') !== '' || ($raw['gp_sale_end'] ?? '') !== '';
+	if (array_key_exists('show_sale_window', $_POST)
+		|| (array_key_exists('gp_sale_copy', $_POST) && (!$copy || !in_array($raw['gp_sale_copy'] ?? '', array('omit', 'keep'), true)))) return $stale;
 	// Pre-upgrade forms without a ticket can only create or edit a private draft.
-	if (($copy || $intent !== 'draft' || array_key_exists('gp_entry_ticket', $_POST))
+	if (($timed || $copy || $intent !== 'draft' || array_key_exists('gp_entry_ticket', $_POST))
 		&& !gigpress_entry_ticket_valid($raw['gp_entry_ticket'] ?? '', $existing, $copy)) return $stale;
 	return $intent === 'draft' ? 'draft' : 'published';
 }

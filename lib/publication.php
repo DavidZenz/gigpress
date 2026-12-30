@@ -45,6 +45,7 @@ function gigpress_publication_denied(): string {
 /** Preserve existing review signatures only for the exact values added on upgrade. */
 function gigpress_review_publication_snapshot(?array $row): ?array {
 	if (!$row) return $row;
+	if (($row['show_sale_window'] ?? null) === '') unset($row['show_sale_window']);
 	if (($row['show_announcement'] ?? null) === '') unset($row['show_announcement']);
 	if (($row['show_announce_at'] ?? null) === '0') unset($row['show_announce_at']);
 	if (($row['show_publication'] ?? null) === 'published') unset($row['show_publication']);

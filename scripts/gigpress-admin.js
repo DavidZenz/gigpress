@@ -300,8 +300,10 @@ $gp(document).ready(function()
 			// Share the server's clock calculation. Never send the rest of the draft.
 			const fields = new Set(['_wpnonce', 'gpaction', 'show_id', 'show_date', 'show_date_picker', 'replace_show_date',
 				'show_multi', 'show_end_date', 'show_end_date_picker', 'replace_show_end_date', 'gp_hh', 'gp_min', 'gp_sec',
-				'show_timezone', 'show_venue_id', 'venue_timezone', 'show_related', 'show_related_date']);
+				'show_timezone', 'show_venue_id', 'venue_timezone', 'show_related', 'show_related_date',
+				'gp_sale_zone', 'gp_sale_start', 'gp_sale_end', 'gp_sale_start_at', 'gp_sale_end_at', 'gp_sale_copy']);
 			const token = editor.elements.gp_time_confirm;
+			const salePreview = editor.querySelector('.gp-sale-preview');
 			let timer, pending, revision = 0;
 			function refreshClock(event) {
 				if (!fields.has(event.target.name)) return;
@@ -309,6 +311,7 @@ $gp(document).ready(function()
 				window.clearTimeout(timer);
 				if (pending) pending.abort();
 				token.value = '';
+				if (salePreview) salePreview.textContent = '';
 				preview.textContent = preview.dataset.retry;
 				timer = window.setTimeout(function() {
 					const inputs = Array.from(editor.elements).filter(input => fields.has(input.name));
@@ -317,6 +320,7 @@ $gp(document).ready(function()
 					pending = $gp.post(window.ajaxurl, data, function(response) {
 						if (current !== revision || !response || !response.success) return;
 						preview.textContent = response.data.text;
+						if (salePreview) salePreview.textContent = response.data.sale_text || '';
 						token.value = response.data.token;
 					}, 'json');
 				}, 250);

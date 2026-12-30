@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/sale-time.php';
 /** Resolve only while preparing a new choice. Readers use the value saved on the show. */
 function gigpress_show_timezone(array $raw, ?array $existing, array &$errors): string {
 	global $wpdb;
@@ -29,6 +30,15 @@ function gigpress_show_timezone(array $raw, ?array $existing, array &$errors): s
 
 /** Read only the submitted dates and clock. Never prepare related records here. */
 function gigpress_show_clock(array $raw, ?array $existing, array &$errors): array {
+	$clock = gigpress_performance_clock($raw, $existing, $errors);
+	if (!$clock) return array();
+	$sale = gigpress_sale_clock($raw, $clock['fields'], $existing, $errors);
+	$clock['sale'] = $sale;
+	$clock['fields']['show_sale_window'] = $sale['value'];
+	return $clock;
+}
+
+function gigpress_performance_clock(array $raw, ?array $existing, array &$errors): array {
 	foreach (array('show_date', 'show_end_date', 'replace_show_date', 'replace_show_end_date',
 		'show_date_picker', 'show_end_date_picker', 'show_multi', 'gp_hh', 'gp_min', 'gp_sec', 'show_timezone', 'venue_timezone', 'show_venue_id') as $key) {
 		if (array_key_exists($key, $_POST) && !is_scalar($_POST[$key])) $errors[$key] = __('Enter a single value for this field.', 'gigpress');
@@ -107,14 +117,16 @@ function gigpress_show_clock_preview(array $clock, array $raw, ?array $existing)
 			$lines[] = sprintf(__('Site %s', 'gigpress'), $local->setTimezone($site)->format('Y-m-d H:i:s'));
 		}
 	}
+	$saleLines = $clock['sale']['lines'] ?? array();
+	if ($saleLines) $lines = array_merge($lines, $saleLines);
 	$token = '';
-	if ($fields['show_timezone'] !== '' || ($existing['show_timezone'] ?? '') !== '') {
+	if ($saleLines || $fields['show_timezone'] !== '' || ($existing['show_timezone'] ?? '') !== '') {
 		// Changing the venue, either clock, the site setting or the proposed dates requires a new preview.
 		$intent = array(get_current_blog_id(), $existing,
 			(string) ($raw['show_venue_id'] ?? ''), $fields, $site->getName(), $lines);
 		$token = wp_create_nonce('gigpress-time-' . hash('sha256', serialize($intent)));
 	}
-	return array('text' => implode("\n", $lines), 'token' => $token);
+	return array('text' => implode("\n", $lines), 'token' => $token, 'sale_text' => implode("\n", $saleLines));
 }
 
 /** Load only a verified edit target. Copy is an Add with a preselected saved zone. */
@@ -129,8 +141,10 @@ function gigpress_entry_preview(array $raw): array {
 	$errors = array();
 	$existing = gigpress_entry_existing($raw);
 	$clock = gigpress_show_clock($raw, $existing, $errors);
-	if ($errors) return array('text' => reset($errors), 'token' => '');
-	return gigpress_show_clock_preview($clock, $raw, $existing);
+	$choices = $clock['sale']['choices'] ?? array();
+	if ($errors) return array('text' => reset($errors), 'token' => '', 'choices' => $choices,
+		'sale_text' => isset($errors['gp_sale_start']) || isset($errors['gp_sale_end']) || isset($errors['gp_sale_zone']) ? reset($errors) : '');
+	return gigpress_show_clock_preview($clock, $raw, $existing) + array('choices' => $choices);
 }
 
 /** Set both WordPress dates so its site-local parser cannot choose a different occurrence. */
