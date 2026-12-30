@@ -42,6 +42,7 @@ show_timezone VARCHAR(64) NOT NULL DEFAULT '',
 show_publication VARCHAR(12) NOT NULL DEFAULT 'draft',
 show_announcement CHAR(32) NOT NULL DEFAULT '',
 show_announce_at BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
+show_sale_window VARCHAR(160) NOT NULL DEFAULT '',
 PRIMARY KEY  (show_id)
 ) $charset_collate";
 
@@ -220,8 +221,24 @@ function gigpress_db_announcement_columns(bool $install = false): bool {
 	return true;
 }
 
+// The empty value keeps every pre-existing date on the original ticket rules.
+function gigpress_db_sale_column(bool $install = false): bool {
+	global $wpdb;
+	$table = GIGPRESS_SHOWS;
+	$sql = "SHOW COLUMNS FROM " . $table . " WHERE Field = 'show_sale_window'";
+	$column = $wpdb->get_row($sql, ARRAY_A);
+	if ($wpdb->last_error) return false;
+	if (!$column && $install) {
+		if ($wpdb->query("ALTER TABLE " . $table . " ADD COLUMN show_sale_window VARCHAR(160) NOT NULL DEFAULT ''") === false
+			|| gigpress_db_upgrade_should_fail('after_show_sale_window')) return false;
+		$column = $wpdb->get_row($sql, ARRAY_A);
+	}
+	return $column && strtolower($column['Type']) === 'varchar(160)' && $column['Null'] === 'NO'
+		&& $column['Default'] === '' && $column['Extra'] === '';
+}
+
 function gigpress_db_schema_ready(): bool {
-	return gigpress_db_timezone_columns() && gigpress_db_publication_columns() && gigpress_db_announcement_columns();
+	return gigpress_db_timezone_columns() && gigpress_db_publication_columns() && gigpress_db_announcement_columns() && gigpress_db_sale_column();
 }
 
 function gigpress_db_merge_settings($settings) {
@@ -428,7 +445,7 @@ function gigpress_db_bootstrap() {
 		$settings = get_option('gigpress_settings', false);
 		if ($recovery !== false) {
 			if (!is_array($recovery) || ($recovery['format'] ?? null) !== 1 || ($recovery['tables'] ?? null) !== gigpress_owned_tables()
-				|| !is_array($recovery['settings'] ?? null) || !in_array($recovery['settings']['db_version'] ?? null, array('1.6', '1.7', '1.8', GIGPRESS_DB_VERSION), true)) return gigpress_db_block('unsafe_uninstall_metadata');
+				|| !is_array($recovery['settings'] ?? null) || !in_array($recovery['settings']['db_version'] ?? null, array('1.6', '1.7', '1.8', '1.9', GIGPRESS_DB_VERSION), true)) return gigpress_db_block('unsafe_uninstall_metadata');
 			// Only our verified, explicit cleanup journal permits reconstruction.
 			// Shows are dropped first during cleanup, so leftover related records remain safe.
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -491,10 +508,11 @@ function gigpress_db_bootstrap_schema($settings) {
 		'1.6' => array(),
 		'1.7' => array(),
 		'1.8' => array(),
+		'1.9' => array(),
 	);
 	$journal = get_option('gigpress_upgrade_state', false);
 	if ($version === GIGPRESS_DB_VERSION && !gigpress_db_schema_ready()) return gigpress_db_block('schema_unproven');
-	if (is_array($journal) && ($journal['target'] ?? null) === $version && in_array($version, array('1.6', '1.7', '1.8', GIGPRESS_DB_VERSION), true)) {
+	if (is_array($journal) && ($journal['target'] ?? null) === $version && in_array($version, array('1.6', '1.7', '1.8', '1.9', GIGPRESS_DB_VERSION), true)) {
 		// The previous release may also have stopped between the marker and cleanup.
 		if (!gigpress_db_journal_finished($journal, $version, $paths)) return gigpress_db_block('unsafe_metadata');
 		if (!gigpress_db_clear_journal()) return gigpress_db_block('journal_unproven');
@@ -514,7 +532,7 @@ function gigpress_db_bootstrap_schema($settings) {
 		if (!gigpress_db_store_journal($journal)) return gigpress_db_block('journal_unproven');
 	} elseif (!is_array($journal) || ($journal['source'] ?? null) !== $version || !is_array($journal['completed'] ?? null)) {
 		return gigpress_db_block('unsafe_metadata');
-	} elseif (in_array($journal['target'] ?? null, array('1.6', '1.7', '1.8'), true)
+	} elseif (in_array($journal['target'] ?? null, array('1.6', '1.7', '1.8', '1.9'), true)
 		&& version_compare($version, $journal['target'], '<')) {
 		if (!$paths[$version] && !gigpress_db_additive_journal($journal)) {
 			return gigpress_db_block('unsafe_metadata');
@@ -532,7 +550,7 @@ function gigpress_db_bootstrap_schema($settings) {
 	}
 	if (empty($journal['completed']['schema'])) {
 		if (gigpress_db_upgrade_should_fail('before_schema') || !gigpress_db_timezone_columns(true) || !gigpress_db_publication_columns(true)
-			|| !gigpress_db_announcement_columns(true)) return gigpress_db_block('schema_unproven');
+			|| !gigpress_db_announcement_columns(true) || !gigpress_db_sale_column(true)) return gigpress_db_block('schema_unproven');
 		if ($paths[$version]) {
 			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($gp_db);
