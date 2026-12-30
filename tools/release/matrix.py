@@ -53,6 +53,7 @@ INSTALLED_BROWSERS = {
               'mixed date menus and show changes'),
     'visitor': ('visitor-filters.cjs', 'PASS: visitor filters, stable shared links, keyboard recovery '
                 'and exact calendar subscriptions'),
+    'publication': ('publication-tour.cjs', None),
 }
 BUILDER_CHECKS = {
     'public-publishing': (
@@ -653,7 +654,8 @@ def execute(args, env, pins, commit, log):
             with ZipFile(folder / archive) as package:
                 package.extractall(Path(env['COMPAT_RESULT_DIR']) / 'installed')
             evidence.update(sha256=data['sha256'], manifest_sha256=digest(folder / manifest))
-        start = run(*RUN, 'browser-fixture', '--action', 'start', '--case', kind, '--wp', wp, '--php', branch)
+        case = 'visitor' if kind == 'publication' else kind
+        start = run(*RUN, 'browser-fixture', '--action', 'start', '--case', case, '--wp', wp, '--php', branch)
         session = json.loads(start)['session']
         try:
             site = json.loads(Path(session).read_text())
@@ -670,7 +672,13 @@ def execute(args, env, pins, commit, log):
                         'and Undo with and without scripts', 'installed bulk editing browser checks')
                 evidence['bulk_editing_browser'] = True
             script, expected = INSTALLED_BROWSERS[kind]
-            require(run('node', 'tests/compat/' + script, session) == expected, kind + ' browser checks')
+            output = run('node', 'tests/compat/' + script, session)
+            if kind == 'publication':
+                proof = json.loads(output)
+                validate_publication(proof, wp, commit, target, evidence.get('sha256'), evidence.get('manifest_sha256'))
+                evidence['publication_tour'] = proof
+            else:
+                require(output == expected, kind + ' browser checks')
             if kind == 'visitor':
                 # Create the independent shows after the public count checks, then move them on the same site.
                 result = run('node', 'tests/compat/multiple-date-scheduling.cjs', session)
@@ -746,6 +754,27 @@ TOUR_HISTORY = (
 TOUR_CSV_2027 = '6cc6de4c4c4ab05b12dcace9c2f0995fd45c3c84468ce2c3ff8d1429b46f656e'
 
 
+# Friday, July 2, 2027, 10:00 in Vienna. The fixture clock advances during a paged request.
+ANNOUNCEMENT_UTC = 1814515200
+PUBLICATION_STAGES = (
+    ('baseline', -172800, 1, 3), ('draft', -172800, 1, 6), ('edited', -172800, 1, 6),
+    ('pending', -172800, 1, 6), ('old', -86400, 1, 6), ('before', -1, 1, 33),
+    ('due', 0, 31, 33), ('after', 705600, 31, 6), ('move', 705600, 31, 6), ('cancel', 705600, 31, 6),
+)
+
+
+def validate_publication(proof, wp, commit, target, checksum, manifest_checksum):
+    history = [dict(stage=stage, clock=ANNOUNCEMENT_UTC + offset, shows=shows, downloads=downloads,
+                    changes=int(stage in ('move', 'cancel')), cancelled=int(stage == 'cancel'))
+               for stage, offset, shows, downloads in PUBLICATION_STAGES]
+    expected = dict(wordpress=wp, commit=commit, target=target, imported=30, previewed=30, scheduled=30,
+                    deadline=ANNOUNCEMENT_UTC, history=history)
+    if target:
+        expected.update(sha256=checksum, manifest_sha256=manifest_checksum)
+    require(json.dumps(proof, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            'incomplete installed publication journey for ' + wp)
+
+
 def validate_calendar_upgrade(sites, source, target, wp, php, checksum, manifest_checksum):
     counts = dict(upcoming=26, all=26, stable=26, filtered=26, distinct=78, reads=24)
     require(isinstance(sites, list) and all(isinstance(s, dict) for s in sites)
@@ -804,6 +833,8 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                 for workflow in ADMIN_CHECKS:
                     require(row.get(workflow + '_browser') is True,
                             'missing installed ' + workflow.replace('_', ' ') + ' browser evidence')
+            if kind == 'publication':
+                validate_publication(row.get('publication_tour'), wp, commit, target, checksum, manifest_checksum)
             require(row.get(kind + '_browser') is True and row.get('wordpress') == wp
                     and row.get('php') == pins[branch]['php'] and row.get('sha256') == checksum
                     and row.get('manifest_sha256') == manifest_checksum, 'missing installed ' + kind + ' evidence')

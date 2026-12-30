@@ -115,6 +115,13 @@ def passing_report(commit, checksum, manifest_checksum):
             row['mapping_assertions'] = 61
         if kind in matrix.INSTALLED_BROWSERS:
             row[kind + '_browser'] = True
+            if kind == 'publication':
+                row['publication_tour'] = dict(wordpress=params[0], commit=commit, target=target,
+                    imported=30, previewed=30, scheduled=30, deadline=1814515200,
+                    sha256=checksum, manifest_sha256=manifest_checksum, history=[
+                        dict(stage=stage, clock=1814515200 + offset, shows=shows, downloads=downloads,
+                             changes=int(stage in ('move', 'cancel')), cancelled=int(stage == 'cancel'))
+                        for stage, offset, shows, downloads in matrix.PUBLICATION_STAGES])
             if kind == 'visitor':
                 row['show_management_browser'] = True
                 row['bulk_editing_browser'] = True
@@ -188,7 +195,7 @@ class FixtureTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output, patch.object(matrix, 'resolve', return_value=pins), \
                 patch.object(matrix, 'execute', return_value={}) as run:
             matrix.run_matrix(Path(output), 'test', None, None, None, 2, fixtures_only=True)
-            self.assertEqual(run.call_count, 8)
+            self.assertEqual(run.call_count, 10)
             report = json.loads((Path(output) / 'compatibility.json').read_text())
             self.assertEqual(report['status'], 'FAIL')
             self.assertTrue(all(r['status'] == 'PASS' for r in report['results']))
@@ -197,7 +204,7 @@ class FixtureTest(unittest.TestCase):
 
     def test_browser_failure_fails_the_linux_fixture_job(self):
         def fail_browser(args, *_):
-            if args[0] in ('calendar', 'visitor'):
+            if args[0] in ('calendar', 'visitor', 'publication'):
                 raise ValueError('browser failure')
             return {}
 
@@ -207,7 +214,8 @@ class FixtureTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'fixture checks failed'):
                 matrix.run_matrix(Path(output), 'test', None, None, None, 2, fixtures_only=True)
             report = json.loads((Path(output) / 'compatibility.json').read_text())
-            self.assertCountEqual(report['failed'], ['calendar-builder', 'visitor-7.0.9', 'visitor-7.1.5'])
+            self.assertCountEqual(report['failed'], ['calendar-builder', 'visitor-7.0.9', 'visitor-7.1.5',
+                                                     'publication-7.0.9', 'publication-7.1.5'])
             self.assertFalse(report['missing'])
 
     def test_fixture_failure_keeps_browser_cause_before_long_trace(self):
@@ -279,7 +287,9 @@ class ReleaseTest(unittest.TestCase):
 
     def test_inventory(self):
         jobs = matrix.inventory()
-        self.assertEqual(len(jobs), 129)
+        self.assertEqual(len(jobs), 131)
+        self.assertEqual({name for name, row in jobs.items() if row[0] == 'publication'},
+                         {'publication-7.0.9', 'publication-7.1.5'})
         self.assertEqual({name for name, row in jobs.items() if row[0] == 'visitor'},
                          {'visitor-7.0.9', 'visitor-7.1.5'})
         self.assertEqual({name for name, row in jobs.items() if row[0] == 'block'}, {'block-7.0.9', 'block-7.1.5'})

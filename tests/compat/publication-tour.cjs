@@ -94,7 +94,9 @@ async function preview(page, publisher, visitor, data) {
     assert.match(response.headers()['cache-control'], /no-store/i);
     assert.match(response.headers()['x-robots-tag'], /noindex/);
     const panel = page.locator('.gp-draft-preview');
-    assert.deepEqual(await panel.locator('tr.gigpress-row').evaluateAll(rows => rows.map(r => +r.dataset.showId)), data.ids);
+    const previewIds = await panel.locator('tr.gigpress-row').evaluateAll(rows => rows.map(r => +r.dataset.showId));
+    assert.deepEqual(previewIds, data.ids);
+    data.previewed = previewIds.length;
     assert.equal(await panel.locator('script, img, form, .gigpress-calendar-actions, .gigpress-table a[href]').count(), 0);
     const text = await panel.innerText();
     for (const row of dates) assert.ok(text.includes(row.room), row.room);
@@ -140,6 +142,10 @@ async function schedule(page, data) {
     assert.match(await panel.innerText(), /Selected 30 · Included 30 · Skipped 0/);
     await press(page, 'Schedule 30 shows');
     assert.equal(await panel.locator('h1').innerText(), 'Announcement scheduled');
+    const scheduled = fixture('snapshot').rows.filter(row => row.show_publication === 'scheduled');
+    assert.deepEqual(idsOf(scheduled), data.ids);
+    assert.ok(scheduled.every(row => Number(row.show_announce_at) === utc('2027-07-01T08:00:00Z')));
+    data.scheduled = scheduled.length;
     await open(data.ids[0]);
     await press(page, 'Change show #' + data.ids[3]);
     await page.selectOption('[name="gp_modes[show_venue_id]"]', 'set');
@@ -196,7 +202,7 @@ async function publicChanges(page, data, observe) {
 function proof(history, data) {
     const target = process.env.GIGPRESS_TARGET || '';
     const candidate = { wordpress: session.wp, commit: session.source_revision, target,
-        imported: data.ids.length, deadline: due, history };
+        imported: data.ids.length, previewed: data.previewed, scheduled: data.scheduled, deadline: due, history };
     if (target) {
         assert.match(target, /^\d+\.\d+\.\d+$/);
         const digest = suffix => require('node:crypto').createHash('sha256')

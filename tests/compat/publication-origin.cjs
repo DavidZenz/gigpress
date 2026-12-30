@@ -140,6 +140,7 @@ async function downloads(visitor, data, stage, expected, upcoming) {
         const active = upcoming.get(id);
         if (active) assert.ok(isDeepStrictEqual(events.get(active.uid), active.event), 'individual calendar #' + id);
     }
+    return checks.size;
 }
 
 // Read the actual body as well as asking the origin to revalidate. A 304 alone cannot prove membership.
@@ -192,15 +193,15 @@ function observer(visitor, data, clients) {
         for (const [route, events] of Object.entries(calendars)) {
             next[route] = compare(events, route, state, expected, identities?.[route]);
         }
-        await downloads(visitor, data, stage, expected, next.upcoming);
+        const files = await downloads(visitor, data, stage, expected, next.upcoming);
         await listings(visitor, data, stage, expected);
         assert.deepEqual(await visitor.context().cookies(), []);
         const revised = [...next.filtered].filter(([id, row]) =>
             identities?.filtered.has(id)
             && identities.filtered.get(id).event.sequence !== row.event.sequence);
         assert.equal(revised.length, Number(['move', 'cancel'].includes(stage)));
-        history.push({stage, shows: expected.size, changes: revised.length,
-            cancelled: [...expected.values()].filter(row => row.status === 'cancelled').length});
+        history.push({stage, clock: state.clock, shows: next.filtered.size, downloads: files, changes: revised.length,
+            cancelled: [...next.filtered.values()].filter(row => row.event.status === 'CANCELLED').length});
         if (clients) await clients.observe(stage, [...expected].map(([id, row]) => ({
             artist, room: row.room, start: row.start, end: row.end, status: row.status,
             sequence: next.filtered.get(id).event.sequence

@@ -38,7 +38,7 @@ def verify(matrix, reports):
             'Missing candidate identity')
     validate(matrix, matrix['commit'], matrix['sha256'], matrix['manifest_sha256'],
              rehearsal=matrix['version'] if matrix['purpose'] == 'rehearsal' else None)
-    jobs = {row['wordpress']: row['publication'] for row in matrix['results']
+    jobs = {row['wordpress']: row['publication_tour'] for row in matrix['results']
             if row['name'].startswith('publication-')}
     require(set(jobs) == set(FLOOR.values()) and len(reports) == len(jobs),
             'Expected one installed publication job and reader report per WordPress line')
