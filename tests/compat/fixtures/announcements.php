@@ -2,7 +2,7 @@
 /** Only browser-bootstrap.php in the owned, loopback-only test stack can move this clock. */
 function gigpress_browser_announcements(string $step): array {
     global $wpdb;
-    $dates = array('seed' => '2027-01-02 09:00:00', 'old' => '2027-07-01 08:00:00',
+    $dates = array('prepare' => '2027-06-30 08:00:00', 'seed' => '2027-01-02 09:00:00', 'old' => '2027-07-01 08:00:00',
         'before' => '2027-07-02 07:59:59', 'due' => '2027-07-02 08:00:00', 'after' => '2027-07-10 12:00:00');
     if ($step === 'cross') {
         if (GIGPRESS_REQUEST_TIME !== strtotime($dates['before'] . ' UTC')) throw new RuntimeException('Unexpected starting instant.');
@@ -33,7 +33,7 @@ function gigpress_browser_announcements(string $step): array {
     }
     $at = strtotime($dates[$step] . ' UTC');
     if (!file_put_contents('/tmp/gigpress-fixture-second', (string) $at, LOCK_EX)) throw new RuntimeException('Test clock unavailable.');
-    if ($step !== 'seed') {
+    if ($step !== 'seed' && $step !== 'prepare') {
         if ($step === 'old') update_option('timezone_string', 'Pacific/Auckland');
         return compact('at');
     }
@@ -66,6 +66,10 @@ PHP;
         if ($wpdb->insert($table, $values) !== 1) throw new RuntimeException('Cannot create announcement fixture.');
         return (int) $wpdb->insert_id;
     };
+    if ($step === 'prepare') {
+        require_once __DIR__ . '/publication-tour.php';
+        return gigpress_browser_publication_controls($add, $at);
+    }
     $marker = 'Embargo ' . wp_generate_password(8, false);
     $artist = $add(GIGPRESS_ARTISTS, array('artist_name' => $marker, 'artist_alpha' => strtolower($marker)));
     update_option('gigpress_fixture_announcement_artist', $artist, false);
