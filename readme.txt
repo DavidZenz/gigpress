@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.9.0
+Stable tag: 2.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,6 +17,7 @@ GigPress lets musicians, venues and performers publish a live schedule from Word
 David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpress) of Derek Hogue's original plugin. The original project was discontinued and its [WordPress.org listing](https://wordpress.org/plugins/gigpress/) closed on December 27, 2022. Get updates from [GitHub Releases](https://github.com/DavidZenz/gigpress/releases/latest).
 
 * Manage artists, venues, tours, and shows from the WordPress admin, then reuse those details for future events.
+* Prepare and preview drafts privately. Publish selected dates together or schedule a shared announcement.
 * Search across the schedule and review bulk edits or date changes for selected performances.
 * Schedule up to 100 independent performances from a list of dates or a weekly pattern.
 * Set optional venue and show timezones, preview the local clock and publish the correct calendar time.
@@ -31,6 +32,15 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.10.0 =
+
+* Save shows as drafts, copy a booking to a new draft and preview selected dates privately. Publishing a show leaves its linked WordPress post unchanged.
+* Filter shows by Drafts, Scheduled or Published independently of sold-out or cancelled status. Review the exact dates before publishing a selection.
+* Announce a tour at one instant across timezones. Correct a scheduled show, postpone the group or cancel the announcement while keeping the performances private. Fresh requests see the dates at the deadline without waiting for WP-Cron.
+* Import CSV rows as drafts by default. Publishers can choose immediate publication before uploading. Both the 23-column and 24-column exports include public shows only.
+* Check GigPress → Settings → Permissions after upgrading. Public changes require both GigPress access and the WordPress publish_posts capability.
+* Back up your files and database before updating from 2.9.0 under Plugins or Network Admin → Plugins. Existing shows keep their visibility, times and calendar identities. Pending import reviews can only create drafts.
 
 = 2.9.0 =
 
@@ -132,7 +142,7 @@ See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/chang
 1. Check for WordPress 7.0+ and PHP 8.3+. Back up an existing installation, including the database and theme overrides.
 2. Download the `gigpress-<version>.zip` asset from [GitHub Releases](https://github.com/DavidZenz/gigpress/releases/latest).
 3. Open **Plugins → Add Plugin → Upload Plugin**, select the ZIP and install it. Activate GigPress. When updating, replace the existing copy in the same `gigpress` directory.
-4. Open **GigPress → Add a show** and save a future date with an artist and venue.
+4. Open **GigPress → Add a show** and enter a future date with an artist and venue. Choose **Save draft** to work privately or **Publish now** to display the show.
 5. Add `[gigpress_shows]` to a page or post and preview your listing.
 
 == Frequently Asked Questions ==
@@ -151,9 +161,15 @@ GigPress requires WordPress 7.0 or newer and PHP 8.3 or newer.
 
 = Do I need to change existing shows after updating? =
 
-No. Existing shows follow the timezone under Settings → General, including a manual offset. Set an optional default in GigPress → Venues. When adding a show, enter the date and time printed on the ticket, choose the timezone and select Preview time. When editing or copying a show, choose Use venue default to apply a new default.
+No. Public shows stay public and shows in Trash stay there. Each show keeps its timezone. Shows using site time follow Settings → General, including a manual offset. Set an optional default in GigPress → Venues. When adding a show, enter the date and time printed on the ticket, choose the timezone and select Preview time. When editing or copying a show, choose Use venue default to apply a new default.
 
 A show with a named timezone stays upcoming through its last day in that timezone. Site-time shows keep the existing 11:00 UTC rollover. Calendar apps can display the same performance in the subscriber’s timezone. See the [timezone guide](https://github.com/DavidZenz/gigpress#choose-the-timezone-for-a-show).
+
+= Who can publish or schedule shows? =
+
+Anyone with GigPress access can prepare drafts. Public changes also require the WordPress publish_posts capability. Review the access level under GigPress → Settings → Permissions.
+
+In GigPress → Shows, filter by Drafts and select the dates to preview. A publisher can release them immediately or [schedule an announcement](https://github.com/DavidZenz/gigpress#schedule-an-announcement). Check the timezone and exact instant before confirming. The shows keep their own local performance times. Cached pages and calendar apps may update later.
 
 = How do I manage several shows at once? =
 
@@ -185,11 +201,11 @@ Visitors can narrow your selection, choose Apply filters and share the resulting
 
 = Can I import shows from another GigPress site? =
 
-Yes. Export the shows as CSV and import the file on the destination site. Use Download CSV with timezones to keep named choices. Its 24th column, Show timezone, takes a name such as Europe/Vienna or the lowercase value site for the destination site's own time. The original 23-column format uses site time. Keep the headers of the chosen template in order. Each file can contain up to 5,000 shows and must fit within both the 2 MB limit and your site's upload limit.
+Yes. Exports exclude drafts and shows awaiting announcement. Export the public shows as CSV and import the file on the destination site. Use Download CSV with timezones to keep named choices. Its 24th column, Show timezone, takes a name such as Europe/Vienna or the lowercase value site for the destination site's own time. The original 23-column format uses site time. Keep the headers of the chosen template in order. Each file can contain up to 5,000 shows and must fit within both the 2 MB limit and your site's upload limit.
 
 For a different layout, choose **Map custom CSV**. Check the separator, match the columns and choose a date format. Map Show timezone to keep named choices. Existing mappings without this field use site time. Save the mapping as a private profile to reuse it on this site.
 
-On either import path, select the Ready rows you want. Download the problem report to review conflicts and correct the source file. GigPress checks for duplicates and conflicts again at confirmation and leaves matching shows unchanged. Correct skipped rows in the source CSV and preview them again. Reviews expire after 15 minutes. On Multisite, each site keeps its own pending review for each user.
+Each upload starts with **Import as drafts**. To publish on confirmation, a publisher must choose **Publish immediately** before uploading. On either import path, select the Ready rows you want. Download the problem report to review conflicts and correct the source file. GigPress checks for duplicates and conflicts again at confirmation and leaves matching shows unchanged. Correct skipped rows in the source CSV and preview them again. Reviews expire after 15 minutes. On Multisite, each site keeps its own pending review for each user.
 
 = Can I customize the show listing? =
 

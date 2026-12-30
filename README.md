@@ -8,7 +8,7 @@ Under **Assets**, choose `gigpress-<version>.zip` for WordPress. The matching `.
 
 **Requires WordPress 7.0+ and PHP 8.3+.** Tested through WordPress 7.1.
 
-**New in 2.9.0** · [Choose a show timezone](#choose-the-timezone-for-a-show) · [Check public show times](#what-time-will-visitors-see) · [Transfer timezones by CSV](#move-shows-with-csv) · [Share calendars](#share-a-calendar-or-rss-feed)
+**New in 2.10.0** · [Save a draft](#save-a-draft-and-publish-a-show) · [Preview and publish dates](#preview-and-publish-selected-drafts) · [Schedule an announcement](#schedule-an-announcement) · [Import a tour privately](#move-shows-with-csv)
 
 **Manage a tour** · [Draft and publish a show](#save-a-draft-and-publish-a-show) · [Preview a tour](#preview-and-publish-selected-drafts) · [Find and select shows](#find-and-select-shows-in-the-admin-screen) · [Edit several shows](#edit-several-shows-at-once) · [Schedule multiple dates](#schedule-several-dates-at-once) · [Reschedule shows](#reschedule-existing-shows)
 
@@ -41,7 +41,7 @@ Before installation, GigPress checks the release, manifest, ZIP size and SHA-256
 
 Open **GigPress → Add a show**. Select or create an artist and venue and choose a future date. You can also add a tour, ticket link, price, admission details, notes or a related WordPress post.
 
-In 2.9.0, saving makes the show public. If you see **Save draft** and **Publish now**, [check the publication options](#save-a-draft-and-publish-a-show) before sharing the listing.
+Choose **Save draft** to work privately with your team. A [publisher](#who-can-publish) can choose **Publish now** to make the show visible immediately.
 
 If you move shows to Trash by mistake, choose **Undo** in the confirmation notice. Each show returns with its original visibility and status, including sold out or cancelled. Undo links from before 2.7.1 lack that history. If you used one before updating, check the affected shows in **GigPress → Shows**.
 
@@ -62,7 +62,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 ### Save a draft and publish a show
 
-**In development for 2.10.0.** The current 2.9.0 release makes a new show public when you save it. After the upgrade, existing public shows stay public and shows in Trash stay there.
+When upgrading from 2.9.0, existing public shows stay public and shows in Trash stay there.
 
 1. In **GigPress → Add a show**, enter the date, artist and venue. Choose **Save draft** to work privately with your team. A saved show draft stays available until someone changes it or moves it to Trash.
 2. Open **GigPress → Shows**, set **Publication** to **Drafts** and choose **Apply filters**. Anyone with GigPress access can edit it. Visitors cannot see it in listings, search choices, related shows, event metadata, feeds or calendar downloads.
@@ -82,7 +82,7 @@ The same permissions apply to changes that affect public shows, including edits 
 
 ### Preview and publish selected drafts
 
-**In development for 2.10.0.** To reuse a booking, open **GigPress → Shows** and choose **Copy as draft** on its row. The new form starts with the original performance details, including status, local time and timezone. Check the date and status before saving. Opening the form creates nothing. The first save always creates a separate draft, even for publishers. It has its own show ID and no linked post. The copy creates no article and never reuses the original calendar event.
+To reuse a booking, open **GigPress → Shows** and choose **Copy as draft** on its row. The new form starts with the original performance details, including status, local time and timezone. Check the date and status before saving. Opening the form creates nothing. The first save always creates a separate draft, even for publishers. It has its own show ID and no linked post. The copy creates no article and never reuses the original calendar event.
 
 1. Choose **Drafts** under **Publication**, filter by tour and check the dates you want. You can select dates across pages. Choose **Review selection** to check the full list.
 2. Choose **Preview selected drafts**. The private page shows those dates in the listing layout with links and subscriptions disabled. Only your signed-in session can open this preview. To have a teammate check it, ask them to select the same drafts in Shows.
@@ -91,7 +91,7 @@ The same permissions apply to changes that affect public shows, including edits 
 
 ### Schedule an announcement
 
-**In development for 2.10.0.** A [publisher](#who-can-publish) can announce one draft or an entire tour at the same instant. Each show keeps its own performance date, local time and timezone. Linked posts have their own publication settings.
+A [publisher](#who-can-publish) can announce one draft or an entire tour at the same instant. Each show keeps its own performance date, local time and timezone. Linked posts have their own publication settings.
 
 1. In **GigPress → Shows**, filter **Publication** by **Drafts**. Check the dates, across pages if needed, and choose **Schedule announcement**.
 2. Enter a future date and time. The timezone starts with the WordPress site setting. Choose another zone if needed. If the clocks skip that time, choose a different time. If it occurs twice, choose the occurrence by its UTC offset.
@@ -116,7 +116,7 @@ Existing shows keep following the timezone under **Settings → General**, inclu
 3. Choose **Preview time** to check the local offset, UTC and the time at your site. For example, on July 15, 2027, 20:00 in New York is midnight UTC on July 16 and 02:00 in Vienna. For a multi-day show, check both dates. If a clock change skips or repeats a time, choose an unambiguous time before saving.
 4. Save the show. A new related post scheduled for a timed show uses that instant. Changing the show later leaves the existing post alone.
 
-**Edit** and **Copy** (**Copy as draft** in 2.10.0) start with the saved timezone, even if you switch venues. To apply a different venue’s timezone, choose **Use venue default** again. Changing a timezone keeps the local date and clock. Changing a venue default leaves existing shows alone. To follow future changes to the site timezone, choose **WordPress site time**.
+**Edit** and **Copy as draft** start with the saved timezone, even if you switch venues. To apply a different venue’s timezone, choose **Use venue default** again. Changing a timezone keeps the local date and clock. Changing a venue default leaves existing shows alone. To follow future changes to the site timezone, choose **WordPress site time**.
 
 **Not specified** keeps the event date-only. Use `00:00:00` for midnight. GigPress reserves `00:00:01` for an unspecified time.
 
@@ -142,7 +142,7 @@ Open **Add a show → Schedule history** for your private results on this site f
 Open **GigPress → Shows**. Choose **All**, **Upcoming** or **Past**. The numbers next to these choices cover the whole schedule. The matching count reflects your filters. Shows in Trash stay out of both counts.
 
 - Search for text in an artist, venue, city or tour name. Enter a show number such as `#123` for one performance. Choose **All** if you are unsure of the date.
-- In 2.10.0, use **Publication** to show **All**, **Drafts** or **Published**. Combine it with a performance status to find, for example, sold-out drafts.
+- Use **Publication** to show **All**, **Drafts**, **Scheduled** or **Published**. Combine it with a performance status to find, for example, sold-out drafts.
 - Use **From**, **Through** or both. A multi-day show appears if any day overlaps the range. Check one or more statuses, or leave them unchecked to include every status.
 - Expand **Artists, tours and venues**. Choose up to 25 names per group. For example, two artists and one venue find shows by either artist at that venue. With JavaScript off, enter a name in a group and choose **Apply filters** to narrow the choices.
 - Choose **Apply filters** after changing the search, dates, status, names, order or page size. **Reset filters** keeps the current scope, order and page size.
@@ -294,9 +294,9 @@ These feeds are public even if you hide the subscription links. The existing upc
 
 Under **GigPress → Import/Export**, download the blank template or export existing shows. You can filter the export by artist, tour and date.
 
-**In development for 2.10.0.** Both export formats contain public shows only. The summary counts matching drafts and scheduled shows excluded from the file. If all dates are private, choose the blank template to start a new file.
+Both export formats contain public shows only. The summary counts matching drafts and scheduled shows excluded from the file. If all dates are private, choose the blank template to start a new file.
 
-Both import paths start with **Import as drafts**. Select **Import selected rows as drafts** after checking the preview. To make the dates public on confirmation, a publisher must choose **Publish immediately** before uploading, then **Import and publish selected rows**. To switch modes during review, cancel and upload again. A review started before upgrading can only create drafts. On 2.9.0, confirmed imports go public immediately.
+Both import paths start with **Import as drafts**. Select **Import selected rows as drafts** after checking the preview. To make the dates public on confirmation, a publisher must choose **Publish immediately** before uploading, then **Import and publish selected rows**. To switch modes during review, cancel and upload again. A review started before upgrading can only create drafts.
 
 Save the file as UTF-8. Each file can contain up to 5,000 shows and must fit within both 2 MB and the site’s upload limit. Repeat the header in each file if you split a schedule. Import spreadsheet columns as text to preserve leading zeroes, phone numbers and literal values.
 
@@ -336,7 +336,7 @@ Both import paths start with every **Ready** row selected. Clear individual boxe
 | Conflict | Compare venue details or the two show timezones. A different zone for the same artist, venue, date and local time needs review. Correct the source or edit the existing show. |
 | Invalid | Fix the indicated field or check the mapping and date format. |
 
-When there are problems, use **Download correction CSV** during review or on the import results screen. The report lists source row numbers, fields, reasons and next steps. Correct the original schedule and retry the affected rows. Each new upload in 2.10.0 starts with drafts, even with a saved mapping. Matching shows keep their details and visibility. To publish an existing draft, use [Shows](#preview-and-publish-selected-drafts).
+When there are problems, use **Download correction CSV** during review or on the import results screen. The report lists source row numbers, fields, reasons and next steps. Correct the original schedule and retry the affected rows. Each new upload starts with drafts, even with a saved mapping. Matching shows keep their details and visibility. To publish an existing draft, use [Shows](#preview-and-publish-selected-drafts).
 
 A review lasts 15 minutes. A new upload replaces it. The custom source stays private to your account and site until confirmation, cancellation or expiry. After import, the separate correction report is available for 15 minutes. Download it before leaving the results screen.
 

@@ -2,6 +2,15 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.10.0 =
+
+* Save shows as drafts, copy a booking to a new draft and preview selected dates privately. Publishing a show leaves its linked WordPress post unchanged.
+* Filter shows by Drafts, Scheduled or Published independently of sold-out or cancelled status. Review the exact dates before publishing a selection.
+* Announce a tour at one instant across timezones. Correct a scheduled show, postpone the group or cancel the announcement while keeping the performances private. Fresh requests see the dates at the deadline without waiting for WP-Cron.
+* Import CSV rows as drafts by default. Publishers can choose immediate publication before uploading. Both the 23-column and 24-column exports include public shows only.
+* Check GigPress → Settings → Permissions after upgrading. Public changes require both GigPress access and the WordPress publish_posts capability.
+* Back up your files and database before updating from 2.9.0 under Plugins or Network Admin → Plugins. Existing shows keep their visibility, times and calendar identities. Pending import reviews can only create drafts.
+
 = 2.9.0 =
 
 * Set a default timezone for a venue or choose one for an individual show. Existing shows keep using WordPress site time until you change them. Changing a venue default leaves saved performances alone.
