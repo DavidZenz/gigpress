@@ -4,12 +4,12 @@ milestone: v2.10.0
 milestone_name: Show Drafts and Scheduled Announcements
 current_phase: 32
 current_phase_name: Publication Integrity and Release Qualification
-status: Ready to discuss Phase 32
-stopped_at: Phase 31 complete, ready to discuss Phase 32
-last_updated: "2026-12-30T09:10:03Z"
+status: Ready to plan Phase 32
+stopped_at: Phase 32 context gathered
+last_updated: "2026-12-30T10:10:14.401Z"
 last_activity: 2026-12-30
 last_activity_desc: Verified all five scheduled announcement requirements, both prior phases and all 129 compatibility jobs.
-state_head: 0ec61326e4823d8c95a6ba5e54de4c2831dec4ae
+state_head: 752ea8f87c210c108cdc52a2cc42cc8dcc3c088b
 progress:
   total_phases: 4
   completed_phases: 3
@@ -26,7 +26,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — [Phase 31 passed all four criteria](phases/31-scheduled-announcements/31-VERIFICATION.md). The next discussion covers [Phase 32](ROADMAP.md#phase-32-publication-integrity-and-release-qualification). Eighteen of the [23 requirements](REQUIREMENTS.md) are complete.
+**Current focus** — [Phase 31 passed all four criteria](phases/31-scheduled-announcements/31-VERIFICATION.md). [Phase 32](phases/32-publication-integrity-and-release-qualification/32-CONTEXT.md) is ready to plan. Eighteen of the [23 requirements](REQUIREMENTS.md) are complete.
 
 ## Current Position
 
@@ -34,7 +34,7 @@ Phase: 32 — Publication Integrity and Release Qualification
 Total Phases: 4
 Plan: Not started
 Progress: [████████░░] 75%
-Status: Ready to discuss
+Status: Ready to plan
 Last activity: 2026-12-30 — Verified scheduled announcements and completed Phase 31.
 
 ## Accumulated Context
@@ -45,8 +45,8 @@ The [local rehearsal](phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md) pa
 
 ## Session Continuity
 
-Last Date: 2026-12-30T09:10:03Z
-Stopped At: Phase 31 complete, ready to discuss Phase 32
-Resume File: .planning/phases/31-scheduled-announcements/31-HANDOFF.md
+Last Date: 2026-12-30T10:10:14.245Z
+Stopped At: Phase 32 context gathered
+Resume File: .planning/phases/32-publication-integrity-and-release-qualification/32-CONTEXT.md
 
-Start with `/gsd:discuss-phase 32` and the [handoff](phases/31-scheduled-announcements/31-HANDOFF.md). Phase 32 qualifies the complete private tour journey, public output, client refreshes and upgrades. Keep the existing [release and approval process](../docs/releasing.md).
+Start with `/gsd:plan-phase 32` and the [handoff](phases/31-scheduled-announcements/31-HANDOFF.md). Phase 32 qualifies the complete private tour journey, public output, client refreshes and upgrades. Keep the existing [release and approval process](../docs/releasing.md).
