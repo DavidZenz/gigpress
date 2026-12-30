@@ -150,7 +150,7 @@ function gigpress_add() {
 		}
 	}
 	if ($copy) {
-		unset($state['show_id'], $state['show_publication']);
+		unset($state['show_id'], $state['show_publication'], $state['show_announcement'], $state['show_announce_at']);
 		$state['show_related'] = '0';
 	}
 	// Use the stored version displayed in this form, never the submitted publication state.

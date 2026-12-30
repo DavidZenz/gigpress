@@ -841,6 +841,7 @@ function gigpress_trash_tour_operation() {
 	check_admin_referer('gigpress-action');
 	if (!gigpress_shared_write_allowed()) return false;
 	if (!gigpress_require_database_ready()) return false;
+	if (gigpress_has_scheduled_shows('tour', $tour_id)) return gigpress_scheduled_notice();
 	$show_ids = array_map('absint', (array) $wpdb->get_col($wpdb->prepare('SELECT show_id FROM ' . GIGPRESS_SHOWS . ' WHERE show_tour_id = %d', $tour_id)));
 	$restore_map = get_option('gigpress_tour_restore_map', array());
 	$restore_map = is_array($restore_map) ? $restore_map : array();
@@ -1059,6 +1060,9 @@ function gigpress_undo_operation($type) {
 		$restore_map = get_option('gigpress_tour_restore_map', array());
 		$restore_map = is_array($restore_map) ? $restore_map : array();
 		$owned_shows = isset($restore_map[$tour_id]) && is_array($restore_map[$tour_id]) ? $restore_map[$tour_id] : array();
+		foreach ($owned_shows as $id => $owner) {
+			if ((int) $owner === $tour_id && gigpress_has_scheduled_shows('show', absint($id))) return gigpress_scheduled_notice();
+		}
 		$pending_shows = $owned_shows;
 		$restored = 0;
 		$skipped = 0;

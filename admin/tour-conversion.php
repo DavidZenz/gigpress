@@ -5,6 +5,7 @@
 function gigpress_tour_reference(array $row): array {
 	$ref = array('artist_id' => (int) $row['show_artist_id'], 'tour_id' => (int) $row['show_tour_id']);
 	if ($row['show_publication'] !== 'published') $ref['publication'] = $row['show_publication'];
+	if (!empty($row['show_announcement'])) $ref['announcement'] = $row['show_announcement'];
 	return $ref;
 }
 
@@ -15,8 +16,8 @@ function gigpress_tour_conversion_preview(array $tour_ids) {
 	$preview = array();
 	foreach ($ids as $tour_id) {
 		$tour = $wpdb->get_row($wpdb->prepare('SELECT tour_id, tour_name, tour_status, tour_staged FROM ' . GIGPRESS_TOURS . ' WHERE tour_id = %d', $tour_id), ARRAY_A);
-		if (!$tour || $tour['tour_status'] !== 'active') continue;
-		$shows = $wpdb->get_results($wpdb->prepare('SELECT show_id, show_artist_id, show_tour_id, show_status, show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_tour_id = %d ORDER BY show_id', $tour_id), ARRAY_A);
+		if (!$tour || $tour['tour_status'] !== 'active' || gigpress_has_scheduled_shows('tour', $tour_id)) continue;
+		$shows = $wpdb->get_results($wpdb->prepare('SELECT show_id, show_artist_id, show_tour_id, show_status, show_publication, show_announcement FROM ' . GIGPRESS_SHOWS . ' WHERE show_tour_id = %d ORDER BY show_id', $tour_id), ARRAY_A);
 		$active = 0; $trashed = 0; $snapshot = array();
 		foreach ((array) $shows as $show) {
 			if ($show['show_status'] === 'deleted') $trashed++;
@@ -185,7 +186,7 @@ function gigpress_tour_conversion_source_engine(): array {
 
 function gigpress_tour_conversion_current_show($show_id) {
 	global $wpdb;
-	$row = $wpdb->get_row($wpdb->prepare('SELECT show_artist_id, show_tour_id, show_publication FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $show_id), ARRAY_A);
+	$row = $wpdb->get_row($wpdb->prepare('SELECT show_artist_id, show_tour_id, show_publication, show_announcement FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', $show_id), ARRAY_A);
 	return $row ? gigpress_tour_reference($row) : null;
 }
 
@@ -205,6 +206,8 @@ function gigpress_tour_conversion_process_tour($intent, $tour) {
 	global $wpdb;
 	if (!gigpress_can_publish_shows()) return array('status' => 'failed', 'stage' => 'access', 'reason' => 'not_authorized');
 	$tour_id = (int) $tour['tour_id'];
+	if (gigpress_has_scheduled_shows('tour', $tour_id)) return array('status' => 'failed', 'stage' => 'source-check',
+		'reason' => 'scheduled_show', 'tour_id' => $tour_id);
 	if (!gigpress_tour_conversion_lock_refresh()) return array('status' => 'failed', 'stage' => 'lock', 'reason' => 'conversion_lock_lost', 'tour_id' => $tour_id);
 	$GLOBALS['gigpress_tour_conversion_current_tour'] = $tour_id;
 	$key = gigpress_tour_conversion_journal_key($intent['token'], $tour_id);

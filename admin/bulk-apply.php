@@ -63,9 +63,12 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 }
 
 /** The row was read FOR UPDATE. Verify the entire result, rolling back just this row on a mismatch. */
-function gigpress_bulk_write(int $id, array $show, array $changes, bool $publish = false): bool {
+function gigpress_bulk_write(int $id, array $show, array $changes, bool $publish = false, ?string $revision = null): bool {
 	global $wpdb;
-	if (!gigpress_can_change_show($show)) throw new RuntimeException('publication_denied');
+	if ($revision !== null) {
+		if ($publish || !gigpress_announcement_allowed() || $show['show_announcement'] !== $revision
+			|| gigpress_effective_publication($show, time()) !== 'scheduled') throw new RuntimeException('unreviewed_change');
+	} elseif (!gigpress_can_change_show($show)) throw new RuntimeException('publication_denied');
 	if ($publish) {
 		if (!gigpress_can_publish_shows() || $show['show_publication'] !== 'draft' || $show['show_status'] === 'deleted'
 			|| $changes !== array('show_publication' => 'published')) throw new RuntimeException('invalid_publication');
@@ -81,6 +84,10 @@ function gigpress_bulk_write(int $id, array $show, array $changes, bool $publish
 	$parameters[] = gigpress_uninstall_lock_name();
 	$sql = 'UPDATE ' . GIGPRESS_SHOWS . ' SET ' . implode(', ', $set)
 		. ' WHERE `show_id` = %d AND IS_USED_LOCK(%s) = CONNECTION_ID()';
+	if ($revision !== null) {
+		$sql .= " AND CAST(show_publication AS BINARY) = 'scheduled' AND show_announcement = %s AND show_status != 'deleted'";
+		$parameters[] = $revision;
+	}
 	if ($publish) $sql .= " AND CAST(show_publication AS BINARY) = 'draft' AND show_status != 'deleted'";
 	gigpress_permanent_query('SAVEPOINT gigpress_bulk_row');
 	$written = $wpdb->query($wpdb->prepare($sql, $parameters));

@@ -114,7 +114,7 @@ function gigpress_announcement_confirm(array $record): array|WP_Error {
 	return gigpress_bulk_transaction($record, static function ($review, $report) {
 		gigpress_announcement_assert_pending($review);
 		$ids = $review['members'];
-		$data = gigpress_bulk_snapshot($ids, array(), true);
+		$data = gigpress_bulk_snapshot($ids, $review['patch'] ?? array(), true);
 		$cancel = $review['mode'] === 'withdraw';
 		if ($review['mode'] === 'schedule') {
 			foreach ($ids as $id) {
@@ -125,7 +125,9 @@ function gigpress_announcement_confirm(array $record): array|WP_Error {
 			$old = gigpress_announcement_read($review['group']['revision'], true);
 			if ($old !== $review['group'] || $ids !== $old['ids']) throw new UnexpectedValueException('stale_group');
 			gigpress_announcement_rows($old, $data, $review['rows']);
-			if (!$cancel && ($review['mode'] !== 'postpone' || $review['clock']['at'] <= $old['clock']['at'])) {
+			if ($review['mode'] === 'change') {
+				gigpress_announcement_apply_change($review, $data);
+			} elseif (!$cancel && ($review['mode'] !== 'postpone' || $review['clock']['at'] <= $old['clock']['at'])) {
 				throw new UnexpectedValueException('not_later');
 			}
 			gigpress_announcement_replace($old);

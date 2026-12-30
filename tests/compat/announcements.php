@@ -264,3 +264,82 @@ function gigpress_test_announcement_decisions(): array {
 		&& is_wp_error($send($stale, 'confirm')) && $before === gigpress_bulk_test_snapshot();
 	return $checks;
 }
+
+function gigpress_test_announcement_changes(): array {
+	global $wpdb;
+	$checks = array();
+	$send = 'gigpress_announcement_test_send';
+	$fixture = gigpress_announcement_test_fixture(3);
+	[$a, $b, $other] = $fixture['ids'];
+	$ids = array($a, $b);
+	$state = $fixture['state'];
+	$bulk = gigpress_bulk_test_list($state, array($a));
+	$price = gigpress_bulk_test_send($bulk, 'review', array('show_price' => '20 EUR'));
+	$report = gigpress_bulk_test_send($price, 'confirm');
+	$wpdb->update(GIGPRESS_SHOWS, array('show_related' => 999999), array('show_id' => $b));
+	$publish = gigpress_bulk_test_list($state, $ids, 'publish-drafts');
+	$pre = gigpress_announcement_test_review($fixture, $ids);
+	$group = $send($pre, 'confirm')['record']['result'];
+	$key = $group['revision'];
+	$before = gigpress_bulk_test_snapshot();
+	$checks['announcement_blocks_immediate'] = is_wp_error(gigpress_bulk_test_list($state, $ids, 'publish-drafts'))
+		&& is_wp_error(gigpress_bulk_test_list($state, $ids, 'bulk')) && is_wp_error(gigpress_bulk_test_list($state, $ids, 'move'));
+	$stale = gigpress_publish_test_send($publish, 'confirm');
+	$checks['announcement_blocks_old_publish'] = !is_wp_error($stale) && $stale['record']['rows'][$a]['reason'] === 'scheduled';
+	gigpress_remove_related(999999);
+	$checks['announcement_guard_entry_trash'] = !gigpress_can_change_show(gigpress_trash_row($b))
+		&& is_wp_error(gigpress_entry_publication(array('gp_publication' => 'publish'), gigpress_trash_row($a)))
+		&& $before === gigpress_bulk_test_snapshot();
+	$post = $_POST;
+	foreach (array('artist', 'venue', 'tour') as $kind) {
+		$_POST = array($kind . '_id' => (string) $state[$kind . '_id']);
+		ob_start();
+		$guard = gigpress_shared_write_allowed($kind);
+		$notice = ob_get_clean();
+		$checks['announcement_blocks_shared_' . $kind] = !$guard && str_contains($notice, 'Pending announcements');
+	}
+	$_POST = $post;
+	$checks['announcement_blocks_conversion'] = gigpress_tour_conversion_preview(array($state['tour_id']))['status'] === 'invalid';
+	$wpdb->insert(GIGPRESS_VENUES, array('venue_name' => 'Rescheduled Hall', 'venue_city' => 'Vienna', 'venue_country' => 'AT', 'venue_timezone' => 'America/New_York'));
+	$venue = (int) $wpdb->insert_id;
+	$fields = gigpress_bulk_test_post($bulk, 'review', array('show_venue_id' => (string) $venue));
+	$fields = array_intersect_key($fields, array_flip(array('gp_modes', 'gp_values')));
+	$checks['announcement_edit_target_bound'] = is_wp_error($send($key, 'change-' . $other));
+	$edit = $send($key, 'change-' . $b);
+	$checks['announcement_edit_clock_bound'] = is_wp_error($send($edit, 'review', $fields + gigpress_announcement_test_time()));
+	$review = $send($edit, 'review', $fields);
+	$checks['announcement_edit_compares'] = $review['record']['comparison']['status'] === 'pending'
+		&& str_contains($review['record']['comparison']['values']['show_venue_id'][1], 'Rescheduled Hall')
+		&& (int) gigpress_trash_row($b)['show_venue_id'] === (int) $state['venue_id'];
+	$wpdb->update(GIGPRESS_VENUES, array('venue_name' => 'Revised Hall'), array('venue_id' => $venue));
+	$checks['announcement_changed_target_rejected'] = is_wp_error($send($review, 'confirm'))
+		&& gigpress_announcement_read($key) === $group && (int) gigpress_trash_row($b)['show_venue_id'] === (int) $state['venue_id'];
+	$race = $send($key, 'withdraw');
+	$review = $send($send($key, 'change-' . $b), 'review', $fields);
+	$before = gigpress_bulk_test_snapshot();
+	$bad = static fn($sql) => str_starts_with($sql, 'UPDATE ' . GIGPRESS_SHOWS . ' SET show_publication = ')
+		? $sql . ' AND show_id != ' . $a : $sql;
+	$checks['announcement_edit_rollback'] = is_wp_error($send($review, 'confirm', array(), $bad)) && $before === gigpress_bulk_test_snapshot()
+		&& gigpress_announcement_read($key) === $group;
+	$changed = $send($review, 'confirm');
+	$checks['announcement_edit_confirm'] = !is_wp_error($changed);
+	if (!$checks['announcement_edit_confirm']) return $checks;
+	$next = $changed['record']['result'];
+	foreach ($before['shows'] as &$row) {
+		if (in_array((int) $row['show_id'], $ids, true)) $row['show_announcement'] = $next['revision'];
+		if ((int) $row['show_id'] === $b) $row['show_venue_id'] = (string) $venue;
+	}
+	unset($row);
+	$checks['announcement_reviewed_venue_only'] = $next['ids'] === $ids && $next['revision'] !== $key && $next['clock'] === $group['clock']
+		&& $before === gigpress_bulk_test_snapshot() && is_wp_error($send($race, 'confirm')) && is_wp_error($send($review, 'confirm'));
+	$cancel = $send($send($next['revision'], 'withdraw'), 'confirm');
+	$undo = gigpress_bulk_test_send($report, 'undo');
+	$checks['announcement_old_undo_after_cancellation'] = !is_wp_error($cancel) && !is_wp_error($undo)
+		&& $undo['record']['rows'][$a]['undo'] === 'conflict' && gigpress_trash_row($a)['show_price'] === '20 EUR';
+	$checks['announcement_expired_decision_rejected'] = false;
+	try {
+		gigpress_announcement_assert_pending(array('expires' => time() + 900, 'clock' => $next['clock'],
+			'group' => array('clock' => array('at' => time()))));
+	} catch (UnexpectedValueException $error) { $checks['announcement_expired_decision_rejected'] = true; }
+	return $checks;
+}

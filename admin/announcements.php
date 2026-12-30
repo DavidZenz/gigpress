@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/announcement-time.php';
 require_once __DIR__ . '/announcement-store.php';
+require_once __DIR__ . '/announcement-change.php';
 
 function gigpress_announcement_allowed(): bool {
 	global $wpdb;
@@ -17,8 +18,15 @@ function gigpress_announcement_review(array $record, array $post): array|WP_Erro
 	if (isset($record['group'])) {
 		$group = gigpress_announcement_read($record['group']['revision']);
 		if ($group !== $record['group']) return gigpress_announcement_invalid();
+		if ($record['mode'] === 'change') {
+			if (array_intersect_key($post, array_flip(array('gp_announce_date', 'gp_announce_time', 'gp_announce_zone', 'gp_occurrence')))) {
+				return gigpress_announcement_invalid();
+			}
+			return gigpress_announcement_review_change($record, $post, $group);
+		}
 		$after = $group['clock']['at'];
 	}
+	if (isset($post['gp_modes']) || isset($post['gp_values'])) return gigpress_announcement_invalid();
 	$clock = gigpress_announcement_clock($post, $after);
 	if (is_wp_error($clock)) return array('kind' => 'bulk', 'record' => $record, 'error' => $clock, 'input' => $post);
 	$data = gigpress_bulk_snapshot($record['ids'], array());
@@ -43,6 +51,11 @@ function gigpress_announcement_manage(string $revision, string $command): array|
 	$rows = gigpress_announcement_rows($group, gigpress_bulk_snapshot($ids, array()));
 	$base = compact('group', 'ids', 'rows') + array('clock' => $group['clock'], 'members' => $ids,
 		'channel' => 'announce', 'state' => gigpress_list_state(array()));
+	if (preg_match('/\Achange-([1-9][0-9]{0,17})\z/', $command, $parts)) {
+		$id = (int) $parts[1];
+		if (!in_array($id, $ids, true)) return gigpress_announcement_invalid();
+		return gigpress_bulk_open(gigpress_bulk_record('draft', array('mode' => 'change', 'target' => $id) + $base));
+	}
 	if ($command === 'inspect') return array('kind' => 'bulk', 'record' => array('stage' => 'pending') + $base);
 	if ($command === 'postpone') return gigpress_bulk_open(gigpress_bulk_record('draft', array('mode' => 'postpone') + $base));
 	if ($command === 'withdraw') return gigpress_bulk_open(gigpress_bulk_record('review', array('mode' => 'withdraw') + $base));
@@ -61,7 +74,7 @@ function gigpress_announcement_dispatch(string $token, string $command, array $p
 	if ($record['stage'] === 'draft' && $command === 'review') return gigpress_announcement_review($record, $post);
 	if ($record['stage'] === 'review' && $command === 'confirm') return gigpress_announcement_confirm($record);
 	if ($record['stage'] === 'review' && $command === 'correct' && $record['mode'] !== 'withdraw') {
-		$draft = gigpress_bulk_record('draft', array_intersect_key($record, array_flip(array('channel', 'ids', 'state', 'clock', 'group', 'mode', 'members', 'rows'))));
+		$draft = gigpress_bulk_record('draft', array_intersect_key($record, array_flip(array('channel', 'ids', 'state', 'clock', 'group', 'mode', 'members', 'rows', 'target', 'patch'))));
 		return gigpress_bulk_open($draft, $record);
 	}
 	return gigpress_announcement_invalid();
@@ -77,7 +90,7 @@ function gigpress_announcement_submit(array $post): array|WP_Error {
 	$command = array_key_first($commands);
 	$fields = array('gp_announce', 'gp_command', 'gp_complete');
 	if (in_array($command, array('review', 'cancel'), true)) {
-		array_push($fields, 'gp_announce_date', 'gp_announce_time', 'gp_announce_zone', 'gp_occurrence');
+		array_push($fields, 'gp_modes', 'gp_values', 'gp_announce_date', 'gp_announce_time', 'gp_announce_zone', 'gp_occurrence');
 	}
 	if (array_diff_key($post, array_flip($fields)) || !is_string($command) || !is_string($commands[$command])
 		|| !wp_verify_nonce($commands[$command], gigpress_bulk_action($command, $token, 'announce'))) return gigpress_announcement_invalid();

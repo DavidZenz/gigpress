@@ -85,3 +85,14 @@ function gigpress_public_entity_sql(string $kind): string {
 function gigpress_public_artists_sql(): string {
 	return ' FROM ' . GIGPRESS_ARTISTS . ' AS directory WHERE ' . gigpress_public_entity_sql('artist');
 }
+
+/** Directory and tour mutations cannot silently rewrite a pending performance. */
+function gigpress_has_scheduled_shows(string $relation, int $id): bool {
+	global $wpdb;
+	if (!in_array($relation, array('artist', 'venue', 'tour', 'show'), true) || $id <= 0) return true;
+	$column = $relation === 'show' ? 'show_id' : "show_{$relation}_id";
+	$sql = 'SELECT 1 FROM ' . GIGPRESS_SHOWS . " AS s WHERE s.$column = %d AND "
+		. gigpress_publication_sql('s', 'scheduled') . ' LIMIT 1';
+	$found = $wpdb->get_var($wpdb->prepare($sql, $id));
+	return $wpdb->last_error !== '' || $found !== null;
+}

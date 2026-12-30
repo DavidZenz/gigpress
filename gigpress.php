@@ -504,9 +504,10 @@ function gigpress_remove_related($postID) {
 	// An editor may delete their own article without permission to change a public show.
 	global $wpdb;
 	if ($postID > 0 && GIGPRESS_SHOWS === $wpdb->prefix . 'gigpress_shows' && gigpress_can_manage_shows()) {
-		$eligible = gigpress_can_publish_shows() ? "IN ('draft','published')" : "= 'draft'";
-		$wpdb->query($wpdb->prepare('UPDATE ' . GIGPRESS_SHOWS . ' SET show_related = 0'
-			. " WHERE show_related = %d AND CAST(show_publication AS BINARY) $eligible"
+		$eligible = gigpress_publication_sql('s', 'draft');
+		if (gigpress_can_publish_shows()) $eligible .= ' OR ' . gigpress_publication_sql('s', 'published');
+		$wpdb->query($wpdb->prepare('UPDATE ' . GIGPRESS_SHOWS . ' AS s SET show_related = 0'
+			. " WHERE show_related = %d AND ($eligible)"
 			. " AND NOT EXISTS (SELECT 1 FROM {$wpdb->posts} WHERE ID = %d)", $postID, $postID));
 	}
 	return $postID;

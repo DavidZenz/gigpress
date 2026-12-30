@@ -15,12 +15,22 @@ function gigpress_private_entity_ids(string $kind, ?int $target = null): array {
 	return $wpdb->last_error || !is_array($ids) ? array() : array_fill_keys(array_map('intval', $ids), true);
 }
 
+function gigpress_scheduled_notice(): bool {
+	echo '<div class="notice notice-error" role="alert"><p>'
+		. esc_html__('A scheduled show uses this entry. Review the show in Pending announcements or cancel the announcement before changing the shared entry.', 'gigpress')
+		. '</p></div>';
+	return false;
+}
+
 function gigpress_shared_write_allowed(string $kind = '', bool $creating = false): bool {
+	if (!$creating && $kind !== '') {
+		$id = gigpress_list_positive_id($_POST[$kind . '_id'] ?? null);
+		if (!$id || gigpress_has_scheduled_shows($kind, $id)) return gigpress_scheduled_notice();
+	}
 	if (gigpress_can_publish_shows()) return true;
 	if ($creating && gigpress_can_manage_shows()) return true;
 	if ($kind !== '') {
-		$id = gigpress_list_positive_id($_POST[$kind . '_id'] ?? null);
-		if ($id && isset(gigpress_private_entity_ids($kind, $id)[$id])) return true;
+		if (isset($id) && isset(gigpress_private_entity_ids($kind, $id)[$id])) return true;
 	}
 	echo '<div class="notice notice-error" role="alert"><p>' . esc_html(gigpress_publication_denied()) . '</p></div>';
 	return false;

@@ -40,7 +40,7 @@ function gigpress_entry_publication(array $raw, ?array $existing): string|WP_Err
 	$copy = array_key_exists('gp_copy', $_POST);
 	if ($copy && (($raw['gp_copy'] ?? '') !== '1' || $intent !== 'draft' || ($raw['gpaction'] ?? '') !== 'add'
 		|| $existing || isset($_POST['show_id']) || isset($_POST['created_post_id']) || ($raw['show_related'] ?? '0') !== '0')) return $stale;
-	if (array_key_exists('show_publication', $_POST)
+	if (array_key_exists('show_publication', $_POST) || array_key_exists('show_announcement', $_POST) || array_key_exists('show_announce_at', $_POST)
 		|| (array_key_exists('gp_publication', $_POST) && !isset($raw['gp_publication']))
 		|| !in_array($intent, $live ? array('update') : array('draft', 'publish'), true)
 		|| ($existing && $existing['show_status'] === 'deleted')) return $stale;
