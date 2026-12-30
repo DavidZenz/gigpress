@@ -21,13 +21,13 @@
     {
       "number": "32",
       "name": "Publication Integrity and Release Qualification",
-      "status": "pending"
+      "status": "in_progress"
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 32",
-    "label": "Discuss Phase 32 — Publication Integrity and Release Qualification",
-    "reason": "The five Phase 31 requirements passed. Define the end-to-end tour, public output, subscription and upgrade checks for milestone qualification."
+    "command": "/gsd:execute-phase 32",
+    "label": "Execute Phase 32",
+    "reason": "Six plans cover all five remaining requirements and all four decisions."
   },
-  "updated_at": "2026-12-30T09:10:03Z"
+  "updated_at": "2026-12-30T10:15:29.057Z"
 }

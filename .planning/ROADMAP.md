@@ -114,7 +114,14 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `tests/compat/public-timezones.cjs`, `tests/compat/tour-calendars.cjs`, `tests/compat/tour-client.py`, `tests/compat/updates/browser.cjs`, `lib/feed-response.php`, `tools/release/baseline.json`, `tools/release/candidate.py`, `tools/release/matrix.py`, `docs/releasing.md`, `.github/workflows/release.yml`
 **UI hint**: no
-**Plans**: TBD
+**Plans**: 0/6 plans complete
+
+- [ ] 32-01 — Follow the imported dates into a reviewed announcement
+- [ ] 32-02 — Prove anonymous publication at the exact second
+- [ ] 32-03 — Verify persistent subscribers through publication and edits
+- [ ] 32-04 — Verify the four native update paths
+- [ ] 32-05 — Require installed publication jobs and reject stale reports
+- [ ] 32-06 — Rehearse the candidate and retain qualification evidence
 
 ## Progress
 
@@ -123,4 +130,4 @@ Prepare a tour privately, review the dates and announce them together without ch
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
 | 30. Draft Management and Previews | 6/6 | Complete | 2026-12-29 |
 | 31. Scheduled Announcements | 6/6 | Complete | 2026-12-30 |
-| 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
+| 32. Publication Integrity and Release Qualification | 0/6 | In progress | — |
