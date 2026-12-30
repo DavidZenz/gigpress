@@ -27,7 +27,7 @@
   "next": {
     "command": "/gsd:execute-phase 32",
     "label": "Execute Phase 32",
-    "reason": "Next plan — Require installed publication jobs and reject stale reports."
+    "reason": "Next plan — Rehearse the candidate and retain qualification evidence."
   },
-  "updated_at": "2026-12-30T10:31:59Z"
+  "updated_at": "2026-12-30T10:38:21Z"
 }
