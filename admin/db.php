@@ -40,6 +40,8 @@ show_venue_url VARCHAR(255),
 show_venue_phone VARCHAR(255),
 show_timezone VARCHAR(64) NOT NULL DEFAULT '',
 show_publication VARCHAR(12) NOT NULL DEFAULT 'draft',
+show_announcement CHAR(32) NOT NULL DEFAULT '',
+show_announce_at BIGINT(20) UNSIGNED NOT NULL DEFAULT 0,
 PRIMARY KEY  (show_id)
 ) $charset_collate";
 
@@ -197,8 +199,29 @@ function gigpress_db_publication_columns(bool $install = false): bool {
 	return true;
 }
 
+/** The group revision and UTC second are committed together, never backfilled from a performance. */
+function gigpress_db_announcement_columns(bool $install = false): bool {
+	global $wpdb;
+	$table = GIGPRESS_SHOWS;
+	foreach (array('show_announcement' => '', 'show_announce_at' => '0') as $name => $initial) {
+		$sql = $wpdb->prepare("SHOW COLUMNS FROM `$table` WHERE Field = %s", $name);
+		$column = $wpdb->get_row($sql, ARRAY_A);
+		if ($wpdb->last_error) return false;
+		if (!$column && $install) {
+			$definition = $name === 'show_announcement' ? "CHAR(32) NOT NULL DEFAULT ''" : 'BIGINT(20) UNSIGNED NOT NULL DEFAULT 0';
+			if ($wpdb->query("ALTER TABLE `$table` ADD COLUMN `$name` $definition") === false) return false;
+			$column = $wpdb->get_row($sql, ARRAY_A);
+		}
+		$types = $name === 'show_announcement' ? array('char(32)') : array('bigint(20) unsigned', 'bigint unsigned');
+		if (!$column || $column['Field'] !== $name || !in_array(strtolower($column['Type']), $types, true)
+			|| $column['Null'] !== 'NO' || $column['Default'] !== $initial || $column['Extra'] !== '') return false;
+		if ($install && gigpress_db_upgrade_should_fail('after_' . $name)) return false;
+	}
+	return true;
+}
+
 function gigpress_db_schema_ready(): bool {
-	return gigpress_db_timezone_columns() && gigpress_db_publication_columns();
+	return gigpress_db_timezone_columns() && gigpress_db_publication_columns() && gigpress_db_announcement_columns();
 }
 
 function gigpress_db_merge_settings($settings) {
@@ -405,7 +428,7 @@ function gigpress_db_bootstrap() {
 		$settings = get_option('gigpress_settings', false);
 		if ($recovery !== false) {
 			if (!is_array($recovery) || ($recovery['format'] ?? null) !== 1 || ($recovery['tables'] ?? null) !== gigpress_owned_tables()
-				|| !is_array($recovery['settings'] ?? null) || !in_array($recovery['settings']['db_version'] ?? null, array('1.6', '1.7', GIGPRESS_DB_VERSION), true)) return gigpress_db_block('unsafe_uninstall_metadata');
+				|| !is_array($recovery['settings'] ?? null) || !in_array($recovery['settings']['db_version'] ?? null, array('1.6', '1.7', '1.8', GIGPRESS_DB_VERSION), true)) return gigpress_db_block('unsafe_uninstall_metadata');
 			// Only our verified, explicit cleanup journal permits reconstruction.
 			// Shows are dropped first during cleanup, so leftover related records remain safe.
 			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -433,7 +456,8 @@ function gigpress_db_bootstrap_schema($settings) {
 		// A paused first install can have tables but no settings yet. Require our original intent.
 		$fresh = array('source' => 'fresh', 'target' => GIGPRESS_DB_VERSION, 'completed' => array());
 		$pending = get_option('gigpress_upgrade_state', false);
-		if ($pending === array('source' => 'fresh', 'target' => '1.7', 'completed' => array())) {
+		if ($pending === array('source' => 'fresh', 'target' => '1.7', 'completed' => array())
+			|| $pending === array('source' => 'fresh', 'target' => '1.8', 'completed' => array())) {
 			if (!gigpress_db_store_journal($fresh)) return gigpress_db_block('journal_unproven');
 			$pending = $fresh;
 		}
@@ -466,10 +490,11 @@ function gigpress_db_bootstrap_schema($settings) {
 		'1.5' => array('upgrade_160'),
 		'1.6' => array(),
 		'1.7' => array(),
+		'1.8' => array(),
 	);
 	$journal = get_option('gigpress_upgrade_state', false);
 	if ($version === GIGPRESS_DB_VERSION && !gigpress_db_schema_ready()) return gigpress_db_block('schema_unproven');
-	if (is_array($journal) && ($journal['target'] ?? null) === $version && in_array($version, array('1.6', '1.7', GIGPRESS_DB_VERSION), true)) {
+	if (is_array($journal) && ($journal['target'] ?? null) === $version && in_array($version, array('1.6', '1.7', '1.8', GIGPRESS_DB_VERSION), true)) {
 		// The previous release may also have stopped between the marker and cleanup.
 		if (!gigpress_db_journal_finished($journal, $version, $paths)) return gigpress_db_block('unsafe_metadata');
 		if (!gigpress_db_clear_journal()) return gigpress_db_block('journal_unproven');
@@ -489,7 +514,7 @@ function gigpress_db_bootstrap_schema($settings) {
 		if (!gigpress_db_store_journal($journal)) return gigpress_db_block('journal_unproven');
 	} elseif (!is_array($journal) || ($journal['source'] ?? null) !== $version || !is_array($journal['completed'] ?? null)) {
 		return gigpress_db_block('unsafe_metadata');
-	} elseif (in_array($journal['target'] ?? null, array('1.6', '1.7'), true)
+	} elseif (in_array($journal['target'] ?? null, array('1.6', '1.7', '1.8'), true)
 		&& version_compare($version, $journal['target'], '<')) {
 		if (!$paths[$version] && !gigpress_db_additive_journal($journal)) {
 			return gigpress_db_block('unsafe_metadata');
@@ -506,7 +531,8 @@ function gigpress_db_bootstrap_schema($settings) {
 		return gigpress_db_block('unsafe_metadata');
 	}
 	if (empty($journal['completed']['schema'])) {
-		if (gigpress_db_upgrade_should_fail('before_schema') || !gigpress_db_timezone_columns(true) || !gigpress_db_publication_columns(true)) return gigpress_db_block('schema_unproven');
+		if (gigpress_db_upgrade_should_fail('before_schema') || !gigpress_db_timezone_columns(true) || !gigpress_db_publication_columns(true)
+			|| !gigpress_db_announcement_columns(true)) return gigpress_db_block('schema_unproven');
 		if ($paths[$version]) {
 			require_once(ABSPATH . 'wp-admin/includes/upgrade.php');
 			dbDelta($gp_db);
@@ -730,7 +756,8 @@ function gigpress_uninstall_auxiliary_cleanup() {
 	$prefixes = array(
 		$wpdb->esc_like('gigpress_show_undo_') . '%', $wpdb->esc_like('gigpress_bulk_edit_') . '%',
 		$wpdb->esc_like('gigpress_bulk_dates_') . '%', $wpdb->esc_like('gigpress_bulk_move_') . '%',
-		$wpdb->esc_like('gigpress_bulk_publish_') . '%',
+		$wpdb->esc_like('gigpress_bulk_publish_') . '%', $wpdb->esc_like('gigpress_bulk_announce_') . '%',
+		$wpdb->esc_like('gigpress_announcement_') . '%',
 		$wpdb->esc_like('_transient_gigpress_entry_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_entry_') . '%',
 		$wpdb->esc_like('_transient_gigpress_show_selection_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_show_selection_') . '%',
 		$wpdb->esc_like('_transient_gigpress_trash_') . '%', $wpdb->esc_like('_transient_timeout_gigpress_trash_') . '%',
