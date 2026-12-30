@@ -142,4 +142,79 @@ async function downloads(visitor, data, stage, expected, upcoming) {
     }
 }
 
-module.exports = { reference, listings, rss, calendar, compare, downloads, privateContent };
+// Read the actual body as well as asking the origin to revalidate. A 304 alone cannot prove membership.
+async function representation(visitor, query, previous, changed) {
+    const tag = previous?.etag;
+    const result = await feed(visitor, query, changed && tag);
+    assert.match(result.cache, /\bprivate\b/);
+    assert.match(result.cache, /\bno-cache\b/);
+    assert.match(result.cache, /\bmust-revalidate\b/);
+    if (previous) {
+        assert.equal(result.etag !== tag, changed, query + ' ETag transition');
+        assert.equal(result.text !== previous.text, changed, query + ' body transition');
+        if (changed) {
+            const updated = await feed(visitor, query, tag, 200, 'HEAD');
+            assert.equal(updated.etag, result.etag);
+        }
+    }
+    for (const method of ['GET', 'HEAD']) {
+        const unchanged = await feed(visitor, query, result.etag, 304, method);
+        assert.equal(unchanged.etag, result.etag);
+    }
+    return result;
+}
+
+function observer(visitor, data) {
+    const queries = {
+        all: 'gigpress-ical-all', stable: 'gigpress-ical-stable',
+        upcoming: 'gigpress-ical&artist=' + data.artist,
+        filtered: 'gigpress-ical-filtered&artist=' + data.artist,
+        rss: 'gigpress&artist=' + data.artist
+    };
+    let previous, identities;
+    const history = [];
+    async function observe(stage) {
+        const expected = reference(data, stage);
+        const changed = ['due', 'move', 'cancel'].includes(stage);
+        const current = {}, calendars = {};
+        for (const [route, query] of Object.entries(queries)) {
+            // Moving the site timezone can independently change unrelated shows following site time.
+            const reset = stage === 'old' && ['all', 'stable'].includes(route);
+            const result = await representation(visitor, query, reset ? null : previous?.[route], changed);
+            current[route] = result;
+            privateContent(result.text, stage);
+            if (route === 'rss') rss(result.text, expected);
+            else calendars[route] = calendar(result.text, route, expected);
+        }
+        const state = fixture('snapshot');
+        assert.equal(state.cron, true);
+        const next = {};
+        for (const [route, events] of Object.entries(calendars)) {
+            next[route] = compare(events, route, state, expected, identities?.[route]);
+        }
+        await downloads(visitor, data, stage, expected, next.upcoming);
+        await listings(visitor, data, stage, expected);
+        assert.deepEqual(await visitor.context().cookies(), []);
+        const revised = [...next.filtered].filter(([id, row]) =>
+            identities?.filtered.has(id)
+            && identities.filtered.get(id).event.sequence !== row.event.sequence);
+        assert.equal(revised.length, Number(['move', 'cancel'].includes(stage)));
+        history.push({stage, shows: expected.size, changes: revised.length,
+            cancelled: [...expected.values()].filter(row => row.status === 'cancelled').length});
+        previous = current;
+        identities = next;
+        console.error('Verified publication stage ' + stage);
+    }
+    async function cross() {
+        assert.equal(fixture('cross').armed, true);
+        const crossing = await feed(visitor, queries.all);
+        assert.equal(crossing.etag, previous.all.etag);
+        assert.ok(crossing.text === previous.all.text, 'a page of the in-flight response crossed the deadline');
+        // Observe the next request with the previous tag, before any CLI or administrative warm-up.
+        await observe('due');
+        assert.ok(fixture('snapshot').pages >= 2, 'expected multiple calendar pages');
+    }
+    return { observe, cross, history };
+}
+
+module.exports = { observer };
