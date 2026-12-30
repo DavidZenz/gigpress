@@ -1,0 +1,2798 @@
+[
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9",
+      "imported": 30,
+      "previewed": 30,
+      "scheduled": 30,
+      "deadline": 1814515200,
+      "history": [
+        {
+          "stage": "baseline",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 3,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "draft",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "edited",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "pending",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "old",
+          "clock": 1814428800,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "before",
+          "clock": 1814515199,
+          "shows": 1,
+          "downloads": 33,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "due",
+          "clock": 1814515200,
+          "shows": 31,
+          "downloads": 33,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "after",
+          "clock": 1815220800,
+          "shows": 31,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "move",
+          "clock": 1815220800,
+          "shows": 31,
+          "downloads": 6,
+          "changes": 1,
+          "cancelled": 0
+        },
+        {
+          "stage": "cancel",
+          "clock": 1815220800,
+          "shows": 31,
+          "downloads": 6,
+          "changes": 1,
+          "cancelled": 1
+        }
+      ]
+    },
+    "image": "sha256:79619d32f3441cad40608e5fa586e2332849e7a49c2489c49250fcd2c77d635c",
+    "readers": [
+      {
+        "client": "khal",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "2027-07-11",
+                "2027-07-12",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "2027-07-18",
+                "2027-07-19",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "2027-07-12",
+                "2027-07-13",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "2027-07-14",
+                "2027-07-15",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "2027-07-16",
+                "2027-07-17",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "2027-07-20",
+                "2027-07-21",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-22",
+                "2027-07-23",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "2027-07-24",
+                "2027-07-25",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-26",
+                "2027-07-27",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "2027-07-28",
+                "2027-07-29",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "2027-07-30",
+                "2027-07-31",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "2027-08-01",
+                "2027-08-02",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "2027-08-03",
+                "2027-08-04",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "2027-08-05",
+                "2027-08-06",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "2027-08-07",
+                "2027-08-08",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "2027-08-09",
+                "2027-08-10",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "2027-08-11",
+                "2027-08-12",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "2027-08-13",
+                "2027-08-14",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "2027-08-15",
+                "2027-08-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "2027-08-17",
+                "2027-08-18",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "2027-08-19",
+                "2027-08-20",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "2027-08-21",
+                "2027-08-22",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "2027-08-23",
+                "2027-08-24",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "2027-08-25",
+                "2027-08-26",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "2027-08-27",
+                "2027-08-28",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "2027-08-29",
+                "2027-08-30",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "2027-08-31",
+                "2027-09-01",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "2027-09-02",
+                "2027-09-03",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "2027-09-04",
+                "2027-09-05",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "2027-09-06",
+                "2027-09-07",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "2027-09-08",
+                "2027-09-09",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-23",
+                "2027-07-24",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-26",
+                "2027-07-27",
+                "12:00",
+                "12:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "Sunday, July 11, 2027 at 11:00",
+                "Monday, July 12, 2027 at 11:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "Sunday, July 18, 2027 at 11:00",
+                "Monday, July 19, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "Monday, July 12, 2027 at 11:00",
+                "Tuesday, July 13, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "Wednesday, July 14, 2027 at 12:00",
+                "Thursday, July 15, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "Friday, July 16, 2027 at 17:00",
+                "Saturday, July 17, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "Tuesday, July 20, 2027 at 12:00",
+                "Wednesday, July 21, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "Thursday, July 22, 2027 at 17:00",
+                "Friday, July 23, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "Saturday, July 24, 2027 at 11:00",
+                "Sunday, July 25, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "Monday, July 26, 2027 at 12:00",
+                "Tuesday, July 27, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "Wednesday, July 28, 2027 at 17:00",
+                "Thursday, July 29, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "Friday, July 30, 2027 at 11:00",
+                "Saturday, July 31, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "Sunday, August 1, 2027 at 12:00",
+                "Monday, August 2, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "Tuesday, August 3, 2027 at 17:00",
+                "Wednesday, August 4, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "Thursday, August 5, 2027 at 11:00",
+                "Friday, August 6, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "Saturday, August 7, 2027 at 12:00",
+                "Sunday, August 8, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "Monday, August 9, 2027 at 17:00",
+                "Tuesday, August 10, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "Wednesday, August 11, 2027 at 11:00",
+                "Thursday, August 12, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "Friday, August 13, 2027 at 12:00",
+                "Saturday, August 14, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "Sunday, August 15, 2027 at 17:00",
+                "Monday, August 16, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "Tuesday, August 17, 2027 at 11:00",
+                "Wednesday, August 18, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "Thursday, August 19, 2027 at 12:00",
+                "Friday, August 20, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "Saturday, August 21, 2027 at 17:00",
+                "Sunday, August 22, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "Monday, August 23, 2027 at 11:00",
+                "Tuesday, August 24, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "Wednesday, August 25, 2027 at 12:00",
+                "Thursday, August 26, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "Friday, August 27, 2027 at 17:00",
+                "Saturday, August 28, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "Sunday, August 29, 2027 at 11:00",
+                "Monday, August 30, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "Tuesday, August 31, 2027 at 12:00",
+                "Wednesday, September 1, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "Thursday, September 2, 2027 at 17:00",
+                "Friday, September 3, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "Saturday, September 4, 2027 at 11:00",
+                "Sunday, September 5, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "Monday, September 6, 2027 at 12:00",
+                "Tuesday, September 7, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "Wednesday, September 8, 2027 at 17:00",
+                "Thursday, September 9, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "Friday, July 23, 2027 at 17:00",
+                "Saturday, July 24, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "Monday, July 26, 2027 at 12:00",
+                "Tuesday, July 27, 2027 at 12:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      },
+      {
+        "client": "khal",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "2027-07-12",
+                "2027-07-13",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "2027-07-19",
+                "2027-07-20",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "2027-07-13",
+                "2027-07-14",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "2027-07-15",
+                "2027-07-16",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "2027-07-17",
+                "2027-07-18",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "2027-07-21",
+                "2027-07-22",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-23",
+                "2027-07-24",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "2027-07-25",
+                "2027-07-26",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-27",
+                "2027-07-28",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "2027-07-29",
+                "2027-07-30",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "2027-07-31",
+                "2027-08-01",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "2027-08-02",
+                "2027-08-03",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "2027-08-04",
+                "2027-08-05",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "2027-08-06",
+                "2027-08-07",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "2027-08-08",
+                "2027-08-09",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "2027-08-10",
+                "2027-08-11",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "2027-08-12",
+                "2027-08-13",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "2027-08-14",
+                "2027-08-15",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "2027-08-16",
+                "2027-08-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "2027-08-18",
+                "2027-08-19",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "2027-08-20",
+                "2027-08-21",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "2027-08-22",
+                "2027-08-23",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "2027-08-24",
+                "2027-08-25",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "2027-08-26",
+                "2027-08-27",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "2027-08-28",
+                "2027-08-29",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "2027-08-30",
+                "2027-08-31",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "2027-09-01",
+                "2027-09-02",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "2027-09-03",
+                "2027-09-04",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "2027-09-05",
+                "2027-09-06",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "2027-09-07",
+                "2027-09-08",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "2027-09-09",
+                "2027-09-10",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-24",
+                "2027-07-25",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-27",
+                "2027-07-28",
+                "07:00",
+                "07:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "Monday, July 12, 2027 at 06:00",
+                "Tuesday, July 13, 2027 at 06:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "Monday, July 19, 2027 at 06:00",
+                "Tuesday, July 20, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "Tuesday, July 13, 2027 at 06:00",
+                "Wednesday, July 14, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "Thursday, July 15, 2027 at 07:00",
+                "Friday, July 16, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "Saturday, July 17, 2027 at 12:00",
+                "Sunday, July 18, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "Wednesday, July 21, 2027 at 07:00",
+                "Thursday, July 22, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "Friday, July 23, 2027 at 12:00",
+                "Saturday, July 24, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "Sunday, July 25, 2027 at 06:00",
+                "Monday, July 26, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "Tuesday, July 27, 2027 at 07:00",
+                "Wednesday, July 28, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "Thursday, July 29, 2027 at 12:00",
+                "Friday, July 30, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "Saturday, July 31, 2027 at 06:00",
+                "Sunday, August 1, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "Monday, August 2, 2027 at 07:00",
+                "Tuesday, August 3, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "Wednesday, August 4, 2027 at 12:00",
+                "Thursday, August 5, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "Friday, August 6, 2027 at 06:00",
+                "Saturday, August 7, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "Sunday, August 8, 2027 at 07:00",
+                "Monday, August 9, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "Tuesday, August 10, 2027 at 12:00",
+                "Wednesday, August 11, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "Thursday, August 12, 2027 at 06:00",
+                "Friday, August 13, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "Saturday, August 14, 2027 at 07:00",
+                "Sunday, August 15, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "Monday, August 16, 2027 at 12:00",
+                "Tuesday, August 17, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "Wednesday, August 18, 2027 at 06:00",
+                "Thursday, August 19, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "Friday, August 20, 2027 at 07:00",
+                "Saturday, August 21, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "Sunday, August 22, 2027 at 12:00",
+                "Monday, August 23, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "Tuesday, August 24, 2027 at 06:00",
+                "Wednesday, August 25, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "Thursday, August 26, 2027 at 07:00",
+                "Friday, August 27, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "Saturday, August 28, 2027 at 12:00",
+                "Sunday, August 29, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "Monday, August 30, 2027 at 06:00",
+                "Tuesday, August 31, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "Wednesday, September 1, 2027 at 07:00",
+                "Thursday, September 2, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "Friday, September 3, 2027 at 12:00",
+                "Saturday, September 4, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "Sunday, September 5, 2027 at 06:00",
+                "Monday, September 6, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "Tuesday, September 7, 2027 at 07:00",
+                "Wednesday, September 8, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "Thursday, September 9, 2027 at 12:00",
+                "Friday, September 10, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "Saturday, July 24, 2027 at 12:00",
+                "Sunday, July 25, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "Tuesday, July 27, 2027 at 07:00",
+                "Wednesday, July 28, 2027 at 07:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9",
+      "imported": 30,
+      "previewed": 30,
+      "scheduled": 30,
+      "deadline": 1814515200,
+      "history": [
+        {
+          "stage": "baseline",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 3,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "draft",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "edited",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "pending",
+          "clock": 1814342400,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "old",
+          "clock": 1814428800,
+          "shows": 1,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "before",
+          "clock": 1814515199,
+          "shows": 1,
+          "downloads": 33,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "due",
+          "clock": 1814515200,
+          "shows": 31,
+          "downloads": 33,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "after",
+          "clock": 1815220800,
+          "shows": 31,
+          "downloads": 6,
+          "changes": 0,
+          "cancelled": 0
+        },
+        {
+          "stage": "move",
+          "clock": 1815220800,
+          "shows": 31,
+          "downloads": 6,
+          "changes": 1,
+          "cancelled": 0
+        },
+        {
+          "stage": "cancel",
+          "clock": 1815220800,
+          "shows": 31,
+          "downloads": 6,
+          "changes": 1,
+          "cancelled": 1
+        }
+      ]
+    },
+    "image": "sha256:79619d32f3441cad40608e5fa586e2332849e7a49c2489c49250fcd2c77d635c",
+    "readers": [
+      {
+        "client": "khal",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "2027-07-11",
+                "2027-07-12",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "2027-07-18",
+                "2027-07-19",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "2027-07-12",
+                "2027-07-13",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "2027-07-14",
+                "2027-07-15",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "2027-07-16",
+                "2027-07-17",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "2027-07-20",
+                "2027-07-21",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-22",
+                "2027-07-23",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "2027-07-24",
+                "2027-07-25",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-26",
+                "2027-07-27",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "2027-07-28",
+                "2027-07-29",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "2027-07-30",
+                "2027-07-31",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "2027-08-01",
+                "2027-08-02",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "2027-08-03",
+                "2027-08-04",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "2027-08-05",
+                "2027-08-06",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "2027-08-07",
+                "2027-08-08",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "2027-08-09",
+                "2027-08-10",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "2027-08-11",
+                "2027-08-12",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "2027-08-13",
+                "2027-08-14",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "2027-08-15",
+                "2027-08-16",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "2027-08-17",
+                "2027-08-18",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "2027-08-19",
+                "2027-08-20",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "2027-08-21",
+                "2027-08-22",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "2027-08-23",
+                "2027-08-24",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "2027-08-25",
+                "2027-08-26",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "2027-08-27",
+                "2027-08-28",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "2027-08-29",
+                "2027-08-30",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "2027-08-31",
+                "2027-09-01",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "2027-09-02",
+                "2027-09-03",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "2027-09-04",
+                "2027-09-05",
+                "11:00",
+                "11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "2027-09-06",
+                "2027-09-07",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "2027-09-08",
+                "2027-09-09",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-23",
+                "2027-07-24",
+                "17:00",
+                "17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-26",
+                "2027-07-27",
+                "12:00",
+                "12:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "America/Los_Angeles",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "Sunday, July 11, 2027 at 11:00",
+                "Monday, July 12, 2027 at 11:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "Sunday, July 18, 2027 at 11:00",
+                "Monday, July 19, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "Monday, July 12, 2027 at 11:00",
+                "Tuesday, July 13, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "Wednesday, July 14, 2027 at 12:00",
+                "Thursday, July 15, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "Friday, July 16, 2027 at 17:00",
+                "Saturday, July 17, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "Tuesday, July 20, 2027 at 12:00",
+                "Wednesday, July 21, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "Thursday, July 22, 2027 at 17:00",
+                "Friday, July 23, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "Saturday, July 24, 2027 at 11:00",
+                "Sunday, July 25, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "Monday, July 26, 2027 at 12:00",
+                "Tuesday, July 27, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "Wednesday, July 28, 2027 at 17:00",
+                "Thursday, July 29, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "Friday, July 30, 2027 at 11:00",
+                "Saturday, July 31, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "Sunday, August 1, 2027 at 12:00",
+                "Monday, August 2, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "Tuesday, August 3, 2027 at 17:00",
+                "Wednesday, August 4, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "Thursday, August 5, 2027 at 11:00",
+                "Friday, August 6, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "Saturday, August 7, 2027 at 12:00",
+                "Sunday, August 8, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "Monday, August 9, 2027 at 17:00",
+                "Tuesday, August 10, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "Wednesday, August 11, 2027 at 11:00",
+                "Thursday, August 12, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "Friday, August 13, 2027 at 12:00",
+                "Saturday, August 14, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "Sunday, August 15, 2027 at 17:00",
+                "Monday, August 16, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "Tuesday, August 17, 2027 at 11:00",
+                "Wednesday, August 18, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "Thursday, August 19, 2027 at 12:00",
+                "Friday, August 20, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "Saturday, August 21, 2027 at 17:00",
+                "Sunday, August 22, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "Monday, August 23, 2027 at 11:00",
+                "Tuesday, August 24, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "Wednesday, August 25, 2027 at 12:00",
+                "Thursday, August 26, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "Friday, August 27, 2027 at 17:00",
+                "Saturday, August 28, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "Sunday, August 29, 2027 at 11:00",
+                "Monday, August 30, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "Tuesday, August 31, 2027 at 12:00",
+                "Wednesday, September 1, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "Thursday, September 2, 2027 at 17:00",
+                "Friday, September 3, 2027 at 17:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "Saturday, September 4, 2027 at 11:00",
+                "Sunday, September 5, 2027 at 11:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "Monday, September 6, 2027 at 12:00",
+                "Tuesday, September 7, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "Wednesday, September 8, 2027 at 17:00",
+                "Thursday, September 9, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "Friday, July 23, 2027 at 17:00",
+                "Saturday, July 24, 2027 at 17:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "Monday, July 26, 2027 at 12:00",
+                "Tuesday, July 27, 2027 at 12:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      },
+      {
+        "client": "khal",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "2027-07-12",
+                "2027-07-13",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "2027-07-19",
+                "2027-07-20",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "2027-07-13",
+                "2027-07-14",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "2027-07-15",
+                "2027-07-16",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "2027-07-17",
+                "2027-07-18",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "2027-07-21",
+                "2027-07-22",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-23",
+                "2027-07-24",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "2027-07-25",
+                "2027-07-26",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-27",
+                "2027-07-28",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "2027-07-29",
+                "2027-07-30",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "2027-07-31",
+                "2027-08-01",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "2027-08-02",
+                "2027-08-03",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "2027-08-04",
+                "2027-08-05",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "2027-08-06",
+                "2027-08-07",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "2027-08-08",
+                "2027-08-09",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "2027-08-10",
+                "2027-08-11",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "2027-08-12",
+                "2027-08-13",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "2027-08-14",
+                "2027-08-15",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "2027-08-16",
+                "2027-08-17",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "2027-08-18",
+                "2027-08-19",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "2027-08-20",
+                "2027-08-21",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "2027-08-22",
+                "2027-08-23",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "2027-08-24",
+                "2027-08-25",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "2027-08-26",
+                "2027-08-27",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "2027-08-28",
+                "2027-08-29",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "2027-08-30",
+                "2027-08-31",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "2027-09-01",
+                "2027-09-02",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "2027-09-03",
+                "2027-09-04",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "2027-09-05",
+                "2027-09-06",
+                "06:00",
+                "06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "2027-09-07",
+                "2027-09-08",
+                "07:00",
+                "07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "2027-09-09",
+                "2027-09-10",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "2027-07-24",
+                "2027-07-25",
+                "12:00",
+                "12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "2027-07-27",
+                "2027-07-28",
+                "07:00",
+                "07:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "khal": "0.14.1",
+          "vdirsyncer": "0.21.0",
+          "icalendar": "7.3.3"
+        }
+      },
+      {
+        "client": "Thunderbird",
+        "zone": "Pacific/Auckland",
+        "history": [
+          {
+            "stage": "baseline",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Opening Hall",
+                "Monday, July 12, 2027 at 06:00",
+                "Tuesday, July 13, 2027 at 06:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "draft",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "edited",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "pending",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "old",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "before",
+            "refreshes": 2,
+            "shows": 1,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "due",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Replacement Hall",
+                "Monday, July 19, 2027 at 06:00",
+                "Tuesday, July 20, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 01",
+                "Tuesday, July 13, 2027 at 06:00",
+                "Wednesday, July 14, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 02",
+                "Thursday, July 15, 2027 at 07:00",
+                "Friday, July 16, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 03",
+                "Saturday, July 17, 2027 at 12:00",
+                "Sunday, July 18, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 05",
+                "Wednesday, July 21, 2027 at 07:00",
+                "Thursday, July 22, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 06",
+                "Friday, July 23, 2027 at 12:00",
+                "Saturday, July 24, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 07",
+                "Sunday, July 25, 2027 at 06:00",
+                "Monday, July 26, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 08",
+                "Tuesday, July 27, 2027 at 07:00",
+                "Wednesday, July 28, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 09",
+                "Thursday, July 29, 2027 at 12:00",
+                "Friday, July 30, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 10",
+                "Saturday, July 31, 2027 at 06:00",
+                "Sunday, August 1, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 11",
+                "Monday, August 2, 2027 at 07:00",
+                "Tuesday, August 3, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 12",
+                "Wednesday, August 4, 2027 at 12:00",
+                "Thursday, August 5, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 13",
+                "Friday, August 6, 2027 at 06:00",
+                "Saturday, August 7, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 14",
+                "Sunday, August 8, 2027 at 07:00",
+                "Monday, August 9, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 15",
+                "Tuesday, August 10, 2027 at 12:00",
+                "Wednesday, August 11, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 16",
+                "Thursday, August 12, 2027 at 06:00",
+                "Friday, August 13, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 17",
+                "Saturday, August 14, 2027 at 07:00",
+                "Sunday, August 15, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 18",
+                "Monday, August 16, 2027 at 12:00",
+                "Tuesday, August 17, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 19",
+                "Wednesday, August 18, 2027 at 06:00",
+                "Thursday, August 19, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 20",
+                "Friday, August 20, 2027 at 07:00",
+                "Saturday, August 21, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 21",
+                "Sunday, August 22, 2027 at 12:00",
+                "Monday, August 23, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 22",
+                "Tuesday, August 24, 2027 at 06:00",
+                "Wednesday, August 25, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 23",
+                "Thursday, August 26, 2027 at 07:00",
+                "Friday, August 27, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 24",
+                "Saturday, August 28, 2027 at 12:00",
+                "Sunday, August 29, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 25",
+                "Monday, August 30, 2027 at 06:00",
+                "Tuesday, August 31, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 26",
+                "Wednesday, September 1, 2027 at 07:00",
+                "Thursday, September 2, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 27",
+                "Friday, September 3, 2027 at 12:00",
+                "Saturday, September 4, 2027 at 12:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 28",
+                "Sunday, September 5, 2027 at 06:00",
+                "Monday, September 6, 2027 at 06:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 29",
+                "Tuesday, September 7, 2027 at 07:00",
+                "Wednesday, September 8, 2027 at 07:00",
+                "CONFIRMED"
+              ],
+              [
+                "Transit Quartet at Tour Room 30",
+                "Thursday, September 9, 2027 at 12:00",
+                "Friday, September 10, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "after",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": []
+          },
+          {
+            "stage": "move",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 0,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 06",
+                "Saturday, July 24, 2027 at 12:00",
+                "Sunday, July 25, 2027 at 12:00",
+                "CONFIRMED"
+              ]
+            ]
+          },
+          {
+            "stage": "cancel",
+            "refreshes": 2,
+            "shows": 31,
+            "cancelled": 1,
+            "duplicates": 0,
+            "differences": [
+              [
+                "Transit Quartet at Tour Room 08",
+                "Tuesday, July 27, 2027 at 07:00",
+                "Wednesday, July 28, 2027 at 07:00",
+                "CANCELLED"
+              ]
+            ]
+          }
+        ],
+        "versions": {
+          "thunderbird": "153.9.0esr"
+        }
+      }
+    ]
+  }
+]

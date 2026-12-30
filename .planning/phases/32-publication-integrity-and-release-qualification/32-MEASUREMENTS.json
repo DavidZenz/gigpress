@@ -1,0 +1,110 @@
+{
+  "version": "2.10.0",
+  "purpose": "rehearsal",
+  "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+  "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+  "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9",
+  "archive_and_paging": [
+    {
+      "job": "7.1.3-8.3-hardening-archive-bench",
+      "assertions": 31,
+      "calendar_snapshot_50000": {
+        "elapsed_ms": 46016.022,
+        "retained_memory_delta": 18874368,
+        "peak_bytes": 100139008,
+        "limit": "128M"
+      },
+      "calendar_stream_50000": {
+        "elapsed_ms": 51085.281,
+        "events": 45454,
+        "peak_bytes": 100139008,
+        "limit": "128M"
+      }
+    },
+    {
+      "job": "7.1.5-8.3-public-publishing-ical-query-evidence",
+      "assertions": 7,
+      "total_rows": 6100,
+      "eligible_rows": 5783,
+      "max_rows_per_page": 100,
+      "page_count": 58,
+      "traversed_rows": 5783,
+      "duplicate_rows": 0,
+      "read_counts": [
+        5783,
+        5783,
+        5783,
+        5783,
+        5783
+      ],
+      "verdict": "acceptable",
+      "index_decision": "no-index",
+      "page_size": 100,
+      "resource": {
+        "elapsed_seconds": 22.483975887298584,
+        "php_memory_limit": "128M",
+        "peak_memory_bytes": 48758784
+      }
+    }
+  ],
+  "cells": {
+    "cells": 98,
+    "scenarios": {
+      "hardening": 17,
+      "public-publishing": 12,
+      "full-workflows": 16,
+      "csv-workflows": 9,
+      "administration-workflows": 9,
+      "upgrade-preservation": 9,
+      "admin-menu": 10,
+      "activation-menu": 8,
+      "csv-roundtrip": 8
+    },
+    "runtime_combinations": 16,
+    "named_case_assertions": {
+      "hardening": 8079,
+      "public-publishing": 3115,
+      "csv-workflows": 1422,
+      "administration-workflows": 16785,
+      "csv-roundtrip": 104
+    },
+    "workflows": {
+      "publication": {
+        "checks": 113,
+        "executions": 1381
+      },
+      "timezones": {
+        "checks": 83,
+        "executions": 964
+      },
+      "public_timezones": {
+        "checks": 83,
+        "executions": 1328
+      },
+      "rescheduling": {
+        "checks": 51,
+        "executions": 487
+      },
+      "draft_management": {
+        "checks": 56,
+        "executions": 574
+      },
+      "scheduled_announcements": {
+        "checks": 62,
+        "executions": 586
+      },
+      "bulk_editing": {
+        "checks": 51,
+        "executions": 480
+      },
+      "multiple_date_scheduling": {
+        "checks": 84,
+        "executions": 777
+      },
+      "international_tours": {
+        "checks": 50,
+        "executions": 450
+      }
+    }
+  }
+}

@@ -1,0 +1,1554 @@
+[
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "all",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "filtered",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "regular",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "stable",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "all",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "filtered",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "regular",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.0.9",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "stable",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "all",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "filtered",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "regular",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "js",
+    "route": "stable",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "all",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "filtered",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "regular",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  },
+  {
+    "candidate": {
+      "wordpress": "7.1.5",
+      "commit": "5e010ca03e66e1e193091c6c9d925bbbcf8ad503",
+      "target": "2.10.0",
+      "sha256": "6c3de618726b34a3b6c46f8c9b15ccbbf783423131d4c6a8b6a25fd1b313c274",
+      "manifest_sha256": "ba1261d8aa867df784d2279fd873398393387dbce800df50fb3b48438a5684f9"
+    },
+    "mode": "native",
+    "route": "stable",
+    "history": [
+      {
+        "stage": "original",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "stage": "moved",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "stage": "restored",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 0,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "stage": "final",
+        "refreshes": 2,
+        "shows": 12,
+        "cancelled": 1,
+        "untimed": 1,
+        "sequences": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ]
+      }
+    ]
+  }
+]
