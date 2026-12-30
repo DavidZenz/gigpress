@@ -89,7 +89,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 
 **Canonical refs**: `gigpress.php`, `lib/event-time.php`, `lib/public-day.php`, `lib/mutation-lock.php`, `admin/schedule-save.php`, `admin/reschedule-apply.php`, `lib/calendar-state.php`, `tests/compat/international-tours.php`, `tests/compat/public-days.php`
 **UI hint**: yes
-**Plans**: 5/6 plans executed
+**Plans**: 6/6 plans executed
 **Wave 1**
 - [x] 31-01 — Upgrade show storage and apply the request cutoff
 
@@ -106,7 +106,7 @@ Prepare a tour privately, review the dates and announce them together without ch
 - [x] 31-05 — Make scheduling and pending changes accessible in Shows
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 31-06 — Prove the international reveal on an installed candidate
+- [x] 31-06 — Prove the international reveal on an installed candidate
 
 ### Phase 32: Publication Integrity and Release Qualification
 
@@ -130,5 +130,5 @@ Prepare a tour privately, review the dates and announce them together without ch
 | --- | --- | --- | --- |
 | 29. Publication Controls | 6/6 | Complete | 2026-12-29 |
 | 30. Draft Management and Previews | 6/6 | Complete | 2026-12-29 |
-| 31. Scheduled Announcements | 5/6 | In Progress|  |
+| 31. Scheduled Announcements | 6/6 | In Progress|  |
 | 32. Publication Integrity and Release Qualification | 0/TBD | Not started | — |
