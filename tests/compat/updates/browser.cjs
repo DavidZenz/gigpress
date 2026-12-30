@@ -198,9 +198,10 @@ async function run(browser) {
     const visitor = await browser.newPage({ javaScriptEnabled: false });
     await visitor.route('**/*', route => route.request().url().startsWith(base + '/') ? route.continue() : route.abort());
     const checkRoutes = require('./subscriptions.cjs').subscriptions(visitor, base, site);
+    const pending = site('begin-pending');
+    assert.match(pending, /^[0-9a-f]{64}$/);
     let subscriptionRoutes;
-    const reuse = async version => {
-        assert.deepEqual(JSON.parse(site('reuse-preferences')), { ...preferences, version });
+    const publicPages = async () => {
         for (const [type, url] of Object.entries(preferences.pages)) {
             assert.equal(new URL(url).origin, base);
             assert.equal((await visitor.goto(url)).status(), 200);
@@ -212,6 +213,11 @@ async function run(browser) {
                 .map(item => Number(item.dataset.showId)));
             assert.deepEqual(ids, preferences.ids, 'Published ' + type + ' must use the original theme override for all shows');
         }
+    };
+    const reuse = async version => {
+        assert.deepEqual(JSON.parse(site('reuse-preferences')), { ...preferences, version });
+        assert.equal(site('check-pending'), pending, 'pinned review changed during the native update');
+        await publicPages();
         await preserved(version);
         subscriptionRoutes = await checkRoutes();
     };
@@ -261,10 +267,21 @@ async function run(browser) {
     assert.equal(result.success, true, result.data?.errorMessage);
     await reuse(target);
     const legacyDraft = JSON.parse(site('legacy-review'));
-    assert.ok(legacyDraft.id > 0 && !preferences.ids.includes(legacyDraft.id));
-    const legacyFeed = await visitor.request.get(base + '/?feed=gigpress-ical&show_id=' + legacyDraft.id);
-    assert.equal(legacyFeed.status(), 200);
-    assert.doesNotMatch(await legacyFeed.text(), /BEGIN:VEVENT/);
+    const pinnedDraft = JSON.parse(site('finish-pending'));
+    assert.notEqual(legacyDraft.id, pinnedDraft.id);
+    for (const id of [legacyDraft.id, pinnedDraft.id]) {
+        assert.ok(id > 0 && !preferences.ids.includes(id));
+        const download = await visitor.request.get(base + '/?feed=gigpress-ical&show_id=' + id);
+        assert.equal(download.status(), 200);
+        assert.doesNotMatch(await download.text(), /BEGIN:VEVENT/);
+    }
+    await publicPages();
+    const refreshed = await checkRoutes();
+    assert.deepEqual(refreshed, {...subscriptionRoutes, reads: subscriptionRoutes.reads + 8});
+    const reviewRecovery = { source: previous, published: pinnedDraft.published, private: pinnedDraft.private,
+        reads: refreshed.reads - subscriptionRoutes.reads };
+    assert.deepEqual(reviewRecovery, {source: previous, published: 26, private: 2, reads: 8});
+    assert.deepEqual(await visitor.context().cookies(), []);
     await require('../timezones.cjs').upgradedVenue(page, base);
     const tour = process.argv[3] === 'both' && !network ? await require('./transfer.cjs').receive({
         page, visitor, base, site, file, candidate
@@ -279,7 +296,7 @@ async function run(browser) {
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true, subscriptionRoutes, tour,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
-        publicationWorkflow: true, draftManagement: true, legacyReviewPrivate: true,
+        publicationWorkflow: true, draftManagement: true, legacyReviewPrivate: true, reviewRecovery,
         timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),

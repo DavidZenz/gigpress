@@ -63,6 +63,8 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 		throw new RuntimeException('Cannot retain the legacy review in the disposable site');
 	}
 	update_site_option('auto_update_plugins', is_multisite() ? array('other/other.php', $plugin) : array('other/other.php'));
+} elseif (in_array($task, array('begin-pending', 'check-pending', 'finish-pending'), true)) {
+	require __DIR__ . '/pending.php';
 } elseif ($task === 'legacy-review') {
 	require_once WP_PLUGIN_DIR . '/gigpress/admin/handlers.php';
 	// Use the original review from the 2.4.5 installation, after both upgrades.
