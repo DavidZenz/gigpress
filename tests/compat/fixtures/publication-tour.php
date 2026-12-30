@@ -21,7 +21,7 @@ function gigpress_browser_publication_controls(callable $add, int $at): array {
         $performance($archive, $hall($label . ' Archive'), '2027-06-27', 'published');
     }
     $venue = $hall('Page Control');
-    for ($i = 0; $i < 105; $i++) $performance($archive, $venue, '2027-07-08', 'published');
+    for ($i = 0; $i < 105; $i++) $performance($archive, $venue, '2027-07-11', 'published');
 
     $dir = get_stylesheet_directory() . '/gigpress-templates/';
     if (!wp_mkdir_p($dir)) throw new RuntimeException('Missing disposable theme.');

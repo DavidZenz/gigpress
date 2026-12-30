@@ -42,7 +42,7 @@ const feed = async (visitor, query, previous, status = 200, method = 'GET') => {
     if (status === 200) assert.ok(etag, query + ' ETag');
     const text = await response.text();
     if (method === 'HEAD' || status === 304) assert.equal(text, '');
-    return {text, etag};
+    return {text, etag, cache: response.headers()['cache-control']};
 };
 
 module.exports = { session, base, shows, directory, errors, fixture, submit, account, utc, sorted, entries, feed };

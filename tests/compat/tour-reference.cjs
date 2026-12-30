@@ -17,7 +17,7 @@ function performance(i, { changed = false, moved = false, cancelled = false } = 
     const iso = date + 'T20:00:00' + offset;
     const end = expire + 'T20:00:00' + offset;
     const status = i === 7 && cancelled ? 'cancelled' : i === 17 ? 'soldout' : 'active';
-    return { artist, room, city, country, zone, date, expire, status, iso, start: stamp(iso), end: stamp(end) };
+    return { artist, room, city, country, zone, date, expire, status, iso, endIso: end, start: stamp(iso), end: stamp(end) };
 }
 
 const dates = Array.from({length: 30}, (_, i) => performance(i));

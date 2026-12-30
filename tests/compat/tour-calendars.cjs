@@ -10,7 +10,11 @@ async function read(page, url) {
     assert.equal(response.status(), 200);
     assert.equal(response.url(), url);
     assert.match(response.headers()['content-type'], /^text\/calendar/);
-    const text = (await response.text()).replace(/\r\n[ \t]/g, '');
+    return parseCalendar(await response.text());
+}
+
+function parseCalendar(body) {
+    const text = body.replace(/\r\n[ \t]/g, '');
     assert.match(text, /^BEGIN:VCALENDAR\r\n/);
     assert.ok(text.endsWith('END:VCALENDAR\r\n'));
     const events = new Map();
@@ -22,7 +26,8 @@ async function read(page, url) {
         events.set(uid, { start: get('DTSTART'), end: get('DTEND'), status: get('STATUS'),
             sequence: Number(get('SEQUENCE')), modified: get('LAST-MODIFIED'), description: get('DESCRIPTION') });
     }
-    assert.equal(events.size, text.match(/^BEGIN:VEVENT$/gm)?.length);
+    assert.equal(events.size, text.match(/^BEGIN:VEVENT$/gm)?.length ?? 0);
+    assert.equal(events.size, text.match(/^END:VEVENT$/gm)?.length ?? 0);
     return events;
 }
 
@@ -116,4 +121,4 @@ function observeCalendars(page, base, artist, ids, snapshot, { wp, js, performer
     };
 }
 
-module.exports = { observeCalendars, readCalendar: read };
+module.exports = { observeCalendars, readCalendar: read, parseCalendar };
