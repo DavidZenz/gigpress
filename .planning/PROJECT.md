@@ -62,6 +62,8 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Validated
 
+- ✓ **SALE-01 through SALE-04, ZONE-07 and UPD-12** — A single show can store an independent sale window, keep ticket contacts private until eligible, and retain fixed sale times through moves and announcement changes. The [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) covers fresh installations, interrupted upgrades, legacy behavior, copies and access checks.
+
 - ✓ Manage shows, artists, venues, and tours through WordPress administration — established product capability
 - ✓ Publish show listings and show details in WordPress content — established product capability
 - ✓ Provide RSS and iCalendar feeds and CSV import/export — established product capability
@@ -109,7 +111,7 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-The [23 requirements](REQUIREMENTS.md) cover optional ticket timing, separate presale and general-sale links, reviewed tour edits and consistent public output. Begin with the [Phase 33 discussion](phases/33-ticket-availability-foundations/33-BASELINE.md#decisions-for-phase-33). Keep checkout, payments, reservations and inventory with external providers.
+The [17 remaining requirements](REQUIREMENTS.md) cover presale and general-sale links, reviewed tour edits, public output and release qualification. Continue with the [Phase 34 handoff](phases/33-ticket-availability-foundations/33-HANDOFF.md). Keep checkout, payments, reservations and inventory with external providers.
 
 ### Out of Scope
 
@@ -145,6 +147,8 @@ The [23 requirements](REQUIREMENTS.md) cover optional ticket timing, separate pr
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| Keep optional sale instants separate from publication and performance time. | Organizers can announce before selling and move dates without shifting ticket access. | Phase 33 verified inclusive opening, exclusive closing, local time review and fixed instants. |
+| Withhold timed contacts from legacy transfers and omit them by default on copies. | Dropping a restriction can expose an immediate purchase link. | Phase 33 verified both CSV layouts and both copy choices. |
 | Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; exact storage, inert rendering, URL validation, and blank-value behavior revalidated in Phase 6. |
 | Add a separate all-dates iCalendar feed without changing existing upcoming subscriptions; default to unlimited past history with an independent optional cap that retains all ongoing and future shows. | A label site needs one subscription URL for both historical and future shows, including archives larger than the shared 100-show limit. | Phase 7 completed the separate route, admin URL/title, discovery metadata, and owner-placed shortcode. Phase 8 verified the history cap, bounded retrieval, stable event identity and cancellation status. |
 | Set the minimum PHP version to 8.3. | User selected PHP 8.3+ as the support baseline. | Implemented and verified in Phase 1; PHP 8.2 remains diagnostic-only. |
@@ -238,4 +242,4 @@ The [23 requirements](REQUIREMENTS.md) cover optional ticket timing, separate pr
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-30 when opening v2.11.0.*
+*Last updated on 2026-12-30 after completing Phase 33 of v2.11.0.*

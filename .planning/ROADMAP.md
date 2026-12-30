@@ -16,11 +16,11 @@
 
 Announce a show before its tickets become available, then offer the correct external destination through presale, general admission and closing. Keep existing ticket behavior for shows without timing. Start with [GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) and preserve performance clocks, calendar identities, public URLs and theme overrides.
 
-[23 requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 33 baseline](phases/33-ticket-availability-foundations/33-BASELINE.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
+[23 requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
 
 ## Phases
 
-- [ ] **Phase 33: Ticket Availability Foundations** - An organizer can give a show an optional sales window without changing its announcement, performance time or existing ticket behavior.
+- [x] **Phase 33: Ticket Availability Foundations** - An organizer can give a show an optional sales window without changing its announcement, performance time or existing ticket behavior. (completed 2026-12-30)
 - [ ] **Phase 34: Presales and Tour-wide Management** - A publisher can prepare separate presale and general-sale links across selected dates and safely reverse reviewed changes.
 - [ ] **Phase 35: Public Ticket Experience** - Visitors can tell when tickets are available and reach the correct provider from every supported public view.
 - [ ] **Phase 36: Ticket Integrity and Release Qualification** - Maintainers can demonstrate correct sales transitions on the installed candidate and safe upgrades from 2.10.0.
@@ -38,14 +38,15 @@ Announce a show before its tickets become available, then offer the correct exte
   3. With no background job, request the show immediately before, at and after opening and closing. A draft, pending announcement, cancelled show or sold-out performance cannot open an early purchase path. Check raw output and export selection as well as visible actions.
   4. Repeat a stale edit and revoke publishing permission between load and save. Check the original ticket settings and linked post remain intact.
   5. Move, copy and postpone a timed show. Surface conflicts before saving and verify the resulting instants, destinations, announcement and local performance time independently.
-**Plans**: 6 plans
 
-- [ ] 33-01 — Add resumable storage and clock rules
-- [ ] 33-02 — Protect ticket data on read
-- [ ] 33-03 — Edit one show safely
-- [ ] 33-04 — Preserve timing through changes
-- [ ] 33-05 — Exercise the installed behavior
-- [ ] 33-06 — Rehearse and verify
+**Plans**: 6/6 plans complete
+
+- [x] 33-01 — Add resumable storage and clock rules
+- [x] 33-02 — Protect ticket data on read
+- [x] 33-03 — Edit one show safely
+- [x] 33-04 — Preserve timing through changes
+- [x] 33-05 — Exercise the installed behavior
+- [x] 33-06 — Rehearse and verify
 
 ### Phase 34: Presales and Tour-wide Management
 
@@ -57,6 +58,7 @@ Announce a show before its tickets become available, then offer the correct exte
   2. Select dates across pages and timezones, change their timing and verify their individual links survive. An explicit replacement is distinguishable from keeping a link.
   3. Change one reviewed row and add a new date before confirmation. Verify protected rows, clear results and safe retries with scripts enabled and disabled.
   4. Undo a confirmed change after another edit. Verify eligibility, clocks and destination for each row, including a date awaiting announcement. Replaying a used review cannot apply it twice.
+
 **Plans**: TBD
 
 ### Phase 35: Public Ticket Experience
@@ -69,6 +71,7 @@ Announce a show before its tickets become available, then offer the correct exte
   2. Read the next relevant time and operate links on mobile and desktop with and without scripts. Confirm focus, meaningful action names and accessible dynamic feedback.
   3. At each boundary compare RSS, structured offers, calendars and individual downloads. Revalidate using the prior ETag. A changed representation returns the new body and existing calendar IDs stay stable.
   4. Round-trip both CSV layouts and a saved mapping. Verify visible omission feedback, unchanged legacy transfer behavior and no early link at the destination.
+
 **Plans**: TBD
 
 ### Phase 36: Ticket Integrity and Release Qualification
@@ -82,13 +85,14 @@ Announce a show before its tickets become available, then offer the correct exte
   3. Refresh existing subscriptions across the changes. Check event identity, effective revisions and subscriber-visible local times without recreating the subscriptions.
   4. Recover from a rejected ZIP and retry on all four upgrade paths. Preserve existing ticket URLs, published shows, drafts, scheduled announcements, review safeguards, theme overrides and subscriptions.
   5. Build twice from the same commit, match both asset digests and pass the previous 131 jobs plus ticket checks. Reject incomplete evidence. Record any limits separately from release approval.
+
 **Plans**: TBD
 
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
-| 33. Ticket Availability Foundations | 0/6 | In progress | — |
+| 33. Ticket Availability Foundations | 6/6 | Complete    | 2026-12-30 |
 | 34. Presales and Tour-wide Management | 0/TBD | Not started | — |
 | 35. Public Ticket Experience | 0/TBD | Not started | — |
 | 36. Ticket Integrity and Release Qualification | 0/TBD | Not started | — |

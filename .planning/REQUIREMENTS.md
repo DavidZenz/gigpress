@@ -8,12 +8,12 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 
 ### Ticket Availability Foundations
 
-- [ ] **SALE-01**: An organizer can save, reopen, change and remove optional ticket start and end times on an individual show while preserving price, provider details and performance status.
-- [ ] **ZONE-07**: An organizer can check the local sale time, timezone and UTC instant, correct invalid or skipped times and resolve a repeated time without losing the form.
-- [ ] **SALE-02**: A visitor gets only the eligible ticket action at each boundary on a fresh request, including on an idle site. Publication, performance status and the sale window remain separate.
-- [ ] **SALE-03**: Existing GigPress access and WordPress publishing permissions govern ticket changes. A stale form, lost permission, direct submission or retry cannot change a public sale without authorization.
-- [ ] **SALE-04**: An organizer can copy, move or reannounce a show without silently opening a restricted link, losing a saved sale decision or changing an unrelated date.
-- [ ] **UPD-12**: Fresh installations, upgrades and resumed migrations preserve existing visibility, IDs, schedule clocks and ticket details. Shows without timing retain their established behavior.
+- [x] **SALE-01**: An organizer can save, reopen, change and remove optional ticket start and end times on an individual show while preserving price, provider details and performance status.
+- [x] **ZONE-07**: An organizer can check the local sale time, timezone and UTC instant, correct invalid or skipped times and resolve a repeated time without losing the form.
+- [x] **SALE-02**: A visitor gets only the eligible ticket action at each boundary on a fresh request, including on an idle site. Publication, performance status and the sale window remain separate.
+- [x] **SALE-03**: Existing GigPress access and WordPress publishing permissions govern ticket changes. A stale form, lost permission, direct submission or retry cannot change a public sale without authorization.
+- [x] **SALE-04**: An organizer can copy, move or reannounce a show without silently opening a restricted link, losing a saved sale decision or changing an unrelated date.
+- [x] **UPD-12**: Fresh installations, upgrades and resumed migrations preserve existing visibility, IDs, schedule clocks and ticket details. Shows without timing retain their established behavior.
 
 ### Presales and Tour-wide Management
 
@@ -58,12 +58,12 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| SALE-01 | Phase 33 | Pending |
-| ZONE-07 | Phase 33 | Pending |
-| SALE-02 | Phase 33 | Pending |
-| SALE-03 | Phase 33 | Pending |
-| SALE-04 | Phase 33 | Pending |
-| UPD-12 | Phase 33 | Pending |
+| SALE-01 | Phase 33 | Complete |
+| ZONE-07 | Phase 33 | Complete |
+| SALE-02 | Phase 33 | Complete |
+| SALE-03 | Phase 33 | Complete |
+| SALE-04 | Phase 33 | Complete |
+| UPD-12 | Phase 33 | Complete |
 | SALE-05 | Phase 34 | Pending |
 | SALE-06 | Phase 34 | Pending |
 | BULK-09 | Phase 34 | Pending |
@@ -82,4 +82,4 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 | UPD-13 | Phase 36 | Pending |
 | REL-15 | Phase 36 | Pending |
 
-All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior and the choices still under discussion.
+All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior. [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) covers the six completed requirements. The other 17 remain open.
