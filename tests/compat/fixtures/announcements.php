@@ -4,6 +4,11 @@ function gigpress_browser_announcements(string $step): array {
     global $wpdb;
     $dates = array('seed' => '2027-01-02 09:00:00', 'old' => '2027-07-01 08:00:00',
         'before' => '2027-07-02 07:59:59', 'due' => '2027-07-02 08:00:00', 'after' => '2027-07-10 12:00:00');
+    if ($step === 'cross') {
+        if (GIGPRESS_REQUEST_TIME !== strtotime($dates['before'] . ' UTC')) throw new RuntimeException('Unexpected starting instant.');
+        if (!file_put_contents('/tmp/gigpress-fixture-cross', 'armed', LOCK_EX)) throw new RuntimeException('Could not arm clock transition.');
+        return array('armed' => true);
+    }
     if ($step === 'snapshot') {
         $artist = (int) get_option('gigpress_fixture_announcement_artist');
         if (!$artist) throw new RuntimeException('Run the seed step first.');
@@ -13,9 +18,19 @@ function gigpress_browser_announcements(string $step): array {
         $zone = wp_timezone_string();
         $plans = $wpdb->get_results('EXPLAIN ' . gigpress_ical_all_page_sql(2), ARRAY_A);
         if (!$rows || !$plans || $wpdb->last_error) throw new RuntimeException('Missing announcement snapshot.');
-        return compact('clock', 'cron', 'rows', 'zone', 'plans');
+        $events = array();
+        foreach ($rows as $row) {
+            $id = (int) $row['show_id'];
+            $raw = get_option(gigpress_calendar_state_key($id), false);
+            if ($raw !== false) $events[$id] = gigpress_calendar_decode_state($raw);
+        }
+        $pages = is_file('/tmp/gigpress-fixture-pages') ? (int) file_get_contents('/tmp/gigpress-fixture-pages') : 0;
+        return compact('clock', 'cron', 'rows', 'zone', 'plans', 'events', 'pages');
     }
     if (!isset($dates[$step])) throw new InvalidArgumentException('Unknown test clock.');
+    foreach (array('/tmp/gigpress-fixture-cross', '/tmp/gigpress-fixture-pages') as $path) {
+        if (is_file($path) && !unlink($path)) throw new RuntimeException('Cannot reset the test clock.');
+    }
     $at = strtotime($dates[$step] . ' UTC');
     if (!file_put_contents('/tmp/gigpress-fixture-second', (string) $at, LOCK_EX)) throw new RuntimeException('Test clock unavailable.');
     if ($step !== 'seed') {
@@ -26,7 +41,21 @@ function gigpress_browser_announcements(string $step): array {
     $source = <<<'PHP'
 <?php
 if (!defined('DISABLE_WP_CRON')) define('DISABLE_WP_CRON', true);
-add_filter('gigpress_current_instant', static fn() => (int) file_get_contents('/tmp/gigpress-fixture-second'));
+// The CLI owns the starting instant. Apache writes a separate marker on the first page.
+add_filter('gigpress_current_instant', static fn() => is_file('/tmp/gigpress-fixture-pages')
+    ? strtotime('2027-07-02 08:00:00 UTC') : (int) file_get_contents('/tmp/gigpress-fixture-second'));
+// In just one HTTP request, advance the server clock while reading the first of several calendar pages.
+if (PHP_SAPI !== 'cli' && is_file('/tmp/gigpress-fixture-cross') && !is_file('/tmp/gigpress-fixture-pages')) {
+    add_filter('query', static function ($sql) {
+        static $pages = 0;
+        if (str_contains($sql, 's.show_announce_at') && str_contains($sql, 's.show_id ASC LIMIT 100')) {
+            if (!file_put_contents('/tmp/gigpress-fixture-pages', (string) ++$pages, LOCK_EX)) {
+                throw new RuntimeException('Cannot advance the test clock.');
+            }
+        }
+        return $sql;
+    });
+}
 PHP;
     if (!file_put_contents($mu, $source)) throw new RuntimeException('Missing disposable clock plugin.');
     wp_set_current_user(get_user_by('login', 'browser-admin')->ID);
@@ -62,7 +91,7 @@ PHP;
     // More than one full calendar page, with equal sort keys, before the embargoed dates.
     if (!get_option('gigpress_fixture_archive')) {
         $control = $add(GIGPRESS_ARTISTS, array('artist_name' => 'Archive control', 'artist_alpha' => 'archive control'));
-        $hall = $add(GIGPRESS_VENUES, array('venue_name' => 'Control Hall', 'venue_city' => 'London', 'venue_country' => 'GB'));
+        $hall = $add(GIGPRESS_VENUES, array('venue_name' => 'Control Hall', 'venue_city' => 'London', 'venue_country' => 'UK'));
         for ($i = 0; $i < 105; $i++) {
             $add(GIGPRESS_SHOWS, array('show_artist_id' => $control, 'show_venue_id' => $hall, 'show_date' => '2027-07-11',
                 'show_expire' => '2027-07-11', 'show_time' => '20:00:00', 'show_timezone' => 'Europe/London',

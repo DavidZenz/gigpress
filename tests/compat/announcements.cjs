@@ -60,6 +60,132 @@ async function layout(page, name, scripts, selector = '.gp-announcements') {
     }
 }
 
+const utc = value => Math.floor(Date.parse(value) / 1000);
+const sorted = items => [...items].sort((a, b) => a - b);
+const isoStart = index => {
+    const day = new Date(Date.UTC(2027, 6, 12 + index)).toISOString().slice(0, 10);
+    return day + 'T20:00:00' + ['+02:00', '+01:00', '-04:00'][index % 3];
+};
+const icalStart = index => new Date(isoStart(index)).toISOString().replaceAll(/[-:]/g, '').replace('.000', '');
+const entries = text => text.replace(/\r\n[ \t]/g, '').split('BEGIN:VEVENT').slice(1).map(entry => entry.split('END:VEVENT')[0]);
+const feed = async (visitor, query, previous, status = 200, method = 'GET') => {
+    const headers = {'Accept-Encoding': 'identity'};
+    if (previous) headers['If-None-Match'] = previous;
+    const response = await visitor.request.fetch(base + '/?feed=' + query, {headers, method});
+    assert.equal(response.status(), status, method + ' ' + query);
+    const etag = response.headers().etag;
+    if (status === 200) assert.ok(etag, query + ' ETag');
+    const text = await response.text();
+    if (method === 'HEAD' || status === 304) assert.equal(text, '');
+    return {text, etag};
+};
+
+async function checkPages(visitor, data, indices) {
+    for (const [type, url] of Object.entries(data.pages)) {
+        const response = await visitor.goto(url);
+        assert.equal(response.status(), 200);
+        const rows = visitor.locator('tr.gigpress-row');
+        assert.deepEqual(sorted(await rows.evaluateAll(items => items.map(el => Number(el.dataset.showId)))),
+            sorted(indices.map(i => data.ids[i])), type + ' exact IDs');
+        const scripts = await visitor.locator('script[type="application/ld+json"]').allTextContents();
+        const events = scripts.flatMap(s => [JSON.parse(s)].flat()).filter(event => event['@type'] === 'Event');
+        assert.deepEqual(events.map(event => event.startDate).sort(), indices.map(isoStart).sort(), type + ' exact event clocks');
+        if (indices.length > 1) {
+            assert.ok((await visitor.locator('body').innerText()).includes(data.marker + ' New Hall'));
+            for (const [i, label] of ['Vienna time (UTC+02:00)', 'London time (UTC+01:00)', 'New York time (UTC−04:00)'].entries()) {
+                const row = visitor.locator('tbody').filter({has: visitor.locator('[data-show-id="' + data.ids[i] + '"]')}).first();
+                assert.ok((await row.innerText()).replace(/\s+/g, ' ').includes('20:00:00 ' + label), type + ' ' + label);
+            }
+        } else {
+            assert.equal((await visitor.content()).includes(data.marker + ' tour'), false);
+            assert.equal((await visitor.content()).includes(data.marker + ' New Hall'), false);
+        }
+    }
+}
+
+async function origin(visitor, data, visible, prior = {}) {
+    const indices = visible ? [...Array(30).keys(), 32] : [32];
+    const expected = indices.map(i => data.ids[i]);
+    const artist = '&artist=' + data.artist;
+    const tags = {};
+    const rss = await feed(visitor, 'gigpress' + artist, prior.rss);
+    tags.rss = rss.etag;
+    assert.deepEqual(sorted(Array.from(rss.text.matchAll(/#show-(\d+)<\/guid>/g), m => Number(m[1]))), sorted(expected), 'RSS IDs');
+    const calendars = {
+        upcoming: ['gigpress-ical' + artist, 'regular_uid'],
+        all: ['gigpress-ical-all', 'all_uid'],
+        stable: ['gigpress-ical-stable', 'stable_uid'],
+        filtered: ['gigpress-ical-filtered' + artist, 'all_uid']
+    };
+    const observed = {};
+    for (const [name, [query]] of Object.entries(calendars)) {
+        const result = await feed(visitor, query, prior[name]);
+        tags[name] = result.etag;
+        if (prior[name]) assert.notEqual(result.etag, prior[name]);
+        const all = entries(result.text);
+        if (name === 'all' || name === 'stable') assert.ok(all.length > 100, 'calendar pagination');
+        observed[name] = all.filter(s => s.includes(data.marker));
+        assert.equal(observed[name].length, expected.length, name + ' selected event count');
+        await feed(visitor, query, result.etag, 304, 'HEAD');
+    }
+    const current = fixture('snapshot');
+    assert.equal(current.cron, true);
+    assert.equal(current.zone, 'Pacific/Auckland');
+    for (const [name, [, field]] of Object.entries(calendars)) {
+        const events = observed[name];
+        const uids = events.map(e => e.match(/^UID:([^\r\n]+)/m)[1]);
+        assert.equal(new Set(uids).size, expected.length);
+        for (const index of indices) {
+            const id = data.ids[index];
+            const event = events[uids.indexOf(current.events[id][field])];
+            assert.ok(event, name + ' missing #' + id);
+            assert.ok(event.includes('DTSTART;VALUE=DATE-TIME:' + icalStart(index) + '\r\n'), name + ' clock #' + id);
+            assert.ok(!event.includes('STATUS:CANCELLED'));
+        }
+    }
+    const tour = await feed(visitor, 'gigpress-ical-filtered&tour=' + data.tour, null, visible ? 200 : 404);
+    assert.equal(entries(tour.text).length, visible ? 30 : 0);
+    for (const index of [0, 30, 31]) {
+        const result = await feed(visitor, 'gigpress-ical&show_id=' + data.ids[index]);
+        assert.equal(entries(result.text).length, visible && index === 0 ? 1 : 0, 'individual download');
+    }
+    await checkPages(visitor, data, indices);
+    assert.deepEqual(await visitor.context().cookies(), []);
+    return tags;
+}
+
+async function timeline(publisher, visitor, data, scripts) {
+    assert.equal(fixture('old').at, utc('2027-07-01T08:00:00Z'));
+    const quiet = await origin(visitor, data, false);
+    assert.equal(fixture('before').at, utc('2027-07-02T07:59:59Z'));
+    await feed(visitor, 'gigpress&artist=' + data.artist, quiet.rss, 304);
+    await feed(visitor, 'gigpress-ical-all', quiet.all, 304);
+    const before = await origin(visitor, data, false);
+    if (scripts) {
+        assert.equal(fixture('cross').armed, true);
+        const crossing = await feed(visitor, 'gigpress-ical-all');
+        assert.equal(crossing.etag, before.all, 'an earlier request must finish with its own cutoff');
+        // No CLI, admin, cron or warm-up request between the two feeds.
+        const fresh = await feed(visitor, 'gigpress-ical-all', before.all);
+        assert.equal(entries(fresh.text).filter(s => s.includes(data.marker)).length, 31, 'first fresh calendar after cutoff');
+        const check = fixture('snapshot');
+        assert.ok(check.pages >= 2, 'advanced server time during a multi-page feed');
+        assert.equal(check.clock, utc('2027-07-02T08:00:00Z'));
+    } else {
+        assert.equal(fixture('due').at, utc('2027-07-02T08:00:00Z'));
+        await checkPages(visitor, data, [...Array(30).keys(), 32]);
+    }
+    const after = await origin(visitor, data, true, before);
+    assert.notEqual(after.rss, before.rss);
+    await publisher.goto(shows + '&gp_visibility=published&artist_id=' + data.artist + '&limit=50');
+    assert.equal(await publisher.locator('.gp-show-row').count(), 31);
+    await publisher.goto(directory);
+    assert.equal(await publisher.locator('.gp-announcements .gp-bulk-row').filter({hasText: data.marker}).count(), 0);
+    fixture('after');
+    await feed(visitor, 'gigpress&artist=' + data.artist, after.rss, 304);
+    await origin(visitor, data, true);
+}
+
 async function lifecycle(browser, scripts) {
     const data = fixture('seed');
     const { ids, artist, marker, changed } = data;
@@ -204,6 +330,8 @@ async function lifecycle(browser, scripts) {
             } else if (index === 30) expected.show_announcement = row.show_announcement;
             assert.deepEqual(row, expected, 'Unexpected edit to show ' + ids[index]);
         }
+        await timeline(publisher, visitor, data, scripts);
+        assert.deepEqual(fixture('snapshot').rows, current.rows, 'fresh reads must not mutate show rows');
         assert.deepEqual(errors, []);
     } finally {
         await Promise.all([organizer, publisher, visitor].map(page => page.context().close()));
@@ -216,4 +344,5 @@ async function lifecycle(browser, scripts) {
         for (const scripts of [true, false]) await lifecycle(browser, scripts);
     } finally { await browser.close(); }
     console.log('PASS: scheduled announcement review, changes, postponement and cancellation with and without scripts');
+    console.log('PASS: 30 international dates, fresh origin boundary, paged feeds and independent controls with WP-Cron disabled');
 })().catch(error => { console.error(error); process.exitCode = 1; });
