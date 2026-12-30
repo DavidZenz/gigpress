@@ -581,7 +581,7 @@ if ($mode === 'seed') {
         $ids[] = (int) $wpdb->insert_id;
     }
     update_option('gigpress_browser_fixture', array('artist' => $artist, 'venue' => $venue, 'tour' => $tour, 'ids' => $ids));
-    if (in_array(getenv('COMPAT_BROWSER_CASE'), array('block', 'visitor'), true)) {
+    if (in_array(getenv('COMPAT_BROWSER_CASE'), array('block', 'visitor', 'publication'), true)) {
         $writer = wp_insert_user(array('user_login' => 'browser-writer', 'user_pass' => getenv('COMPAT_BROWSER_PASSWORD'), 'role' => 'author'));
         if (is_wp_error($writer)) throw new RuntimeException('Could not create the block author.');
         $settings['user_level'] = 'edit_pages';
@@ -603,13 +603,16 @@ if ($mode === 'seed') {
             throw new RuntimeException('Invalid permissions for the block author.');
         }
     }
-    if (getenv('COMPAT_BROWSER_CASE') === 'visitor') {
+    if (in_array(getenv('COMPAT_BROWSER_CASE'), array('visitor', 'publication'), true)) {
         // Keep the existing stricter management setting. Grant only that extra capability.
         $organizer = wp_insert_user(array('user_login' => 'browser-organizer', 'user_pass' => getenv('COMPAT_BROWSER_PASSWORD'), 'role' => 'contributor'));
         if (is_wp_error($organizer)) throw new RuntimeException('Could not create the draft organizer.');
         $account = new WP_User($organizer);
         $account->add_cap($settings['user_level']);
         if (!$account->has_cap($settings['user_level']) || $account->has_cap('publish_posts')) throw new RuntimeException('Invalid organizer access.');
+    }
+    // Only the visitor fixture follows today's date. The publication fixture owns its clock and history.
+    if (getenv('COMPAT_BROWSER_CASE') === 'visitor') {
         // Keep the 26 upcoming shows for the two published artists. The remaining records
         // distinguish calendar history, an excluded artist and a deleted show.
         update_option('timezone_string', 'Europe/Vienna');

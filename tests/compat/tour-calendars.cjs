@@ -23,7 +23,7 @@ function parseCalendar(body) {
         const uid = get('UID');
         assert.ok(uid && !events.has(uid), 'Missing or duplicate event UID');
         assert.match(get('SEQUENCE'), /^\d+$/);
-        events.set(uid, { start: get('DTSTART'), end: get('DTEND'), status: get('STATUS'),
+        events.set(uid, { summary: get('SUMMARY'), start: get('DTSTART'), end: get('DTEND'), status: get('STATUS'),
             sequence: Number(get('SEQUENCE')), modified: get('LAST-MODIFIED'), description: get('DESCRIPTION') });
     }
     assert.equal(events.size, text.match(/^BEGIN:VEVENT$/gm)?.length ?? 0);

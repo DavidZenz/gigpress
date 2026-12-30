@@ -90,10 +90,11 @@ function rss(text, expected) {
 
 function calendar(text, route, expected) {
     const events = parseCalendar(text);
-    const names = entries(text).map(entry => entry.match(/^SUMMARY:(.+)$/m)[1]);
+    const names = [...events.values()].map(event => event.summary);
     const titles = names.filter(name => name.startsWith(artist + ' at '));
     assert.deepEqual(titles.sort(), [...expected.values()].map(row => artist + ' at ' + row.room).sort(), route + ' membership');
     if (route === 'all' || route === 'stable') {
+        assert.equal(events.size, 26 + 2 + 105 + expected.size, route + ' global membership');
         assert.deepEqual(names.filter(n => n.startsWith('Archive Trio at ') && n.endsWith(' Archive')),
             ['Archive Trio at Second Archive', 'Archive Trio at Third Archive'], route + ' history cap');
         assert.equal(names.filter(n => n === 'Archive Trio at Page Control').length, 105);
@@ -108,6 +109,7 @@ function compare(events, route, state, expected, prior) {
         const uid = saved[fields[route]];
         const event = events.get(uid);
         assert.ok(event, route + ' missing show ' + id);
+        assert.equal(event.summary, artist + ' at ' + ref.room, route + ' venue for show ' + id);
         assert.deepEqual([event.start, event.end, event.status, event.sequence, event.modified],
             [ref.start, ref.end, ref.status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED', saved.sequence, saved.modified]);
         const previous = prior?.get(id);
@@ -123,7 +125,7 @@ function compare(events, route, state, expected, prior) {
     return identities;
 }
 
-async function downloads(visitor, data, stage, expected, upcoming) {
+async function downloads(visitor, data, stage, expected, {upcoming, filtered}) {
     const checks = new Set([data.public, data.cancel, data.private]);
     if (data.ids) {
         const selected = ['before', 'due'].includes(stage) ? data.ids : [data.ids[0], data.ids[5], data.ids[7]];
@@ -131,6 +133,13 @@ async function downloads(visitor, data, stage, expected, upcoming) {
         const tourFeed = await feed(visitor, 'gigpress-ical-filtered&tour=' + data.tour, null, live(stage) ? 200 : 404);
         privateContent(tourFeed.text, stage);
         assert.equal(entries(tourFeed.text).length, expected.size - 1);
+        if (live(stage)) {
+            const events = parseCalendar(tourFeed.text);
+            for (const id of data.ids) {
+                const {uid, event} = filtered.get(id);
+                assert.ok(isDeepStrictEqual(events.get(uid), event), 'tour subscription #' + id);
+            }
+        }
     }
     for (const id of checks) {
         const file = await feed(visitor, 'gigpress-ical&show_id=' + id);
@@ -193,7 +202,7 @@ function observer(visitor, data, clients) {
         for (const [route, events] of Object.entries(calendars)) {
             next[route] = compare(events, route, state, expected, identities?.[route]);
         }
-        const files = await downloads(visitor, data, stage, expected, next.upcoming);
+        const files = await downloads(visitor, data, stage, expected, next);
         await listings(visitor, data, stage, expected);
         assert.deepEqual(await visitor.context().cookies(), []);
         const revised = [...next.filtered].filter(([id, row]) =>

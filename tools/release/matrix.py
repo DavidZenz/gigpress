@@ -654,8 +654,7 @@ def execute(args, env, pins, commit, log):
             with ZipFile(folder / archive) as package:
                 package.extractall(Path(env['COMPAT_RESULT_DIR']) / 'installed')
             evidence.update(sha256=data['sha256'], manifest_sha256=digest(folder / manifest))
-        case = 'visitor' if kind == 'publication' else kind
-        start = run(*RUN, 'browser-fixture', '--action', 'start', '--case', case, '--wp', wp, '--php', branch)
+        start = run(*RUN, 'browser-fixture', '--action', 'start', '--case', kind, '--wp', wp, '--php', branch)
         session = json.loads(start)['session']
         try:
             site = json.loads(Path(session).read_text())
