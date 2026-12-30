@@ -5,6 +5,7 @@ require_once __DIR__ . '/bulk-apply.php';
 require_once __DIR__ . '/bulk-screen.php';
 require_once __DIR__ . '/reschedule.php';
 require_once __DIR__ . '/bulk-publish.php';
+require_once __DIR__ . '/announcement-time.php';
 
 function gigpress_bulk_action(string $command, string $token, string $channel = 'edit'): string {
 	$prefix = match ($channel) { 'move' => 'gigpress-move-', 'publish' => 'gigpress-publish-', default => 'gigpress-bulk-' };
