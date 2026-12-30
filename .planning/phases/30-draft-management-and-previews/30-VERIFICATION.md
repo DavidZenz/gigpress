@@ -1,6 +1,6 @@
 ---
 phase: 30-draft-management-and-previews
-verified: "2026-12-30T09:08:43Z"
+verified: "2026-12-30T11:15:38Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -36,6 +36,17 @@ covered_files:
   - .planning/phases/31-scheduled-announcements/31-UI-REVIEW.md
   - .planning/phases/31-scheduled-announcements/31-VALIDATION.md
   - .planning/phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-CLIENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-CLIENTS.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-MANIFEST.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-MEASUREMENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-PUBLICATION-CLIENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-REFERENCE.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-RESULTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-REVIEW.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-SECURITY.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-VALIDATION.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-ZIP-ACCEPTANCE.md
   - README.md
   - admin/announcement-change.php
   - admin/announcement-screen.php
@@ -90,11 +101,19 @@ covered_files:
   - templates/shows-list.php
   - templates/shows-tour-heading.php
   - tests/compat/ADMIN-BROWSER.md
+  - tests/compat/README-calendar-acceptance.md
+  - tests/compat/README-publication-tour.md
   - tests/compat/administration-list.php
+  - tests/compat/announcement-browser.cjs
   - tests/compat/announcements.cjs
   - tests/compat/announcements.php
   - tests/compat/browser-bootstrap.php
   - tests/compat/bulk-editing.cjs
+  - tests/compat/calendar/clients.cjs
+  - tests/compat/calendar/reader.py
+  - tests/compat/calendar/verify.py
+  - tests/compat/calendar/verify_publication.py
+  - tests/compat/calendar/verify_reference.py
   - tests/compat/csv-export.php
   - tests/compat/csv-import.php
   - tests/compat/csv-migrated.php
@@ -102,6 +121,7 @@ covered_files:
   - tests/compat/custom-csv.cjs
   - tests/compat/draft-publication.php
   - tests/compat/fixtures/announcements.php
+  - tests/compat/fixtures/publication-tour.php
   - tests/compat/fixtures/upgrade-preservation/1.0.php
   - tests/compat/fixtures/upgrade-preservation/1.1.php
   - tests/compat/fixtures/upgrade-preservation/1.2.php
@@ -118,19 +138,25 @@ covered_files:
   - tests/compat/public-migrated.php
   - tests/compat/public-timezones.cjs
   - tests/compat/publication-entry.php
+  - tests/compat/publication-origin.cjs
+  - tests/compat/publication-tour.cjs
   - tests/compat/publication.cjs
   - tests/compat/release-csv.cjs
+  - tests/compat/rescheduling.cjs
   - tests/compat/run.sh
   - tests/compat/selection-csv.cjs
   - tests/compat/show-management.cjs
   - tests/compat/show-management.php
   - tests/compat/timezones.cjs
+  - tests/compat/tour-calendars.cjs
+  - tests/compat/tour-reference.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/compose.yaml
   - tests/compat/updates/contracts.php
   - tests/compat/updates/fixtures.py
   - tests/compat/updates/journey.cjs
   - tests/compat/updates/journey.php
+  - tests/compat/updates/pending.php
   - tests/compat/updates/preferences.php
   - tests/compat/updates/run.sh
   - tests/compat/updates/site.php
@@ -146,8 +172,9 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/spreadsheet.py
+  - tools/release/test_publication_proof.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:3f29b189ce79b5e12d319d30c22daf8a9521df7e9afb4f0020036a185dc7b05d"
+covered_digest: "v2:sha256:b56fb789e3631bddf4299c15d664c486cec448c850d445759c1f8013b238845b"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -183,6 +210,10 @@ All five [roadmap criteria](../../ROADMAP.md#phase-30-draft-management-and-previ
 - Native and mapped draft imports, published-only exports and both spreadsheet formats passed. The announcement workflow compared actual downloads before and at the deadline, preserving the existing 23- and 24-column formats.
 - The four upgrade tests preserved saved preferences, mappings, presets, theme overrides, review fingerprints and subscription identities. Legacy pending imports remained private. No Phase 30 criterion was relaxed.
 
+## Regression review after Phase 32
+
+The [Phase 32 rehearsal](../32-publication-integrity-and-release-qualification/32-RESULTS.json) at `5e010ca` repeated all 56 draft management checks across 574 executions. The organizer imported 30 private dates with venue clocks, selected them across three pages and previewed the exact IDs. Both an anonymous session and a separate publisher session failed to reuse that preview. The separate publisher reviewed the same selection for scheduling. Both spreadsheet formats, the private defaults and the original review on each of four upgraded sites passed. [Reader evidence](../32-publication-integrity-and-release-qualification/32-CLIENTS.md) shows that the private edit added no event.
+
 ## Scope of the result
 
-This phase covers immediate publication. The committed plugin version stays 2.9.0. No deployment, tag or GitHub release was requested. The [Phase 31 handoff](../31-scheduled-announcements/31-HANDOFF.md) covers scheduled announcements. Phase 32 qualifies the complete milestone.
+This phase covers immediate publication. The committed plugin version stays 2.9.0. No deployment, tag or GitHub release was requested. The [Phase 31 handoff](../31-scheduled-announcements/31-HANDOFF.md) covers scheduled announcements. [Phase 32](../32-publication-integrity-and-release-qualification/32-HANDOFF.md) completed the installed qualification.

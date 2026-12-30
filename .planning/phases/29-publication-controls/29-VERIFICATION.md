@@ -1,6 +1,6 @@
 ---
 phase: 29-publication-controls
-verified: "2026-12-30T09:08:43Z"
+verified: "2026-12-30T11:15:38Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -43,6 +43,17 @@ covered_files:
   - .planning/phases/31-scheduled-announcements/31-UI-REVIEW.md
   - .planning/phases/31-scheduled-announcements/31-VALIDATION.md
   - .planning/phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-CLIENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-CLIENTS.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-MANIFEST.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-MEASUREMENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-PUBLICATION-CLIENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-REFERENCE.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-RESULTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-REVIEW.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-SECURITY.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-VALIDATION.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-ZIP-ACCEPTANCE.md
   - README.md
   - admin/announcement-change.php
   - admin/announcement-screen.php
@@ -106,15 +117,23 @@ covered_files:
   - output/listing-group.php
   - scripts/gigpress-admin.js
   - tests/compat/ADMIN-BROWSER.md
+  - tests/compat/README-calendar-acceptance.md
+  - tests/compat/README-publication-tour.md
   - tests/compat/administration-calendar.php
   - tests/compat/administration-entry.php
   - tests/compat/administration-list.php
   - tests/compat/administration-settings.php
+  - tests/compat/announcement-browser.cjs
   - tests/compat/announcements.cjs
   - tests/compat/announcements.php
   - tests/compat/browser-bootstrap.php
   - tests/compat/bulk-editing.cjs
   - tests/compat/bulk-editing.php
+  - tests/compat/calendar/clients.cjs
+  - tests/compat/calendar/reader.py
+  - tests/compat/calendar/verify.py
+  - tests/compat/calendar/verify_publication.py
+  - tests/compat/calendar/verify_reference.py
   - tests/compat/csv-conversion.php
   - tests/compat/csv-export.php
   - tests/compat/csv-import.php
@@ -124,6 +143,7 @@ covered_files:
   - tests/compat/draft-publication.php
   - tests/compat/fixtures/announcements.php
   - tests/compat/fixtures/public-clocks.php
+  - tests/compat/fixtures/publication-tour.php
   - tests/compat/fixtures/upgrade-preservation/1.0.php
   - tests/compat/fixtures/upgrade-preservation/1.1.php
   - tests/compat/fixtures/upgrade-preservation/1.2.php
@@ -154,21 +174,27 @@ covered_files:
   - tests/compat/publication-bulk.php
   - tests/compat/publication-changes.php
   - tests/compat/publication-entry.php
+  - tests/compat/publication-origin.cjs
   - tests/compat/publication-output.php
   - tests/compat/publication-permissions.php
+  - tests/compat/publication-tour.cjs
   - tests/compat/publication.cjs
   - tests/compat/release-csv.cjs
+  - tests/compat/rescheduling.cjs
   - tests/compat/run.sh
   - tests/compat/selection-csv.cjs
   - tests/compat/show-management.cjs
   - tests/compat/show-management.php
   - tests/compat/timezones.cjs
+  - tests/compat/tour-calendars.cjs
+  - tests/compat/tour-reference.cjs
   - tests/compat/updates/browser.cjs
   - tests/compat/updates/compose.yaml
   - tests/compat/updates/contracts.php
   - tests/compat/updates/fixtures.py
   - tests/compat/updates/journey.cjs
   - tests/compat/updates/journey.php
+  - tests/compat/updates/pending.php
   - tests/compat/updates/preferences.php
   - tests/compat/updates/run.sh
   - tests/compat/updates/site.php
@@ -185,8 +211,9 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/spreadsheet.py
+  - tools/release/test_publication_proof.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:7cfdfeb0823890bc942a9a708698a923333bb7e04b14777148693c5b95f514e1"
+covered_digest: "v2:sha256:2490a7253dbe6cd2dda992f7aea41037e03264e23158230898ae9a46a3cbbb2c"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -230,8 +257,12 @@ The [new installed results](../30-draft-management-and-previews/30-ZIP-ACCEPTANC
 - Draft entries and staged names stay out of public output. Both installed browser runs repeated the contributor and publisher flows, with scripts enabled and disabled. A linked article stayed independent. A private copy acquired no pending deadline or calendar identity.
 - All four upgrades preserved the original calendar identities, settings and review signatures. The additional schema fields were neutral on upgraded shows. No Phase 29 criterion was relaxed.
 
+## Regression review after Phase 32
+
+All seven publication requirements were checked again at `5e010ca`. The [Phase 32 report](../32-publication-integrity-and-release-qualification/32-RESULTS.json) includes all previous jobs and two additional installed journeys. All 113 publication checks passed across 1,381 executions. The contributor could prepare the private tour without publishing it, and the publisher had to review those exact dates. On the four upgraded installations, 26 original shows remained public and two older reviews each created a single private draft. [The qualification record](../32-publication-integrity-and-release-qualification/32-ZIP-ACCEPTANCE.md) includes the before and after comparisons.
+
 ## Scope of the result
 
 WordPress 7.0 core produced the two previously observed deprecations under PHP 8.6.1. No GigPress diagnostic failed. The [published release](https://github.com/DavidZenz/gigpress/releases/tag/2.9.0) remains 2.9.0. The private 2.10.0 rehearsal produced no approval bundle.
 
-The [original handoff](29-HANDOFF.md) records the Phase 29 behavior. The [Phase 30 handoff](../30-draft-management-and-previews/30-HANDOFF.md) covers private copies, previews, reviewed publication and private imports. The [Phase 31 handoff](../31-scheduled-announcements/31-HANDOFF.md) covers scheduling. Release qualification remains in Phase 32.
+The [original handoff](29-HANDOFF.md) records the Phase 29 behavior. The [Phase 30 handoff](../30-draft-management-and-previews/30-HANDOFF.md) covers private copies, previews, reviewed publication and private imports. The [Phase 31 handoff](../31-scheduled-announcements/31-HANDOFF.md) covers scheduling. The [Phase 32 handoff](../32-publication-integrity-and-release-qualification/32-HANDOFF.md) records the qualification outcome.

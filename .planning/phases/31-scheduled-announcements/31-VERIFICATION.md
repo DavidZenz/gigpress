@@ -1,6 +1,6 @@
 ---
 phase: 31-scheduled-announcements
-verified: "2026-12-30T09:08:43Z"
+verified: "2026-12-30T11:15:38Z"
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -30,6 +30,17 @@ covered_files:
   - .planning/phases/31-scheduled-announcements/31-UI-SPEC.md
   - .planning/phases/31-scheduled-announcements/31-VALIDATION.md
   - .planning/phases/31-scheduled-announcements/31-ZIP-ACCEPTANCE.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-CLIENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-CLIENTS.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-MANIFEST.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-MEASUREMENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-PUBLICATION-CLIENTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-REFERENCE.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-RESULTS.json
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-REVIEW.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-SECURITY.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-VALIDATION.md
+  - .planning/phases/32-publication-integrity-and-release-qualification/32-ZIP-ACCEPTANCE.md
   - README.md
   - admin/announcement-change.php
   - admin/announcement-screen.php
@@ -71,11 +82,20 @@ covered_files:
   - lib/publication.php
   - output/ical.php
   - tests/compat/ADMIN-BROWSER.md
+  - tests/compat/README-calendar-acceptance.md
+  - tests/compat/README-publication-tour.md
   - tests/compat/administration-list.php
+  - tests/compat/announcement-browser.cjs
   - tests/compat/announcements.cjs
   - tests/compat/announcements.php
   - tests/compat/browser-bootstrap.php
+  - tests/compat/calendar/clients.cjs
+  - tests/compat/calendar/reader.py
+  - tests/compat/calendar/verify.py
+  - tests/compat/calendar/verify_publication.py
+  - tests/compat/calendar/verify_reference.py
   - tests/compat/fixtures/announcements.php
+  - tests/compat/fixtures/publication-tour.php
   - tests/compat/fixtures/upgrade-preservation/1.0.php
   - tests/compat/fixtures/upgrade-preservation/1.1.php
   - tests/compat/fixtures/upgrade-preservation/1.2.php
@@ -88,9 +108,15 @@ covered_files:
   - tests/compat/probe.php
   - tests/compat/public-days.php
   - tests/compat/public-migrated.php
+  - tests/compat/publication-origin.cjs
+  - tests/compat/publication-tour.cjs
   - tests/compat/publication.cjs
+  - tests/compat/rescheduling.cjs
   - tests/compat/run.sh
+  - tests/compat/tour-calendars.cjs
+  - tests/compat/tour-reference.cjs
   - tests/compat/updates/browser.cjs
+  - tests/compat/updates/pending.php
   - tests/compat/updates/run.sh
   - tests/compat/updates/site.php
   - tests/compat/upgrade-preservation-migrations.php
@@ -100,8 +126,9 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/spreadsheet.py
+  - tools/release/test_publication_proof.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:9837a68a89f35015b528b097daa91fa01362ff9fcdea4cc53e7ca6ec4559c79d"
+covered_digest: "v2:sha256:c877edab0a76ab3410a32a68f4b3310206cf8f75d651d0bd66c341388381a68d"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -127,6 +154,10 @@ All four [roadmap criteria](../../ROADMAP.md#phase-31-scheduled-announcements) a
 - The [validation map](31-VALIDATION.md) covers 12 tasks across six plans. [Code review](31-REVIEW.md), [security verification](31-SECURITY.md) and [interface review](31-UI-REVIEW.md) found no remaining blocker.
 - The [raw evidence](31-RESULTS.json) records 129 passing jobs, both installed browser workflows, four upgrades and two spreadsheet formats. The ZIP and manifest agreed across both builds and with the tested source.
 - Refreshed [Phase 29](../29-publication-controls/29-VERIFICATION.md) and [Phase 30](../30-draft-management-and-previews/30-VERIFICATION.md) against the shared code. No prior criterion was dropped or waived.
+
+## Regression review after Phase 32
+
+The [Phase 32 rehearsal](../32-publication-integrity-and-release-qualification/32-RESULTS.json) at `5e010ca` repeated all 62 scheduling checks across 586 executions and retained both original visitor jobs. The [new installed checks](../32-publication-integrity-and-release-qualification/32-ZIP-ACCEPTANCE.md) connected CSV import to the scheduled announcement on both WordPress lines. A request begun one second early kept its original view through pagination. The next request saw the complete tour at 08:00:00 UTC. [The same reader profiles](../32-publication-integrity-and-release-qualification/32-CLIENTS.md) gained exactly 30 entries and distinguished cancellation of a pending announcement from a public performance cancellation. The ZIP and manifest digests matched the original Phase 31 rehearsal.
 
 ## Scope of the result
 
