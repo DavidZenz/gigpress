@@ -7,7 +7,7 @@ function gigpress_sale_fields(array $state, array $errors, array $preview): void
 		?>
 		<tr><th scope="row"><label for="gp_sale_copy"><?php esc_html_e('Copy ticket details', 'gigpress'); ?></label></th>
 			<td><select id="gp_sale_copy" name="gp_sale_copy" class="gp-timezone" aria-describedby="gp-sale-copy-help">
-				<?php gigpress_entry_options(array('omit' => __('Leave out sale times, URL and phone', 'gigpress'),
+				<?php gigpress_entry_options(array('omit' => __('Leave out sale times, ticket links and phone', 'gigpress'),
 					'keep' => __('Keep sale times, ticket links and phone', 'gigpress')), $state['gp_sale_copy']); ?>
 			</select>
 			<p class="description" id="gp-sale-copy-help"><?php esc_html_e('The original ticket details below are for review. Choose Keep to save them in this draft.', 'gigpress'); ?></p></td></tr>

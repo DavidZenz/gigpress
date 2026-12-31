@@ -147,7 +147,7 @@ function gigpress_import_export() {
 		</section>
 		<section class="gp-csv-section gp-export-panel" aria-labelledby="gp-csv-export-heading">
 			<h3 id="gp-csv-export-heading"><?php esc_html_e('Export', 'gigpress'); ?></h3>
-			<p><?php esc_html_e('Download matching public shows for transfer to another GigPress installation. Drafts and shows awaiting announcement are excluded. Both formats omit the ticket URL and phone for shows with sale times because the files cannot preserve those restrictions.', 'gigpress'); ?></p>
+			<p><?php esc_html_e('Download matching public shows for transfer to another GigPress installation. Drafts and shows awaiting announcement are excluded. Both formats omit presale links and the general ticket URL and phone for shows with sale times because the files cannot preserve those restrictions.', 'gigpress'); ?></p>
 			<p><?php esc_html_e('Use the filters to see how many shows match and how many are still private.', 'gigpress'); ?></p>
 			<p class="gp-csv-spreadsheet-note"><?php esc_html_e('Spreadsheet apps may interpret some CSV values when a file is opened directly. For exact values, import selected columns as text.', 'gigpress'); ?></p>
 			<?php if (isset($_GET['export_notice']) && $_GET['export_notice'] === 'no_matches') : ?><div class="notice notice-info" role="status"><p><?php esc_html_e('No public shows match these export filters', 'gigpress'); ?>.</p></div><?php endif; ?>

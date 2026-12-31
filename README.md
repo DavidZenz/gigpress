@@ -82,14 +82,18 @@ The same permissions apply to changes that affect public shows, including edits 
 
 ### Set ticket sale times (in development for 2.11.0)
 
-Open the ticket details on a single show. Enter a price, ticket URL and box-office phone as usual. **Sales open** and **Sales close** are optional. Leaving both blank keeps the existing behavior.
+Open the ticket details on a single show. Enter a price, ticket URL and box-office phone as usual. **General sale opens** and **General sale closes** are optional for a show without a presale. Leave all times blank to keep existing behavior.
 
 - Set only an opening time to start selling at that minute. Set only a closing time to sell immediately until that minute. You can also set both. At the closing instant the link and phone disappear.
 - **Ticket sale timezone** defaults to the performance timezone. Choose a different zone for a box office in another city. Use **Preview time** to check local time, UTC offset and UTC. If the clock skips that minute, enter another time. If it occurs twice, choose the intended offset and preview again.
 - Publishing the show and opening sales are separate decisions. Visitors can see the price and opening time on a public show before sales start. GigPress releases the timed ticket link and phone only while the sale is open and the performance is active and upcoming. Keep restricted details out of notes and other public fields.
-- Moving the performance, changing its timezone or postponing its announcement leaves saved sale instants fixed. Review any warnings. To remove the restriction, clear both times and review the change before saving. **Copy as draft** omits timed ticket details unless you choose to keep the times, URL and phone together.
+- Moving the performance, changing its timezone or postponing its announcement leaves saved sale instants fixed. Review any warnings. To remove the restriction, clear any presale details and both general sale times and review the change before saving. **Copy as draft** omits timed ticket details unless you choose to keep the times, URL and phone together.
 
-Both CSV layouts omit the ticket URL and phone for timed shows, even during a sale. The files cannot carry the sale window. Keep a database backup for a complete transfer.
+To offer a presale, enter **Presale URL**, **Presale opens** and **General sale opens**. Use the same sale timezone for both stages. Leave **Presale closes** blank to hand off automatically, even if you later move the general opening. Set an earlier close for a gap with no ticket link. Overlapping times are rejected.
+
+Choose **Preview time** and open the stages in **Private ticket preview**. Each stage shows the local clock, UTC and the destination available if the show were published. The general ticket URL and phone stay private during presale. Preview again after editing. Only the signed-in editor session receives that preview. Keep codes, eligibility checks and purchases with the provider.
+
+Both CSV layouts omit presale links and the general ticket URL and phone for timed shows, even during a sale. The files cannot carry the sale window. Keep a database backup for a complete transfer.
 
 Fresh requests use the server clock. No scheduled task is required. Check page and feed caches around both deadlines. A cached page or a downloaded calendar may still show older details. The ticket provider controls purchases through links people already have.
 
@@ -178,6 +182,15 @@ Changing the venue alone keeps the saved timezone. To change it, choose **Set** 
 Open **GigPress → Shows → Bulk edit history** to see your own results for 24 hours, even if a show no longer matches your filters. **Undo changes** restores each verified show's original values once. GigPress skips later edits and unavailable original venues or tours. If a restore fails, **Retry failed Undo** only retries those failures. Trash has its own Undo.
 
 Bulk editing requires InnoDB for the WordPress options and GigPress tables so that show changes and recovery data can be saved together. Unconfirmed bulk edit choices and reviews expire after 15 minutes. WordPress schedules removal of expired records, and access ends at expiry even if scheduled work runs late.
+
+### Change ticket schedules across a tour (in development for 2.11.0)
+
+A publisher can check dates across multiple pages and choose **Edit selected shows**. Under **Ticket schedule**, choose **Same local time at each venue** for a rolling opening, or one named timezone to open everywhere at the same instant. Venues without a timezone use the performance clock. Check flagged repeated hours before choosing the first or second occurrence.
+
+- Choose **Set** only for the times you want to change. **Keep unchanged** preserves the actual instant and each show's individual links. Choose **Set** on a URL only when every selected date should share that destination.
+- To switch automatically at general opening, clear the presale close. To remove a presale, clear its two times and URL together. Clearing all times can make remaining general tickets immediately available.
+- Review each date's before and after values, including UTC and local time. Confirm within 15 minutes. A conflicting date is skipped. Shows awaiting announcement stay in **Pending announcements**, where a publisher can review a change to an individual date.
+- Use **Bulk edit history** within 24 hours to retry database failures or undo eligible changes. A later edit, a pending announcement or a sale transition can prevent restoration. Review those dates separately.
 
 ### Reschedule existing shows
 
