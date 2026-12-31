@@ -59,7 +59,7 @@ PHP;
         $pages[$type] = get_permalink($id);
     }
     $related = wp_insert_post(array('post_title' => 'Ticket tour', 'post_status' => 'publish',
-        'post_content' => '[gigpress_related_shows]'), true);
+        'post_content' => 'Tour announcement.'), true);
     if (is_wp_error($related)) throw new RuntimeException('Missing related post.');
     $relatedUrl = get_permalink($related);
     return compact('related', 'relatedUrl', 'artist', 'public', 'private', 'cancel', 'change', 'pages', 'at');

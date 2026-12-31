@@ -9,10 +9,10 @@ const stops = [
 ];
 const day = n => new Date(Date.UTC(2027, 6, 12 + n)).toISOString().slice(0, 10);
 const stamp = iso => new Date(iso).toISOString().replaceAll(/[-:]/g, '').replace('.000', '');
-function performance(i, { changed = false, moved = false, cancelled = false } = {}) {
+function performance(i, { changed = false, moved = false, cancelled = false, ticketMove = false } = {}) {
     const [city, country, zone, offset] = stops[i < 0 ? 0 : i % 3];
     const room = i < 0 ? 'Opening Hall' : changed && i === 3 ? 'Replacement Hall' : 'Tour Room ' + String(i + 1).padStart(2, '0');
-    const start = i < 0 ? -1 : i * 2 + Number(moved && i === 5);
+    const start = i < 0 ? -1 : i * 2 + Number((moved && i === 5) || (ticketMove && i === 9));
     const date = day(start), expire = day(start + 1);
     const iso = date + 'T20:00:00' + offset;
     const end = expire + 'T20:00:00' + offset;
