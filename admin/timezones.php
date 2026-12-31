@@ -35,6 +35,7 @@ function gigpress_show_clock(array $raw, ?array $existing, array &$errors): arra
 	$sale = gigpress_sale_clock($raw, $clock['fields'], $existing, $errors);
 	$clock['sale'] = $sale;
 	$clock['fields']['show_sale_window'] = $sale['value'];
+	$clock['fields']['show_presale_url'] = $sale['url'];
 	return $clock;
 }
 
@@ -143,7 +144,7 @@ function gigpress_entry_preview(array $raw): array {
 	$clock = gigpress_show_clock($raw, $existing, $errors);
 	$choices = $clock['sale']['choices'] ?? array();
 	if ($errors) return array('text' => reset($errors), 'token' => '', 'choices' => $choices,
-		'sale_text' => isset($errors['gp_sale_start']) || isset($errors['gp_sale_end']) || isset($errors['gp_sale_zone']) ? reset($errors) : '');
+		'sale_text' => array_intersect_key($errors, array_flip(array('gp_sale_start', 'gp_sale_end', 'gp_sale_zone', 'gp_sale_pre', 'gp_sale_until', 'gp_presale_url'))) ? reset($errors) : '');
 	return gigpress_show_clock_preview($clock, $raw, $existing) + array('choices' => $choices);
 }
 

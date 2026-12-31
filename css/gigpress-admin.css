@@ -10,7 +10,9 @@
 	max-width: 48em;
 }
 #wpcontent .gigpress select.gp-timezone { width: 30em; max-width: 100%; box-sizing: border-box; }
-.gigpress-entry input[type="datetime-local"] { max-width: 100%; min-width: 0; box-sizing: border-box; margin-inline: 0; }
+.gp-ticket-timeline details { border-bottom: 1px solid #c3c4c7; padding: .6em 0; overflow-wrap: anywhere; }
+.gp-ticket-timeline summary { cursor: pointer; font-weight: 600; }
+.gigpress-entry :is(input[type="datetime-local"], #gp_presale_url) { max-width: 100%; min-width: 0; box-sizing: border-box; margin-inline: 0; }
 .gigpress-entry .gp-sale-occurrence { display: block; padding-block: .4em; }
 .gigpress .gp-sale-preview, .gigpress #gp-time-preview { white-space: pre-line; line-height: 1.6; margin-top: .5em; overflow-wrap: anywhere; }
 .gigpress .gp-timezone + .description { overflow-wrap: anywhere; margin-bottom: .5em; }

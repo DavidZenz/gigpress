@@ -301,11 +301,15 @@ $gp(document).ready(function()
 			const fields = new Set(['_wpnonce', 'gpaction', 'show_id', 'show_date', 'show_date_picker', 'replace_show_date',
 				'show_multi', 'show_end_date', 'show_end_date_picker', 'replace_show_end_date', 'gp_hh', 'gp_min', 'gp_sec',
 				'show_timezone', 'show_venue_id', 'venue_timezone', 'show_related', 'show_related_date',
-				'gp_sale_zone', 'gp_sale_start', 'gp_sale_end', 'gp_sale_start_at', 'gp_sale_end_at', 'gp_sale_copy']);
+				'gp_sale_zone', 'gp_sale_start', 'gp_sale_end', 'gp_sale_start_at', 'gp_sale_end_at', 'gp_sale_copy',
+				'gp_sale_pre', 'gp_sale_until', 'gp_sale_pre_at', 'gp_sale_until_at', 'gp_presale_url']);
 			const token = editor.elements.gp_time_confirm;
 			const salePreview = editor.querySelector('.gp-sale-preview');
 			let timer, pending, revision = 0;
 			function refreshClock(event) {
+				if (fields.has(event.target.name) || ['show_tix_url', 'show_status', 'show_tix_phone'].includes(event.target.name)) {
+					editor.querySelector('.gp-ticket-timeline')?.remove();
+				}
 				if (!fields.has(event.target.name)) return;
 				const current = ++revision;
 				window.clearTimeout(timer);

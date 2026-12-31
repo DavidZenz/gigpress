@@ -152,6 +152,7 @@ function gigpress_add() {
 	}
 	if (!empty($state['show_sale_window']) && ($outcome === null || $outcome['status'] === 'saved')) {
 		$state += gigpress_sale_form_values($state['show_sale_window']);
+		$state['gp_presale_url'] = $state['show_presale_url'] ?? '';
 		if ($copy) $state['gp_sale_copy'] = 'omit';
 	}
 	if ($copy) {
@@ -300,9 +301,9 @@ function gigpress_add() {
 	}
 	$ages = array('Not sure' => __('Not sure', 'gigpress'));
 	// Keep availability visible while secondary details use a native, no-script disclosure.
-	$details_fields = array('gp_sale_start', 'gp_sale_end', 'gp_sale_zone', 'show_ages', 'show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_notes');
+	$details_fields = array('gp_sale_pre', 'gp_sale_until', 'gp_presale_url', 'gp_sale_start', 'gp_sale_end', 'gp_sale_zone', 'show_ages', 'show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_notes');
 	$details_open = (bool) array_intersect(array_keys($errors), $details_fields);
-	foreach (array('gp_sale_start', 'gp_sale_end', 'gp_sale_copy', 'show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_notes') as $detail_field) if (!empty($state[$detail_field])) $details_open = true;
+	foreach (array('gp_sale_pre', 'gp_sale_until', 'gp_presale_url', 'gp_sale_start', 'gp_sale_end', 'gp_sale_copy', 'show_price', 'show_tix_url', 'show_tix_phone', 'show_external_url', 'show_notes') as $detail_field) if (!empty($state[$detail_field])) $details_open = true;
 	foreach (explode('|', $gpo['age_restrictions']) as $age) $ages[trim($age)] = trim($age);
 	foreach (array('show_status' => array(__('Status', 'gigpress'), array('active' => __('Active', 'gigpress'), 'soldout' => __('Sold Out', 'gigpress'), 'cancelled' => __('Cancelled', 'gigpress'))), 'show_ages' => array(__('Admittance', 'gigpress'), $ages)) as $field => $config) {
 		if ($field === 'show_ages') echo '</tbody></table><details class="gp-entry-details"' . ($details_open ? ' open' : '') . '><summary>' . esc_html__('Tickets and other details', 'gigpress') . '</summary><table class="form-table gp-table"><tbody>';
@@ -310,6 +311,9 @@ function gigpress_add() {
 	}
 	foreach (array('show_price' => __('Price (include currency symbol)', 'gigpress'), 'show_tix_url' => __('Ticket URL', 'gigpress'), 'show_tix_phone' => __('Ticket phone', 'gigpress'), 'show_external_url' => __('External URL', 'gigpress'), 'show_notes' => __('Notes', 'gigpress')) as $field => $label) {
 		if ($field === 'show_external_url') gigpress_sale_fields($state, $errors, $preview);
+		if ($field === 'show_external_url' && !empty($outcome['ticket_preview']) && !$errors) {
+			gigpress_ticket_timeline($state, $outcome['ticket_preview']);
+		}
 		echo '<tr><th scope="row"><label for="' . esc_attr($field) . '">' . esc_html($label) . '</label></th><td>';
 		if ($field === 'show_notes') {
 			echo '<textarea name="show_notes" id="show_notes" rows="5" cols="45"'; gigpress_entry_error_attributes($field, $errors); echo '>' . esc_textarea($state[$field] ?? '') . '</textarea>';

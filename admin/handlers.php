@@ -255,8 +255,11 @@ function gigpress_show_save_operation($mode) {
 		return $outcome;
 	}
 	if (array_key_exists('gp_preview_time', $_POST)) {
-		gigpress_show_clock($raw, $existing, $outcome['field_errors']);
-		if (!$outcome['field_errors']) $outcome['status'] = 'preview';
+		$clock = gigpress_show_clock($raw, $existing, $outcome['field_errors']);
+		if (!$outcome['field_errors']) {
+			$outcome['status'] = 'preview';
+			$outcome['ticket_preview'] = $clock['fields'];
+		}
 		return $outcome;
 	}
 	$normalized = gigpress_show_normalized_required_fields($raw);

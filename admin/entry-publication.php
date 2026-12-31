@@ -49,7 +49,7 @@ function gigpress_entry_publication(array $raw, ?array $existing): string|WP_Err
 	}
 	// An old ticketless form must never overwrite a restriction or supply raw storage.
 	$timed = ($existing['show_sale_window'] ?? '') !== '' || ($raw['gp_sale_start'] ?? '') !== '' || ($raw['gp_sale_end'] ?? '') !== '';
-	if (array_key_exists('show_sale_window', $_POST)
+	if (array_key_exists('show_presale_url', $_POST) || array_key_exists('show_sale_window', $_POST)
 		|| (array_key_exists('gp_sale_copy', $_POST) && (!$copy || !in_array($raw['gp_sale_copy'] ?? '', array('omit', 'keep'), true)))) return $stale;
 	// Pre-upgrade forms without a ticket can only create or edit a private draft.
 	if (($timed || $copy || $intent !== 'draft' || array_key_exists('gp_entry_ticket', $_POST))
