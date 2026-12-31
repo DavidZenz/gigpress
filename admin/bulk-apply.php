@@ -17,7 +17,8 @@ function gigpress_bulk_allowed(array $ids, string $channel = 'edit'): bool {
 function gigpress_bulk_transaction(array $record, callable $operation, ?callable $prepare = null): array|WP_Error {
 	global $wpdb;
 	$channel = $record['channel'] ?? 'edit';
-	if (!gigpress_bulk_allowed($record['ids'] ?? array(), $channel)) return new WP_Error('publication', gigpress_publication_denied());
+	if ((isset($record['patch']['tickets']) && !gigpress_can_publish_shows())
+		|| !gigpress_bulk_allowed($record['ids'] ?? array(), $channel)) return new WP_Error('publication', gigpress_publication_denied());
 	ob_start();
 	try { $ready = gigpress_require_database_ready(); }
 	finally { ob_end_clean(); }
@@ -52,6 +53,7 @@ function gigpress_bulk_transaction(array $record, callable $operation, ?callable
 		if (!gigpress_bulk_allowed($record['ids'] ?? array(), $channel) || (int) $wpdb->get_var($wpdb->prepare('SELECT IS_USED_LOCK(%s) = CONNECTION_ID()', gigpress_uninstall_lock_name())) !== 1) {
 			throw new RuntimeException('lost_lock');
 		}
+		if (isset($record['patch']['tickets']) && !gigpress_can_publish_shows()) throw new RuntimeException('publication_denied');
 		if ($channel === 'announce') gigpress_announcement_assert_pending($record);
 		gigpress_permanent_query('COMMIT');
 		$committed = true;
@@ -72,7 +74,8 @@ function gigpress_bulk_write(int $id, array $show, array $changes, bool $publish
 	if ($publish) {
 		if (!gigpress_can_publish_shows() || $show['show_publication'] !== 'draft' || $show['show_status'] === 'deleted'
 			|| $changes !== array('show_publication' => 'published')) throw new RuntimeException('invalid_publication');
-	} elseif (!$changes || array_diff_key($changes, gigpress_bulk_fields())
+	} elseif (!$changes || array_diff_key($changes, gigpress_bulk_fields() + array('show_sale_window' => true, 'show_presale_url' => true))
+		|| !gigpress_bulk_sale_write_allowed($show, $changes)
 		|| (array_key_exists('show_timezone', $changes) && (!is_string($changes['show_timezone']) || !gigpress_timezone_valid($changes['show_timezone'])))) throw new RuntimeException('invalid_fields');
 	$set = $parameters = array();
 	foreach ($changes as $column => $value) {
@@ -127,7 +130,7 @@ function gigpress_bulk_apply(array $review): array|WP_Error {
 		foreach ($report['rows'] as $id => &$row) {
 			if ($row['status'] === 'conflict') continue;
 			$show = $data['shows'][$id] ?? null;
-			if (!$show || $row['before'] !== gigpress_bulk_fingerprint($show, $data)) {
+			if (!$show || !gigpress_can_change_show($show) || $row['before'] !== gigpress_bulk_fingerprint($show, $data)) {
 				$row['status'] = 'conflict';
 				$row['reason'] = 'stale';
 			} elseif (!$destination || $destination !== $review['destination']) {
@@ -137,8 +140,7 @@ function gigpress_bulk_apply(array $review): array|WP_Error {
 				$row['status'] = 'conflict';
 				$row['reason'] = 'stale_clock';
 			} elseif ($row['status'] === 'pending') {
-				$changes = array_intersect_key($review['patch'], $row['original']);
-				if (isset($changes['show_timezone'])) $changes['show_timezone'] = $row['timezone'];
+				$changes = gigpress_bulk_reviewed_changes($row, $review['patch']);
 				if (gigpress_bulk_write($id, $show, $changes)) {
 					$row['status'] = 'changed';
 					$row['after'] = gigpress_bulk_fingerprint(array_replace($show, $changes), $data);
@@ -167,7 +169,7 @@ function gigpress_bulk_undo(array $record): array|WP_Error {
 		$data = gigpress_bulk_snapshot(array_keys($eligible), array(), true, array_column($eligible, 'original'));
 		foreach ($eligible as $id => $row) {
 			$show = $data['shows'][$id] ?? null;
-			if (!$show || $row['after'] !== gigpress_bulk_fingerprint($show, $data)
+			if (!$show || !gigpress_can_change_show($show) || $row['after'] !== gigpress_bulk_fingerprint($show, $data)
 				|| $row['before'] !== gigpress_bulk_fingerprint(array_replace($show, $row['original']), $data)
 				|| !gigpress_bulk_clocks_match($row, array_replace($show, $row['original']), $record['patch'], $data)) {
 				$undo = 'conflict';

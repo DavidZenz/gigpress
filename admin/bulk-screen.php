@@ -105,7 +105,7 @@ function gigpress_bulk_rows(array $record): void {
 				echo esc_html(match ($row['reason'] ?? '') {
 					'missing' => __('This show is no longer available for editing.', 'gigpress'),
 					'clock' => $row['problem'],
-					'stale_clock' => __('The timezone or clock changed. Review the show again.', 'gigpress'),
+					'stale_clock' => __('The timezone, clock or ticket availability changed. Review the show again.', 'gigpress'),
 					'stale' => __('The show or one of its details changed. Review it again from Shows.', 'gigpress'),
 					'destination' => __('The proposed venue or tour changed or is no longer available.', 'gigpress'),
 					'write' => __('The database could not verify this change. The show was left as it was.', 'gigpress'),

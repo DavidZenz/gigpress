@@ -144,6 +144,7 @@ function gigpress_bulk_clocks(array $show, array $patch, array $data): array {
 
 /** Check the effective clocks as well as saved IDs. A site setting can change without a show edit. */
 function gigpress_bulk_clocks_match(array $row, array $show, array $patch, array $data): bool {
+	if (!gigpress_bulk_sale_matches($row, $show, $patch, $data)) return false;
 	if (!isset($row['clock_signature'])) return !isset($patch['show_timezone']);
 	$clocks = gigpress_bulk_clocks($show, $patch, $data);
 	return $clocks['signature'] !== '' && $row['clock_signature'] === $clocks['signature']

@@ -105,3 +105,35 @@ function gigpress_bulk_sale_signature(array $before, array $after): string {
 	}
 	return hash('sha256', serialize($states));
 }
+
+/** Use only the server's per-show resolution, never the common instruction as a column. */
+function gigpress_bulk_reviewed_changes(array $row, array $patch): array {
+	unset($patch['tickets']);
+	$changes = array_intersect_key($patch + ($row['sale_changes'] ?? array()), $row['original']);
+	if (isset($changes['show_timezone'])) $changes['show_timezone'] = $row['timezone'];
+	return $changes;
+}
+
+function gigpress_bulk_sale_matches(array $row, array $show, array $patch, array $data): bool {
+	if (isset($patch['tickets'])) {
+		if (!gigpress_can_publish_shows() || !isset($row['sale_signature'])) return false;
+		$proposal = gigpress_bulk_sale_proposal($show, $patch, $data);
+		if (is_wp_error($proposal) || $proposal !== ($row['sale_changes'] ?? null)) return false;
+	}
+	if (!isset($row['sale_signature'])) return true;
+	$after = array_replace($show, gigpress_bulk_reviewed_changes($row, $patch));
+	return $row['sale_signature'] === gigpress_bulk_sale_signature($show, $after);
+}
+
+/** Raw columns cannot be written through the general bulk input allowlist. */
+function gigpress_bulk_sale_write_allowed(array $show, array $changes): bool {
+	if (!array_key_exists('show_sale_window', $changes) && !array_key_exists('show_presale_url', $changes)) return true;
+	if (!gigpress_can_publish_shows()) return false;
+	$target = array_replace($show, $changes);
+	$window = $target['show_sale_window'];
+	$url = $target['show_presale_url'];
+	if (!is_string($window) || !is_string($url)) return false;
+	$sale = gigpress_sale_decode($window);
+	if ($window !== '' && !$sale) return false;
+	return isset($sale['pre']) ? gigpress_presale_url_valid($url) : $url === '';
+}

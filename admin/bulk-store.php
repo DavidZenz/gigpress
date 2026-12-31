@@ -27,6 +27,7 @@ function gigpress_bulk_read(string $token, bool $lock = false, string $channel =
 	$raw = gigpress_bulk_raw(gigpress_bulk_prefix($channel) . $token, $lock);
 	if ($raw === null) return array();
 	$record = json_decode($raw, true, 32, JSON_THROW_ON_ERROR);
+	if (isset($record['patch']['tickets']) && !gigpress_can_publish_shows()) return array();
 	if (($record['version'] ?? 0) !== 1 || ($record['channel'] ?? 'edit') !== $channel || ($record['site'] ?? 0) !== get_current_blog_id()
 		|| ($record['owner'] ?? 0) !== get_current_user_id() || ($record['token'] ?? '') !== $token
 		|| ($parts[1] === 'report' && ($record['complete'] ?? false) !== true)
@@ -163,7 +164,8 @@ function gigpress_bulk_forget_shows(array $ids): void {
 		$raw = gigpress_bulk_raw($key, true);
 		if ($raw === null) continue;
 		$record = json_decode($raw, true);
-		if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id()) continue;
+		if (isset($record['patch']['tickets']) && !gigpress_can_publish_shows()) return array();
+	if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id()) continue;
 		if (($record['channel'] ?? '') === 'announce') {
 			// An announcement is indivisible. A surviving subset must not inherit its decision.
 			if (!array_intersect($record['ids'] ?? array(), $ids)) continue;

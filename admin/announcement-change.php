@@ -26,8 +26,7 @@ function gigpress_announcement_apply_change(array $review, array &$data): void {
 	if (!$show || !in_array($id, $review['members'], true) || $review['clock'] !== $review['group']['clock']
 		|| $review['destination'] !== gigpress_bulk_destination($patch, $data)
 		|| !gigpress_bulk_clocks_match($row, $show, $patch, $data)) throw new UnexpectedValueException('stale_change');
-	$changes = array_intersect_key($patch, $row['original']);
-	if (isset($changes['show_timezone'])) $changes['show_timezone'] = $row['timezone'];
+	$changes = gigpress_bulk_reviewed_changes($row, $patch);
 	if (!gigpress_bulk_write($id, $show, $changes, false, $review['group']['revision'])) throw new RuntimeException('performance_write');
 	$data['shows'][$id] = array_replace($show, $changes);
 }
