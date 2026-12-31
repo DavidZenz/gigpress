@@ -19,6 +19,10 @@ function gigpress_browser_announcements(string $step): array {
         require_once __DIR__ . '/presales.php';
         return gigpress_browser_presales($step);
     }
+    if (in_array($step, array('public-tickets', 'ticket-views', 'ticket-transfer'), true)) {
+        require_once __DIR__ . '/public-tickets.php';
+        return gigpress_browser_public_tickets($step);
+    }
     if ($step === 'sales') {
         require_once __DIR__ . '/sales.php';
         return gigpress_browser_sales();
