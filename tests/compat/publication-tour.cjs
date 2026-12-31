@@ -218,7 +218,7 @@ async function run(browser) {
     const clients = require('./calendar/clients.cjs').open({ visitor, publication: true,
         url: base + '/?feed=gigpress-ical-filtered&artist=' + data.artist });
     try {
-        const { observe, cross, history } = observer(visitor, data, clients);
+        const { observe, cross, history, subscriptions } = observer(visitor, data, clients);
         await observe('baseline');
         await importTour(organizer, data);
         checkRows(data, 'draft');
@@ -242,11 +242,12 @@ async function run(browser) {
         await observe('after');
         checkRows(data, 'after');
         await publicChanges(publisher, data, observe);
+        const ticketTour = await tickets.run(publisher, visitor, data, subscriptions());
         assert.deepEqual(errors, []);
         assert.deepEqual(await visitor.context().cookies(), []);
         const result = proof(history, data);
         clients?.save(result);
-        console.log(JSON.stringify(result));
+        console.log(JSON.stringify({...result, ticketTour}));
     } finally { await clients?.close(); }
 }
 

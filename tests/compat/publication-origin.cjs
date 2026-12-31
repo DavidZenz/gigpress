@@ -7,7 +7,7 @@ const { artist, tour, performance } = require('./tour-reference.cjs');
 const { fields } = require('./updates/subscriptions.cjs');
 const { parseCalendar } = require('./tour-calendars.cjs');
 
-const live = stage => ['due', 'after', 'move', 'cancel'].includes(stage);
+const live = stage => stage.startsWith('sale-') || ['due', 'after', 'move', 'cancel'].includes(stage);
 const withheld = /Withdrawn Hall|Private Hall/;
 const embargoed = /Summer Circuit|Tour Room|Replacement Hall|18 EUR/;
 const clock = {
@@ -26,16 +26,18 @@ function reference(data, stage) {
 
 function privateContent(text, stage) {
     assert.ok(!withheld.test(text), stage + ' leaked a private control');
+    if (!stage.startsWith('sale-')) assert.doesNotMatch(text, /transit-(?:pre|main)-|6762409\d\d/, stage + ' early ticket contact');
     if (!live(stage)) assert.ok(!embargoed.test(text), stage + ' leaked an unreleased show');
 }
 
-async function listings(visitor, data, stage, expected) {
+async function listings(visitor, data, stage, expected, audit) {
     const ids = sorted(expected.keys());
     for (const [type, url] of Object.entries(data.pages)) {
         const response = await visitor.goto(url);
         assert.equal(response.status(), 200);
         const html = await visitor.content();
         privateContent(html, stage);
+        if (audit) await audit(visitor, type, html);
         const sidebar = type === 'sidebar';
         const rows = await visitor.locator(sidebar ? '[data-sidebar-show]' : 'tr.gigpress-row').evaluateAll(nodes =>
             nodes.map(el => ({
@@ -102,7 +104,7 @@ function calendar(text, route, expected) {
     return events;
 }
 
-function compare(events, route, state, expected, prior) {
+function compare(events, route, state, expected, prior, revised) {
     const identities = new Map();
     for (const [id, ref] of expected) {
         const saved = state.events[id];
@@ -115,7 +117,8 @@ function compare(events, route, state, expected, prior) {
         const previous = prior?.get(id);
         if (previous) {
             assert.ok(previous.uid === uid, route + ' UID changed for show ' + id);
-            const changed = event.start !== previous.event.start || event.status !== previous.event.status;
+            const changed = revised ? revised.has(id) :
+                event.start !== previous.event.start || event.status !== previous.event.status;
             if (changed) assert.equal(event.sequence, previous.event.sequence + 1);
             else assert.ok(isDeepStrictEqual(event, previous.event), route + ' unexpected revision for show ' + id);
         }
@@ -204,6 +207,8 @@ function observer(visitor, data, clients) {
         }
         const files = await downloads(visitor, data, stage, expected, next);
         await listings(visitor, data, stage, expected);
+        assert.equal((await visitor.goto(data.relatedUrl)).status(), 200);
+        privateContent(await visitor.content(), stage);
         assert.deepEqual(await visitor.context().cookies(), []);
         const revised = [...next.filtered].filter(([id, row]) =>
             identities?.filtered.has(id)
@@ -228,7 +233,7 @@ function observer(visitor, data, clients) {
         await observe('due');
         assert.ok(fixture('snapshot').pages >= 2, 'expected multiple calendar pages');
     }
-    return { observe, cross, history };
+    return { observe, cross, history, subscriptions: () => ({queries, previous, identities}) };
 }
 
-module.exports = { observer };
+module.exports = { observer, representation, calendar, compare, listings, rss };
