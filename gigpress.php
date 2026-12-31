@@ -41,7 +41,7 @@ define('GIGPRESS_TOURS', $wpdb->prefix . 'gigpress_tours');
 define('GIGPRESS_ARTISTS', $wpdb->prefix . 'gigpress_artists');
 define('GIGPRESS_VENUES', $wpdb->prefix . 'gigpress_venues');
 define('GIGPRESS_VERSION', '2.10.0');
-define('GIGPRESS_DB_VERSION', '1.10');
+define('GIGPRESS_DB_VERSION', '1.11');
 define('GIGPRESS_RSS', get_bloginfo('url') . '/?feed=gigpress');
 define('GIGPRESS_ICAL', get_bloginfo('url') . '/?feed=gigpress-ical');
 define('GIGPRESS_WEBCAL', str_replace('http://', 'webcal://', GIGPRESS_ICAL));
@@ -375,7 +375,7 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['status'] = $show->show_status;
 		$showdata['is_upcoming'] = $show->show_expire >= gigpress_public_day($show->show_timezone ?? '');
 		switch($showdata['status']) {
-			case 'active': $showdata['ticket_link'] = ($show->show_tix_url && $showdata['is_upcoming']) ? '<a href="' . esc_url($show->show_tix_url)  . '"' . gigpress_target($show->show_tix_url) . ' class="gigpress-tickets-link">' . gigpress_public_text_fragment($gpo['buy_tickets_label']) . '</a>' : '';
+			case 'active': $showdata['ticket_link'] = ($show->show_tix_url && $showdata['is_upcoming']) ? '<a href="' . esc_url($show->show_tix_url)  . '"' . gigpress_target($show->show_tix_url) . ' class="gigpress-tickets-link">' . gigpress_public_text_fragment(gigpress_sale_state($show) === 'presale' ? __('Presale tickets', 'gigpress') : $gpo['buy_tickets_label']) . '</a>' : '';
 			break;
 			case 'soldout' : $showdata['ticket_link'] = '<strong class="gigpress-soldout">' . __("Sold Out", "gigpress") . '</strong>';
 			break;
@@ -430,7 +430,7 @@ function gigpress_prepare_plain_values($show) {
 		'country' => (string) $show->venue_country,
 		'address' => (string) $show->venue_address,
 		'notes' => wp_strip_all_tags((string) $show->show_notes),
-		'ticket_label' => (string) ($gpo['buy_tickets_label'] ?? ''),
+		'ticket_label' => gigpress_sale_state($show) === 'presale' ? __('Presale tickets', 'gigpress') : (string) ($gpo['buy_tickets_label'] ?? ''),
 		'ticket_url' => esc_url_raw((string) $show->show_tix_url),
 		'calendar_title' => (string) $show->artist_name . ' ' . __('at', 'gigpress') . ' ' . (string) $show->venue_name,
 		'calendar_description' => wp_strip_all_tags((string) $show->show_notes),

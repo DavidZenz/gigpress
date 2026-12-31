@@ -306,6 +306,7 @@ function upgrade_preservation_current_schema() {
             $column('show_announcement', 'char(32)', 'NO', '', ''),
             $column('show_announce_at', 'bigint(20) unsigned', 'NO', '', '0'),
             $column('show_sale_window', 'varchar(160)', 'NO', '', ''),
+            $column('show_presale_url', 'varchar(255)', 'NO', '', ''),
         ),
         'artists' => array(
             $column('artist_id', 'int(4)', 'NO', 'PRI', null, 'auto_increment'), $column('artist_name', 'varchar(255)', 'NO'),
@@ -583,7 +584,7 @@ if (($purpose === 'upgrade-preservation' && !in_array($upgradeCase, array('versi
             && strpos($authorizedNotice, 'GigPress data upgrade is paused (unsafe_metadata)') !== false
             && strpos($unauthorizedNotice, 'GigPress data upgrade is paused') === false
             && strpos($publicNotice, 'GigPress data upgrade is paused') === false;
-        foreach (array(false, 'malformed', '1.10', '2.0') as $metadata) {
+        foreach (array(false, 'malformed', '1.11', '2.0') as $metadata) {
             $metadataPass = $metadataPass && upgrade_preservation_seed($upgradeFixture);
             if ($metadata === false) delete_option('gigpress_settings');
             else {

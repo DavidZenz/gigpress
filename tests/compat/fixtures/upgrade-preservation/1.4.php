@@ -27,7 +27,7 @@ return array(
         array('show_id' => 113, 'show_artist_id' => 41, 'show_venue_id' => 73, 'show_tour_id' => 29, 'show_date' => '2030-01-02', 'show_multi' => 0, 'show_time' => '00:00:01', 'show_expire' => '2030-01-02', 'show_price' => '', 'show_tix_url' => '', 'show_tix_phone' => '', 'show_ages' => 'No Minors', 'show_notes' => 'Trashed record remains evidence', 'show_related' => 0, 'show_status' => 'deleted', 'show_external_url' => '', 'show_tour_restore' => 1, 'show_address' => '7 Evidence Way', 'show_locale' => 'Vienna, AT', 'show_country' => 'AT', 'show_venue' => 'Archive Hall', 'show_venue_url' => 'https://venues.example.test/archive', 'show_venue_phone' => '+43-1-555-0100'),
     ),
     'expected' => array(
-        'version' => '1.10',
+        'version' => '1.11',
         'artist_alpha' => 'reconstructed band',
         'venue_city' => 'Vienna',
         'venue_state' => 'AT',

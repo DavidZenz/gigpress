@@ -81,7 +81,7 @@ function gigpress_hardening_uninstall() {
 	$wpdb->query('ALTER TABLE ' . GIGPRESS_VENUES . ' DROP COLUMN venue_timezone');
 	unset($GLOBALS['gigpress_db_bootstrap_result']); $recovered = gigpress_db_bootstrap();
 	$checks['previous_cleanup_rebuilds_timezone_fields'] = gigpress_db_timezone_columns()
-		&& get_option('gigpress_settings')['db_version'] === '1.10';
+		&& get_option('gigpress_settings')['db_version'] === '1.11';
 	$checks['partial_cleanup_reinstall_usable_without_more_drops'] = $recovered['status'] === 'ready' && gigpress_db_tables_exist() && get_option('gigpress_uninstall_state', false) === false
 		&& get_option('gigpress_settings')['uninstall_remove_data'] === 0;
 	$checks['unrelated_post_survives_partial_cleanup'] = get_post_status($post) === 'publish';

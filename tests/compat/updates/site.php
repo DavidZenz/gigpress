@@ -131,12 +131,15 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 	$zoned = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.9.0', '>=');
 	$publication = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.10.0', '>=');
 	$sale = GIGPRESS_VERSION === $transition['target'];
-	$expected = $sale ? '1.10' : ($publication ? '1.9' : ($zoned ? '1.7' : '1.6'));
+	$expected = $sale ? '1.11' : ($publication ? '1.9' : ($zoned ? '1.7' : '1.6'));
 	foreach ($state[GIGPRESS_SHOWS] as $i => $row) {
 		if ($sale ? ($row['show_sale_window'] ?? null) !== '' : array_key_exists('show_sale_window', $row)) {
 			throw new RuntimeException('Unexpected sale timing on an existing row');
 		}
-		unset($state[GIGPRESS_SHOWS][$i]['show_sale_window']);
+		if ($sale ? ($row['show_presale_url'] ?? null) !== '' : array_key_exists('show_presale_url', $row)) {
+			throw new RuntimeException('Unexpected presale URL on an existing row');
+		}
+		unset($state[GIGPRESS_SHOWS][$i]['show_sale_window'], $state[GIGPRESS_SHOWS][$i]['show_presale_url']);
 		foreach (array('show_announcement' => '', 'show_announce_at' => '0') as $column => $initial) {
 			if ($publication ? ($row[$column] ?? null) !== $initial : array_key_exists($column, $row)) {
 				throw new RuntimeException('Unexpected announcement on an existing row');
