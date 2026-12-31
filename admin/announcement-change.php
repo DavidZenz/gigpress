@@ -1,7 +1,7 @@
 <?php
 /** The publisher can change one performance without changing the group's clock or membership. */
 function gigpress_announcement_review_change(array $record, array $post, array $group): array|WP_Error {
-	$patch = gigpress_bulk_patch($post['gp_modes'] ?? null, $post['gp_values'] ?? null);
+	$patch = gigpress_bulk_input_patch($post);
 	$form = array('kind' => 'bulk', 'record' => $record, 'input' => $post);
 	if (is_wp_error($patch)) return $form + array('error' => $patch);
 	$data = gigpress_bulk_snapshot($group['ids'], $patch);

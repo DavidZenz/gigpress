@@ -27,7 +27,7 @@ function gigpress_announcement_review(array $record, array $post): array|WP_Erro
 		}
 		$after = $group['clock']['at'];
 	}
-	if (isset($post['gp_modes']) || isset($post['gp_values'])) return gigpress_announcement_invalid();
+	if (isset($post['gp_tickets']) || isset($post['gp_modes']) || isset($post['gp_values'])) return gigpress_announcement_invalid();
 	$clock = gigpress_announcement_clock($post, $after);
 	if (is_wp_error($clock)) return array('kind' => 'bulk', 'record' => $record, 'error' => $clock, 'input' => $post);
 	$data = gigpress_bulk_snapshot($record['ids'], array());
@@ -91,7 +91,7 @@ function gigpress_announcement_submit(array $post): array|WP_Error {
 	$command = array_key_first($commands);
 	$fields = array('gp_announce', 'gp_command', 'gp_complete');
 	if (in_array($command, array('review', 'cancel'), true)) {
-		array_push($fields, 'gp_modes', 'gp_values', 'gp_announce_date', 'gp_announce_time', 'gp_announce_zone', 'gp_occurrence');
+		array_push($fields, 'gp_tickets', 'gp_modes', 'gp_values', 'gp_announce_date', 'gp_announce_time', 'gp_announce_zone', 'gp_occurrence');
 	}
 	if (array_diff_key($post, array_flip($fields)) || !is_string($command) || !is_string($commands[$command])
 		|| !wp_verify_nonce($commands[$command], gigpress_bulk_action($command, $token, 'announce'))) return gigpress_announcement_invalid();

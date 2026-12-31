@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/tour-time.php';
+require_once __DIR__ . '/bulk-sales.php';
 
 /** Only these columns may appear in an edit. The label is also used in the comparison. */
 function gigpress_bulk_fields(): array {
@@ -162,11 +163,32 @@ function gigpress_bulk_comparison(array $ids, array $patch, array $data): array 
 			$show['show_date'], $show['show_time'] === '00:00:01' ? '' : $show['show_time'], $data['venues'][$show['show_venue_id']]['venue_name']);
 		$original = $values = $details = array();
 		$resolved = $patch;
+		unset($resolved['tickets']);
+		if (isset($patch['tickets'])) {
+			$proposal = gigpress_bulk_sale_proposal($show, $patch, $data);
+			if (is_wp_error($proposal)) {
+				$rows[$id] = compact('label', 'before') + array('status' => 'conflict', 'reason' => 'clock', 'problem' => $proposal->get_error_message());
+				continue;
+			}
+			$resolved += $proposal;
+		}
 		if (isset($patch['show_venue_id']) || isset($patch['show_timezone'])) {
 			$clocks = gigpress_bulk_clocks($show, $patch, $data);
 			$resolved['show_timezone'] = $clocks['timezone'];
 			$details = array('clock_signature' => $clocks['signature'], 'timezone' => $clocks['timezone']);
 			if ($clocks['problem']) $details += array('status' => 'conflict', 'reason' => 'clock', 'problem' => $clocks['problem']);
+		}
+		if (isset($patch['tickets']) || isset($patch['show_tix_url']) || isset($patch['show_tix_phone'])) {
+			$next = array_replace($show, $resolved);
+			$details['sale_signature'] = gigpress_bulk_sale_signature($show, $next);
+			if (isset($patch['tickets'])) {
+				$details['sale_changes'] = $proposal;
+				$warning = gigpress_sale_conflict(gigpress_sale_decode($next['show_sale_window']) ?? array(), $next, (int) ($show['show_announce_at'] ?? 0));
+				if ($warning !== '') $details['sale_warning'] = $warning;
+				foreach (array('show_tix_url', 'show_tix_phone') as $contact) {
+					if (!isset($resolved[$contact])) $resolved[$contact] = $show[$contact];
+				}
+			}
 		}
 		foreach ($resolved as $field => $value) {
 			$current = $show[$field];
@@ -174,8 +196,13 @@ function gigpress_bulk_comparison(array $ids, array $patch, array $data): array 
 			if ($current !== $value && !($current === null && ($value === '' || ($field === 'show_tour_id' && $value === '0')))) {
 				$original[$field] = $current;
 			}
-			$values[$field] = $field === 'show_timezone' ? $clocks['values']
-				: array(gigpress_bulk_value($field, $current, $data), gigpress_bulk_value($field, $value, $data));
+			if ($field === 'show_sale_window') {
+				$values[$field] = array(gigpress_bulk_sale_description($current, gigpress_event_timezone((object) $show)->getName()),
+					gigpress_bulk_sale_description($value, gigpress_event_timezone((object) $next)->getName()));
+			} else {
+				$values[$field] = $field === 'show_timezone' ? $clocks['values']
+					: array(gigpress_bulk_value($field, $current, $data), gigpress_bulk_value($field, $value, $data));
+			}
 		}
 		$rows[$id] = compact('label', 'before', 'original', 'values') + $details + array('status' => $original ? 'pending' : 'unchanged');
 	}

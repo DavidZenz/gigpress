@@ -69,6 +69,7 @@ function gigpress_bulk_editor(array $record, array $input): void {
 			</div>
 		</fieldset>
 	<?php endforeach; ?>
+	<?php if (gigpress_can_publish_shows()) gigpress_bulk_sale_editor($record, $input); ?>
 	</div>
 	<div class="gp-bulk-actions">
 		<?php gigpress_bulk_button($record, 'review', __('Review changes', 'gigpress'), true); ?>
@@ -93,7 +94,7 @@ function gigpress_bulk_difference(array $row, string $field, array $values, bool
 }
 
 function gigpress_bulk_rows(array $record): void {
-	$fields = gigpress_bulk_fields();
+	$fields = gigpress_bulk_review_labels();
 	$statuses = array('pending' => __('Will change', 'gigpress'), 'changed' => __('Changed', 'gigpress'),
 		'failed' => __('Failed', 'gigpress'), 'unchanged' => __('Unchanged', 'gigpress'), 'conflict' => __('Conflict', 'gigpress'));
 	foreach ($record['rows'] as $row) : ?>
@@ -118,6 +119,7 @@ function gigpress_bulk_rows(array $record): void {
 					'failed' => __('Undo failed. You can try restoring this show again.', 'gigpress'),
 				}); ?></strong></p>
 			<?php endif; ?>
+			<?php if (!empty($row['sale_warning'])) : ?><p><?php echo esc_html($row['sale_warning']); ?></p><?php endif; ?>
 			<?php foreach ($row['values'] ?? array() as $field => $values) : ?>
 				<div class="gp-bulk-difference<?php if ($field === 'show_timezone') echo ' gp-tour-clock'; ?>">
 					<strong><?php echo esc_html($fields[$field]); ?></strong>
@@ -256,4 +258,45 @@ function gigpress_bulk_screen(array $page): void {
 		</form>
 	</div>
 	<?php
+}
+
+function gigpress_bulk_sale_editor(array $record, array $input): void {
+	$intent = $record['patch']['tickets'] ?? array();
+	$posted = is_array($input['gp_tickets'] ?? null) ? $input['gp_tickets'] : array();
+	$read = static fn($key, $default) => is_string($posted[$key] ?? null) ? $posted[$key] : $default;
+	$zones = array('venue' => __('Same local time at each venue', 'gigpress')) + gigpress_announcement_zones();
+	$folds = array('ask' => __('Flag repeated hours for review', 'gigpress'),
+		'first' => __('Use the first occurrence', 'gigpress'), 'last' => __('Use the second occurrence', 'gigpress'));
+	?>
+	<fieldset>
+		<legend><?php esc_html_e('Ticket schedule', 'gigpress'); ?></legend>
+		<p class="description"><?php esc_html_e('Choose local time at each venue or one timezone for a simultaneous opening. A venue without a timezone uses the show’s clock. Kept times retain their exact instants.', 'gigpress'); ?></p>
+		<div class="gp-announce-time">
+			<label><?php esc_html_e('Timezone for new times', 'gigpress'); ?>
+				<select name="gp_tickets[zone]"><?php gigpress_entry_options($zones, $read('zone', $intent['zone'] ?? 'venue')); ?></select>
+			</label>
+			<label><?php esc_html_e('Repeated hours', 'gigpress'); ?>
+				<select name="gp_tickets[fold]"><?php gigpress_entry_options($folds, $read('fold', $intent['fold'] ?? 'ask')); ?></select>
+			</label>
+		</div>
+		<p class="description"><?php esc_html_e('Clear the presale close to switch automatically at general opening. To remove the presale, clear both presale times and its URL. Clearing every time makes remaining general tickets available immediately when eligible.', 'gigpress'); ?></p>
+	</fieldset>
+	<?php foreach (gigpress_bulk_sale_labels() as $key => $label) :
+		$default = isset($intent[$key]) ? ($intent[$key] === '' ? 'clear' : 'set') : 'keep';
+		$mode = $read($key . '_mode', $default);
+		?>
+		<fieldset><legend><?php echo esc_html($label); ?></legend>
+			<div class="gp-bulk-inputs">
+				<label><span class="screen-reader-text"><?php echo esc_html(sprintf(__('%s action', 'gigpress'), $label)); ?></span>
+					<select name="gp_tickets[<?php echo esc_attr($key); ?>_mode]">
+						<?php gigpress_entry_options(gigpress_bulk_modes('tickets'), $mode); ?>
+					</select>
+				</label>
+				<label><span class="screen-reader-text"><?php echo esc_html(sprintf(__('New value for %s', 'gigpress'), $label)); ?></span>
+					<input type="<?php echo $key === 'url' ? 'text' : 'datetime-local'; ?>" name="gp_tickets[<?php echo esc_attr($key); ?>]"
+						value="<?php echo esc_attr($read($key, $intent[$key] ?? '')); ?>" maxlength="255" />
+				</label>
+			</div>
+		</fieldset>
+	<?php endforeach;
 }

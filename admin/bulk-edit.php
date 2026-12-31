@@ -40,7 +40,7 @@ function gigpress_bulk_start(array $state, array $ids, string $channel = 'edit')
 }
 
 function gigpress_bulk_review(array $record, array $post): array {
-	$patch = gigpress_bulk_patch($post['gp_modes'] ?? null, $post['gp_values'] ?? null);
+	$patch = gigpress_bulk_input_patch($post);
 	if (!is_wp_error($patch)) {
 		$data = gigpress_bulk_snapshot($record['ids'], $patch);
 		$destination = gigpress_bulk_destination($patch, $data);
@@ -120,6 +120,7 @@ function gigpress_bulk_submit(array $post): array|WP_Error {
 	$command = array_key_first($commands);
 	if (!is_string($command) || !is_string($commands[$command]) || isset($post['show_id']) || isset($post['gp_list'])
 		|| (!in_array($command, array('review', 'cancel'), true) && (isset($post['gp_modes']) || isset($post['gp_values'])))
+		|| (isset($post['gp_tickets']) && ($move || !in_array($command, array('review', 'cancel'), true)))
 		|| ($move && (isset($post['gp_bulk']) || isset($post['gp_modes']) || isset($post['gp_values'])))
 		|| ((!$move || !in_array($command, array('review', 'cancel'), true)) && (isset($post['gp_days']) || isset($post['gp_direction'])))
 		|| !wp_verify_nonce($commands[$command], gigpress_bulk_action($command, $token, $channel))) return gigpress_bulk_invalid($channel);

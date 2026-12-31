@@ -96,7 +96,7 @@ function gigpress_bulk_history_records(string $channel): array {
 				: _n('%s day later', '%s days later', $days, 'gigpress');
 			$fields = sprintf($format, number_format_i18n($days));
 		} else {
-			$fields = wp_sprintf_l('%l', array_values(array_intersect_key(gigpress_bulk_fields(), $record['patch'])));
+			$fields = wp_sprintf_l('%l', array_values(array_intersect_key(gigpress_bulk_review_labels(), $record['patch'])));
 		}
 		$history[$token] = array('channel' => $channel, 'fields' => $fields, 'token' => $token, 'created' => $record['created'], 'expires' => $record['expires'],
 			'first' => $record['rows'][$record['ids'][0]]['label'], 'counts' => array_count_values(array_column($record['rows'], 'status')),

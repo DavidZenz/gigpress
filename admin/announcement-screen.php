@@ -213,9 +213,10 @@ function gigpress_announcement_review_screen(array $record): void {
 			<?php if ($mode === 'schedule') : ?>
 				<strong><?php echo esc_html($row['status'] === 'pending' ? __('Included', 'gigpress') : gigpress_publish_outcome($row)); ?></strong>
 			<?php elseif (($record['target'] ?? 0) === $id) : ?>
+				<?php if (!empty($record['comparison']['sale_warning'])) : ?><p><?php echo esc_html($record['comparison']['sale_warning']); ?></p><?php endif; ?>
 				<?php foreach ($record['comparison']['values'] as $field => $values) : ?>
 					<div class="gp-bulk-difference">
-						<strong><?php echo esc_html(gigpress_bulk_fields()[$field]); ?></strong>
+						<strong><?php echo esc_html(gigpress_bulk_review_labels()[$field]); ?></strong>
 						<?php gigpress_bulk_difference($record['comparison'], $field, $values, true); ?>
 					</div>
 				<?php endforeach; ?>
