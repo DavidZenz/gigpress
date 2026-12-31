@@ -24,7 +24,7 @@ function gigpress_calendar_payload(object $show): array {
 	if ($data['timed_tickets']) {
 		if ($data['sale_notice'] !== '') $details .= $data['sale_notice'] . '. ';
 		if ($plain['ticket_url'] !== '') $details .= $plain['ticket_label'] . ': ' . $plain['ticket_url'] . ' ';
-	} elseif ($data['status'] === 'soldout') {
+	} elseif ($data['status'] === 'soldout' && !empty($show->show_sale_window)) {
 		$details .= __('Sold Out', 'gigpress') . '. ';
 	}
 	foreach (array('tour' => $gpo['tour_label'], 'price' => __('Price', 'gigpress'), 'ticket_phone' => __('Box office', 'gigpress'), 'venue_phone' => __('Venue phone', 'gigpress'), 'notes' => __('Notes', 'gigpress')) as $key => $label) {
