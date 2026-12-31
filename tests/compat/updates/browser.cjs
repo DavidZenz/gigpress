@@ -186,6 +186,9 @@ async function run(browser) {
         console.log(JSON.stringify(tour));
         return;
     }
+    const privateIDs = JSON.parse(site('seed-ticket-upgrade'));
+    assert.equal(new Set(privateIDs).size, 2);
+    const ticketRecovery = {source: previous, checked: 0, legacy: 1, draft: 1, scheduled: 1};
     const preferences = JSON.parse(site('save-preferences'));
     assert.equal(preferences.version, previous);
     assert.equal(preferences.events, 26);
@@ -209,6 +212,9 @@ async function run(browser) {
             assert.equal(await visitor.locator('.wp-block-gigpress-shows').count(), type === 'block' ? 1 : 0);
             const rows = visitor.locator('tr.gigpress-row');
             assert.equal(await rows.count(), 26);
+            assert.equal(await visitor.locator('a.gigpress-tickets-link[href="https://tickets.example.org/legacy"]').count(), 1);
+            assert.ok((await visitor.innerText('body')).includes('67699199'));
+            assert.ok(!/private-(draft|scheduled)|6769910[01]/.test(await visitor.content()));
             const ids = await rows.evaluateAll(items => items.filter(item => item.dataset.upgradeTheme === 'retained')
                 .map(item => Number(item.dataset.showId)));
             assert.deepEqual(ids, preferences.ids, 'Published ' + type + ' must use the original theme override for all shows');
@@ -219,6 +225,13 @@ async function run(browser) {
         assert.equal(site('check-pending'), pending, 'pinned review changed during the native update');
         await publicPages();
         await preserved(version);
+        for (const id of privateIDs) {
+            assert.ok(id > 0 && !preferences.ids.includes(id));
+            const response = await visitor.request.get(base + '/?feed=gigpress-ical&show_id=' + id);
+            assert.equal(response.status(), 200);
+            assert.ok(!/BEGIN:VEVENT|private-(draft|scheduled)|6769910[01]/.test(await response.text()));
+        }
+        ticketRecovery.checked++;
         subscriptionRoutes = await checkRoutes();
     };
     await reuse(previous);
@@ -296,7 +309,7 @@ async function run(browser) {
     console.log(JSON.stringify({ status: 'PASS', mode: process.argv[2], wordpress: state.wordpress, php: state.php,
         chromium: browser.version(), manual: `${legacy} -> ${previous}`, native: `${previous} -> ${target}`, preserved: true, subscriptionRoutes, tour,
         csvProfileReused: true, calendarPresetReused: true, listingPresetReused: true,
-        publicationWorkflow: true, draftManagement: true, legacyReviewPrivate: true, reviewRecovery,
+        publicationWorkflow: true, draftManagement: true, legacyReviewPrivate: true, reviewRecovery, ticketRecovery,
         timezoneUpgradePreserved: true, venueTimezoneWorkflow: true, reviewFingerprintsPreserved: true,
         showPreferencesPreserved: true, publishedListingsPreserved: true, themeOverridePreserved: true,
         baseline: { version: previous, sha256: digest(`gigpress-${previous}.zip`),

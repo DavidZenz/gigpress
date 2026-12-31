@@ -48,7 +48,10 @@ delete_transient($key);
 $original = array_map('intval', get_option('gigpress_browser_fixture')['ids']);
 $rows = $wpdb->get_results('SELECT * FROM ' . GIGPRESS_SHOWS, ARRAY_A);
 $published = $private = 0;
+$protected = fixture_private_rows();
+if (count($protected) !== 2) throw new RuntimeException('Lost private ticket fixtures');
 foreach ($rows as $row) {
+	if (in_array((int) $row['show_id'], $protected, true)) continue;
 	$known = in_array((int) $row['show_id'], $original, true);
 	if ($row['show_publication'] !== ($known ? 'published' : 'draft')
 		|| $row['show_announce_at'] !== '0' || $row['show_announcement'] !== '') {

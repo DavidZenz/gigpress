@@ -79,7 +79,7 @@ foreach (array('block', 'shortcode') as $type) {
 	$published[$type] = array($page->ID, $page->post_content);
 }
 if (!is_file($theme_file)) throw new RuntimeException('Theme override missing.');
-$ids = array_map('intval', $wpdb->get_col('SELECT show_id FROM ' . GIGPRESS_SHOWS . ' ORDER BY show_date, show_expire, show_time, show_id'));
+$ids = array_map('intval', $wpdb->get_col('SELECT show_id FROM ' . GIGPRESS_SHOWS . " WHERE show_publication = 'published' ORDER BY show_date, show_expire, show_time, show_id"));
 // Compare the values used by 2.8.0 to recognize unchanged reviews, without making any writes.
 $patch = array('show_venue_id' => $fixture['venue'], 'show_tour_id' => $fixture['tour']);
 $bulk = gigpress_bulk_snapshot($ids, $patch);

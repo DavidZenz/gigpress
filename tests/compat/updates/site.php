@@ -14,6 +14,7 @@ require_once ABSPATH . 'wp-admin/includes/plugin.php';
 $admin = get_user_by('login', 'browser-admin');
 wp_set_current_user($admin->ID);
 $plugin = 'gigpress/gigpress.php';
+require_once __DIR__ . '/tickets.php';
 function gigpress_check_upgrade_files(): void {
 	$manifest = json_decode(file_get_contents('/releases/gigpress-' . GIGPRESS_VERSION . '.manifest.json'), true, 512, JSON_THROW_ON_ERROR);
 	$root = WP_PLUGIN_DIR . '/gigpress/';
@@ -42,6 +43,8 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 	$php = "<?php\n";
 	foreach ($config as $key=>$v) $php .= "define('$key', " . var_export($v, true) . ");\n";
 	file_put_contents('/tmp/gigpress-network.php', $php);
+} elseif ($task === 'seed-ticket-upgrade') {
+	echo wp_json_encode(fixture_upgrade_tickets());
 } elseif ($task === 'prepare') {
 	if (is_multisite()) {
 		grant_super_admin($admin->ID);
@@ -53,7 +56,9 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 	update_option('gmt_offset', 5.75);
 	$seed = get_option('gigpress_browser_fixture');
 	foreach (array('00:00:00', '20:00:17') as $index => $time) {
-		if ($wpdb->update(GIGPRESS_SHOWS, array('show_time' => $time), array('show_id' => $seed['ids'][$index])) !== 1) {
+		$values = array('show_time' => $time);
+		if (!$index) $values += array('show_tix_url' => 'https://tickets.example.org/legacy', 'show_tix_phone' => '67699199');
+		if ($wpdb->update(GIGPRESS_SHOWS, $values, array('show_id' => $seed['ids'][$index])) !== 1) {
 			throw new RuntimeException('Cannot seed legacy clocks');
 		}
 	}
@@ -132,6 +137,7 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 	$publication = GIGPRESS_VERSION === $transition['target'] || version_compare(GIGPRESS_VERSION, '2.10.0', '>=');
 	$sale = GIGPRESS_VERSION === $transition['target'];
 	$expected = $sale ? '1.11' : ($publication ? '1.9' : ($zoned ? '1.7' : '1.6'));
+	$protected = fixture_private_rows();
 	foreach ($state[GIGPRESS_SHOWS] as $i => $row) {
 		if ($sale ? ($row['show_sale_window'] ?? null) !== '' : array_key_exists('show_sale_window', $row)) {
 			throw new RuntimeException('Unexpected sale timing on an existing row');
@@ -140,6 +146,10 @@ if (in_array($task, array('journey-prepare', 'journey-rows', 'journey-verify', '
 			throw new RuntimeException('Unexpected presale URL on an existing row');
 		}
 		unset($state[GIGPRESS_SHOWS][$i]['show_sale_window'], $state[GIGPRESS_SHOWS][$i]['show_presale_url']);
+		if (in_array((int) $row['show_id'], $protected, true)) {
+			unset($state[GIGPRESS_SHOWS][$i]);
+			continue;
+		}
 		foreach (array('show_announcement' => '', 'show_announce_at' => '0') as $column => $initial) {
 			if ($publication ? ($row[$column] ?? null) !== $initial : array_key_exists($column, $row)) {
 				throw new RuntimeException('Unexpected announcement on an existing row');
