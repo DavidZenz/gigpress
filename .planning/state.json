@@ -11,7 +11,7 @@
     {
       "number": "34",
       "name": "Presales and Tour-wide Management",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "35",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 34",
-    "label": "Discuss Phase 34",
-    "reason": "Phase 33 passed all five criteria. Decide how presales and tour-wide edits should work."
+    "command": "/gsd:execute-phase 34",
+    "label": "Execute Phase 34",
+    "reason": "Six approved-scope plans ready."
   },
   "updated_at": "2026-12-30T21:37:19.903Z"
 }

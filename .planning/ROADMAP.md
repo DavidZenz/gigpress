@@ -59,7 +59,14 @@ Announce a show before its tickets become available, then offer the correct exte
   3. Change one reviewed row and add a new date before confirmation. Verify protected rows, clear results and safe retries with scripts enabled and disabled.
   4. Undo a confirmed change after another edit. Verify eligibility, clocks and destination for each row, including a date awaiting announcement. Replaying a used review cannot apply it twice.
 
-**Plans**: TBD
+**Plans**: 6 plans
+
+- [ ] 34-01 — Presale storage and public eligibility
+- [ ] 34-02 — Single-show presale and private timeline
+- [ ] 34-03 — Per-show review of tour sales
+- [ ] 34-04 — Confirmation, retry and Undo
+- [ ] 34-05 — Installed regression coverage
+- [ ] 34-06 — Compatibility and phase verification
 
 ### Phase 35: Public Ticket Experience
 
@@ -93,6 +100,6 @@ Announce a show before its tickets become available, then offer the correct exte
 | Phase | Plans Complete | Status | Completed |
 | --- | --- | --- | --- |
 | 33. Ticket Availability Foundations | 6/6 | Complete    | 2026-12-30 |
-| 34. Presales and Tour-wide Management | 0/TBD | Not started | — |
+| 34. Presales and Tour-wide Management | 0/6 | In progress | — |
 | 35. Public Ticket Experience | 0/TBD | Not started | — |
 | 36. Ticket Integrity and Release Qualification | 0/TBD | Not started | — |
