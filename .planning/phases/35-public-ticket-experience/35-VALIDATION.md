@@ -1,17 +1,19 @@
 ---
 phase: 35
 slug: public-ticket-experience
-status: planned
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 ---
 # Phase 35 validation
 
-- 35-01 · Distinct markers, blocked actions and unchanged legacy labels (VISIT-04, PUB-13, PUB-14)
-- 35-02 · Keyboard, live transitions and narrow screens in Chromium (VISIT-05, PUB-13)
-- 35-03 · RSS and iCalendar ETags, downloads and stable UIDs (FEED-14, PUB-14)
-- 35-04 · Mixed restricted and unrestricted round trips (CSV-17)
-- 35-05 · Phase 35 evidence required on each WordPress line (VISIT-04, VISIT-05, PUB-13, PUB-14, FEED-14, CSV-17)
-- 35-06 · Full matrix, manifest and verification reports (VISIT-04, VISIT-05, PUB-13, PUB-14, FEED-14, CSV-17)
+| Plan | Evidence | Result |
+| --- | --- | --- |
+| 35-01 | Two distinct URLs per sale, price, presale gap, sold-out and cancelled controls in five views and JSON-LD | Passed |
+| 35-02 | Browser clock, keyboard focus, 320 and 1280 pixel viewports, site-day and Vienna rollover, failed refresh and scripts off | Passed |
+| 35-03 | RSS, regular and filtered subscriptions and single download. Changed content returned 200 with a new validator, unchanged content returned 304. Stable UIDs and untimed revision behavior | Passed |
+| 35-04 | Two layouts and a saved profile, five persisted shows per path, four restricted contacts omitted per path, public filter count | Passed |
+| 35-05 | Installed Chromium workflow on both WordPress lines. Release tests reject missing public ticket evidence | Passed |
+| 35-06 | 53 release tests, 131 compatibility jobs, four native upgrade paths and independent manifest comparison | Passed |
 
-Run the installed presale browser flow, release unit tests and the complete 2.11.0 rehearsal before closure.
+See [browser checks](../../../tests/compat/public-tickets.cjs), [fixture](../../../tests/compat/fixtures/public-tickets.php), [rehearsal](35-ZIP-ACCEPTANCE.md) and [resolved findings](35-REVIEW.md).
