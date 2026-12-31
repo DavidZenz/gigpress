@@ -1,6 +1,6 @@
 ---
 phase: 34-presales-and-tour-wide-management
-verified: "2026-12-31T10:03:06Z"
+verified: "2026-12-31T14:42:57Z"
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -79,7 +79,7 @@ covered_files:
   - tools/release/baseline.json
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:8a120169e88ccbbad6d50851e63960c0582624eb039e5d9031de3fca6535a221"
+covered_digest: "v2:sha256:e97b9e68e23e6c2edc516c6ae44c20a7fd3c8a91fc56d1fe72d42f895b52e035"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -105,3 +105,7 @@ See the [machine report](34-RESULTS.json), [manifest](34-MANIFEST.json), [valida
 ## Regression review after Phase 35
 
 December 31, 2026 · The [Phase 35 rehearsal](../35-public-ticket-experience/35-RESULTS.json) at `dce9b14` passed 131 jobs. Both installed WordPress lines reran single-show timing, private presale previews, reviewed tour edits, retry, Undo, public eligibility and calendar transitions. Four upgrades from 2.10.0 preserved existing data. The [Phase 35 review](../35-public-ticket-experience/35-REVIEW.md) explains the revised cancellation expectation and preserved untimed calendar revisions. The earlier reports remain historical evidence.
+
+## Phase 36 regression verification · 2026-12-31
+
+Both installed presale workflows repeated the two handoffs, selection and review, conflict handling and protected Undo. The 30-date tour also exercised early and delayed openings, edits and a gap. Reviewed the shared fixture and matrix changes. The existing checks remain required and passed in the [131-job rehearsal](../36-ticket-integrity-and-release-qualification/36-RESULTS.json) at `6df20ca`. The original phase report remains unchanged.

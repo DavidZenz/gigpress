@@ -1,6 +1,6 @@
 ---
 phase: 35-public-ticket-experience
-verified: "2026-12-31T10:03:06Z"
+verified: "2026-12-31T14:42:57Z"
 status: passed
 score: 4/4 must-haves verified
 covered_files:
@@ -57,7 +57,7 @@ covered_files:
   - tests/compat/tour-calendars.cjs
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:d63bffad788644cc8f5df15ab80bc80bd21c145c04aac0b6e064cefb9c24fefb"
+covered_digest: "v2:sha256:41574470e2d3c025095d874347693cd4268c838ac829722d1bf2947540e0193f"
 ---
 
 # Phase 35 verification · Public Ticket Experience
@@ -74,3 +74,7 @@ All four [decisions](35-CONTEXT.md) and the six Phase 35 requirements are implem
 See the [machine report](35-RESULTS.json), [manifest](35-MANIFEST.json), [validation](35-VALIDATION.md), [implementation review](35-REVIEW.md), [security](35-SECURITY.md), [interface review](35-UI-REVIEW.md) and [Phase 36 handoff](35-HANDOFF.md).
 
 The browser and provider checks use Chromium and synthetic URLs. Third-party caches, previously downloaded snapshots, live checkout and spoken assistive technology output were outside the rehearsal.
+
+## Phase 36 regression verification · 2026-12-31
+
+Both installed visitor jobs repeated the public ticket, refresh, feed and three CSV transfer paths. The two installed tours verified the unique destination on each date and 1,320 individual downloads across their ticket stages. Reviewed the shared fixture and matrix changes. The existing checks remain required and passed in the [131-job rehearsal](../36-ticket-integrity-and-release-qualification/36-RESULTS.json) at `6df20ca`. The original phase report remains unchanged.
