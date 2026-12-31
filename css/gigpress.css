@@ -654,3 +654,15 @@ abbr {
 	text-decoration: none;
 	font-size: 100%;
 }
+
+.gigpress-sale { overflow-wrap: anywhere; white-space: normal; }
+.gigpress-sale .gigpress-local-time {
+	font: inherit;
+	padding: .25em .5em;
+	margin-block: .2em;
+	max-width: 100%;
+	white-space: normal;
+	cursor: pointer;
+}
+.gigpress-sale :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.gigpress-sale time[hidden] { display: none; }

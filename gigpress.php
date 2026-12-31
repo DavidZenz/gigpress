@@ -215,7 +215,7 @@ function gigpress_js() {
 	}
 	if(empty($gpo['disable_js']))
 	{
-		wp_enqueue_script('gigpress-js', plugins_url('scripts/gigpress.js', __FILE__), array('jquery'));
+		wp_enqueue_script('gigpress-js', plugins_url('scripts/gigpress.js', __FILE__), array('jquery'), filemtime(__DIR__ . '/scripts/gigpress.js'));
 	}
 }
 

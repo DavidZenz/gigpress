@@ -27,6 +27,9 @@
 	</span> 
 	<span class="gigpress-sidebar-prep"><?php esc_html_e("at", "gigpress"); ?></span>
 	<span class="gigpress-sidebar-venue"><?php echo $showdata['venue']; ?></span> 
+	<?php if(!empty($showdata['timed_tickets']) && $showdata['price']) : ?>
+		<span class="gigpress-sidebar-price"><?php echo $showdata['price']; ?></span>
+	<?php endif; ?>
 	<?php if($showdata['ticket_link']) : ?>
 		<span class="gigpress-sidebar-status"><?php echo $showdata['ticket_link']; ?></span>
 	<?php endif; ?>
