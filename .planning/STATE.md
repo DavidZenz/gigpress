@@ -15,7 +15,7 @@ progress:
   total_plans: 18
   completed_plans: 18
   percent: 75
-stopped_at: Phase 35 verified and complete. Phase 36 is ready for discussion.
+stopped_at: Phase 36 approved and six plans ready.
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Discuss Phase 36 after [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
+**Current focus** — Execute Phase 36 after [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
 
 ## Current Position
 
@@ -34,7 +34,7 @@ Phase: 36 — Ticket Integrity and Release Qualification
 Total Phases: 4
 Plan: Not started
 Progress: [████████░░] 75%
-Status: Ready to discuss
+Status: Ready to execute
 Last activity: 2026-12-31 — Phase 35 complete, transitioned to Phase 36
 
 ## Accumulated Context
@@ -43,4 +43,4 @@ Last activity: 2026-12-31 — Phase 35 complete, transitioned to Phase 36
 
 ## Session Continuity
 
-Review the [handoff](phases/35-public-ticket-experience/35-HANDOFF.md) and discuss Phase 36, Ticket Integrity and Release Qualification.
+Review the [handoff](phases/35-public-ticket-experience/35-HANDOFF.md) and execute Phase 36, Ticket Integrity and Release Qualification.

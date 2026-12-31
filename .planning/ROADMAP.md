@@ -100,7 +100,14 @@ Announce a show before its tickets become available, then offer the correct exte
   4. Recover from a rejected ZIP and retry on all four upgrade paths. Preserve existing ticket URLs, published shows, drafts, scheduled announcements, review safeguards, theme overrides and subscriptions.
   5. Build twice from the same commit, match both asset digests and pass the previous 131 jobs plus ticket checks. Reject incomplete evidence. Record any limits separately from release approval.
 
-**Plans**: TBD
+**Plans**: 0/6 plans complete
+
+- [ ] 36-01 — Prepare thirty independently identifiable sales
+- [ ] 36-02 — Observe changing ticket availability
+- [ ] 36-03 — Track subscriber continuity
+- [ ] 36-04 — Recover upgrades with private records
+- [ ] 36-05 — Require complete evidence
+- [ ] 36-06 — Rehearse and document the release candidate
 
 ## Progress
 
@@ -109,4 +116,4 @@ Announce a show before its tickets become available, then offer the correct exte
 | 33. Ticket Availability Foundations | 6/6 | Complete    | 2026-12-30 |
 | 34. Presales and Tour-wide Management | 6/6 | Complete    | 2026-12-31 |
 | 35. Public Ticket Experience | 6/6 | Complete    | 2026-12-31 |
-| 36. Ticket Integrity and Release Qualification | 0/TBD | Not started | — |
+| 36. Ticket Integrity and Release Qualification | 0/6 | In progress | — |
