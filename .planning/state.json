@@ -16,7 +16,7 @@
     {
       "number": "35",
       "name": "Public Ticket Experience",
-      "status": "pending"
+      "status": "complete"
     },
     {
       "number": "36",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:discuss-phase 35",
-    "label": "Discuss Phase 35",
-    "reason": "Phase 34 passed all four criteria. Decide how visitors should see ticket availability."
+    "command": "/gsd:discuss-phase 36",
+    "label": "Discuss Phase 36",
+    "reason": "Phase 35 passed all four criteria. Define the final tour, subscriber, upgrade and release checks."
   },
-  "updated_at": "2026-12-31T08:28:44.736Z"
+  "updated_at": "2026-12-31T10:03:09.648Z"
 }

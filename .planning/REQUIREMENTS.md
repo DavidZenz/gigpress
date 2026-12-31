@@ -26,12 +26,12 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 
 ### Public Ticket Experience
 
-- [ ] **VISIT-04**: A visitor can distinguish an upcoming sale, active presale, general sale, ended sale, sold-out show and cancellation, with a readable local time and zone where relevant.
-- [ ] **VISIT-05**: Visitors can understand availability and use ticket actions with a keyboard, narrow viewport and JavaScript disabled. Dynamic updates provide accessible feedback.
-- [ ] **PUB-13**: Shortcodes, the Shows block, sidebars, related shows and the supported template data expose the same eligible destination and keep existing theme overrides usable.
-- [ ] **PUB-14**: Ticket fields in HTML, embedded data and structured offers never disclose an unreleased destination or advertise an unavailable purchase action.
-- [ ] **FEED-14**: Fresh RSS, calendar and download responses respect ticket eligibility. Conditional requests reflect effective content changes and keep established event identities.
-- [ ] **CSV-17**: Organizers can still transfer shows with 23- and 24-column files and saved mappings. Exports explain omissions and cannot turn restricted ticket destinations into unrestricted links on import.
+- [x] **VISIT-04**: A visitor can distinguish an upcoming sale, active presale, general sale, ended sale, sold-out show and cancellation, with a readable local time and zone where relevant.
+- [x] **VISIT-05**: Visitors can understand availability and use ticket actions with a keyboard, narrow viewport and JavaScript disabled. Dynamic updates provide accessible feedback.
+- [x] **PUB-13**: Shortcodes, the Shows block, sidebars, related shows and the supported template data expose the same eligible destination and keep existing theme overrides usable.
+- [x] **PUB-14**: Ticket fields in HTML, embedded data and structured offers never disclose an unreleased destination or advertise an unavailable purchase action.
+- [x] **FEED-14**: Fresh RSS, calendar and download responses respect ticket eligibility. Conditional requests reflect effective content changes and keep established event identities.
+- [x] **CSV-17**: Organizers can still transfer shows with 23- and 24-column files and saved mappings. Exports explain omissions and cannot turn restricted ticket destinations into unrestricted links on import.
 
 ### Ticket Integrity and Release Qualification
 
@@ -70,16 +70,16 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 | BULK-10 | Phase 34 | Complete |
 | BULK-11 | Phase 34 | Complete |
 | BULK-12 | Phase 34 | Complete |
-| VISIT-04 | Phase 35 | Pending |
-| VISIT-05 | Phase 35 | Pending |
-| PUB-13 | Phase 35 | Pending |
-| PUB-14 | Phase 35 | Pending |
-| FEED-14 | Phase 35 | Pending |
-| CSV-17 | Phase 35 | Pending |
+| VISIT-04 | Phase 35 | Complete |
+| VISIT-05 | Phase 35 | Complete |
+| PUB-13 | Phase 35 | Complete |
+| PUB-14 | Phase 35 | Complete |
+| FEED-14 | Phase 35 | Complete |
+| CSV-17 | Phase 35 | Complete |
 | TOUR-03 | Phase 36 | Pending |
 | PUB-15 | Phase 36 | Pending |
 | FEED-15 | Phase 36 | Pending |
 | UPD-13 | Phase 36 | Pending |
 | REL-15 | Phase 36 | Pending |
 
-All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior. [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) and [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) cover 12 completed requirements. The other 11 remain open.
+All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior. [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md), [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) and [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md) cover 18 completed requirements. The other five remain open.

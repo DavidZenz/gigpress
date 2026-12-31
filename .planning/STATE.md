@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.11.0
 milestone_name: Ticket Availability and Sales Scheduling
-current_phase: 35
-current_phase_name: Public Ticket Experience
+current_phase: 36
+current_phase_name: Ticket Integrity and Release Qualification
 status: planning
-last_updated: "2026-12-31T08:28:44.707Z"
+last_updated: "2026-12-31T10:03:09.633Z"
 last_activity: 2026-12-31
-last_activity_desc: Phase 34 complete, transitioned to Phase 35
-state_head: b5411bc85d17d9110316bf363e535392336397f7
+last_activity_desc: Phase 35 complete, transitioned to Phase 36
+state_head: 9fd730fb861ff3b5ccb6f050701ca2cfc4f387cf
 progress:
   total_phases: 4
-  completed_phases: 2
-  total_plans: 12
-  completed_plans: 12
-  percent: 50
-stopped_at: Phase 35 decisions approved and six plans ready.
+  completed_phases: 3
+  total_plans: 18
+  completed_plans: 18
+  percent: 75
+stopped_at: Phase 35 verified and complete. Phase 36 is ready for discussion.
 ---
 
 # Project State
@@ -26,21 +26,21 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Implement Phase 35 after [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
+**Current focus** — Discuss Phase 36 after [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
 
 ## Current Position
 
-Phase: 35 — Public Ticket Experience
+Phase: 36 — Ticket Integrity and Release Qualification
 Total Phases: 4
 Plan: Not started
-Progress: [█████░░░░░] 50%
-Status: Ready to execute
-Last activity: 2026-12-31 — Phase 34 complete, transitioned to Phase 35
+Progress: [████████░░] 75%
+Status: Ready to discuss
+Last activity: 2026-12-31 — Phase 35 complete, transitioned to Phase 36
 
 ## Accumulated Context
 
-[GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) remains the previous version. The Phase 34 rehearsal at `d93313b` verified schema 1.11, with all 53 release tests and 131 [compatibility jobs](phases/34-presales-and-tour-wide-management/34-RESULTS.json) passing. Four single-site and multisite upgrades preserved existing data. Phases 33 and 34 cover 12 of 23 requirements. No release was published. Phase 36 covers final qualification.
+[GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) remains the previous version. The Phase 35 rehearsal at `dce9b14` passed 53 release tests and 131 [compatibility jobs](phases/35-public-ticket-experience/35-RESULTS.json). Both installed visitor workflows and four native upgrade paths passed. Phases 33–35 cover 18 of 23 requirements. No release was published.
 
 ## Session Continuity
 
-Review the [handoff](phases/34-presales-and-tour-wide-management/34-HANDOFF.md) and execute Phase 35, Public Ticket Experience.
+Review the [handoff](phases/35-public-ticket-experience/35-HANDOFF.md) and discuss Phase 36, Ticket Integrity and Release Qualification.

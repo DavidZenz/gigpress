@@ -16,13 +16,13 @@
 
 Announce a show before its tickets become available, then offer the correct external destination through presale, general admission and closing. Keep existing ticket behavior for shows without timing. Start with [GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) and preserve performance clocks, calendar identities, public URLs and theme overrides.
 
-[23 requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) · [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
+[23 requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) · [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) · [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
 
 ## Phases
 
 - [x] **Phase 33: Ticket Availability Foundations** - An organizer can give a show an optional sales window without changing its announcement, performance time or existing ticket behavior. (completed 2026-12-30)
 - [x] **Phase 34: Presales and Tour-wide Management** - A publisher can prepare separate presale and general-sale links across selected dates and safely reverse reviewed changes. (completed 2026-12-31)
-- [ ] **Phase 35: Public Ticket Experience** - Visitors can tell when tickets are available and reach the correct provider from every supported public view.
+- [x] **Phase 35: Public Ticket Experience** - Visitors can tell when tickets are available and reach the correct provider from every supported public view. (completed 2026-12-31)
 - [ ] **Phase 36: Ticket Integrity and Release Qualification** - Maintainers can demonstrate correct sales transitions on the installed candidate and safe upgrades from 2.10.0.
 
 ## Phase Details
@@ -79,14 +79,14 @@ Announce a show before its tickets become available, then offer the correct exte
   3. At each boundary compare RSS, structured offers, calendars and individual downloads. Revalidate using the prior ETag. A changed representation returns the new body and existing calendar IDs stay stable.
   4. Round-trip both CSV layouts and a saved mapping. Verify visible omission feedback, unchanged legacy transfer behavior and no early link at the destination.
 
-**Plans**: 0/6 plans complete
+**Plans**: 6/6 plans complete
 
-- [ ] 35-01 — Public sale labels and destinations
-- [ ] 35-02 — Local time and live availability
-- [ ] 35-03 — Feed and calendar transitions
-- [ ] 35-04 — Restricted transfer feedback
-- [ ] 35-05 — Installed visitor and transfer checks
-- [ ] 35-06 — Compatibility and handoff
+- [x] 35-01 — Public sale labels and destinations
+- [x] 35-02 — Local time and live availability
+- [x] 35-03 — Feed and calendar transitions
+- [x] 35-04 — Restricted transfer feedback
+- [x] 35-05 — Installed visitor and transfer checks
+- [x] 35-06 — Compatibility and handoff
 
 ### Phase 36: Ticket Integrity and Release Qualification
 
@@ -108,5 +108,5 @@ Announce a show before its tickets become available, then offer the correct exte
 | --- | --- | --- | --- |
 | 33. Ticket Availability Foundations | 6/6 | Complete    | 2026-12-30 |
 | 34. Presales and Tour-wide Management | 6/6 | Complete    | 2026-12-31 |
-| 35. Public Ticket Experience | 0/TBD | Not started | — |
+| 35. Public Ticket Experience | 6/6 | Complete    | 2026-12-31 |
 | 36. Ticket Integrity and Release Qualification | 0/TBD | Not started | — |

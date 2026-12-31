@@ -62,6 +62,8 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Validated
 
+- ✓ **VISIT-04, VISIT-05, PUB-13, PUB-14, FEED-14 and CSV-17** — Visitors see eligible ticket actions and sale times. Feeds and downloads reflect availability and transfers explain omitted contacts. See [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md).
+
 - ✓ **SALE-05, SALE-06 and BULK-09 through BULK-12** — Publishers can preview separate presale and general-sale destinations privately, review changes across a tour, retry failed dates and undo eligible changes. See [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md).
 
 - ✓ **SALE-01 through SALE-04, ZONE-07 and UPD-12** — A single show can store an independent sale window, keep ticket contacts private until eligible, and retain fixed sale times through moves and announcement changes. The [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) covers fresh installations, interrupted upgrades, legacy behavior, copies and access checks.
@@ -113,7 +115,7 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-The [11 remaining requirements](REQUIREMENTS.md) cover visitor presentation, public outputs, transfers and final qualification. Continue with the [Phase 35 handoff](phases/34-presales-and-tour-wide-management/34-HANDOFF.md). Keep checkout, payments, reservations and inventory with external providers.
+The [five remaining requirements](REQUIREMENTS.md) cover the international ticket tour, public integrity, subscriber refreshes, native upgrades and release qualification. Continue with the [Phase 36 handoff](phases/35-public-ticket-experience/35-HANDOFF.md). Keep checkout, payments, reservations and inventory with external providers.
 
 ### Out of Scope
 
@@ -149,6 +151,8 @@ The [11 remaining requirements](REQUIREMENTS.md) cover visitor presentation, pub
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| Use the sale timezone and offer a visitor-local clock. Recheck the server at the next transition. | Local conversion must never release a future link. | Phase 35 verified keyboard, script-free, live and failed-refresh behavior. |
+| Count restricted contacts by affected show in both CSV previews. | Neither layout preserves a sale restriction. | Phase 35 verified two native imports and one saved mapping. |
 | End a presale at general opening by default and allow an earlier end. | Organizers can schedule a gap without overlapping destinations. | Phase 34 verified automatic transitions, gaps and private previews. |
 | Support simultaneous openings and the same local time per date. Preserve individual links by default. | Tour dates can span time zones and providers. | Phase 34 verified row comparisons, failure-only retry and Undo on unchanged dates. |
 | Keep optional sale instants separate from publication and performance time. | Organizers can announce before selling and move dates without shifting ticket access. | Phase 33 verified inclusive opening, exclusive closing, local time review and fixed instants. |
@@ -246,4 +250,4 @@ The [11 remaining requirements](REQUIREMENTS.md) cover visitor presentation, pub
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-31 after completing Phase 34 of v2.11.0.*
+*Last updated on 2026-12-31 after completing Phase 35 of v2.11.0.*
