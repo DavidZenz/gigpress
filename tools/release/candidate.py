@@ -93,7 +93,20 @@ def review_files(directory, value, commit, report):
             counts = {step['stage']: step['shows'] for step in tour['history']}
             lines.append('| {wordpress} | {imported} | {previewed} | {scheduled} | {before} | {due} | {cancel} |'
                          .format(**tour, **counts))
-    lines += ['', 'All four upgrade paths kept 26 published shows. Confirming both outstanding CSV reviews '
+    lines += ['', '## Ticket sales at the origin', '',
+              'Each stage checked ticket destinations, public offers, RSS, four subscriptions and individual downloads.',
+              '', '| WordPress | Stages | Presales at 22:00 UTC | In gap | General sale | Open after close | Downloads |',
+              '| --- | ---: | ---: | ---: | ---: | ---: | ---: |']
+    for row in report['results']:
+        if row['name'].startswith('publication-'):
+            tour = row['ticket_tour']
+            stages = {step['stage']: step for step in tour['history']}
+            lines.append(f"| {tour['wordpress']} | {len(stages)} | {stages['new-york']['presale']} | "
+                         f"{stages['gap']['gap']} | {stages['general']['general']} | "
+                         f"{stages['close']['general'] + stages['close']['presale']} | "
+                         f"{sum(step['downloads'] for step in stages.values())} |")
+    lines += ['', 'Legacy ticket contacts and the private draft and scheduled date survived rejection and retry.',
+              'All four upgrade paths kept 26 published shows. Confirming both outstanding CSV reviews '
               'added two private drafts per site. The original subscriptions remained unchanged.',
               'Review local khal and Thunderbird observations separately. This workflow checks the origin only.']
     changes = notes(value)

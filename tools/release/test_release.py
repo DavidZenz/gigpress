@@ -116,6 +116,7 @@ def passing_report(commit, checksum, manifest_checksum):
         if kind in matrix.INSTALLED_BROWSERS:
             row[kind + '_browser'] = True
             if kind == 'publication':
+                row['ticket_tour'] = matrix.ticket_expectation(params[0], commit, target, checksum, manifest_checksum)
                 row['publication_tour'] = dict(wordpress=params[0], commit=commit, target=target,
                     imported=30, previewed=30, scheduled=30, deadline=1814515200,
                     sha256=checksum, manifest_sha256=manifest_checksum, history=[
@@ -175,6 +176,7 @@ def passing_report(commit, checksum, manifest_checksum):
                                      subscriber='no update action',
                                      native=f"{pin['version']} -> {target}") for mode in ('single', 'network')]
                 for site in row['sites']:
+                    site['ticketRecovery'] = dict(source=pin['version'], checked=3, legacy=1, draft=1, scheduled=1)
                     site['reviewRecovery'] = dict(source=pin['version'], published=26, private=2, reads=8)
                     site['subscriptionRoutes'] = dict(upcoming=26, all=26, stable=26, filtered=26, distinct=78, reads=24)
                 stages = [('baseline', 0), ('upgrade', 0), ('defaults', 0), ('zoned', 9), ('transfer', 0),
@@ -479,6 +481,46 @@ class ReleaseTest(unittest.TestCase):
                         with self.subTest(wp=site['wordpress'], mode=site['mode'], field=key, value=value), \
                                 self.assertRaisesRegex(ValueError, 'missing ZIP upgrade evidence'):
                             matrix.validate(data, self.commit, self.checksum, self.manifest)
+
+    def test_requires_exact_ticket_stages_on_both_installed_sites(self):
+        for index, row in enumerate(self.report['results']):
+            if not row['name'].startswith('publication-'):
+                continue
+            proof = row['ticket_tour']
+            history = proof['history']
+            self.assertEqual(len(history), 22)
+            invalid = [None, {}, dict(proof, history=history[:-1]), dict(proof, history=history[::-1]),
+                       dict(proof, cronDisabled=1), dict(proof, shows=29)]
+            for key in ('sha256', 'manifest_sha256', 'commit', 'wordpress', 'target'):
+                invalid.append(dict(proof, **{key: 'stale'}))
+            for position, field in [(0, 'clock'), (3, 'presale'), (6, 'changes'), (9, 'cancelled'),
+                                    (12, 'soldout'), (17, 'gap'), (19, 'general'), (-1, 'downloads')]:
+                changed = deepcopy(proof)
+                changed['history'][position][field] = -1
+                invalid.append(changed)
+            for value in invalid:
+                report = deepcopy(self.report)
+                if value is None:
+                    del report['results'][index]['ticket_tour']
+                else:
+                    report['results'][index]['ticket_tour'] = value
+                with self.subTest(job=row['name']), self.assertRaisesRegex(ValueError, 'ticket journey'):
+                    matrix.validate(report, self.commit, self.checksum, self.manifest)
+
+    def test_ticket_recovery_required_on_each_upgrade(self):
+        for index, row in enumerate(self.report['results']):
+            for number, site in enumerate(row.get('sites', [])):
+                proof = site['ticketRecovery']
+                for invalid in [None, dict(proof, source='stale'), dict(proof, checked=2), dict(proof, draft=True),
+                                dict(proof, scheduled=0), dict(proof, legacy=0)]:
+                    report = deepcopy(self.report)
+                    changed = report['results'][index]['sites'][number]
+                    if invalid is None:
+                        del changed['ticketRecovery']
+                    else:
+                        changed['ticketRecovery'] = invalid
+                    with self.subTest(job=row['name'], site=number), self.assertRaisesRegex(ValueError, 'ticket recovery'):
+                        matrix.validate(report, self.commit, self.checksum, self.manifest)
 
     def test_pending_reviews_stay_private_on_all_four_upgrades(self):
         for row in (item for item in self.report['results'] if 'sites' in item):

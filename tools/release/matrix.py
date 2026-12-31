@@ -1,7 +1,7 @@
 """One inventory for both execution and review of a GigPress release."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date
+from datetime import date, datetime
 import json
 import os
 from pathlib import Path
@@ -674,6 +674,9 @@ def execute(args, env, pins, commit, log):
             output = run('node', 'tests/compat/' + script, session)
             if kind == 'publication':
                 proof = json.loads(output)
+                ticket = proof.pop('ticketTour', None)
+                validate_tickets(ticket, wp, commit, target, evidence.get('sha256'), evidence.get('manifest_sha256'))
+                evidence['ticket_tour'] = ticket
                 validate_publication(proof, wp, commit, target, evidence.get('sha256'), evidence.get('manifest_sha256'))
                 evidence['publication_tour'] = proof
             else:
@@ -774,6 +777,53 @@ PUBLICATION_STAGES = (
 )
 
 
+# July 10 UTC. Columns after the time are presales, general, in a gap, cancelled,
+# sold out and revised events. The opening cohorts contain 19, 5 and 4 eligible dates
+# before the second cancellation and sell-out. The control show has no sale.
+TICKET_STAGES = (
+    ('scheduled', '12:00:00', 0, 0, 0, 1, 1, 0),
+    ('advance', '12:00:00', 0, 0, 0, 1, 1, 1),
+    ('early-before', '14:59:59', 0, 0, 0, 1, 1, 0),
+    ('early', '15:00:00', 1, 0, 0, 1, 1, 1),
+    ('original-before', '15:59:59', 1, 0, 0, 1, 1, 0),
+    ('original', '16:00:00', 19, 0, 0, 1, 1, 18),
+    ('postpone', '16:00:00', 18, 0, 0, 1, 1, 1),
+    ('move', '16:00:00', 18, 0, 0, 1, 1, 1),
+    ('sell-out', '16:00:00', 17, 0, 0, 1, 2, 1),
+    ('cancel', '16:00:00', 16, 0, 0, 2, 2, 1),
+    ('delayed-before', '16:29:59', 16, 0, 0, 2, 2, 0),
+    ('delayed', '16:30:00', 17, 0, 0, 2, 2, 1),
+    ('london-before', '16:59:59', 17, 0, 0, 2, 2, 0),
+    ('london', '17:00:00', 22, 0, 0, 2, 2, 5),
+    ('new-york-before', '21:59:59', 22, 0, 0, 2, 2, 0),
+    ('new-york', '22:00:00', 26, 0, 0, 2, 2, 4),
+    ('gap-before', '22:29:59', 26, 0, 0, 2, 2, 0),
+    ('gap', '22:30:00', 12, 0, 14, 2, 2, 14),
+    ('general-before', '22:59:59', 12, 0, 14, 2, 2, 0),
+    ('general', '23:00:00', 0, 26, 0, 2, 2, 26),
+    ('close-before', '23:29:59', 0, 26, 0, 2, 2, 0),
+    ('close', '23:30:00', 0, 0, 0, 2, 2, 26),
+)
+
+
+def ticket_expectation(wp, commit, target, checksum, manifest_checksum):
+    history = []
+    for stage, clock, pre, general, gap, cancelled, soldout, changes in TICKET_STAGES:
+        instant = datetime.fromisoformat('2027-07-10T' + clock + '+00:00')
+        history.append(dict(stage=stage, clock=int(instant.timestamp()), presale=pre, general=general,
+                            gap=gap, cancelled=cancelled, soldout=soldout, changes=changes, downloads=30))
+    expected = dict(wordpress=wp, commit=commit, target=target, shows=30, cronDisabled=True, history=history)
+    if target:
+        expected.update(sha256=checksum, manifest_sha256=manifest_checksum)
+    return expected
+
+
+def validate_tickets(proof, wp, commit, target, checksum, manifest_checksum):
+    expected = ticket_expectation(wp, commit, target, checksum, manifest_checksum)
+    require(json.dumps(proof, sort_keys=True) == json.dumps(expected, sort_keys=True),
+            'incomplete installed ticket journey for ' + wp)
+
+
 def validate_publication(proof, wp, commit, target, checksum, manifest_checksum):
     history = [dict(stage=stage, clock=ANNOUNCEMENT_UTC + offset, shows=shows, downloads=downloads,
                     changes=int(stage in ('move', 'cancel')), cancelled=int(stage == 'cancel'))
@@ -848,6 +898,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                     require(row.get(workflow + '_browser') is True,
                             'missing installed ' + workflow.replace('_', ' ') + ' browser evidence')
             if kind == 'publication':
+                validate_tickets(row.get('ticket_tour'), wp, commit, target, checksum, manifest_checksum)
                 validate_publication(row.get('publication_tour'), wp, commit, target, checksum, manifest_checksum)
             require(row.get(kind + '_browser') is True and row.get('wordpress') == wp
                     and row.get('php') == pins[branch]['php'] and row.get('sha256') == checksum
@@ -894,6 +945,9 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
                 tours.add(validate_calendar_upgrade(row.get('sites'), pin['version'], target, wp, php,
                                                     checksum, manifest_checksum))
                 for site in row['sites']:
+                    tickets = dict(source=pin['version'], checked=3, legacy=1, draft=1, scheduled=1)
+                    require(json.dumps(site.get('ticketRecovery'), sort_keys=True) == json.dumps(tickets, sort_keys=True),
+                            'missing ticket recovery checks')
                     recovery = dict(source=pin['version'], published=26, private=2, reads=8)
                     require(json.dumps(site.get('reviewRecovery'), sort_keys=True) == json.dumps(recovery, sort_keys=True),
                             'missing post-review publication checks')
