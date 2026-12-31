@@ -457,6 +457,8 @@ function gigpress_public_feeds_case($case) {
 	if ($case === 'ical-contract') {
 		$icalBase = 'http://127.0.0.1/?feed=gigpress-ical';
 		$legacyOriginalStatus = $wpdb->get_var($wpdb->prepare('SELECT show_status FROM ' . GIGPRESS_SHOWS . ' WHERE show_id = %d', 1891));
+		$activeRead = gigpress_public_feeds_http(array($icalBase . '&show_id=1891'))[0] ?? array();
+		$activeEvent = gigpress_public_feeds_parse_ical($activeRead['body'] ?? '')['events'][0] ?? array();
 		$legacyCancelledFixture = $wpdb->update(GIGPRESS_SHOWS, array('show_status' => 'cancelled'), array('show_id' => 1891)) === 1;
 		$filterReads = gigpress_public_feeds_http(array($icalBase . '&artist=1891', $icalBase . '&tour=1891', $icalBase . '&venue=1891'));
 		$repeatReads = gigpress_public_feeds_http(array_fill(0, 4, $icalBase . '&artist=1891'));
@@ -506,12 +508,18 @@ function gigpress_public_feeds_case($case) {
 		$expectedSummary = str_replace(array("\r\n", "\r"), "\n", $expectedArtistName) . ' at ' . $seed['venue']['venue_name'];
 		$expectedLocation = $seed['venue']['venue_name'] . ', ' . $seed['venue']['venue_address'] . ', ' . $seed['venue']['venue_city'] . ', ' . $seed['venue']['venue_country'];
 		$plainNotes = str_replace(array("\r\n", "\r"), "\n", wp_strip_all_tags($seed['notes']));
-		$expectedDescription = $oldSettings['tour_label'] . ': ' . $seed['tour']['tour_name'] . '. Price: ' . $seed['shows'][0]['show_price'] . '. Box office: ' . $seed['shows'][0]['show_tix_phone'] . '. Venue phone: ' . $seed['venue']['venue_phone'] . '. Notes: ' . $plainNotes . ' ' . $seed['shows'][0]['show_ages'];
+		$activeDescription = $oldSettings['tour_label'] . ': ' . $seed['tour']['tour_name'] . '. Price: ' . $seed['shows'][0]['show_price'] . '. Box office: ' . $seed['shows'][0]['show_tix_phone'] . '. Venue phone: ' . $seed['venue']['venue_phone'] . '. Notes: ' . $plainNotes . ' ' . $seed['shows'][0]['show_ages'];
 		$expectedStart = gigpress_public_feeds_expected_utc($seed['shows'][0]['show_date'], $seed['shows'][0]['show_time']);
 		$expectedMultiStart = gigpress_public_feeds_expected_utc($seed['shows'][3]['show_date'], $seed['shows'][3]['show_time']);
 		$expectedMultiEnd = gigpress_public_feeds_expected_utc($seed['shows'][3]['show_expire'], $seed['shows'][3]['show_time']);
 		$firstSummary = $first['SUMMARY']['decoded'] ?? null;
 		$firstDescription = $first['DESCRIPTION']['decoded'] ?? null;
+		// The cancellation keeps its identity and venue details, but no longer advertises ticket contacts.
+		$expectedDescription = str_replace('Box office: ' . $seed['shows'][0]['show_tix_phone'] . '. ', '', $activeDescription);
+		$checks['ical_active_box_office_removed_on_cancellation'] = ($activeRead['status'] ?? 0) === 200
+			&& ($activeEvent['DESCRIPTION']['decoded'] ?? null) === $activeDescription
+			&& ($activeEvent['UID']['decoded'] ?? null) === ($first['UID']['decoded'] ?? null)
+			&& !str_contains((string) $firstDescription, $seed['shows'][0]['show_tix_phone']);
 		$firstLocation = $first['LOCATION']['decoded'] ?? null;
 		$firstUid = $first['UID']['decoded'] ?? null;
 		$firstStart = $first['DTSTART;VALUE=DATE-TIME']['value'] ?? null;
