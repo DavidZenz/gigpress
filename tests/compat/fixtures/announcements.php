@@ -4,12 +4,20 @@ function gigpress_browser_announcements(string $step): array {
     global $wpdb;
     $dates = array('prepare' => '2027-06-30 08:00:00', 'seed' => '2027-01-02 09:00:00', 'old' => '2027-07-01 08:00:00',
         'before' => '2027-07-02 07:59:59', 'due' => '2027-07-02 08:00:00', 'closing' => '2027-07-03 07:59:59',
+        'pre-before' => '2027-07-01 07:59:59', 'gap' => '2027-07-01 12:00:00',
         'closed' => '2027-07-03 08:00:00', 'after' => '2027-07-10 12:00:00');
     if ($step === 'revoke' || $step === 'restore') {
         $user = get_user_by('login', 'browser-admin');
         if ($step === 'revoke') $user->add_cap('publish_posts', false);
         else $user->remove_cap('publish_posts');
         return array('can_publish' => user_can($user, 'publish_posts'));
+    }
+    if ($step === 'tour-resume') {
+        return array('reset' => unlink('/tmp/gigpress-fixture-sale-failure'));
+    }
+    if (in_array($step, array('tour-sales', 'tour-edit', 'tour-later', 'tour-checks'), true)) {
+        require_once __DIR__ . '/presales.php';
+        return gigpress_browser_presales($step);
     }
     if ($step === 'sales') {
         require_once __DIR__ . '/sales.php';
@@ -55,6 +63,17 @@ if (!defined('DISABLE_WP_CRON')) define('DISABLE_WP_CRON', true);
 // The CLI owns the starting instant. Apache writes a separate marker on the first page.
 add_filter('gigpress_current_instant', static fn() => is_file('/tmp/gigpress-fixture-pages')
     ? strtotime('2027-07-02 08:00:00 UTC') : (int) file_get_contents('/tmp/gigpress-fixture-second'));
+// The test arms one zero-row update to exercise verified failure and retry.
+if (PHP_SAPI !== 'cli' && is_file('/tmp/gigpress-fixture-sale-failure')) {
+    add_filter('query', static function ($sql) {
+        $path = '/tmp/gigpress-fixture-sale-failure';
+        if (is_file($path) && defined('GIGPRESS_SHOWS') && str_starts_with($sql, 'UPDATE ' . GIGPRESS_SHOWS . ' SET ')
+            && str_contains($sql, chr(96) . 'show_id' . chr(96) . ' = ' . (int) file_get_contents($path) . ' AND')) {
+            return $sql . ' AND 0=1';
+        }
+        return $sql;
+    });
+}
 // In just one HTTP request, advance the server clock while reading the first of several calendar pages.
 if (PHP_SAPI !== 'cli' && is_file('/tmp/gigpress-fixture-cross') && !is_file('/tmp/gigpress-fixture-pages')) {
     add_filter('query', static function ($sql) {

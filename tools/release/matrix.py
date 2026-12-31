@@ -718,6 +718,10 @@ def execute(args, env, pins, commit, log):
                 require(result.splitlines() == ['PASS ticket sale windows with and without JavaScript'],
                         'installed ticket sale browser checks')
                 evidence['ticket_sales_browser'] = True
+                result = run('node', 'tests/compat/presales.cjs', session)
+                require(result == 'PASS presales, private timeline and reviewed tour sales with and without JavaScript',
+                        'installed presale and tour sale browser checks')
+                evidence['presales_browser'] = True
         finally:
             stop = json.loads(run(*RUN, 'browser-fixture', '--action', 'stop', '--session', session))
             require(stop['cleanup'] == 'PASS', kind + ' fixture cleanup failed')
@@ -832,6 +836,7 @@ def validate(report, commit, checksum, manifest_checksum, *, rehearsal=None):
         if kind in INSTALLED_BROWSERS:
             wp, branch = params
             if kind == 'visitor':
+                require(row.get('presales_browser') is True, 'missing installed visitor presale evidence')
                 require(row.get('ticket_sales_browser') is True, 'missing installed visitor ticket sale evidence')
                 require(row.get('show_management_browser') is True, 'missing installed Shows browser evidence')
                 for workflow in ADMIN_CHECKS:
