@@ -19,6 +19,24 @@ A second announcement is cancelled **before** its deadline. Its show stays in dr
 
 The [organizer test](publication-tour.cjs) checks the private preview, its response headers and separate user sessions. The [signed-out checks](publication-origin.cjs) compare a shortcode, native block, theme overrides, sidebar, filters, structured data, RSS, individual downloads and subscriptions. The global calendars include 105 paging controls and the last two of three tied past rows. At the boundary the test downloads each of the 33 artist shows separately. An empty private download must contain no event. A matching ETag must return an empty 304 for GET and HEAD. A changed representation must return 200 with a new validator.
 
+## Ticket checks on the same installation
+
+The [ticket tour](ticket-tour.cjs) gives every draft a unique presale URL, general URL and phone number. Fifteen dates use UTC and fifteen use venue time. The [origin checks](ticket-origin.cjs) carry the existing subscription URLs, UIDs and ETags from the announcement into 22 observations on July 10, 2027. WP-Cron stays disabled.
+
+| UTC | Expected change |
+| --- | --- |
+| 12:00 | Advance one presale from 16:00 to 15:00. No links yet. |
+| 15:00 and 16:00 | One presale opens early, then 18 more open together. |
+| 16:00 | Postpone an open presale, move one performance, sell one out and cancel one. Check each edit separately. |
+| 16:30, 17:00 and 22:00 | The postponed sale reopens. London and New York reach 18:00 locally. There are now 26 eligible dates. |
+| 22:30 | Fourteen dates enter a gap. Twelve continue presale. |
+| 23:00 | All 26 eligible dates show general tickets and phone numbers. |
+| 23:30 | All timed contacts disappear. |
+
+Compare the last second before each boundary with the boundary itself. On every step check the shortcode, block, theme, sidebar, related post, structured offers, RSS, four subscriptions and 30 individual downloads. A postponed sale must lose its link immediately. Moving a performance must preserve the sale clock. An unaffected event must keep its exact identity and revision. The two sold-out and two cancelled dates remain visible without contacts.
+
+These checks observe fresh responses and conditional requests at the WordPress origin. A proxy cache, a reader's next refresh and an external ticket provider have independent behavior. Optional client observations still cover the original ten publication stages.
+
 ## Reproduce a single failure
 
 Use a fresh shell with the [browser prerequisites](../../docs/releasing.md#rehearse-locally). Run from the repository root. This diagnostic uses **source files** on a fresh loopback site. Keep the session file private. The trap stops the site even if the browser assertion fails.
