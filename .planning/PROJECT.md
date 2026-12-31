@@ -62,6 +62,8 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Validated
 
+- ✓ **SALE-05, SALE-06 and BULK-09 through BULK-12** — Publishers can preview separate presale and general-sale destinations privately, review changes across a tour, retry failed dates and undo eligible changes. See [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md).
+
 - ✓ **SALE-01 through SALE-04, ZONE-07 and UPD-12** — A single show can store an independent sale window, keep ticket contacts private until eligible, and retain fixed sale times through moves and announcement changes. The [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) covers fresh installations, interrupted upgrades, legacy behavior, copies and access checks.
 
 - ✓ Manage shows, artists, venues, and tours through WordPress administration — established product capability
@@ -111,7 +113,7 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-The [17 remaining requirements](REQUIREMENTS.md) cover presale and general-sale links, reviewed tour edits, public output and release qualification. Continue with the [Phase 34 handoff](phases/33-ticket-availability-foundations/33-HANDOFF.md). Keep checkout, payments, reservations and inventory with external providers.
+The [11 remaining requirements](REQUIREMENTS.md) cover visitor presentation, public outputs, transfers and final qualification. Continue with the [Phase 35 handoff](phases/34-presales-and-tour-wide-management/34-HANDOFF.md). Keep checkout, payments, reservations and inventory with external providers.
 
 ### Out of Scope
 
@@ -147,6 +149,8 @@ The [17 remaining requirements](REQUIREMENTS.md) cover presale and general-sale 
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| End a presale at general opening by default and allow an earlier end. | Organizers can schedule a gap without overlapping destinations. | Phase 34 verified automatic transitions, gaps and private previews. |
+| Support simultaneous openings and the same local time per date. Preserve individual links by default. | Tour dates can span time zones and providers. | Phase 34 verified row comparisons, failure-only retry and Undo on unchanged dates. |
 | Keep optional sale instants separate from publication and performance time. | Organizers can announce before selling and move dates without shifting ticket access. | Phase 33 verified inclusive opening, exclusive closing, local time review and fixed instants. |
 | Withhold timed contacts from legacy transfers and omit them by default on copies. | Dropping a restriction can expose an immediate purchase link. | Phase 33 verified both CSV layouts and both copy choices. |
 | Escape imported artist names at the output sink and validate optional CSV URLs before persistence. | Imported text must remain inert in admin HTML, and malformed or unsupported destinations must not be stored as URLs. | Implemented in commit `47285be`; exact storage, inert rendering, URL validation, and blank-value behavior revalidated in Phase 6. |
@@ -242,4 +246,4 @@ The [17 remaining requirements](REQUIREMENTS.md) cover presale and general-sale 
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-30 after completing Phase 33 of v2.11.0.*
+*Last updated on 2026-12-31 after completing Phase 34 of v2.11.0.*

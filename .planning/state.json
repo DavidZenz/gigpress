@@ -11,7 +11,7 @@
     {
       "number": "34",
       "name": "Presales and Tour-wide Management",
-      "status": "in_progress"
+      "status": "complete"
     },
     {
       "number": "35",
@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:execute-phase 34",
-    "label": "Execute Phase 34",
-    "reason": "Six approved-scope plans ready."
+    "command": "/gsd:discuss-phase 35",
+    "label": "Discuss Phase 35",
+    "reason": "Phase 34 passed all four criteria. Decide how visitors should see ticket availability."
   },
-  "updated_at": "2026-12-30T21:37:19.903Z"
+  "updated_at": "2026-12-31T08:28:44.736Z"
 }

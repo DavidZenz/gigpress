@@ -17,12 +17,12 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 
 ### Presales and Tour-wide Management
 
-- [ ] **SALE-05**: A publisher can set a distinct presale window and provider destination, review its handoff to general admission and correct invalid combinations before publication.
-- [ ] **SALE-06**: An authorized organizer can privately preview the actionable destination and local opening or closing information at relevant points in the sales schedule.
-- [ ] **BULK-09**: A publisher can change timing across exact shows selected on multiple pages while retaining each venue's own ticket link unless replacement is explicit.
-- [ ] **BULK-10**: A publisher can compare old and new values and local times per show, identify conflicts and confirm only the reviewed changes.
-- [ ] **BULK-11**: A publisher can see successes, skips and failures and retry safely without changing successful, newly added or subsequently edited rows.
-- [ ] **BULK-12**: A publisher can undo eligible ticket changes without losing intervening edits, overriding publication restrictions or restoring a link at an unintended time.
+- [x] **SALE-05**: A publisher can set a distinct presale window and provider destination, review its handoff to general admission and correct invalid combinations before publication.
+- [x] **SALE-06**: An authorized organizer can privately preview the actionable destination and local opening or closing information at relevant points in the sales schedule.
+- [x] **BULK-09**: A publisher can change timing across exact shows selected on multiple pages while retaining each venue's own ticket link unless replacement is explicit.
+- [x] **BULK-10**: A publisher can compare old and new values and local times per show, identify conflicts and confirm only the reviewed changes.
+- [x] **BULK-11**: A publisher can see successes, skips and failures and retry safely without changing successful, newly added or subsequently edited rows.
+- [x] **BULK-12**: A publisher can undo eligible ticket changes without losing intervening edits, overriding publication restrictions or restoring a link at an unintended time.
 
 ### Public Ticket Experience
 
@@ -64,12 +64,12 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 | SALE-03 | Phase 33 | Complete |
 | SALE-04 | Phase 33 | Complete |
 | UPD-12 | Phase 33 | Complete |
-| SALE-05 | Phase 34 | Pending |
-| SALE-06 | Phase 34 | Pending |
-| BULK-09 | Phase 34 | Pending |
-| BULK-10 | Phase 34 | Pending |
-| BULK-11 | Phase 34 | Pending |
-| BULK-12 | Phase 34 | Pending |
+| SALE-05 | Phase 34 | Complete |
+| SALE-06 | Phase 34 | Complete |
+| BULK-09 | Phase 34 | Complete |
+| BULK-10 | Phase 34 | Complete |
+| BULK-11 | Phase 34 | Complete |
+| BULK-12 | Phase 34 | Complete |
 | VISIT-04 | Phase 35 | Pending |
 | VISIT-05 | Phase 35 | Pending |
 | PUB-13 | Phase 35 | Pending |
@@ -82,4 +82,4 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 | UPD-13 | Phase 36 | Pending |
 | REL-15 | Phase 36 | Pending |
 
-All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior. [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) covers the six completed requirements. The other 17 remain open.
+All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior. [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) and [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) cover 12 completed requirements. The other 11 remain open.

@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v2.11.0
 milestone_name: Ticket Availability and Sales Scheduling
-current_phase: 34
-current_phase_name: Presales and Tour-wide Management
-status: executing
-last_updated: "2026-12-30T21:37:19.880Z"
-last_activity: 2026-12-30
-last_activity_desc: Phase 33 complete, transitioned to Phase 34
-state_head: 89c55bdd938ae8471ef64a26dca13ce7ef31eaac
+current_phase: 35
+current_phase_name: Public Ticket Experience
+status: planning
+last_updated: "2026-12-31T08:28:44.707Z"
+last_activity: 2026-12-31
+last_activity_desc: Phase 34 complete, transitioned to Phase 35
+state_head: b5411bc85d17d9110316bf363e535392336397f7
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 12
-  completed_plans: 6
-  percent: 25
-stopped_at: Phase 34 decisions approved and six plans ready.
+  completed_plans: 12
+  percent: 50
+stopped_at: Phase 34 verified and complete. Phase 35 is ready for discussion.
 ---
 
 # Project State
@@ -26,21 +26,21 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Implement Phase 34 after [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
+**Current focus** — Discuss Phase 35 after [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
 
 ## Current Position
 
-Phase: 34 — Presales and Tour-wide Management
+Phase: 35 — Public Ticket Experience
 Total Phases: 4
-Plan: 1 of 6
-Progress: [███░░░░░░░] 25%
-Status: Executing Phase 34
-Last activity: 2026-12-30 — Phase 33 complete, transitioned to Phase 34
+Plan: Not started
+Progress: [█████░░░░░] 50%
+Status: Ready to discuss
+Last activity: 2026-12-31 — Phase 34 complete, transitioned to Phase 35
 
 ## Accumulated Context
 
-[GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) is pinned as the previous version. The [eight installed combinations](phases/33-ticket-availability-foundations/33-BASELINE.json) agreed across both WordPress lines and PHP 8.3–8.6. A sold-out listing hid its ticket link but retained the URL in structured data and both CSV selections. For timed sales, Phase 33 now withholds both contacts when ineligible and omits them from legacy transfers. All 53 release tests and 131 [rehearsal jobs](phases/33-ticket-availability-foundations/33-RESULTS.json) passed. Full qualification of the new package belongs to Phase 36.
+[GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) remains the previous version. The Phase 34 rehearsal at `d93313b` verified schema 1.11, with all 53 release tests and 131 [compatibility jobs](phases/34-presales-and-tour-wide-management/34-RESULTS.json) passing. Four single-site and multisite upgrades preserved existing data. Phases 33 and 34 cover 12 of 23 requirements. No release was published. Phase 36 covers final qualification.
 
 ## Session Continuity
 
-Review the [handoff](phases/33-ticket-availability-foundations/33-HANDOFF.md) and execute the six Phase 34 plans.
+Review the [handoff](phases/34-presales-and-tour-wide-management/34-HANDOFF.md) and discuss Phase 35, Public Ticket Experience.
