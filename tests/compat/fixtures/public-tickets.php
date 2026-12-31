@@ -12,6 +12,14 @@ function gigpress_browser_public_tickets(string $step): array {
             if ($i === 28) $fields += array('show_sale_window' => '', 'show_presale_url' => '');
             if (!$wpdb->update(GIGPRESS_SHOWS, $fields, array('show_id' => $data['ids'][$i]))) throw new RuntimeException('Ticket seed');
         }
+        $open = (object) array('show_sale_window' => wp_json_encode(array('zone' => 'UTC', 'start' => 1, 'end' => null)),
+            'show_expire' => '2027-10-31', 'show_publication' => 'published', 'show_status' => 'active');
+        foreach (array('' => '2027-11-01 11:00 UTC', 'Europe/Vienna' => '2027-10-31 23:00 UTC') as $zone => $date) {
+            $open->show_timezone = $zone;
+            $expiry = strtotime($date);
+            if (gigpress_sale_stage($open)['refresh'] !== $expiry || gigpress_sale_state($open, $expiry - 1) !== 'open'
+                || gigpress_sale_state($open, $expiry) !== 'unavailable') throw new RuntimeException('Last performance day rollover');
+        }
         return $data;
     }
     $artist = (int) get_option('gigpress_fixture_announcement_artist');

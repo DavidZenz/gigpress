@@ -109,6 +109,20 @@ async function live(browser, {pages, ids}, scripts) {
             check(await p.content(), ids, step, 'live');
             await p.setViewportSize({width: 1280, height: 800});
         }
+        if (scripts) {
+            fixture('closing');
+            await p.reload();
+            await p.clock.runFor(50);
+            await button.waitFor();
+            const link = action.locator('a.gigpress-tickets-link');
+            assert.equal(await link.getAttribute('href'), general(ids[32]));
+            await link.focus();
+            await p.route(pages.shortcode, route => route.abort());
+            await p.clock.fastForward(1100);
+            await action.getByRole('link', {name: 'Refresh for ticket availability'}).waitFor();
+            assert.equal(await link.count(), 0);
+            check(await p.content(), ids, 'closed', 'offline');
+        }
     } finally { await p.context().close(); }
 }
 

@@ -89,7 +89,10 @@ function gigpress_sale_stage(object $show): array {
 		'open' => $sale['end'],
 	};
 	// Even an open-ended sale must stop at the end of the last performance day.
-	$expiry = (new DateTimeImmutable($show->show_expire, gigpress_event_timezone($show)))->modify('+1 day')->getTimestamp();
+	// Match gigpress_public_day(), including the historical 11:00 UTC rollover on site-time rows.
+	$tomorrow = gigpress_event_date($show->show_expire)->modify('+1 day');
+	$expiry = $show->show_timezone === '' ? $tomorrow->setTime(11, 0)->getTimestamp()
+		: (new DateTimeImmutable($tomorrow->format('Y-m-d'), gigpress_event_timezone($show)))->getTimestamp();
 	$stage['refresh'] = min($next ?? $expiry, $expiry);
 	if ($next === null || $next > $expiry) return $stage;
 	$stage['next'] = $next;
