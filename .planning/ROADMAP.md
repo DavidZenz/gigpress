@@ -16,14 +16,14 @@
 
 Announce a show before its tickets become available, then offer the correct external destination through presale, general admission and closing. Keep existing ticket behavior for shows without timing. Start with [GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) and preserve performance clocks, calendar identities, public URLs and theme overrides.
 
-[23 requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) · [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) · [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
+[23 requirements](REQUIREMENTS.md) · [Research](research/SUMMARY.md) · [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) · [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) · [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md) · [Phase 36 verification](phases/36-ticket-integrity-and-release-qualification/36-VERIFICATION.md) · [Milestone history](MILESTONES.md) · [Release guide](../docs/releasing.md)
 
 ## Phases
 
 - [x] **Phase 33: Ticket Availability Foundations** - An organizer can give a show an optional sales window without changing its announcement, performance time or existing ticket behavior. (completed 2026-12-30)
 - [x] **Phase 34: Presales and Tour-wide Management** - A publisher can prepare separate presale and general-sale links across selected dates and safely reverse reviewed changes. (completed 2026-12-31)
 - [x] **Phase 35: Public Ticket Experience** - Visitors can tell when tickets are available and reach the correct provider from every supported public view. (completed 2026-12-31)
-- [ ] **Phase 36: Ticket Integrity and Release Qualification** - Maintainers can demonstrate correct sales transitions on the installed candidate and safe upgrades from 2.10.0.
+- [x] **Phase 36: Ticket Integrity and Release Qualification** - Maintainers can demonstrate correct sales transitions on the installed candidate and safe upgrades from 2.10.0. (completed 2026-12-31)
 
 ## Phase Details
 
@@ -100,14 +100,14 @@ Announce a show before its tickets become available, then offer the correct exte
   4. Recover from a rejected ZIP and retry on all four upgrade paths. Preserve existing ticket URLs, published shows, drafts, scheduled announcements, review safeguards, theme overrides and subscriptions.
   5. Build twice from the same commit, match both asset digests and pass the previous 131 jobs plus ticket checks. Reject incomplete evidence. Record any limits separately from release approval.
 
-**Plans**: 0/6 plans complete
+**Plans**: 6/6 plans complete
 
-- [ ] 36-01 — Prepare thirty independently identifiable sales
-- [ ] 36-02 — Observe changing ticket availability
-- [ ] 36-03 — Track subscriber continuity
-- [ ] 36-04 — Recover upgrades with private records
-- [ ] 36-05 — Require complete evidence
-- [ ] 36-06 — Rehearse and document the release candidate
+- [x] 36-01 — Prepare thirty independently identifiable sales
+- [x] 36-02 — Observe changing ticket availability
+- [x] 36-03 — Track subscriber continuity
+- [x] 36-04 — Recover upgrades with private records
+- [x] 36-05 — Require complete evidence
+- [x] 36-06 — Rehearse and document the release candidate
 
 ## Progress
 
@@ -116,4 +116,4 @@ Announce a show before its tickets become available, then offer the correct exte
 | 33. Ticket Availability Foundations | 6/6 | Complete    | 2026-12-30 |
 | 34. Presales and Tour-wide Management | 6/6 | Complete    | 2026-12-31 |
 | 35. Public Ticket Experience | 6/6 | Complete    | 2026-12-31 |
-| 36. Ticket Integrity and Release Qualification | 0/6 | In progress | — |
+| 36. Ticket Integrity and Release Qualification | 6/6 | Complete    | 2026-12-31 |

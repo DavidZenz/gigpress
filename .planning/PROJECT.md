@@ -62,6 +62,7 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Validated
 
+- ✓ **TOUR-03, PUB-15, FEED-15, UPD-13 and REL-15** — Both installed tours, all four upgrades and the 131-job rehearsal passed. See [Phase 36 verification](phases/36-ticket-integrity-and-release-qualification/36-VERIFICATION.md).
 - ✓ **VISIT-04, VISIT-05, PUB-13, PUB-14, FEED-14 and CSV-17** — Visitors see eligible ticket actions and sale times. Feeds and downloads reflect availability and transfers explain omitted contacts. See [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md).
 
 - ✓ **SALE-05, SALE-06 and BULK-09 through BULK-12** — Publishers can preview separate presale and general-sale destinations privately, review changes across a tour, retry failed dates and undo eligible changes. See [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md).
@@ -115,7 +116,7 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-The [five remaining requirements](REQUIREMENTS.md) cover the international ticket tour, public integrity, subscriber refreshes, native upgrades and release qualification. Continue with the [Phase 36 handoff](phases/35-public-ticket-experience/35-HANDOFF.md). Keep checkout, payments, reservations and inventory with external providers.
+All [23 requirements](REQUIREMENTS.md) are verified. Review the [Phase 36 handoff](phases/36-ticket-integrity-and-release-qualification/36-HANDOFF.md) and audit the milestone before release.
 
 ### Out of Scope
 
@@ -151,6 +152,7 @@ The [five remaining requirements](REQUIREMENTS.md) cover the international ticke
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
+| Verify 22 sale observations within each installed publication run. | A saved link can become ineligible after an edit or a clock change. | Phase 36 verified responses, event revisions and contact removal against one candidate. |
 | Use the sale timezone and offer a visitor-local clock. Recheck the server at the next transition. | Local conversion must never release a future link. | Phase 35 verified keyboard, script-free, live and failed-refresh behavior. |
 | Count restricted contacts by affected show in both CSV previews. | Neither layout preserves a sale restriction. | Phase 35 verified two native imports and one saved mapping. |
 | End a presale at general opening by default and allow an earlier end. | Organizers can schedule a gap without overlapping destinations. | Phase 34 verified automatic transitions, gaps and private previews. |
@@ -250,4 +252,4 @@ The [five remaining requirements](REQUIREMENTS.md) cover the international ticke
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-31 after completing Phase 35 of v2.11.0.*
+*Last updated on 2026-12-31 after completing Phase 36 of v2.11.0.*

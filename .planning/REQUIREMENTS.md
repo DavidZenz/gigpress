@@ -35,11 +35,11 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 
 ### Ticket Integrity and Release Qualification
 
-- [ ] **TOUR-03**: An organizer can prepare a 30-date international tour, announce it, open presale and general admission and finish sales on the installed ZIP without changing local performance clocks.
-- [ ] **PUB-15**: A maintainer can verify all timed destinations across public channels at exact boundaries, including changed deadlines, sold-out dates and cancellations, and distinguish fresh origin responses from external caching.
-- [ ] **FEED-15**: A subscriber can refresh an existing calendar through ticket transitions and show edits without duplicates, private ticket details or unexpected identity changes.
-- [ ] **UPD-13**: A maintainer can demonstrate native upgrades from the pinned 2.10.0 release on both WordPress lines in single-site and network installations, including recovery after a rejected ZIP.
-- [ ] **REL-15**: A maintainer can reproduce both release assets and verify the complete compatibility suite, including new sales evidence, against the same candidate before any publication decision.
+- [x] **TOUR-03**: An organizer can prepare a 30-date international tour, announce it, open presale and general admission and finish sales on the installed ZIP without changing local performance clocks.
+- [x] **PUB-15**: A maintainer can verify all timed destinations across public channels at exact boundaries, including changed deadlines, sold-out dates and cancellations, and distinguish fresh origin responses from external caching.
+- [x] **FEED-15**: A subscriber can refresh an existing calendar through ticket transitions and show edits without duplicates, private ticket details or unexpected identity changes.
+- [x] **UPD-13**: A maintainer can demonstrate native upgrades from the pinned 2.10.0 release on both WordPress lines in single-site and network installations, including recovery after a rejected ZIP.
+- [x] **REL-15**: A maintainer can reproduce both release assets and verify the complete compatibility suite, including new sales evidence, against the same candidate before any publication decision.
 
 ## Future Requirements
 
@@ -76,10 +76,10 @@ Let organizers announce a performance before releasing ticket links. Preserve sh
 | PUB-14 | Phase 35 | Complete |
 | FEED-14 | Phase 35 | Complete |
 | CSV-17 | Phase 35 | Complete |
-| TOUR-03 | Phase 36 | Pending |
-| PUB-15 | Phase 36 | Pending |
-| FEED-15 | Phase 36 | Pending |
-| UPD-13 | Phase 36 | Pending |
-| REL-15 | Phase 36 | Pending |
+| TOUR-03 | Phase 36 | Complete |
+| PUB-15 | Phase 36 | Complete |
+| FEED-15 | Phase 36 | Complete |
+| UPD-13 | Phase 36 | Complete |
+| REL-15 | Phase 36 | Complete |
 
-All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior. [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md), [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md) and [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md) cover 18 completed requirements. The other five remain open.
+All 23 requirements map to one phase each. The [Phase 33 measurements](phases/33-ticket-availability-foundations/33-BASELINE.md) describe 2.10.0 behavior. [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md), [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md), [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md) and [Phase 36 verification](phases/36-ticket-integrity-and-release-qualification/36-VERIFICATION.md) cover all 23 completed requirements.
