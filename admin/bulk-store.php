@@ -164,8 +164,7 @@ function gigpress_bulk_forget_shows(array $ids): void {
 		$raw = gigpress_bulk_raw($key, true);
 		if ($raw === null) continue;
 		$record = json_decode($raw, true);
-		if (isset($record['patch']['tickets']) && !gigpress_can_publish_shows()) return array();
-	if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id()) continue;
+		if (($record['version'] ?? 0) !== 1 || ($record['site'] ?? 0) !== get_current_blog_id()) continue;
 		if (($record['channel'] ?? '') === 'announce') {
 			// An announcement is indivisible. A surviving subset must not inherit its decision.
 			if (!array_intersect($record['ids'] ?? array(), $ids)) continue;
