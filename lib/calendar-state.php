@@ -21,6 +21,12 @@ function gigpress_calendar_payload(object $show): array {
 	global $gpo;
 	$data = gigpress_prepare($show, 'ical');
 	$plain = $data['plain']; $dates = gigpress_event_dates($show); $details = '';
+	if ($data['timed_tickets']) {
+		if ($data['sale_notice'] !== '') $details .= $data['sale_notice'] . '. ';
+		if ($plain['ticket_url'] !== '') $details .= $plain['ticket_label'] . ': ' . $plain['ticket_url'] . ' ';
+	} elseif ($data['status'] === 'soldout') {
+		$details .= __('Sold Out', 'gigpress') . '. ';
+	}
 	foreach (array('tour' => $gpo['tour_label'], 'price' => __('Price', 'gigpress'), 'ticket_phone' => __('Box office', 'gigpress'), 'venue_phone' => __('Venue phone', 'gigpress'), 'notes' => __('Notes', 'gigpress')) as $key => $label) {
 		if (!empty($plain[$key])) $details .= $label . ': ' . $plain[$key] . ($key === 'notes' ? ' ' : '. ');
 	}
