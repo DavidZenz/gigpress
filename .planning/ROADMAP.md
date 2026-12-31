@@ -79,7 +79,14 @@ Announce a show before its tickets become available, then offer the correct exte
   3. At each boundary compare RSS, structured offers, calendars and individual downloads. Revalidate using the prior ETag. A changed representation returns the new body and existing calendar IDs stay stable.
   4. Round-trip both CSV layouts and a saved mapping. Verify visible omission feedback, unchanged legacy transfer behavior and no early link at the destination.
 
-**Plans**: TBD
+**Plans**: 0/6 plans complete
+
+- [ ] 35-01 — Public sale labels and destinations
+- [ ] 35-02 — Local time and live availability
+- [ ] 35-03 — Feed and calendar transitions
+- [ ] 35-04 — Restricted transfer feedback
+- [ ] 35-05 — Installed visitor and transfer checks
+- [ ] 35-06 — Compatibility and handoff
 
 ### Phase 36: Ticket Integrity and Release Qualification
 

@@ -15,7 +15,7 @@ progress:
   total_plans: 12
   completed_plans: 12
   percent: 50
-stopped_at: Phase 34 verified and complete. Phase 35 is ready for discussion.
+stopped_at: Phase 35 decisions approved and six plans ready.
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See [PROJECT.md](PROJECT.md) for validated requirements and decisions.
 
 **Core value** — Site owners can manage show information and reliably publish it on their WordPress sites.
 
-**Current focus** — Discuss Phase 35 after [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
+**Current focus** — Implement Phase 35 after [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md). The [research](research/SUMMARY.md) covers Phases 33–36 and informs all [23 requirements](REQUIREMENTS.md).
 
 ## Current Position
 
@@ -34,7 +34,7 @@ Phase: 35 — Public Ticket Experience
 Total Phases: 4
 Plan: Not started
 Progress: [█████░░░░░] 50%
-Status: Ready to discuss
+Status: Ready to execute
 Last activity: 2026-12-31 — Phase 34 complete, transitioned to Phase 35
 
 ## Accumulated Context
@@ -43,4 +43,4 @@ Last activity: 2026-12-31 — Phase 34 complete, transitioned to Phase 35
 
 ## Session Continuity
 
-Review the [handoff](phases/34-presales-and-tour-wide-management/34-HANDOFF.md) and discuss Phase 35, Public Ticket Experience.
+Review the [handoff](phases/34-presales-and-tour-wide-management/34-HANDOFF.md) and execute Phase 35, Public Ticket Experience.
