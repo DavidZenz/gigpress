@@ -26,7 +26,7 @@ function reference(data, stage) {
 
 function privateContent(text, stage) {
     assert.ok(!withheld.test(text), stage + ' leaked a private control');
-    if (!stage.startsWith('sale-')) assert.doesNotMatch(text, /transit-(?:pre|main)-|6762409\d\d/, stage + ' early ticket contact');
+    if (!stage.startsWith('sale-')) assert.doesNotMatch(text.replace(/\r?\n[ \t]/g, ''), /transit-(?:pre|main)-|6762409\d\d/, stage + ' early ticket contact');
     if (!live(stage)) assert.ok(!embargoed.test(text), stage + ' leaked an unreleased show');
 }
 

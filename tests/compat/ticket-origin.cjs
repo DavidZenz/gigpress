@@ -7,10 +7,11 @@ const {parseCalendar} = require('./tour-calendars.cjs');
 
 // Check both the complete response (including hidden markup) and the association with one particular show.
 function contacts(text, rows, where) {
-    const actual = text.replace(/\r?\n[ \t]/g, '').match(/transit-(?:pre|main)-\d\d|6762409\d\d/g) || [];
+    const body = text.replace(/\r?\n[ \t]/g, '');
+    const actual = body.match(/transit-(?:pre|main)-\d\d|6762409\d\d/g) || [];
     const intended = rows.flatMap(r => [r.url?.split('/').pop(), r.box]).filter(Boolean);
     assert.deepEqual([...new Set(actual)].sort(), intended.sort(), where);
-    for (const row of rows) if (row.url) assert.ok(text.replace(/\r?\n[ \t]/g, '').includes(row.url), where);
+    for (const row of rows) if (row.url) assert.ok(body.includes(row.url), where);
 }
 
 async function pages(visitor, data, stage, expected) {
@@ -39,8 +40,9 @@ async function pages(visitor, data, stage, expected) {
         for (const ref of refs) {
             const event = events.find(e => e.location.name === ref.room);
             contacts(JSON.stringify(event), [ref], type + ' structured ' + ref.room);
-            if (ref.url) assert.equal(event.offers.url, ref.url);
-            if (ref.status === 'cancelled') assert.ok(!event.offers);
+            assert.equal(event.offers?.url || '', ref.url);
+            assert.equal(event.offers?.seller?.telephone || '', ref.box);
+            if (!ref.url && ref.status !== 'soldout') assert.ok(!event.offers);
             if (ref.status === 'soldout') assert.equal(event.offers.availability, 'SoldOut');
         }
     }
