@@ -6,9 +6,17 @@ function gigpress_browser_announcements(string $step): array {
         'before' => '2027-07-02 07:59:59', 'due' => '2027-07-02 08:00:00', 'closing' => '2027-07-03 07:59:59',
         'pre-before' => '2027-07-01 07:59:59', 'gap' => '2027-07-01 12:00:00',
         'closed' => '2027-07-03 08:00:00', 'after' => '2027-07-10 12:00:00');
+    // Only the disposable CLI accepts the sale tour clock, within the single test day.
+    if (preg_match('/^ticket-([01][0-9]|2[0-3])([0-5][0-9])([0-5][0-9])$/D', $step, $clockParts)) {
+        $dates[$step] = '2027-07-10 ' . implode(':', array_slice($clockParts, 1));
+    }
     if ($step === 'revoke' || $step === 'restore') {
         $user = get_user_by('login', 'browser-admin');
-        if ($step === 'revoke') $user->add_cap('publish_posts', false);
+        // Only the disposable CLI accepts the sale tour clock, within the single test day.
+    if (preg_match('/^ticket-([01][0-9]|2[0-3])([0-5][0-9])([0-5][0-9])$/D', $step, $clockParts)) {
+        $dates[$step] = '2027-07-10 ' . implode(':', array_slice($clockParts, 1));
+    }
+    if ($step === 'revoke') $user->add_cap('publish_posts', false);
         else $user->remove_cap('publish_posts');
         return array('can_publish' => user_can($user, 'publish_posts'));
     }

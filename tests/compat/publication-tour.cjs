@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { session, base, shows, directory, errors, fixture, submit, account, utc } = require('./announcement-browser.cjs');
+const tickets = require('./ticket-tour.cjs');
 const { observer } = require('./publication-origin.cjs');
 const { candidateIdentity } = require('./tour-calendars.cjs');
 const { artist, tour, dates, performance } = require('./tour-reference.cjs');
@@ -224,6 +225,7 @@ async function run(browser) {
         await observe('draft');
         await preview(organizer, publisher, visitor, data);
         await editDraft(organizer, data.ids[6]);
+        await tickets.prepare(publisher, data);
         checkRows(data, 'edited');
         await observe('edited');
         await schedule(publisher, data);

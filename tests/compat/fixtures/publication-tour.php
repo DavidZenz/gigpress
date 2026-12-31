@@ -58,5 +58,9 @@ PHP;
         if (is_wp_error($id)) throw new RuntimeException('Missing public page.');
         $pages[$type] = get_permalink($id);
     }
-    return compact('artist', 'public', 'private', 'cancel', 'change', 'pages', 'at');
+    $related = wp_insert_post(array('post_title' => 'Ticket tour', 'post_status' => 'publish',
+        'post_content' => '[gigpress_related_shows]'), true);
+    if (is_wp_error($related)) throw new RuntimeException('Missing related post.');
+    $relatedUrl = get_permalink($related);
+    return compact('related', 'relatedUrl', 'artist', 'public', 'private', 'cancel', 'change', 'pages', 'at');
 }
