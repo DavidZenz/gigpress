@@ -8,7 +8,7 @@ Under **Assets**, choose `gigpress-<version>.zip` for WordPress. The matching `.
 
 **Requires WordPress 7.0+ and PHP 8.3+.** Tested through WordPress 7.1.
 
-**New in 2.10.0** · [Save a draft](#save-a-draft-and-publish-a-show) · [Preview and publish dates](#preview-and-publish-selected-drafts) · [Schedule an announcement](#schedule-an-announcement) · [Import a tour privately](#move-shows-with-csv)
+**New in 2.11.0** · [Set ticket sale times and presales](#set-ticket-sale-times) · [Schedule tickets across a tour](#change-ticket-schedules-across-a-tour) · [What visitors see](#what-visitors-see)
 
 **Manage a tour** · [Draft and publish a show](#save-a-draft-and-publish-a-show) · [Preview a tour](#preview-and-publish-selected-drafts) · [Find and select shows](#find-and-select-shows-in-the-admin-screen) · [Edit several shows](#edit-several-shows-at-once) · [Schedule multiple dates](#schedule-several-dates-at-once) · [Reschedule shows](#reschedule-existing-shows)
 
@@ -62,7 +62,7 @@ Replace `12` with the artist’s ID. You can also filter listings by `tour` or `
 
 ### Save a draft and publish a show
 
-When upgrading from 2.9.0, existing public shows stay public and shows in Trash stay there.
+When upgrading from 2.10.0, existing shows keep their publication settings and performance times. Ticket schedules start empty.
 
 1. In **GigPress → Add a show**, enter the date, artist and venue. Choose **Save draft** to work privately with your team. A saved show draft stays available until someone changes it or moves it to Trash.
 2. Open **GigPress → Shows**, set **Publication** to **Drafts** and choose **Apply filters**. Anyone with GigPress access can edit it. Visitors cannot see it in listings, search choices, related shows, event metadata, feeds or calendar downloads.
@@ -80,7 +80,7 @@ Check **GigPress → Settings → Permissions** after upgrading. The configured 
 
 The same permissions apply to changes that affect public shows, including edits to shared artists, venues and tours, Trash, Undo and retries. For a selection containing public shows, ask a publisher to make the change or select only drafts. Multiple-date scheduling creates public shows and requires a publisher. Contributors can [import a tour as drafts](#move-shows-with-csv).
 
-### Set ticket sale times (in development for 2.11.0)
+### Set ticket sale times
 
 Open the ticket details on a single show. Enter a price, ticket URL and box-office phone as usual. **General sale opens** and **General sale closes** are optional for a show without a presale. Leave all times blank to keep existing behavior.
 
@@ -189,7 +189,7 @@ Open **GigPress → Shows → Bulk edit history** to see your own results for 24
 
 Bulk editing requires InnoDB for the WordPress options and GigPress tables so that show changes and recovery data can be saved together. Unconfirmed bulk edit choices and reviews expire after 15 minutes. WordPress schedules removal of expired records, and access ends at expiry even if scheduled work runs late.
 
-### Change ticket schedules across a tour (in development for 2.11.0)
+### Change ticket schedules across a tour
 
 A publisher can check dates across multiple pages and choose **Edit selected shows**. Under **Ticket schedule**, choose **Same local time at each venue** for a rolling opening, or one named timezone to open everywhere at the same instant. Venues without a timezone use the performance clock. Check flagged repeated hours before choosing the first or second occurrence.
 

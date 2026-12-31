@@ -2,6 +2,15 @@
 
 Historical release notes. Current release notes are also in readme.txt.
 
+= 2.11.0 =
+
+* Announce a show now and open ticket sales later. Set an optional opening or closing time in the box office’s timezone without moving the performance.
+* Give presales their own link. Preview each stage privately and choose whether presale switches directly to general sale or ends earlier.
+* Schedule a tour at one shared instant or at the same local time in each venue. Review every date before confirming, retry failed changes and undo eligible edits.
+* Visitors can check the sale time in their own timezone. Listings, feeds and calendars show only the ticket contacts available for the current stage.
+* CSV export previews explain which ticket contacts will be omitted because the file cannot preserve their sale restrictions.
+* Back up your files and database before updating from 2.10.0 under Plugins or Network Admin → Plugins. Existing shows keep their times, announcement settings and calendar identities. Ticket schedules are optional.
+
 = 2.10.0 =
 
 * Save shows as drafts, copy a booking to a new draft and preview selected dates privately. Publishing a show leaves its linked WordPress post unchanged.

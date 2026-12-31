@@ -4,7 +4,7 @@ Tags: concerts, events, bands, musicians, tours
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 2.10.0
+Stable tag: 2.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,7 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 
 * Manage artists, venues, tours, and shows from the WordPress admin, then reuse those details for future events.
 * Prepare and preview drafts privately. Publish selected dates together or schedule a shared announcement.
+* Schedule presales and general sales for one show or a tour. Preview when visitors can see each ticket link.
 * Search across the schedule and review bulk edits or date changes for selected performances.
 * Schedule up to 100 independent performances from a list of dates or a weekly pattern.
 * Set optional venue and show timezones, preview the local clock and publish the correct calendar time.
@@ -32,6 +33,15 @@ David Zenz maintains [this independent fork](https://github.com/DavidZenz/gigpre
 == Changelog ==
 
 See the [full changelog](https://github.com/DavidZenz/gigpress/blob/master/changelog.txt) for earlier releases.
+
+= 2.11.0 =
+
+* Announce a show now and open ticket sales later. Set an optional opening or closing time in the box office’s timezone without moving the performance.
+* Give presales their own link. Preview each stage privately and choose whether presale switches directly to general sale or ends earlier.
+* Schedule a tour at one shared instant or at the same local time in each venue. Review every date before confirming, retry failed changes and undo eligible edits.
+* Visitors can check the sale time in their own timezone. Listings, feeds and calendars show only the ticket contacts available for the current stage.
+* CSV export previews explain which ticket contacts will be omitted because the file cannot preserve their sale restrictions.
+* Back up your files and database before updating from 2.10.0 under Plugins or Network Admin → Plugins. Existing shows keep their times, announcement settings and calendar identities. Ticket schedules are optional.
 
 = 2.10.0 =
 
