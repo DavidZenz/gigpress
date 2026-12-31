@@ -1,6 +1,6 @@
 ---
 phase: 33-ticket-availability-foundations
-verified: "2026-12-30T21:35:55Z"
+verified: "2026-12-31T08:26:30Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -77,7 +77,7 @@ covered_files:
   - tools/release/baseline.json
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:a6824cf001cff071e32b1188cd53bfa462d794d2e66f192ce62f233f8e96eb62"
+covered_digest: "v2:sha256:377ad0b4ab867ea13a5b35756c44356d4e4e81c98c6e2f4d64dd2e129021e8cd"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -102,3 +102,7 @@ An organizer can give one show optional opening and closing times independently 
 Evidence includes [machine results](33-RESULTS.json), [manifest](33-MANIFEST.json), [validation](33-VALIDATION.md), [implementation review](33-REVIEW.md), [security](33-SECURITY.md) and [interface review](33-UI-REVIEW.md).
 
 The boundary applies to new responses. A cache or downloaded calendar can retain prior data. The provider controls access after a visitor receives a link. The [handoff](33-HANDOFF.md) separates Phase 34 decisions from this verification.
+
+## Regression review after Phase 34
+
+December 31, 2026 · Reviewed the shared clock, public projections, form tickets, copy path, transfer selection and schema changes at `d93313b`. The [Phase 34 rehearsal](../34-presales-and-tour-wide-management/34-RESULTS.json) passed all 131 jobs, including the original ticket-window and announcement workflows on both WordPress lines. Both one-sided cases, the saved general-sale clock, replay and permission guards, copy choices, date move and announcement conflict remain covered. All four native upgrade paths preserved the released baseline. Schema 1.11 adds an initially empty presale destination. The original Phase 33 report above remains the historical record of schema 1.10.
