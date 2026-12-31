@@ -336,7 +336,7 @@ function gigpress_prepare($show, $scope = 'public') {
 		$showdata['calendar_details'] = '';
 			if($show->tour_name) $showdata['calendar_details'] .= $gpo['tour_label'] . ': ' . gigpress_calendar_plain_text($show->tour_name) . '. ';
 			if(!empty($show->show_price)) $showdata['calendar_details'] .= __("Price", "gigpress") . ': ' . gigpress_calendar_plain_text($show->show_price) . '. ';
-			if(!empty($show->show_tix_phone)) $showdata['calendar_details'] .= __("Box office", "gigpress") . ': ' . gigpress_calendar_plain_text($show->show_tix_phone) . '. ';
+			if(empty($show->show_sale_window) && !empty($show->show_tix_phone)) $showdata['calendar_details'] .= __("Box office", "gigpress") . ': ' . gigpress_calendar_plain_text($show->show_tix_phone) . '. ';
 			if(!empty($show->show_venue_phone)) $showdata['calendar_details'] .= __("Venue phone", "gigpress") . ': ' . gigpress_calendar_plain_text($show->venue_phone) . '. ';
 			if(!empty($show->show_notes)) $showdata['calendar_details'] .= __("Notes", "gigpress") . ': ' . gigpress_calendar_plain_text($show->show_notes) . ' ';
 			if(!empty($show->show_ages) && $show->show_ages != 'Not sure') $showdata['calendar_details'] .= gigpress_calendar_plain_text($show->show_ages);
@@ -382,8 +382,15 @@ function gigpress_prepare($show, $scope = 'public') {
 			case 'cancelled' : $showdata['ticket_link'] = '<strong class="gigpress-cancelled">' . __("Cancelled", "gigpress") . '</strong>';
 			break;
 		}
-		$showdata['sale_notice'] = gigpress_sale_notice($show);
-		if ($showdata['sale_notice'] !== '') $showdata['ticket_link'] = esc_html($showdata['sale_notice']);
+		$stage = gigpress_sale_stage($show);
+		$showdata['sale_state'] = $stage['state'];
+		$showdata['sale_notice'] = $stage['notice'];
+		$showdata['timed_tickets'] = $stage['state'] !== 'legacy' && $show->show_status === 'active';
+		if ($showdata['timed_tickets'] && in_array($scope, array('public', 'related'), true)) {
+			$showdata['ticket_link'] = gigpress_sale_action($show, $stage, $showdata['ticket_link']);
+		} elseif ($stage['notice'] !== '' && $showdata['ticket_link'] === '') {
+			$showdata['ticket_link'] = esc_html($stage['notice']);
+		}
 		$showdata['ticket_url'] = (!empty($show->show_tix_url)) ? esc_url($show->show_tix_url) : '';
 		$showdata['ticket_phone'] = gigpress_public_text_fragment($show->show_tix_phone);
 		$showdata['time'] = $dates['untimed'] ? '' : gigpress_public_text_fragment($dates['local_start']->format($gpo['time_format']));

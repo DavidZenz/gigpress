@@ -56,7 +56,7 @@
 				<span class="gigpress-info-item"><span class="gigpress-info-label"><?php esc_html_e("Age restrictions", "gigpress"); ?>:</span> <?php echo $showdata['admittance']; ?>.</span>
 			<?php endif; ?>
 			
-			<?php if($showdata['ticket_phone']) : ?>
+			<?php if(empty($showdata['timed_tickets']) && $showdata['ticket_phone']) : ?>
 				<span class="gigpress-info-item"><span class="gigpress-info-label"><?php esc_html_e("Box office", "gigpress"); ?>:</span> <?php echo $showdata['ticket_phone']; ?>.</span>
 			<?php endif; ?>
 			
@@ -87,4 +87,4 @@
 		</td>
 	
 	</tr>
-</tbody>	
+</tbody>

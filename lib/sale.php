@@ -57,7 +57,9 @@ function gigpress_sale_state(object $show, int $at = GIGPRESS_REQUEST_TIME): str
 /** Keep original rows for saves. Also protect the raw row available in theme template scope. */
 function gigpress_sale_public_row(object $show): object {
 	$state = gigpress_sale_state($show);
-	if ($state === 'legacy' || ($state === 'open' && empty($show->show_presale_url))) return $show;
+	if ($state === 'legacy' && (($show->show_status ?? 'active') === 'active')
+		&& (!isset($show->show_expire) || $show->show_expire >= gigpress_public_day($show->show_timezone ?? ''))) return $show;
+	if ($state === 'open' && empty($show->show_presale_url)) return $show;
 	$public = clone $show;
 	// Templates can receive this row twice. Keep only the currently eligible destination.
 	if ($state !== 'presale') $public->show_presale_url = '';
@@ -68,16 +70,58 @@ function gigpress_sale_public_row(object $show): object {
 	return $public;
 }
 
-function gigpress_sale_notice(object $show): string {
+/** Only public times and translated text. Never send the following destination to the browser. */
+function gigpress_sale_stage(object $show): array {
 	$state = gigpress_sale_state($show);
-	if ($state === 'ended') return __('Ticket sales ended', 'gigpress');
-	if ($state === 'before_presale') {
-		$sale = gigpress_sale_decode($show->show_sale_window);
-		return sprintf(__('Presale opens %s', 'gigpress'), gigpress_sale_label($sale['pre'], $sale['zone']));
+	$stage = array('state' => $state, 'notice' => '', 'next' => null, 'refresh' => null);
+	if ($state === 'legacy' || $show->show_status !== 'active') return $stage;
+	if ($state === 'unavailable' || $state === 'ended') {
+		$stage['notice'] = $state === 'ended' || $show->show_expire < gigpress_public_day($show->show_timezone)
+			? __('Ticket sales ended', 'gigpress') : __('Tickets unavailable', 'gigpress');
+		return $stage;
 	}
-	if ($state !== 'before') return '';
+
 	$sale = gigpress_sale_decode($show->show_sale_window);
-	return sprintf(__('Tickets on sale %s', 'gigpress'), gigpress_sale_label($sale['start'], $sale['zone']));
+	$next = match ($state) {
+		'before_presale' => $sale['pre'],
+		'presale' => $sale['until'] ?? $sale['start'],
+		'before' => $sale['start'],
+		'open' => $sale['end'],
+	};
+	// Even an open-ended sale must stop at the end of the last performance day.
+	$expiry = (new DateTimeImmutable($show->show_expire, gigpress_event_timezone($show)))->modify('+1 day')->getTimestamp();
+	$stage['refresh'] = min($next ?? $expiry, $expiry);
+	if ($next === null || $next > $expiry) return $stage;
+	$stage['next'] = $next;
+	$label = match ($state) {
+		'before_presale' => __('Presale opens %s', 'gigpress'),
+		'presale' => $next < $sale['start'] ? __('Presale ends %s', 'gigpress') : __('General sale opens %s', 'gigpress'),
+		'before' => isset($sale['pre']) ? __('General sale opens %s', 'gigpress') : __('Tickets on sale %s', 'gigpress'),
+		'open' => __('Ticket sales end %s', 'gigpress'),
+	};
+	$stage['notice'] = sprintf($label, gigpress_sale_label($next, $sale['zone']));
+	return $stage;
+}
+
+function gigpress_sale_notice(object $show): string {
+	return gigpress_sale_stage($show)['notice'];
+}
+
+/** Preserve ticket_link as a complete, script-independent fragment for theme overrides. */
+function gigpress_sale_action(object $show, array $stage, string $link): string {
+	$parts = array();
+	if ($link !== '') $parts[] = $link;
+	if (!empty($show->show_tix_phone)) {
+		$parts[] = esc_html(sprintf(__('Box office: %s', 'gigpress'), $show->show_tix_phone));
+	}
+	if (!$parts && $stage['state'] === 'open') $parts[] = esc_html__('Tickets on sale', 'gigpress');
+	if ($stage['notice'] !== '') $parts[] = esc_html($stage['notice']);
+	if (!$parts) $parts[] = esc_html__('Tickets unavailable', 'gigpress');
+	return '<span class="gigpress-sale" role="status" aria-atomic="true" tabindex="-1" data-sale-id="' . (int) $show->show_id
+		. '" data-now="' . GIGPRESS_REQUEST_TIME . '" data-refresh="' . (int) $stage['refresh']
+		. '" data-next="' . (int) $stage['next'] . '" data-local="' . esc_attr__('Show my local time', 'gigpress')
+		. '" data-retry="' . esc_attr__('Refresh for ticket availability', 'gigpress') . '">'
+		. implode(' · ', $parts) . '</span>';
 }
 
 /** Inform the reviewer without moving a ticket instant or changing publication. */

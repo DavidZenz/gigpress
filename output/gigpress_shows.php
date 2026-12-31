@@ -320,6 +320,8 @@ function gigpress_json_ld($showdata)
 	// The event remains visible after expiry or cancellation, without a sales offer.
 	if (!($showdata['is_upcoming'] ?? true) || ($showdata['status'] ?? '') === 'cancelled') return $show_markup;
 
+	if (!empty($showdata['timed_tickets']) && !in_array($showdata['sale_state'], array('open', 'presale'), true)) return $show_markup;
+
 	// Create offer
 	$offer_markup = array("@type" => "Offer");
 
@@ -327,9 +329,9 @@ function gigpress_json_ld($showdata)
 	$plain_price = $plain_value('price', 'price');
 	if(!empty($plain_price)) { $offer_markup['price'] = $plain_price; }
 	$plain_ticket_url = $plain_value('ticket_url', 'ticket_url');
-	if(!empty($plain_ticket_url)) { $offer_markup['url'] = $plain_ticket_url; }
+	if(($showdata['status'] ?? 'active') === 'active' && !empty($plain_ticket_url)) { $offer_markup['url'] = $plain_ticket_url; }
 	$plain_ticket_phone = $plain_value('ticket_phone', 'ticket_phone');
-	if(!empty($plain_ticket_phone)) { $offer_markup['seller'] = array("@type" => "Organization", "telephone" => $plain_ticket_phone); }
+	if(($showdata['status'] ?? 'active') === 'active' && !empty($plain_ticket_phone)) { $offer_markup['seller'] = array("@type" => "Organization", "telephone" => $plain_ticket_phone); }
 	if(!empty($showdata['status']) && $showdata['status'] == "soldout") { $offer_markup['availability'] = "SoldOut"; }
 
 	// Merge offer into show (if any fields were added)

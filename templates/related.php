@@ -83,7 +83,7 @@
 		</li>
 	<?php endif; ?>
 	
-	<?php if($showdata['ticket_phone']) : ?>
+	<?php if(empty($showdata['timed_tickets']) && $showdata['ticket_phone']) : ?>
 		<li>
 			<span class="gigpress-related-label"><?php esc_html_e("Box office", "gigpress"); ?>:</span>
 			<span class="gigpress-related-item"><?php echo $showdata['ticket_phone']; ?></span>
