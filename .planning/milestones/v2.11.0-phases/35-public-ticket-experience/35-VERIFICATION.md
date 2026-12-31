@@ -4,31 +4,31 @@ verified: "2026-12-31T14:42:57Z"
 status: passed
 score: 4/4 must-haves verified
 covered_files:
-  - .planning/phases/35-public-ticket-experience/35-01-PLAN.md
-  - .planning/phases/35-public-ticket-experience/35-01-SUMMARY.md
-  - .planning/phases/35-public-ticket-experience/35-02-PLAN.md
-  - .planning/phases/35-public-ticket-experience/35-02-SUMMARY.md
-  - .planning/phases/35-public-ticket-experience/35-03-PLAN.md
-  - .planning/phases/35-public-ticket-experience/35-03-SUMMARY.md
-  - .planning/phases/35-public-ticket-experience/35-04-PLAN.md
-  - .planning/phases/35-public-ticket-experience/35-04-SUMMARY.md
-  - .planning/phases/35-public-ticket-experience/35-05-PLAN.md
-  - .planning/phases/35-public-ticket-experience/35-05-SUMMARY.md
-  - .planning/phases/35-public-ticket-experience/35-06-PLAN.md
-  - .planning/phases/35-public-ticket-experience/35-06-SUMMARY.md
-  - .planning/phases/35-public-ticket-experience/35-CONTEXT.md
-  - .planning/phases/35-public-ticket-experience/35-DISCUSSION-LOG.md
-  - .planning/phases/35-public-ticket-experience/35-HANDOFF.md
-  - .planning/phases/35-public-ticket-experience/35-MANIFEST.json
-  - .planning/phases/35-public-ticket-experience/35-PATTERNS.md
-  - .planning/phases/35-public-ticket-experience/35-RESEARCH.md
-  - .planning/phases/35-public-ticket-experience/35-RESULTS.json
-  - .planning/phases/35-public-ticket-experience/35-REVIEW.md
-  - .planning/phases/35-public-ticket-experience/35-SECURITY.md
-  - .planning/phases/35-public-ticket-experience/35-UI-REVIEW.md
-  - .planning/phases/35-public-ticket-experience/35-UI-SPEC.md
-  - .planning/phases/35-public-ticket-experience/35-VALIDATION.md
-  - .planning/phases/35-public-ticket-experience/35-ZIP-ACCEPTANCE.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-01-PLAN.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-01-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-02-PLAN.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-02-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-03-PLAN.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-03-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-04-PLAN.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-04-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-05-PLAN.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-05-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-06-PLAN.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-06-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-CONTEXT.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-DISCUSSION-LOG.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-HANDOFF.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-MANIFEST.json
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-PATTERNS.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-RESEARCH.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-RESULTS.json
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-SECURITY.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-UI-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-UI-SPEC.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-VALIDATION.md
+  - .planning/milestones/v2.11.0-phases/35-public-ticket-experience/35-ZIP-ACCEPTANCE.md
   - README.md
   - admin/csv-export.php
   - admin/csv-profiles.php
@@ -57,7 +57,7 @@ covered_files:
   - tests/compat/tour-calendars.cjs
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:41574470e2d3c025095d874347693cd4268c838ac829722d1bf2947540e0193f"
+covered_digest: "v2:sha256:369aee9cca3b65d03c00b0e6d4f3e45ed493867fdb2075a39ba8141247f3f833"
 ---
 
 # Phase 35 verification · Public Ticket Experience

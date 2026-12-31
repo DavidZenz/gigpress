@@ -1,6 +1,6 @@
 # Phase 35 · Public Ticket Experience
 
-Approved December 31, 2026. [Roadmap](../../ROADMAP.md#phase-35-public-ticket-experience) · [Requirements](../../REQUIREMENTS.md) · [Handoff](../34-presales-and-tour-wide-management/34-HANDOFF.md)
+Approved December 31, 2026. [Roadmap](../../v2.11.0-ROADMAP.md#phase-35-public-ticket-experience) · [Requirements](../../v2.11.0-REQUIREMENTS.md) · [Handoff](../34-presales-and-tour-wide-management/34-HANDOFF.md)
 
 <decisions>
 

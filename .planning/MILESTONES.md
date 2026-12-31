@@ -1,5 +1,21 @@
 # GigPress milestones
 
+## v2.11.0 Ticket Availability and Sales Scheduling (2026-12-31)
+
+**Verified and archived** · 4 phases · 24 plans · 48 tasks · 23 of 23 requirements satisfied
+
+- Announce a show independently of opening and closing general ticket sales.
+- Preview a presale with a separate URL and choose an automatic handoff or a gap.
+- Review a tour in venue time or at one shared instant. Retry failed changes and protect later edits during Undo.
+- Keep ticket availability consistent across public views, structured offers, calendars and RSS. Explain omitted contacts before CSV export.
+- Verify 30 dates on both WordPress lines and preserve existing data through four native upgrade paths.
+
+55 commits after the 2.10.0 release through `541eddd` from December 30–31. Outside planning, 76 files changed with 2,248 additions and 110 deletions. The rehearsal passed all 131 jobs. Publication requires a separate build and approval.
+
+[Roadmap](milestones/v2.11.0-ROADMAP.md) · [Requirements](milestones/v2.11.0-REQUIREMENTS.md) · [Audit](milestones/v2.11.0-MILESTONE-AUDIT.md) · [Phase records](milestones/v2.11.0-phases/)
+
+---
+
 ## v2.10.0 Show Drafts and Scheduled Announcements (2026-12-30)
 
 **Verified and archived** · 4 phases · 24 plans · 48 tasks · 23 of 23 requirements satisfied

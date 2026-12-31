@@ -1,6 +1,6 @@
 # Phase 33 · Ticket Availability Foundations
 
-**Approved** · December 30, 2026 · [Roadmap](../../ROADMAP.md#phase-33-ticket-availability-foundations) · [Requirements](../../REQUIREMENTS.md#ticket-availability-foundations)
+**Approved** · December 30, 2026 · [Roadmap](../../v2.11.0-ROADMAP.md#phase-33-ticket-availability-foundations) · [Requirements](../../v2.11.0-REQUIREMENTS.md#ticket-availability-foundations)
 
 ## Decisions
 
@@ -11,4 +11,4 @@
 
 ## Scope
 
-Retain existing capabilities and private publication. Reuse the [installed evidence](33-BASELINE.md) and [integration map](../../research/ARCHITECTURE.md). Presale and tour-wide editing belong to 34, expanded visitor UX to 35 and final qualification to 36. No change to payment providers, WordPress minimums or release approval.
+Retain existing capabilities and private publication. Reuse the [installed evidence](33-BASELINE.md) and [integration map](../../../research/ARCHITECTURE.md). Presale and tour-wide editing belong to 34, expanded visitor UX to 35 and final qualification to 36. No change to payment providers, WordPress minimums or release approval.

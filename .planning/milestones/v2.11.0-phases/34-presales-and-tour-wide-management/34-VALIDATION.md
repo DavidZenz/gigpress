@@ -16,4 +16,4 @@ wave_0_complete: true
 | 34-05 | Installed Chromium runs with JavaScript enabled and disabled on both WordPress lines. Missing or invalid presale evidence rejected | Passed |
 | 34-06 | 53 release tests, two identical builds, 131 compatibility jobs and independent ZIP comparison | Passed |
 
-See the [browser workflow](../../../tests/compat/presales.cjs), [fixture](../../../tests/compat/fixtures/presales.php), [rehearsal](34-ZIP-ACCEPTANCE.md) and [resolved findings](34-REVIEW.md).
+See the [browser workflow](../../../../tests/compat/presales.cjs), [fixture](../../../../tests/compat/fixtures/presales.php), [rehearsal](34-ZIP-ACCEPTANCE.md) and [resolved findings](34-REVIEW.md).

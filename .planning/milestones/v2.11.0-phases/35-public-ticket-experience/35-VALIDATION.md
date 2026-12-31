@@ -16,4 +16,4 @@ wave_0_complete: true
 | 35-05 | Installed Chromium workflow on both WordPress lines. Release tests reject missing public ticket evidence | Passed |
 | 35-06 | 53 release tests, 131 compatibility jobs, four native upgrade paths and independent manifest comparison | Passed |
 
-See [browser checks](../../../tests/compat/public-tickets.cjs), [fixture](../../../tests/compat/fixtures/public-tickets.php), [rehearsal](35-ZIP-ACCEPTANCE.md) and [resolved findings](35-REVIEW.md).
+See [browser checks](../../../../tests/compat/public-tickets.cjs), [fixture](../../../../tests/compat/fixtures/public-tickets.php), [rehearsal](35-ZIP-ACCEPTANCE.md) and [resolved findings](35-REVIEW.md).

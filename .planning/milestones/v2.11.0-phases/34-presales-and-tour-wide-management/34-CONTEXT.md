@@ -1,6 +1,6 @@
 # Phase 34 · Presales and Tour-wide Management
 
-Approved December 31, 2026. [Roadmap](../../ROADMAP.md#phase-34-presales-and-tour-wide-management) · [Requirements](../../REQUIREMENTS.md#presales-and-tour-wide-management)
+Approved December 31, 2026. [Roadmap](../../v2.11.0-ROADMAP.md#phase-34-presales-and-tour-wide-management) · [Requirements](../../v2.11.0-REQUIREMENTS.md#presales-and-tour-wide-management)
 
 <decisions>
 

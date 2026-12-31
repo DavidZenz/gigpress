@@ -17,4 +17,4 @@ wave_0_complete: true
 | 33-05 | Installed visitor runs on both WordPress lines with and without JavaScript, required report fields and negative evidence tests | Passed |
 | 33-06 | 53 release tests, two identical builds, 131 compatibility jobs and manifest verification | Passed |
 
-See [installed acceptance](33-ZIP-ACCEPTANCE.md), [results](33-RESULTS.json) and [resolved findings](33-REVIEW.md). The [sale fixture](../../../tests/compat/fixtures/sales.php) checks the real show at the opening instant. The [announcement test](../../../tests/compat/announcements.cjs) checks the 30-date postponement.
+See [installed acceptance](33-ZIP-ACCEPTANCE.md), [results](33-RESULTS.json) and [resolved findings](33-REVIEW.md). The [sale fixture](../../../../tests/compat/fixtures/sales.php) checks the real show at the opening instant. The [announcement test](../../../../tests/compat/announcements.cjs) checks the 30-date postponement.

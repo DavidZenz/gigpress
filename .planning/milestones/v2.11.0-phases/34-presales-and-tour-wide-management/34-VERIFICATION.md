@@ -4,31 +4,31 @@ verified: "2026-12-31T14:42:57Z"
 status: passed
 score: 4/4 must-haves verified
 covered_files:
-  - .planning/phases/34-presales-and-tour-wide-management/34-01-PLAN.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-01-SUMMARY.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-02-PLAN.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-02-SUMMARY.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-03-PLAN.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-03-SUMMARY.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-04-PLAN.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-04-SUMMARY.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-05-PLAN.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-05-SUMMARY.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-06-PLAN.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-06-SUMMARY.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-CONTEXT.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-DISCUSSION-LOG.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-HANDOFF.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-MANIFEST.json
-  - .planning/phases/34-presales-and-tour-wide-management/34-PATTERNS.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-RESEARCH.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-RESULTS.json
-  - .planning/phases/34-presales-and-tour-wide-management/34-REVIEW.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-SECURITY.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-UI-REVIEW.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-UI-SPEC.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-VALIDATION.md
-  - .planning/phases/34-presales-and-tour-wide-management/34-ZIP-ACCEPTANCE.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-01-PLAN.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-01-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-02-PLAN.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-02-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-03-PLAN.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-03-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-04-PLAN.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-04-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-05-PLAN.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-05-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-06-PLAN.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-06-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-CONTEXT.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-DISCUSSION-LOG.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-HANDOFF.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-MANIFEST.json
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-PATTERNS.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-RESEARCH.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-RESULTS.json
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-SECURITY.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-UI-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-UI-SPEC.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-VALIDATION.md
+  - .planning/milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-ZIP-ACCEPTANCE.md
   - README.md
   - admin/announcement-change.php
   - admin/announcement-screen.php
@@ -79,7 +79,7 @@ covered_files:
   - tools/release/baseline.json
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:e97b9e68e23e6c2edc516c6ae44c20a7fd3c8a91fc56d1fe72d42f895b52e035"
+covered_digest: "v2:sha256:c979cd7df724bb38774fdccc4366296dfd3f4ce20546ee20e38aac805b3eb8c1"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:

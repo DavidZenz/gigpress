@@ -116,3 +116,9 @@ A single tour made gaps between private preparation, scheduling and public outpu
 The upgrade exercise carried reviews from two different plugin versions through a rejected ZIP and retry. Keep those owners and the original review choices in future upgrade fixtures. Check release reports against independent expected clocks and membership as well as against each other. Two sites can agree on the same error.
 
 All 23 requirements passed. Future qualification should keep fresh origin responses distinct from external cache behavior and client polling. The [audit](milestones/v2.10.0-MILESTONE-AUDIT.md) links to the retained checks.
+
+## v2.11.0 Ticket Availability and Sales Scheduling · December 31, 2026
+
+A unique destination per performance caught wrong-show risks that tour counts alone would miss. Reusing the subscription state from announcement through sale close allowed the same test to check identity and content. Testing legacy and private records separately kept the previous upgrade comparisons intact.
+
+The first rehearsal failed in a JSON parser. The original input was unavailable. The same pinned job passed in isolation and the complete three-worker run passed without changing the assertions. Future runner diagnostics should retain a sanitized failure sample. See the [audit](milestones/v2.11.0-MILESTONE-AUDIT.md).

@@ -1,6 +1,6 @@
 # Phase 36 · Ticket Integrity and Release Qualification
 
-Approved December 31, 2026. [Roadmap](../../ROADMAP.md#phase-36-ticket-integrity-and-release-qualification) · [Requirements](../../REQUIREMENTS.md) · [Handoff](../35-public-ticket-experience/35-HANDOFF.md)
+Approved December 31, 2026. [Roadmap](../../v2.11.0-ROADMAP.md#phase-36-ticket-integrity-and-release-qualification) · [Requirements](../../v2.11.0-REQUIREMENTS.md) · [Handoff](../35-public-ticket-experience/35-HANDOFF.md)
 
 <decisions>
 

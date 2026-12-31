@@ -25,9 +25,9 @@
     }
   ],
   "next": {
-    "command": "/gsd:audit-milestone",
-    "label": "Audit v2.11.0",
-    "reason": "All 24 plans and 23 requirements are complete. Milestone audit pending."
+    "command": "/gsd:new-milestone",
+    "label": "Define the next milestone",
+    "reason": "v2.11.0 verified and archived. No active phases."
   },
-  "updated_at": "2026-12-31T14:43:24.787Z"
+  "updated_at": "2026-12-31T14:49:08Z"
 }

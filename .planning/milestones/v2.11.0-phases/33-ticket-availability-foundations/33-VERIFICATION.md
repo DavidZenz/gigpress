@@ -4,33 +4,33 @@ verified: "2026-12-31T14:42:57Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
-  - .planning/phases/33-ticket-availability-foundations/33-01-PLAN.md
-  - .planning/phases/33-ticket-availability-foundations/33-01-SUMMARY.md
-  - .planning/phases/33-ticket-availability-foundations/33-02-PLAN.md
-  - .planning/phases/33-ticket-availability-foundations/33-02-SUMMARY.md
-  - .planning/phases/33-ticket-availability-foundations/33-03-PLAN.md
-  - .planning/phases/33-ticket-availability-foundations/33-03-SUMMARY.md
-  - .planning/phases/33-ticket-availability-foundations/33-04-PLAN.md
-  - .planning/phases/33-ticket-availability-foundations/33-04-SUMMARY.md
-  - .planning/phases/33-ticket-availability-foundations/33-05-PLAN.md
-  - .planning/phases/33-ticket-availability-foundations/33-05-SUMMARY.md
-  - .planning/phases/33-ticket-availability-foundations/33-06-PLAN.md
-  - .planning/phases/33-ticket-availability-foundations/33-06-SUMMARY.md
-  - .planning/phases/33-ticket-availability-foundations/33-BASELINE.json
-  - .planning/phases/33-ticket-availability-foundations/33-BASELINE.md
-  - .planning/phases/33-ticket-availability-foundations/33-CONTEXT.md
-  - .planning/phases/33-ticket-availability-foundations/33-DISCUSSION-LOG.md
-  - .planning/phases/33-ticket-availability-foundations/33-HANDOFF.md
-  - .planning/phases/33-ticket-availability-foundations/33-MANIFEST.json
-  - .planning/phases/33-ticket-availability-foundations/33-PATTERNS.md
-  - .planning/phases/33-ticket-availability-foundations/33-RESEARCH.md
-  - .planning/phases/33-ticket-availability-foundations/33-RESULTS.json
-  - .planning/phases/33-ticket-availability-foundations/33-REVIEW.md
-  - .planning/phases/33-ticket-availability-foundations/33-SECURITY.md
-  - .planning/phases/33-ticket-availability-foundations/33-UI-REVIEW.md
-  - .planning/phases/33-ticket-availability-foundations/33-UI-SPEC.md
-  - .planning/phases/33-ticket-availability-foundations/33-VALIDATION.md
-  - .planning/phases/33-ticket-availability-foundations/33-ZIP-ACCEPTANCE.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-01-PLAN.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-01-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-02-PLAN.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-02-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-03-PLAN.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-03-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-04-PLAN.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-04-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-05-PLAN.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-05-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-06-PLAN.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-06-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-BASELINE.json
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-BASELINE.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-CONTEXT.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-DISCUSSION-LOG.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-HANDOFF.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-MANIFEST.json
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-PATTERNS.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-RESEARCH.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-RESULTS.json
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-SECURITY.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-UI-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-UI-SPEC.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-VALIDATION.md
+  - .planning/milestones/v2.11.0-phases/33-ticket-availability-foundations/33-ZIP-ACCEPTANCE.md
   - README.md
   - admin/announcement-screen.php
   - admin/announcement-time.php
@@ -77,7 +77,7 @@ covered_files:
   - tools/release/baseline.json
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:888c262478d4599d44d9a8e68ed3571f96a955d399d1e44942d6ad4429868355"
+covered_digest: "v2:sha256:606f14060dea0f098302d63edcfaeb106ff77e92a2a6fe195783913da2eabf20"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:

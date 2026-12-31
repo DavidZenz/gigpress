@@ -4,29 +4,29 @@ verified: "2026-12-31T14:43:16Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-01-PLAN.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-01-SUMMARY.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-02-PLAN.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-02-SUMMARY.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-03-PLAN.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-03-SUMMARY.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-04-PLAN.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-04-SUMMARY.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-05-PLAN.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-05-SUMMARY.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-06-PLAN.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-06-SUMMARY.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-CONTEXT.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-DISCUSSION-LOG.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-HANDOFF.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-MANIFEST.json
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-PATTERNS.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-RESEARCH.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-RESULTS.json
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-REVIEW.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-SECURITY.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-UI-REVIEW.md
-  - .planning/phases/36-ticket-integrity-and-release-qualification/36-VALIDATION.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-01-PLAN.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-01-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-02-PLAN.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-02-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-03-PLAN.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-03-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-04-PLAN.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-04-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-05-PLAN.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-05-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-06-PLAN.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-06-SUMMARY.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-CONTEXT.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-DISCUSSION-LOG.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-HANDOFF.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-MANIFEST.json
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-PATTERNS.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-RESEARCH.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-RESULTS.json
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-SECURITY.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-UI-REVIEW.md
+  - .planning/milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-VALIDATION.md
   - docs/releasing.md
   - tests/compat/README-publication-tour.md
   - tests/compat/announcement-browser.cjs
@@ -50,7 +50,7 @@ covered_files:
   - tools/release/matrix.py
   - tools/release/release.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:6d939708450f50191cedf8a9e2705d090f743653b6fffe442d0fe1e099504417"
+covered_digest: "v2:sha256:15b4cc083e1b5990d71b0b169f009ed0c168507f50da49c25a3f3df9a1e587cf"
 ---
 
 # Phase 36 · Ticket Integrity and Release Qualification

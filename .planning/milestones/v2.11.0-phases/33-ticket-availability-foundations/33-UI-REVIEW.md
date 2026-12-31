@@ -6,7 +6,7 @@ reviewed: "2026-12-30"
 
 # Ticket timing interface review
 
-The [interface specification](33-UI-SPEC.md) calls for optional, keyboard-operable controls within the existing disclosure. Checked the label and error associations, escaped preview text, occurrence fieldsets and server-rendered fallback. The [browser checks](../../../tests/compat/sales.cjs) used Chromium with JavaScript enabled and disabled.
+The [interface specification](33-UI-SPEC.md) calls for optional, keyboard-operable controls within the existing disclosure. Checked the label and error associations, escaped preview text, occurrence fieldsets and server-rendered fallback. The [browser checks](../../../../tests/compat/sales.cjs) used Chromium with JavaScript enabled and disabled.
 
 - The opening, closing and sale zone controls fit a 320 CSS pixel viewport on reopening a saved show.
 - Keyboard submission reached Preview time, Update public show and draft save. A skipped minute showed an error. The repeated minute offered two offset choices and previewed the selected UTC time. An inverted interval left the stored show unchanged.

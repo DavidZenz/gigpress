@@ -27,4 +27,4 @@ Re-ran the entire suite from clean commit `6df20ca93a320c9aa97c101166a15236a16de
 | ZIP | 685096 | `6afb183075013384bd95956aa6062e61c5069d7cd8fbd6c726ce9a7843ca9b1c` |
 | Manifest | 16036 | `e044dc98fb9a9b3ce2a83dfa9bd17b72c87c0963a286d309e4e3ce415f1f9608` |
 
-Reproduction uses `python3 -B tools/release/candidate.py --rehearse 2.11.0 --output <new-directory> --cache <pinned-archives> --jobs 3` with the [release prerequisites](../../../docs/releasing.md#rehearse-locally). Keep rehearsal assets private. The live workflow builds and validates its own assets.
+Reproduction uses `python3 -B tools/release/candidate.py --rehearse 2.11.0 --output <new-directory> --cache <pinned-archives> --jobs 3` with the [release prerequisites](../../../../docs/releasing.md#rehearse-locally). Keep rehearsal assets private. The live workflow builds and validates its own assets.

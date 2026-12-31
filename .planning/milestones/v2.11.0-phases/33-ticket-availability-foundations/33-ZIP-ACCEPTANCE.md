@@ -23,6 +23,6 @@ The separate native updater jobs each ran a single-site and a network path throu
 
 ## Fresh sites
 
-The two visitor jobs ran the [sale workflow](../../../tests/compat/sales.cjs) with scripts enabled and disabled on WordPress 7.0.9 and 7.1.5 with PHP 8.3.38. Both reported `ticket_sales_browser` and `scheduled_announcements_browser`. The focused 7.0.9 run also passed with PHP 8.6.1. The clock moves only in the disposable fixture.
+The two visitor jobs ran the [sale workflow](../../../../tests/compat/sales.cjs) with scripts enabled and disabled on WordPress 7.0.9 and 7.1.5 with PHP 8.3.38. Both reported `ticket_sales_browser` and `scheduled_announcements_browser`. The focused 7.0.9 run also passed with PHP 8.6.1. The clock moves only in the disposable fixture.
 
 The repository version remains 2.10.0. This rehearsal created no publication bundle or Git tag. Phase 36 will qualify the complete milestone.

@@ -10,16 +10,11 @@ Site owners can manage show information and reliably publish it on their WordPre
 
 ## Current State
 
-[GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) shipped at `7e1cf94` on December 30, 2026. All 131 checks passed in the [approved run](https://github.com/DavidZenz/gigpress/actions/runs/52808849649). The public ZIP and manifest matched the reviewed files. A publisher can already announce shows together. An active upcoming show with a ticket URL currently offers that link as soon as the show is public.
+The [v2.11.0 milestone](milestones/v2.11.0-ROADMAP.md) is verified and archived. Organizers can schedule and preview ticket sales independently of show announcements, change a tour together and preserve existing untimed shows. Public views and calendars reflect the eligible ticket destination.
 
-## Current Milestone: v2.11.0 Ticket Availability and Sales Scheduling
+The [audit](milestones/v2.11.0-MILESTONE-AUDIT.md) confirmed 23 requirements across four phases. The [installed rehearsal](milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-RESULTS.json) passed 131 jobs, including four native upgrades. The versioned release still requires its own validation and approval.
 
-Let a publisher announce a tour on Monday, open a presale on Wednesday and release general admission links on Friday without changing performance times. Ticket providers handle purchases and inventory.
-
-- **33 · Ticket Availability Foundations** — Give an individual show an optional sales window. Preserve existing behavior when no window is set.
-- **34 · Presales and Tour-wide Management** — Prepare distinct destinations, preview the selected dates and review or undo batch changes.
-- **35 · Public Ticket Experience** — Show accessible availability information and keep unreleased details out of public responses and exports.
-- **36 · Ticket Integrity and Release Qualification** — Verify the installed tour, upgrade continuity and candidate on both WordPress lines.
+[GigPress 2.10.0](https://github.com/DavidZenz/gigpress/releases/tag/2.10.0) is the published baseline at closeout.
 
 <details>
 <summary>Previous milestones</summary>
@@ -62,12 +57,12 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Validated
 
-- ✓ **TOUR-03, PUB-15, FEED-15, UPD-13 and REL-15** — Both installed tours, all four upgrades and the 131-job rehearsal passed. See [Phase 36 verification](phases/36-ticket-integrity-and-release-qualification/36-VERIFICATION.md).
-- ✓ **VISIT-04, VISIT-05, PUB-13, PUB-14, FEED-14 and CSV-17** — Visitors see eligible ticket actions and sale times. Feeds and downloads reflect availability and transfers explain omitted contacts. See [Phase 35 verification](phases/35-public-ticket-experience/35-VERIFICATION.md).
+- ✓ **TOUR-03, PUB-15, FEED-15, UPD-13 and REL-15** — Both installed tours, all four upgrades and the 131-job rehearsal passed. See [Phase 36 verification](milestones/v2.11.0-phases/36-ticket-integrity-and-release-qualification/36-VERIFICATION.md).
+- ✓ **VISIT-04, VISIT-05, PUB-13, PUB-14, FEED-14 and CSV-17** — Visitors see eligible ticket actions and sale times. Feeds and downloads reflect availability and transfers explain omitted contacts. See [Phase 35 verification](milestones/v2.11.0-phases/35-public-ticket-experience/35-VERIFICATION.md).
 
-- ✓ **SALE-05, SALE-06 and BULK-09 through BULK-12** — Publishers can preview separate presale and general-sale destinations privately, review changes across a tour, retry failed dates and undo eligible changes. See [Phase 34 verification](phases/34-presales-and-tour-wide-management/34-VERIFICATION.md).
+- ✓ **SALE-05, SALE-06 and BULK-09 through BULK-12** — Publishers can preview separate presale and general-sale destinations privately, review changes across a tour, retry failed dates and undo eligible changes. See [Phase 34 verification](milestones/v2.11.0-phases/34-presales-and-tour-wide-management/34-VERIFICATION.md).
 
-- ✓ **SALE-01 through SALE-04, ZONE-07 and UPD-12** — A single show can store an independent sale window, keep ticket contacts private until eligible, and retain fixed sale times through moves and announcement changes. The [Phase 33 verification](phases/33-ticket-availability-foundations/33-VERIFICATION.md) covers fresh installations, interrupted upgrades, legacy behavior, copies and access checks.
+- ✓ **SALE-01 through SALE-04, ZONE-07 and UPD-12** — A single show can store an independent sale window, keep ticket contacts private until eligible, and retain fixed sale times through moves and announcement changes. The [Phase 33 verification](milestones/v2.11.0-phases/33-ticket-availability-foundations/33-VERIFICATION.md) covers fresh installations, interrupted upgrades, legacy behavior, copies and access checks.
 
 - ✓ Manage shows, artists, venues, and tours through WordPress administration — established product capability
 - ✓ Publish show listings and show details in WordPress content — established product capability
@@ -116,7 +111,11 @@ The [v2.5.0 milestone](milestones/v2.5.0-MILESTONE-AUDIT.md) closed on December 
 
 ### Active
 
-All [23 requirements](REQUIREMENTS.md) are verified. Review the [Phase 36 handoff](phases/36-ticket-integrity-and-release-qualification/36-HANDOFF.md) and audit the milestone before release.
+No open milestone requirements. Follow the [release guide](../docs/releasing.md) for 2.11.0.
+
+### Next milestone goals
+
+Review feedback from the release before setting goals and requirements for Phase 37.
 
 ### Out of Scope
 
@@ -252,4 +251,4 @@ All [23 requirements](REQUIREMENTS.md) are verified. Review the [Phase 36 handof
 After each phase, move completed and confirmed requirements from Active to Validated, move rejected requirements to Out of Scope with a reason, record new requirements and decisions, and update this project description if the product changes. Review all sections at each milestone.
 
 ---
-*Last updated on 2026-12-31 after completing Phase 36 of v2.11.0.*
+*Last updated on 2026-12-31 after archiving v2.11.0.*
