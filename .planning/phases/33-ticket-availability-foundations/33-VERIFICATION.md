@@ -1,6 +1,6 @@
 ---
 phase: 33-ticket-availability-foundations
-verified: "2026-12-31T08:26:30Z"
+verified: "2026-12-31T10:03:06Z"
 status: passed
 score: 5/5 must-haves verified
 covered_files:
@@ -77,7 +77,7 @@ covered_files:
   - tools/release/baseline.json
   - tools/release/matrix.py
   - tools/release/test_release.py
-covered_digest: "v2:sha256:377ad0b4ab867ea13a5b35756c44356d4e4e81c98c6e2f4d64dd2e129021e8cd"
+covered_digest: "v2:sha256:a62bad0d381322777bf0491665cb27d023f4335e3daf6c9885b90e941bf1561c"
 behavior_unverified: 0
 overrides_applied: 0
 decision_coverage:
@@ -106,3 +106,7 @@ The boundary applies to new responses. A cache or downloaded calendar can retain
 ## Regression review after Phase 34
 
 December 31, 2026 · Reviewed the shared clock, public projections, form tickets, copy path, transfer selection and schema changes at `d93313b`. The [Phase 34 rehearsal](../34-presales-and-tour-wide-management/34-RESULTS.json) passed all 131 jobs, including the original ticket-window and announcement workflows on both WordPress lines. Both one-sided cases, the saved general-sale clock, replay and permission guards, copy choices, date move and announcement conflict remain covered. All four native upgrade paths preserved the released baseline. Schema 1.11 adds an initially empty presale destination. The original Phase 33 report above remains the historical record of schema 1.10.
+
+## Regression review after Phase 35
+
+December 31, 2026 · The [Phase 35 rehearsal](../35-public-ticket-experience/35-RESULTS.json) at `dce9b14` passed 131 jobs. Both installed WordPress lines reran single-show timing, private presale previews, reviewed tour edits, retry, Undo, public eligibility and calendar transitions. Four upgrades from 2.10.0 preserved existing data. The [Phase 35 review](../35-public-ticket-experience/35-REVIEW.md) explains the revised cancellation expectation and preserved untimed calendar revisions. The earlier reports remain historical evidence.
