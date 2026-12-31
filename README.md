@@ -93,7 +93,13 @@ To offer a presale, enter **Presale URL**, **Presale opens** and **General sale 
 
 Choose **Preview time** and open the stages in **Private ticket preview**. Each stage shows the local clock, UTC and the destination available if the show were published. The general ticket URL and phone stay private during presale. Preview again after editing. Only the signed-in editor session receives that preview. Keep codes, eligibility checks and purchases with the provider.
 
-Both CSV layouts omit presale links and the general ticket URL and phone for timed shows, even during a sale. The files cannot carry the sale window. Keep a database backup for a complete transfer.
+### What visitors see
+
+Before the presale, visitors see its opening time. During presale, **Presale tickets** leads to the early provider. If presale ends early, the link disappears until the general opening. General sale uses your configured ticket label and can include a box-office phone. Sold-out, cancelled and past shows have no purchase action.
+
+The time beside the action uses the sale timezone. **Show my local time** adds the visitor’s own clock. With plugin scripts enabled, an open listing checks the server when availability changes. If that check fails, use **Refresh for ticket availability**. With scripts disabled, reload the page to see the latest action. RSS and iCalendar subscribers see changes on their next successful refresh.
+
+The export preview counts the matching shows whose ticket contacts will be left out. Both CSV layouts omit presale links and the general ticket URL and phone for timed shows, even during a sale. The files cannot carry the sale window. Keep a database backup for a complete transfer.
 
 Fresh requests use the server clock. No scheduled task is required. Check page and feed caches around both deadlines. A cached page or a downloaded calendar may still show older details. The ticket provider controls purchases through links people already have.
 

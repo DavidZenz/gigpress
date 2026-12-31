@@ -33,7 +33,13 @@ The original `$showdata['time']` still contains just the formatted clock. To ado
 
 `$showdata['timezone_label']` contains only the escaped timezone text. It is empty for a show on site time or a date without a clock. The bundled `sidebar-list.php` adds the time line only when this label is present. Read the show’s saved timezone even if the venue now has a different default.
 
-`$showdata['is_upcoming']` includes the last advertised day and respects the show’s timezone. Use the existing `ticket_link` fragment for tickets, Sold Out and Cancelled. The calendar helper returns an empty string after expiry. For a cancellation, it offers only the iCalendar cancellation download. The existing `gcal` and `ical` fields are still available to older partials.
+`$showdata['is_upcoming']` includes the last advertised day and respects the show’s timezone. Use the existing `ticket_link` fragment for tickets, Sold Out and Cancelled. For 2.11.0 timed sales, render `$showdata['ticket_link']` once, intact. It includes the current notice, eligible action and any eligible box-office phone. Only render a separate `ticket_phone` when `empty($showdata['timed_tickets'])`. Existing plain fields remain available to overrides and contain only currently eligible ticket contacts.
+
+The `sale_notice` field is plain text. Escape it with `esc_html()` if you build your own display. Check `status` for a cancellation or sold-out date first. The `sale_state` values are `legacy`, `before_presale`, `presale`, `before`, `open`, `ended` and `unavailable`. The `before` state includes a gap before general sale. Keep pricing separate.
+
+The complete fragment supports the local clock and automatic refresh when plugin scripts run. A custom link built from individual fields updates on the next page load. Avoid caching listings across sale boundaries. Downloaded files and third-party caches cannot be updated in place.
+
+The calendar helper returns an empty string after expiry. For a cancellation, it offers only the iCalendar cancellation download. The existing `gcal` and `ical` fields are still available to older partials.
 
 ```php
 if (!empty($showdata['time_with_zone'])) {
